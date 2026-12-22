@@ -1,0 +1,610 @@
+#!/usr/bin/env python3
+"""Validate Phase 1 & Phase 2 JSON datasets and regenerate file:// fallback JS files."""
+
+import json
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT_DIR / "data"
+
+
+def load_json_array(path: Path) -> list:
+    if not path.exists():
+        raise FileNotFoundError(f"Missing {path}")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, list):
+        raise ValueError(f"{path.name} must be a JSON array")
+    return data
+
+
+def load_json_object(path: Path) -> dict:
+    if not path.exists():
+        raise FileNotFoundError(f"Missing {path}")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"{path.name} must be a JSON object")
+    return data
+
+
+def check_unique_ids(records: list, label: str) -> set:
+    ids = set()
+    dups = []
+    for rec in records:
+        rid = rec.get("id")
+        if not rid:
+            raise ValueError(f"{label} record missing 'id': {rec}")
+        if rid in ids:
+            dups.append(rid)
+        ids.add(rid)
+    if dups:
+        raise ValueError(f"Duplicate IDs in {label}: {dups}")
+    return ids
+
+
+def main() -> int:
+    try:
+        quests = load_json_array(DATA_DIR / "quests.json")
+        quest_ids = check_unique_ids(quests, "quests.json")
+
+        broken_reqs = [
+            (q["id"], r)
+            for q in quests
+            for r in (q.get("requires") or [])
+            if r not in quest_ids
+        ]
+        if broken_reqs:
+            raise ValueError(f"Broken quest requires: {broken_reqs}")
+
+        items = load_json_array(DATA_DIR / "items.json")
+        item_ids = check_unique_ids(items, "items.json")
+        abilities = load_json_array(DATA_DIR / "abilities.json")
+        check_unique_ids(abilities, "abilities.json")
+        options = load_json_array(DATA_DIR / "options.json")
+        check_unique_ids(options, "options.json")
+
+        # Cross-reference checks: quests.rewardItemIds -> items.id, items.sourceQuestIds -> quests.id
+        missing_rewards = [
+            (q["id"], rid)
+            for q in quests
+            for rid in (q.get("rewardItemIds") or [])
+            if rid not in item_ids
+        ]
+        if missing_rewards:
+            raise ValueError(f"Quests reference missing items: {missing_rewards}")
+
+        missing_sources = [
+            (it["id"], qid)
+            for it in items
+            for qid in (it.get("sourceQuestIds") or [])
+            if qid not in quest_ids
+        ]
+        if missing_sources:
+            raise ValueError(f"Items reference missing quests: {missing_sources}")
+
+        # Validate calc-hit.json
+        calc_hit = load_json_object(DATA_DIR / "calc-hit.json")
+        for list_key in ("titles", "dexBuffs", "huntingGrounds", "bossCutlines"):
+            arr = calc_hit.get(list_key)
+            if not isinstance(arr, list):
+                raise ValueError(f"calc-hit.json '{list_key}' must be an array")
+            check_unique_ids(arr, f"calc-hit.json.{list_key}")
+
+        for hg in calc_hit["huntingGrounds"]:
+            min_acc = hg.get("minAcc")
+            max_acc = hg.get("maxAcc")
+            if not isinstance(min_acc, (int, float)) or not isinstance(max_acc, (int, float)):
+                raise ValueError(f"Invalid minAcc/maxAcc in huntingGround '{hg.get('id')}'")
+            if min_acc > max_acc:
+                raise ValueError(f"minAcc > maxAcc in huntingGround '{hg.get('id')}': {min_acc} > {max_acc}")
+            qid = hg.get("questId")
+            if qid and qid not in quest_ids:
+                raise ValueError(f"huntingGround '{hg.get('id')}' references missing quest '{qid}'")
+
+        for bc in calc_hit["bossCutlines"]:
+            qid = bc.get("questId")
+            if qid and qid not in quest_ids:
+                raise ValueError(f"bossCutline '{bc.get('id')}' references missing quest '{qid}'")
+
+        # Validate calc-buffs.json
+        calc_buffs = load_json_object(DATA_DIR / "calc-buffs.json")
+        valid_sections = {"mult", "offline_tick", "online_only"}
+        valid_kinds = {"mult", "add"}
+        for mode_key in ("exp", "rare"):
+            mode_obj = calc_buffs.get(mode_key)
+            if not isinstance(mode_obj, dict):
+                raise ValueError(f"calc-buffs.json '{mode_key}' must be an object")
+            buff_list = mode_obj.get("buffs")
+            if not isinstance(buff_list, list):
+                raise ValueError(f"calc-buffs.json.{mode_key}.buffs must be an array")
+            check_unique_ids(buff_list, f"calc-buffs.json.{mode_key}.buffs")
+            for b in buff_list:
+                if b.get("section") not in valid_sections:
+                    raise ValueError(f"Invalid section '{b.get('section')}' in {mode_key}.{b.get('id')}")
+                if b.get("kind") not in valid_kinds:
+                    raise ValueError(f"Invalid kind '{b.get('kind')}' in {mode_key}.{b.get('id')}")
+                if not isinstance(b.get("rate"), (int, float)):
+                    raise ValueError(f"Invalid rate '{b.get('rate')}' in {mode_key}.{b.get('id')}")
+        exp_presets = calc_buffs["exp"].get("basePresets")
+        if not isinstance(exp_presets, list):
+            raise ValueError("calc-buffs.json.exp.basePresets must be an array")
+        check_unique_ids(exp_presets, "calc-buffs.json.exp.basePresets")
+
+        # Validate calc-phase-a.json
+        calc_phase_a = load_json_object(DATA_DIR / "calc-phase-a.json")
+        # inherit
+        inh = calc_phase_a.get("inherit")
+        if not isinstance(inh, dict):
+            raise ValueError("calc-phase-a.json 'inherit' must be an object")
+        check_unique_ids(inh.get("grades", []), "calc-phase-a.json.inherit.grades")
+        # eta
+        eta = calc_phase_a.get("eta")
+        if not isinstance(eta, dict):
+            raise ValueError("calc-phase-a.json 'eta' must be an object")
+        check_unique_ids(eta.get("materials", []), "calc-phase-a.json.eta.materials")
+        check_unique_ids(eta.get("sources", []), "calc-phase-a.json.eta.sources")
+        covered = set()
+        for tier in eta.get("tiers", []):
+            t_from, t_to = tier.get("from"), tier.get("to")
+            if not isinstance(t_from, int) or not isinstance(t_to, int) or t_from > t_to:
+                raise ValueError(f"Invalid eta tier range: {tier}")
+            for lv in range(t_from, t_to + 1):
+                if lv in covered:
+                    raise ValueError(f"Overlapping eta tier at Lv {lv}")
+                covered.add(lv)
+        expected_lvs = set(range(eta.get("minLv", 1), eta.get("maxLv", 100)))
+        if covered != expected_lvs:
+            missing = sorted(expected_lvs - covered)
+            extra = sorted(covered - expected_lvs)
+            raise ValueError(f"Eta tiers must cover Lv 1..99 contiguously (missing={missing}, extra={extra})")
+        # weapon
+        wpn = calc_phase_a.get("weapon")
+        if not isinstance(wpn, dict):
+            raise ValueError("calc-phase-a.json 'weapon' must be an object")
+        check_unique_ids(wpn.get("groups", []), "calc-phase-a.json.weapon.groups")
+        grade_meta = wpn.get("gradeMeta", [])
+        if sum(g.get("prob", 0) for g in grade_meta) != 100:
+            raise ValueError("calc-phase-a.json weapon.gradeMeta probs must sum to 100")
+        grade_keys = [g["key"] for g in grade_meta]
+        banded = wpn.get("bandedLevels", {})
+        for lv_str in ("12", "13", "14", "15"):
+            lv_map = banded.get(lv_str)
+            if not isinstance(lv_map, dict):
+                raise ValueError(f"weapon.bandedLevels missing level {lv_str}")
+            for gk in grade_keys:
+                rng = lv_map.get(gk)
+                if not (isinstance(rng, list) and len(rng) == 2 and all(isinstance(x, (int, float)) for x in rng) and rng[0] <= rng[1]):
+                    raise ValueError(f"Invalid range for weapon.bandedLevels[{lv_str}][{gk}]: {rng}")
+
+        # Validate calc-phase-b.json
+        calc_phase_b = load_json_object(DATA_DIR / "calc-phase-b.json")
+        # onekill
+        ok = calc_phase_b.get("onekill")
+        if not isinstance(ok, dict):
+            raise ValueError("calc-phase-b.json 'onekill' must be an object")
+        check_unique_ids(ok.get("grounds", []), "calc-phase-b.json.onekill.grounds")
+        check_unique_ids(ok.get("extras", []), "calc-phase-b.json.onekill.extras")
+        ok_covered = set()
+        for tier in ok.get("etaDamageTiers", []):
+            t_from, t_to = tier.get("from"), tier.get("to")
+            if not isinstance(t_from, int) or not isinstance(t_to, int) or t_from > t_to:
+                raise ValueError(f"Invalid onekill etaDamageTier: {tier}")
+            for lv in range(t_from, t_to + 1):
+                if lv in ok_covered:
+                    raise ValueError(f"Overlapping onekill etaDamageTier at Lv {lv}")
+                ok_covered.add(lv)
+        if ok_covered != set(range(1, 101)):
+            raise ValueError("onekill.etaDamageTiers must cover Lv 1..100 contiguously")
+        # equipment
+        eq = calc_phase_b.get("equipment")
+        if not isinstance(eq, dict):
+            raise ValueError("calc-phase-b.json 'equipment' must be an object")
+        if len(eq.get("tiers", [])) != 5:
+            raise ValueError("calc-phase-b.json equipment.tiers must have length 5")
+        eq_parts = eq.get("parts", [])
+        if len(eq_parts) != 8:
+            raise ValueError("calc-phase-b.json equipment.parts must have length 8")
+        eq_recipes = eq.get("recipes", {})
+        for rk in list(eq_parts) + ["손목__isolet"]:
+            steps = eq_recipes.get(rk)
+            if not (isinstance(steps, list) and len(steps) == 4):
+                raise ValueError(f"equipment.recipes['{rk}'] must have 4 upgrade steps")
+            for st in steps:
+                mats = st.get("materials", [])
+                if not mats:
+                    raise ValueError(f"Empty materials in equipment.recipes['{rk}']: {st}")
+                for mat in mats:
+                    if not mat.get("name") or not isinstance(mat.get("count"), int) or mat["count"] <= 0:
+                        raise ValueError(f"Invalid material in equipment.recipes['{rk}']: {mat}")
+        # encrypt
+        enc = calc_phase_b.get("encrypt")
+        if not isinstance(enc, dict):
+            raise ValueError("calc-phase-b.json 'encrypt' must be an object")
+        vianu = enc.get("kinds", {}).get("vianu", {})
+        eta_enc = enc.get("kinds", {}).get("eta", {})
+        if not (isinstance(vianu.get("baseProbPct"), (int, float)) and vianu["baseProbPct"] > 0 and isinstance(vianu.get("minProbPct"), (int, float)) and vianu["minProbPct"] > 0):
+            raise ValueError("encrypt.kinds.vianu requires positive baseProbPct and minProbPct")
+        if not (isinstance(eta_enc.get("fixedProbPct"), (int, float)) and eta_enc["fixedProbPct"] > 0):
+            raise ValueError("encrypt.kinds.eta requires positive fixedProbPct")
+
+        # Validate calc-damage.json
+        calc_damage = load_json_object(DATA_DIR / "calc-damage.json")
+        if len(calc_damage.get("calcTypes", [])) != 5:
+            raise ValueError("calc-damage.json calcTypes must have length 5")
+        if len(calc_damage.get("slots", [])) != 10:
+            raise ValueError("calc-damage.json slots must have length 10")
+        dmg_chars = calc_damage.get("characters", [])
+        if len(dmg_chars) < 19:
+            raise ValueError("calc-damage.json characters must have at least 19 entries")
+        check_unique_ids(dmg_chars, "calc-damage.json.characters")
+        dmg_passives = calc_damage.get("passives", [])
+        if len(dmg_passives) != 8:
+            raise ValueError("calc-damage.json passives must have length 8")
+        check_unique_ids(dmg_passives, "calc-damage.json.passives")
+        dmg_party = calc_damage.get("partySynergies", [])
+        if len(dmg_party) != 7:
+            raise ValueError("calc-damage.json partySynergies must have length 7")
+        check_unique_ids(dmg_party, "calc-damage.json.partySynergies")
+        dmg_bosses = calc_damage.get("bosses", [])
+        if len(dmg_bosses) < 7:
+            raise ValueError("calc-damage.json bosses must have at least 7 entries")
+        check_unique_ids(dmg_bosses, "calc-damage.json.bosses")
+        for boss in dmg_bosses:
+            if boss.get("defCoeff", -1) < 0 or boss.get("pierceCut", -1) < boss.get("defCoeff", 0):
+                raise ValueError(f"Invalid boss defCoeff/pierceCut in {boss}")
+
+        # Validate info-skills.json
+        info_skills = load_json_array(DATA_DIR / "info-skills.json")
+        if len(info_skills) < 1:
+            raise ValueError("info-skills.json must contain at least 1 character")
+        seen_chars = set()
+        for ch in info_skills:
+            cid = ch.get("charId")
+            cname = ch.get("charName")
+            if not cid or not cname or not isinstance(ch.get("skills"), list):
+                raise ValueError(f"Invalid info-skills.json character entry: {cid}")
+            if cid in seen_chars:
+                raise ValueError(f"Duplicate charId in info-skills.json: {cid}")
+            seen_chars.add(cid)
+
+        # Validate info-pages.json
+        info_pages = load_json_object(DATA_DIR / "info-pages.json")
+        req_info_keys = (
+            "weekly_seed_limit",
+            "battle_buff_limit",
+            "exp_buff",
+            "rare_buff",
+            "eta_info",
+            "soul_link",
+            "crown",
+        )
+        for rk in req_info_keys:
+            if rk not in info_pages or not isinstance(info_pages[rk], dict):
+                raise ValueError(f"info-pages.json missing required page object: '{rk}'")
+
+        # Validate sim-data.json
+        sim_data = load_json_object(DATA_DIR / "sim-data.json")
+        for sk in ("encrypt", "enhance", "core", "relic", "sienaAura", "sienaAmp", "eiraHammer", "restat", "cumulativeRates"):
+            if sk not in sim_data or not isinstance(sim_data[sk], dict):
+                raise ValueError(f"sim-data.json missing required section: '{sk}'")
+
+        # Validate guide-data.json + questId cross-references
+        guide_data = load_json_object(DATA_DIR / "guide-data.json")
+        if "specup" not in guide_data or "bosses" not in guide_data:
+            raise ValueError("guide-data.json requires 'specup' and 'bosses'")
+        for rname in ("burning", "noburning"):
+            for step in guide_data["specup"].get("routes", {}).get(rname, []):
+                qid = step.get("questId")
+                if qid and qid not in quest_ids:
+                    raise ValueError(f"guide-data.json specup.{rname}.{step.get('id')} references missing quest '{qid}'")
+        for boss in guide_data.get("bosses", []):
+            qid = boss.get("questId")
+            if qid and qid not in quest_ids:
+                raise ValueError(f"guide-data.json boss '{boss.get('id')}' references missing quest '{qid}'")
+
+        # Validate calc-inner.json + questId cross-references
+        calc_inner = load_json_object(DATA_DIR / "calc-inner.json")
+        inner_catalog = calc_inner.get("catalog")
+        if not isinstance(inner_catalog, list) or len(inner_catalog) == 0:
+            raise ValueError("calc-inner.json 'catalog' must be a non-empty array")
+        check_unique_ids(inner_catalog, "calc-inner.json.catalog")
+        for cat in inner_catalog:
+            qid = cat.get("questId")
+            if qid and qid not in quest_ids:
+                raise ValueError(f"calc-inner.json catalog '{cat.get('id')}' references missing quest '{qid}'")
+
+        # Helper for strict self-hosted asset path guard (zero external CDN URLs)
+        import re as _re
+        def assert_local_asset(val: str, ctx: str) -> None:
+            if not val:
+                return
+            s = str(val).strip()
+            if s.lower().startswith(("http://", "https://", "javascript:", "//")) or ".." in s:
+                raise ValueError(f"Disallowed non-local asset path in {ctx}: {s}")
+
+        def assert_iso_date(val: str, ctx: str) -> None:
+            if not _re.match(r"^\d{4}-\d{2}-\d{2}$", str(val or "")):
+                raise ValueError(f"Invalid ISO date in {ctx}: {val}")
+
+        # Validate cosmetics.json
+        cosmetics = load_json_object(DATA_DIR / "cosmetics.json")
+        for tab_key in ("avatar", "ext_weapon", "hair", "ext_costume"):
+            arr = cosmetics.get(tab_key)
+            if not isinstance(arr, list):
+                raise ValueError(f"cosmetics.json '{tab_key}' must be an array")
+            if arr:
+                check_unique_ids(arr, f"cosmetics.json.{tab_key}")
+            for rec in arr:
+                assert_local_asset(rec.get("icon", ""), f"cosmetics.{tab_key}.{rec.get('id')}.icon")
+
+        # Validate events-updates.json
+        events_updates = load_json_object(DATA_DIR / "events-updates.json")
+        ev_list = events_updates.get("events")
+        upd_list = events_updates.get("updates")
+        if not isinstance(ev_list, list) or not isinstance(upd_list, list):
+            raise ValueError("events-updates.json requires 'events' and 'updates' arrays")
+        if ev_list:
+            check_unique_ids(ev_list, "events-updates.json.events")
+        if upd_list:
+            check_unique_ids(upd_list, "events-updates.json.updates")
+        for ev in ev_list:
+            assert_iso_date(ev.get("startDate", ""), f"events.{ev.get('id')}.startDate")
+            assert_iso_date(ev.get("endDate", ""), f"events.{ev.get('id')}.endDate")
+            assert_local_asset(ev.get("banner", ""), f"events.{ev.get('id')}.banner")
+        for upd in upd_list:
+            assert_iso_date(upd.get("date", ""), f"updates.{upd.get('id')}.date")
+
+        # Validate avatar-sim-manifest.json
+        avatar_sim_manifest = load_json_object(DATA_DIR / "avatar-sim-manifest.json")
+        for sec in ("characters", "slots", "motions"):
+            arr = avatar_sim_manifest.get(sec)
+            if not isinstance(arr, list) or not arr:
+                raise ValueError(f"avatar-sim-manifest.json '{sec}' must be a non-empty array")
+        check_unique_ids(avatar_sim_manifest["characters"], "avatar-sim-manifest.characters")
+        for ch in avatar_sim_manifest["characters"]:
+            assert_local_asset(ch.get("portrait", ""), f"avatarSim.{ch.get('id')}.portrait")
+            assert_local_asset(ch.get("baseSprite", ""), f"avatarSim.{ch.get('id')}.baseSprite")
+        slot_keys = [s.get("key") for s in avatar_sim_manifest["slots"]]
+        if len(slot_keys) != len(set(slot_keys)):
+            raise ValueError("Duplicate slot keys in avatar-sim-manifest.slots")
+        for sl in avatar_sim_manifest["slots"]:
+            assert_local_asset(sl.get("icon", ""), f"avatarSim.slot.{sl.get('key')}.icon")
+        motion_keys = [m.get("key") for m in avatar_sim_manifest["motions"]]
+        if len(motion_keys) != len(set(motion_keys)):
+            raise ValueError("Duplicate motion keys in avatar-sim-manifest.motions")
+
+        # Validate moncard-guide.json + strict local image existence check
+        moncard_guide = load_json_object(DATA_DIR / "moncard-guide.json")
+        check_unique_ids(moncard_guide.get("elements") or [], "moncard-guide.elements")
+        check_unique_ids(moncard_guide.get("stages") or [], "moncard-guide.stages")
+        all_mc_steps = []
+        all_mc_recipes = []
+        for st in moncard_guide.get("stages") or []:
+            for sp in st.get("steps") or []:
+                all_mc_steps.append(sp)
+                for im in sp.get("images") or []:
+                    src = im.get("src", "")
+                    assert_local_asset(src, f"moncard.{sp.get('id')}.image")
+                    if src and not (ROOT_DIR / "assets" / "images" / src).exists():
+                        raise ValueError(f"Missing moncard image file: assets/images/{src}")
+                for rec in sp.get("recipes") or []:
+                    all_mc_recipes.append(rec)
+            for pf in st.get("proofGallery") or []:
+                src = pf.get("src", "")
+                assert_local_asset(src, f"moncard.{st.get('id')}.proof")
+                if src and not (ROOT_DIR / "assets" / "images" / src).exists():
+                    raise ValueError(f"Missing moncard proof file: assets/images/{src}")
+        check_unique_ids(all_mc_steps, "moncard-guide.steps")
+        check_unique_ids(all_mc_recipes, "moncard-guide.recipes")
+        # Validate 19-character guides, buildModes, skillCatalog cross-references
+        mc_el_ids = {e["id"] for e in (moncard_guide.get("elements") or [])}
+        mc_skills = moncard_guide.get("skillCatalog") or []
+        mc_skill_ids = check_unique_ids(mc_skills, "moncard-guide.skillCatalog")
+        mc_modes = moncard_guide.get("buildModes") or []
+        mc_mode_ids = check_unique_ids(mc_modes, "moncard-guide.buildModes")
+        for bm in mc_modes:
+            for sk in (bm.get("jellySkills") or []) + (bm.get("lumSkills") or []):
+                if not str(sk).startswith("$") and sk not in mc_skill_ids:
+                    raise ValueError(f"moncard buildMode '{bm['id']}' references unknown skill '{sk}'")
+        mc_chars = moncard_guide.get("characterGuides") or []
+        if len(mc_chars) != 19:
+            raise ValueError(f"moncard-guide.characterGuides must have 19 chars, got {len(mc_chars)}")
+        mc_jobs = [c.get("job") for c in mc_chars]
+        if len(mc_jobs) != len(set(mc_jobs)):
+            raise ValueError("Duplicate job names in moncard-guide.characterGuides")
+        for cg in mc_chars:
+            if cg.get("recommendedElement") not in mc_el_ids:
+                raise ValueError(f"moncard char '{cg.get('job')}' bad recommendedElement: {cg.get('recommendedElement')}")
+            for ae in cg.get("altElements") or []:
+                if ae not in mc_el_ids:
+                    raise ValueError(f"moncard char '{cg.get('job')}' bad altElement: {ae}")
+            if cg.get("recommendedMode") not in mc_mode_ids:
+                raise ValueError(f"moncard char '{cg.get('job')}' bad recommendedMode: {cg.get('recommendedMode')}")
+            bs = cg.get("bossSwap") or {}
+            for s_ref in (bs.get("jelly1"), bs.get("lum4"), cg.get("supportLum4")):
+                if s_ref not in mc_skill_ids:
+                    raise ValueError(f"moncard char '{cg.get('job')}' references unknown skill '{s_ref}'")
+
+        # Validate guide-data.json (fastRoute, 18+ bosses, eclipseCraft + local WebP existence)
+        guide_data = load_json_object(DATA_DIR / "guide-data.json")
+        for req_key in ("specup", "fastRoute", "bosses", "eclipseCraft"):
+            if req_key not in guide_data:
+                raise ValueError(f"guide-data.json missing '{req_key}'")
+        if not isinstance(guide_data["bosses"], list) or len(guide_data["bosses"]) < 18:
+            raise ValueError(f"guide-data.json 'bosses' must have >=18 items, got {len(guide_data.get('bosses') or [])}")
+        check_unique_ids(guide_data["bosses"], "guide-data.json.bosses")
+
+        def verify_guide_images(img_list, ctx: str) -> None:
+            for im in (img_list or []):
+                src = im.get("src", "")
+                assert_local_asset(src, ctx)
+                if not src.startswith("guides/") or not src.endswith(".webp"):
+                    raise ValueError(f"Guide image must be local guides/*.webp in {ctx}: {src}")
+                if not (ROOT_DIR / "assets" / "images" / src).exists():
+                    raise ValueError(f"Missing guide image file: assets/images/{src} ({ctx})")
+
+        fr = guide_data["fastRoute"]
+        check_unique_ids(fr.get("milestones") or [], "guide-data.fastRoute.milestones")
+        verify_guide_images((fr.get("acc2150Checklist") or {}).get("images"), "guide-data.fastRoute.acc2150Checklist")
+        verify_guide_images((fr.get("eclipseIntroPrep") or {}).get("images"), "guide-data.fastRoute.eclipseIntroPrep")
+        verify_guide_images((fr.get("luminaPriority") or {}).get("images"), "guide-data.fastRoute.luminaPriority")
+        verify_guide_images((fr.get("dailyEtaLoop") or {}).get("images"), "guide-data.fastRoute.dailyEtaLoop")
+
+        for gb in guide_data["bosses"]:
+            qid = gb.get("questId")
+            if qid and qid not in quest_ids:
+                raise ValueError(f"guide-data boss '{gb.get('id')}' references missing quest '{qid}'")
+            verify_guide_images(gb.get("images"), f"guide-data.bosses.{gb.get('id')}")
+
+        ec = guide_data["eclipseCraft"]
+        verify_guide_images(ec.get("images"), "guide-data.eclipseCraft")
+
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    # Write quests.data.js
+    quests_js = (
+        "// Auto-generated from data/quests.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.quests = {json.dumps(quests, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "quests.data.js").write_text(quests_js, encoding="utf-8")
+
+    # Write items.data.js
+    items_js = (
+        "// Auto-generated from data/{items,abilities,options}.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.items = {json.dumps(items, ensure_ascii=False, indent=2)};\n"
+        f"window.TW_FALLBACK_DATA.abilities = {json.dumps(abilities, ensure_ascii=False, indent=2)};\n"
+        f"window.TW_FALLBACK_DATA.options = {json.dumps(options, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "items.data.js").write_text(items_js, encoding="utf-8")
+
+    # Write calc-hit.data.js
+    calc_hit_js = (
+        "// Auto-generated from data/calc-hit.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.calcHit = {json.dumps(calc_hit, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "calc-hit.data.js").write_text(calc_hit_js, encoding="utf-8")
+
+    # Write calc-buffs.data.js
+    calc_buffs_js = (
+        "// Auto-generated from data/calc-buffs.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.calcBuffs = {json.dumps(calc_buffs, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "calc-buffs.data.js").write_text(calc_buffs_js, encoding="utf-8")
+
+    # Write calc-phase-a.data.js
+    calc_phase_a_js = (
+        "// Auto-generated from data/calc-phase-a.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.calcPhaseA = {json.dumps(calc_phase_a, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "calc-phase-a.data.js").write_text(calc_phase_a_js, encoding="utf-8")
+
+    # Write calc-phase-b.data.js
+    calc_phase_b_js = (
+        "// Auto-generated from data/calc-phase-b.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.calcPhaseB = {json.dumps(calc_phase_b, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "calc-phase-b.data.js").write_text(calc_phase_b_js, encoding="utf-8")
+
+    # Write calc-damage.data.js
+    calc_damage_js = (
+        "// Auto-generated from data/calc-damage.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.calcDamage = {json.dumps(calc_damage, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "calc-damage.data.js").write_text(calc_damage_js, encoding="utf-8")
+
+    # Write compact info-skills.data.js & info-pages.data.js for fast file:// loading
+    info_skills_js = (
+        "// Auto-generated from data/info-skills.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.infoSkills = {json.dumps(info_skills, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "info-skills.data.js").write_text(info_skills_js, encoding="utf-8")
+
+    info_pages_js = (
+        "// Auto-generated from data/info-pages.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.infoPages = {json.dumps(info_pages, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "info-pages.data.js").write_text(info_pages_js, encoding="utf-8")
+
+    sim_data_js = (
+        "// Auto-generated from data/sim-data.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.simData = {json.dumps(sim_data, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "sim-data.data.js").write_text(sim_data_js, encoding="utf-8")
+
+    guide_data_js = (
+        "// Auto-generated from data/guide-data.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.guideData = {json.dumps(guide_data, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "guide-data.data.js").write_text(guide_data_js, encoding="utf-8")
+
+    calc_inner_js = (
+        "// Auto-generated from data/calc-inner.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.calcInner = {json.dumps(calc_inner, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "calc-inner.data.js").write_text(calc_inner_js, encoding="utf-8")
+
+    cosmetics_js = (
+        "// Auto-generated from data/cosmetics.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.cosmetics = {json.dumps(cosmetics, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "cosmetics.data.js").write_text(cosmetics_js, encoding="utf-8")
+
+    events_updates_js = (
+        "// Auto-generated from data/events-updates.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.eventsUpdates = {json.dumps(events_updates, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "events-updates.data.js").write_text(events_updates_js, encoding="utf-8")
+
+    avatar_sim_js = (
+        "// Auto-generated from data/avatar-sim-manifest.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.avatarSimManifest = {json.dumps(avatar_sim_manifest, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "avatar-sim-manifest.data.js").write_text(avatar_sim_js, encoding="utf-8")
+
+    moncard_js = (
+        "// Auto-generated from data/moncard-guide.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.moncardGuide = {json.dumps(moncard_guide, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "moncard-guide.data.js").write_text(moncard_js, encoding="utf-8")
+
+    print(
+        f"OK: {len(quests)} quests (0 broken requires), "
+        f"{len(items)} items, {len(abilities)} abilities, {len(options)} options, "
+        f"{len(calc_hit['huntingGrounds'])} hunting grounds, {len(calc_hit['dexBuffs'])} dex buffs, "
+        f"{len(calc_hit['titles'])} titles, {len(calc_hit['bossCutlines'])} boss cutlines, "
+        f"{len(calc_buffs['exp']['buffs'])} exp buffs, {len(calc_buffs['rare']['buffs'])} rare buffs, "
+        f"calc-phase-a ({len(inh['grades'])} inherit grades, {len(eta['materials'])} eta mats, {len(wpn['groups'])} weapon groups), "
+        f"calc-phase-b ({len(ok['grounds'])} onekill grounds, {len(eq_recipes)} eq recipes, {len(enc['defaultScrolls'])} encrypt scrolls), "
+        f"calc-damage ({len(dmg_chars)} chars, {len(dmg_passives)} passives, {len(dmg_bosses)} bosses), "
+        f"calc-inner ({len(inner_catalog)} categories), "
+        f"info ({len(info_skills)} chars, {len(info_pages)} pages), "
+        f"cosmetics (av={len(cosmetics['avatar'])}, ew={len(cosmetics['ext_weapon'])}, hr={len(cosmetics['hair'])}), "
+        f"events-updates ({len(ev_list)} events, {len(upd_list)} updates), "
+        f"avatar-sim ({len(avatar_sim_manifest['characters'])} chars, {len(avatar_sim_manifest['slots'])} slots), "
+        f"moncard ({len(moncard_guide['stages'])} stages, {len(all_mc_recipes)} recipes), "
+        f"sim (9 tabs), guide ({len(guide_data['bosses'])} bosses), "
+        f"0 broken cross-references -> all *.data.js updated"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

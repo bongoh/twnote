@@ -1,0 +1,1581 @@
+/* TalesWeaver DB - Phase 2 Items, Abilities, Official Bonus Options & Appearance Module
+ * Build-free plain global script (window.TWItems) compatible with file:// and static hosting.
+ */
+(function (global) {
+  "use strict";
+
+  var STAT_KEYS = ["찌르기", "베기", "물리방어", "마법공격", "마법방어", "명중", "회피", "민첩", "크리티컬"];
+  var STAT_SHORT = {
+    "찌르기": "찔",
+    "베기": "베",
+    "물리방어": "물방",
+    "마법공격": "마공",
+    "마법방어": "마방",
+    "명중": "명중",
+    "회피": "회피",
+    "민첩": "민첩",
+    "크리티컬": "크리"
+  };
+
+  var SUB_TABS = [
+    { key: "equipment", label: "장비 DB" },
+    { key: "ability", label: "어빌리티 DB" },
+    { key: "options", label: "공식 부가옵션" },
+    { key: "avatar", label: "아바타 DB" },
+    { key: "ext_weapon", label: "확장 무기 DB" },
+    { key: "ext_costume", label: "확장 의상 DB" },
+    { key: "hair", label: "헤어 DB" }
+  ];
+
+  var SLOTS = ["전체", "무기", "갑옷", "손목", "투구", "머리", "몸", "손", "다리", "아티팩트"];
+  var TIERS = ["전체", "피타", "왕국/공화국", "아퀼루스", "어비스", "이클립스", "세크리드", "아티팩트", "베베정령", "기타"];
+  var ATTACK_TYPES = ["전체", "공통", "찌르기", "베기", "물복", "마검", "마공", "마방"];
+  var ABILITY_GROUPS = ["전체", "고대 정령", "심연", "상실", "야성", "최상급 룬석", "불사", "안식"];
+  var OPTION_GRADES = ["전체", "Special", "Rare", "Magic", "Normal"];
+
+  var SLOT_EMBLEMS = {
+    "무기": "⚔",
+    "갑옷": "🛡",
+    "손목": "◎",
+    "투구": "⛨",
+    "머리": "✦",
+    "몸": "❖",
+    "손": "◈",
+    "다리": "▲",
+    "아티팩트": "◆"
+  };
+
+  var _data = {
+    equipment: [],
+    ability: [],
+    options: [],
+    avatar: [],
+    ext_weapon: [],
+    ext_costume: [],
+    hair: []
+  };
+
+  var _questsMap = new Map();
+  var _callbacks = {
+    onJumpToQuest: function () {},
+    onToast: function () {},
+    onSubTabChange: function () {},
+    onToggleEquip: function () { return false; },
+    onOpenCalc: function () {},
+    onTryInAvatarSim: function () {},
+    isItemEquipped: function () { return false; },
+    getEquippedCount: function () { return 0; },
+    onItemsChanged: function () {}
+  };
+
+  var _cosmeticMeta = {
+    avatar: { totalKnown: 2872, slots: ["투구", "머리", "몸", "다리", "효과"], sources: [] },
+    ext_weapon: { totalKnown: 424, weaponTypes: [], characters: [] },
+    hair: { totalKnown: 245, sources: [], kinds: ["공용", "전용"], characters: [] },
+    ext_costume: { totalKnown: 0, characters: [], sources: [] }
+  };
+
+  var _state = {
+    activeSubTab: "equipment",
+    equipViewMode: "table",
+    equipPage: 1,
+    equipPageSize: 20,
+    abilityViewMode: "table",
+    useMaxStats: false,
+    compareIds: [],
+    detailItemId: null,
+    equipFilters: { search: "", slot: "전체", tier: "전체", attackType: "전체" },
+    abilityFilters: { search: "", group: "전체" },
+    optionFilters: { search: "", slot: "전체", grade: "전체" },
+    appearanceSearch: { avatar: "", ext_weapon: "", ext_costume: "", hair: "" },
+    cosmetics: {
+      viewMode: "list",
+      page: 1,
+      pageSize: 20,
+      avatar: { search: "", slot: "전체", source: "전체", onlyNew: false, showHidden: false },
+      ext_weapon: { search: "", weaponType: "전체", character: "전체", source: "전체", onlyNew: false, showHidden: false },
+      hair: { search: "", source: "전체", kind: "전체", character: "전체", onlyNew: false, showHidden: false },
+      ext_costume: { search: "", character: "전체", source: "전체", onlyNew: false, showHidden: false }
+    }
+  };
+
+  var _bound = false;
+
+  function esc(str) {
+    if (global.TWGraph && global.TWGraph.escapeHtml) return global.TWGraph.escapeHtml(str);
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function safeIconPath(icon) {
+    if (!icon || typeof icon !== "string") return "";
+    var trimmed = icon.trim().replace(/^\/+/, "");
+    if (trimmed.indexOf("..") >= 0 || /^https?:/i.test(trimmed) || /^javascript:/i.test(trimmed)) return "";
+    return "./assets/images/" + trimmed.split("/").map(encodeURIComponent).join("/");
+  }
+
+  var TIER_CLASS_MAP = {
+    "세크리드": "secris",
+    "세크리스": "secris",
+    "이클립스": "eclipse",
+    "어비스": "abyss",
+    "아퀼루스": "aquilus",
+    "피타": "pita",
+    "왕국/공화국": "kingdom",
+    "아티팩트": "artifact",
+    "베베정령": "bebe"
+  };
+
+  var SLOT_STAT_PRIORITY = {
+    "무기": ["찌르기", "베기", "마법공격", "명중", "크리티컬"],
+    "갑옷": ["물리방어", "마법방어", "회피", "명중"],
+    "손목": ["물리방어", "마법방어", "찌르기", "베기", "명중", "크리티컬"],
+    "투구": ["찌르기", "마법방어", "명중", "크리티컬", "물리방어"],
+    "머리": ["찌르기", "마법방어", "명중", "크리티컬", "민첩"],
+    "몸": ["찌르기", "마법방어", "명중", "크리티컬", "회피"],
+    "손": ["명중", "크리티컬", "찌르기", "물리방어"],
+    "다리": ["민첩", "회피", "명중", "마법방어"],
+    "아티팩트": ["마법방어", "찌르기", "명중", "크리티컬"]
+  };
+
+  var PASTEL_PILL_CLASSES = ["pastel-sky", "pastel-peach", "pastel-mint", "pastel-lavender"];
+
+  function getTierClass(tier) {
+    return TIER_CLASS_MAP[tier] || "default";
+  }
+
+  function pickSummaryStats(item, useMax) {
+    var order = SLOT_STAT_PRIORITY[item.slot] || STAT_KEYS;
+    var picked = [];
+    for (var i = 0; i < order.length && picked.length < 3; i++) {
+      var k = order[i];
+      var st = resolveItemStat(item, k, useMax);
+      if (st.display > 0 || st.base > 0) {
+        picked.push({ key: k, stat: st });
+      }
+    }
+    // Fallback if slot priority didn't cover 3 stats
+    if (picked.length < 3) {
+      for (var j = 0; j < STAT_KEYS.length && picked.length < 3; j++) {
+        var key2 = STAT_KEYS[j];
+        var exists = picked.some(function (p) { return p.key === key2; });
+        if (exists) continue;
+        var st2 = resolveItemStat(item, key2, useMax);
+        if (st2.display > 0 || st2.base > 0) {
+          picked.push({ key: key2, stat: st2 });
+        }
+      }
+    }
+    return picked;
+  }
+
+  function renderIconHtml(icon, slot, name, cls) {
+    var src = safeIconPath(icon);
+    var wrapperCls = cls || "item-icon-box";
+    var svgSize = wrapperCls.indexOf("lg") >= 0 ? 44 : (wrapperCls.indexOf("sm") >= 0 ? 22 : (wrapperCls.indexOf("circle") >= 0 ? 46 : 30));
+    var svgHtml = global.TWIcons
+      ? global.TWIcons.getSlotIcon(slot, svgSize)
+      : (SLOT_EMBLEMS[slot] || "◇");
+
+    if (!src) {
+      return '<div class="' + wrapperCls + ' is-fallback" aria-hidden="true"><span class="slot-emblem">' + svgHtml + "</span></div>";
+    }
+    return (
+      '<div class="' + wrapperCls + '">' +
+        '<img src="' + esc(src) + '" alt="' + esc(name || slot) + '" class="item-img" loading="lazy" decoding="async" />' +
+        '<span class="slot-emblem fallback-emblem" aria-hidden="true">' + svgHtml + "</span>" +
+      "</div>"
+    );
+  }
+
+  function isIsoletSubSword(item) {
+    if (!item) return false;
+    return Boolean(item.isSubWeapon || (item.optionSlot === "손목" && item.slot === "무기"));
+  }
+
+  /**
+   * Unambiguous stat resolver handling BOTH:
+   *  - maxStats[key]: absolute stat cap from live HTML (limit)
+   *  - enchantLimit[key]: additive enchant delta from spec schema
+   */
+  function resolveItemStat(item, statKey, useMax) {
+    var base = (item && item.baseStats && Number(item.baseStats[statKey])) || 0;
+    var cap = base;
+    var delta = 0;
+
+    if (item && item.maxStats && item.maxStats[statKey] != null) {
+      var rawCap = Number(item.maxStats[statKey]) || 0;
+      cap = Math.max(base, rawCap);
+      delta = cap - base;
+    } else if (item && item.enchantLimit && item.enchantLimit[statKey] != null) {
+      delta = Math.max(0, Number(item.enchantLimit[statKey]) || 0);
+      cap = base + delta;
+    }
+
+    return {
+      base: base,
+      cap: cap,
+      delta: delta,
+      display: useMax ? cap : base
+    };
+  }
+
+  function getItemById(id) {
+    for (var i = 0; i < _data.equipment.length; i++) {
+      if (_data.equipment[i].id === id) return _data.equipment[i];
+    }
+    return null;
+  }
+
+  function parseMaxNum(txt) {
+    var m = String(txt || "").match(/\d+/g);
+    return m && m.length ? Number(m[m.length - 1]) : 0;
+  }
+
+  function adaptRawEquipment(records) {
+    return records.map(function (eq, idx) {
+      if (eq.baseStats && (eq.maxStats || eq.enchantLimit || eq.slot)) {
+        return {
+          id: eq.id || "imp_item_" + (idx + 1),
+          name: eq.name || "이름 없음",
+          slot: eq.slot || "무기",
+          subType: eq.subType || eq.slot || "기타",
+          optionSlot: eq.optionSlot || ((eq.isSubWeapon || String(eq.subType || "").toLowerCase().indexOf("(sub)") >= 0) ? "손목" : (eq.slot || "무기")),
+          isSubWeapon: Boolean(eq.isSubWeapon || String(eq.subType || "").toLowerCase().indexOf("(sub)") >= 0 || String(eq.name || "").toLowerCase().indexOf("(sub)") >= 0),
+          tier: eq.tier || "기타",
+          attackType: eq.attackType || "공통",
+          level: Number(eq.level) || 310,
+          wear: eq.wear || ("Lv " + (eq.level || 310)),
+          icon: eq.icon || eq.image || "",
+          isNew: Boolean(eq.isNew),
+          baseStats: eq.baseStats || {},
+          maxStats: eq.maxStats || undefined,
+          enchantLimit: eq.enchantLimit || undefined,
+          statRanges: eq.statRanges || undefined,
+          recommendedOptions: Array.isArray(eq.recommendedOptions) ? eq.recommendedOptions : [],
+          recommendedAbilities: Array.isArray(eq.recommendedAbilities) ? eq.recommendedAbilities : [],
+          sourceQuestIds: Array.isArray(eq.sourceQuestIds) ? eq.sourceQuestIds : [],
+          note: eq.note || ""
+        };
+      }
+      // Raw extract_tw.py equipment.json adapter
+      var baseStats = {};
+      var maxStats = {};
+      var statRanges = {};
+      if (eq.stats && typeof eq.stats === "object") {
+        STAT_KEYS.forEach(function (k) {
+          var st = eq.stats[k];
+          if (!st) return;
+          var b = Number(st.max) || parseMaxNum(st.range);
+          var l = Number(st.limit) || parseMaxNum(st.limit);
+          if (st.range && st.range !== "-") statRanges[k] = String(st.range);
+          if (b > 0) baseStats[k] = b;
+          if (l > 0) maxStats[k] = l;
+        });
+      }
+      var subType = eq.subType || eq.type || "";
+      var isSub = subType.toLowerCase().indexOf("(sub)") >= 0 || String(eq.name || "").toLowerCase().indexOf("(sub)") >= 0;
+      var slot = eq.slot || "무기";
+      return {
+        id: "raw_eq_" + (idx + 1),
+        name: eq.name || "이름 없음",
+        slot: slot,
+        subType: subType || slot,
+        optionSlot: isSub ? "손목" : slot,
+        isSubWeapon: isSub,
+        tier: eq.tier || "기타",
+        attackType: eq.attackType || "공통",
+        level: Number(eq.level) || parseMaxNum(eq.wear) || 310,
+        wear: eq.wear || "",
+        isNew: Boolean(eq.isNew),
+        icon: eq.icon || "",
+        baseStats: baseStats,
+        maxStats: maxStats,
+        statRanges: statRanges,
+        recommendedOptions: [],
+        recommendedAbilities: [],
+        sourceQuestIds: [],
+        note: eq.wear || ""
+      };
+    });
+  }
+
+  function renderSubTabs() {
+    var nav = $("itemsSubTabs");
+    if (!nav) return;
+    nav.innerHTML = SUB_TABS.map(function (t) {
+      var cnt = (_data[t.key] || []).length;
+      var isActive = _state.activeSubTab === t.key;
+      return (
+        '<button type="button" class="sub-tab' + (isActive ? " active" : "") + '" data-subtab="' + esc(t.key) + '" aria-selected="' + String(isActive) + '">' +
+          esc(t.label) +
+          '<span class="sub-tab-count">' + cnt + "</span>" +
+        "</button>"
+      );
+    }).join("");
+  }
+
+  function getFilteredEquipment() {
+    var f = _state.equipFilters;
+    var q = f.search.trim().toLowerCase();
+    return _data.equipment.filter(function (item) {
+      if (f.slot !== "전체" && item.slot !== f.slot) return false;
+      if (f.tier !== "전체" && item.tier !== f.tier) return false;
+      if (f.attackType !== "전체" && item.attackType !== f.attackType) return false;
+      if (q) {
+        var hay = [
+          item.name,
+          item.slot,
+          item.subType,
+          item.tier,
+          item.attackType,
+          item.note,
+          (item.recommendedOptions || []).join(" "),
+          (item.recommendedAbilities || []).join(" ")
+        ].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function buildPaginationHtml(page, totalPages) {
+    if (totalPages <= 1) return "";
+    var pages = [];
+    for (var i = 1; i <= totalPages; i++) {
+      if (i === 1 || i === totalPages || Math.abs(i - page) <= 2) {
+        pages.push(i);
+      } else if (pages[pages.length - 1] !== "...") {
+        pages.push("...");
+      }
+    }
+    var btns = pages.map(function (p) {
+      if (p === "...") return '<span class="db-page-ellipsis">…</span>';
+      return '<button type="button" class="db-page-btn' + (p === page ? " is-active" : "") + '" data-action="equip-page" data-page="' + p + '"' + (p === page ? ' aria-current="page"' : "") + ">" + p + "</button>";
+    }).join("");
+    return (
+      '<nav class="db-pagination" aria-label="장비 DB 페이지 이동">' +
+        '<button type="button" class="db-page-btn" data-action="equip-page" data-page="' + Math.max(1, page - 1) + '"' + (page <= 1 ? " disabled" : "") + ">이전</button>" +
+        btns +
+        '<button type="button" class="db-page-btn" data-action="equip-page" data-page="' + Math.min(totalPages, page + 1) + '"' + (page >= totalPages ? " disabled" : "") + ">다음</button>" +
+      "</nav>"
+    );
+  }
+
+  function renderEquipmentView(ws) {
+    var f = _state.equipFilters;
+    var items = getFilteredEquipment();
+    var useMax = _state.useMaxStats;
+    var mode = _state.equipViewMode === "card" ? "card" : "table";
+    var pageSize = Number(_state.equipPageSize) || 0;
+    var totalPages = pageSize > 0 ? Math.max(1, Math.ceil(items.length / pageSize)) : 1;
+    if (_state.equipPage > totalPages) _state.equipPage = totalPages;
+    if (_state.equipPage < 1) _state.equipPage = 1;
+    var pageItems = pageSize > 0
+      ? items.slice((_state.equipPage - 1) * pageSize, _state.equipPage * pageSize)
+      : items;
+
+    var slotChips = SLOTS.map(function (s) {
+      return '<button type="button" class="chip' + (f.slot === s ? " active" : "") + '" data-action="filter-slot" data-slot="' + esc(s) + '">' + esc(s) + "</button>";
+    }).join("");
+
+    var tierOpts = TIERS.map(function (t) {
+      return '<option value="' + esc(t) + '"' + (f.tier === t ? " selected" : "") + ">" + (t === "전체" ? "전체 티어" : esc(t)) + "</option>";
+    }).join("");
+
+    var atkOpts = ATTACK_TYPES.map(function (a) {
+      return '<option value="' + esc(a) + '"' + (f.attackType === a ? " selected" : "") + ">" + (a === "전체" ? "전체 계열" : esc(a)) + "</option>";
+    }).join("");
+
+    var sizeOpts = [
+      { val: 20, label: "20개씩" },
+      { val: 50, label: "50개씩" },
+      { val: 0, label: "전체 보기" }
+    ].map(function (o) {
+      return '<option value="' + o.val + '"' + (pageSize === o.val ? " selected" : "") + ">" + o.label + "</option>";
+    }).join("");
+
+    var starSvg = global.TWIcons ? global.TWIcons.starIcon(11) : "★";
+
+    var bodyHtml = "";
+    if (items.length === 0) {
+      bodyHtml = '<div class="items-empty">조건에 맞는 장비가 없습니다. 필터를 조정하거나 로컬 JSON을 불러오세요.</div>';
+    } else if (mode === "table") {
+      var headStats = STAT_KEYS.map(function (k) {
+        return '<th class="eq-stat-th">' + esc(STAT_SHORT[k]) + "</th>";
+      }).join("");
+
+      var rowsHtml = pageItems.map(function (item) {
+        var isCompared = _state.compareIds.indexOf(item.id) >= 0;
+        var isEquipped = Boolean(_callbacks.isItemEquipped(item.id));
+        var subRule = isIsoletSubSword(item);
+        var tierCls = getTierClass(item.tier);
+        var statCells = STAT_KEYS.map(function (k) {
+          var st = resolveItemStat(item, k, useMax);
+          var rawRange = (item.statRanges && item.statRanges[k]) ? String(item.statRanges[k]) : (st.base > 0 ? String(st.base) : "-");
+          var hasLimit = st.cap > 0;
+          var isZero = rawRange === "-" && !hasLimit;
+          var cls = "eq-stat-cell" + (isZero ? " is-zero" : "") + (useMax && hasLimit ? " is-max-on" : "");
+          return (
+            '<td class="' + cls + '">' +
+              '<span class="eq-stat-range">' + esc(rawRange) + "</span>" +
+              (hasLimit ? '<span class="eq-stat-limit">' + st.cap + "</span>" : "") +
+            "</td>"
+          );
+        }).join("");
+
+        return (
+          '<tr class="equip-db-row' + (isCompared ? " is-compared" : "") + (isEquipped ? " is-equipped" : "") + '" data-action="open-item" data-id="' + esc(item.id) + '">' +
+            '<td class="equip-info-cell">' +
+              '<div class="equip-info-wrap">' +
+                renderIconHtml(item.icon, item.slot, item.name, "item-icon-sm") +
+                '<div class="equip-name-stack">' +
+                  '<strong>' + esc(item.name) + (item.isNew ? ' <span class="db-new-badge">NEW</span>' : "") + "</strong>" +
+                  '<small><span class="tier-dot tier-' + tierCls + '"></span>' + esc(item.subType || item.slot) + " · " + esc(item.tier) + (subRule ? ' <span class="isolet-mini-tag">서브검→손목</span>' : "") + "</small>" +
+                "</div>" +
+              "</div>" +
+            "</td>" +
+            '<td class="equip-wear-cell">' + esc(item.wear || ("Lv " + item.level)) + "</td>" +
+            statCells +
+            '<td class="equip-act-cell">' +
+              '<label class="compare-check-wrap" title="비교 목록에 추가 (최대 3개)">' +
+                '<input type="checkbox" class="compare-check" data-action="toggle-compare" data-id="' + esc(item.id) + '"' + (isCompared ? " checked" : "") + ' aria-label="' + esc(item.name) + ' 비교 선택" />' +
+                '<span class="compare-check-label">비교</span>' +
+              "</label>" +
+              '<button type="button" class="btn-equip-card btn-equip-mini' + (isEquipped ? " is-equipped" : "") + '" data-action="equip-item" data-id="' + esc(item.id) + '" aria-pressed="' + String(isEquipped) + '">' +
+                (isEquipped ? "장착 중" : "장착") +
+              "</button>" +
+            "</td>" +
+          "</tr>"
+        );
+      }).join("");
+
+      bodyHtml =
+        '<div class="equip-db-table-wrap">' +
+          '<table class="equip-db-table">' +
+            '<thead><tr><th class="equip-info-th">장비</th><th class="equip-wear-th">착용</th>' + headStats + '<th class="equip-act-th">관리</th></tr></thead>' +
+            "<tbody>" + rowsHtml + "</tbody>" +
+          "</table>" +
+        "</div>";
+    } else {
+      bodyHtml = '<div class="equip-grid">' + pageItems.map(function (item) {
+        var isCompared = _state.compareIds.indexOf(item.id) >= 0;
+        var isEquipped = Boolean(_callbacks.isItemEquipped(item.id));
+        var subRule = isIsoletSubSword(item);
+        var tierCls = getTierClass(item.tier);
+        var summaryStats = pickSummaryStats(item, useMax);
+        var statPills = summaryStats.map(function (entry, idx) {
+          var st = entry.stat;
+          var pillHue = PASTEL_PILL_CLASSES[idx % PASTEL_PILL_CLASSES.length];
+          var deltaHtml = useMax && st.delta > 0 ? '<em class="stat-delta">+' + st.delta + "</em>" : "";
+          return '<span class="stat-chip ' + pillHue + '"><span class="stat-k">' + esc(STAT_SHORT[entry.key]) + '</span><strong>' + st.display + "</strong>" + deltaHtml + "</span>";
+        }).join("");
+
+        return (
+          '<article class="equip-card tier-border-' + tierCls + (isCompared ? " is-compared" : "") + (isEquipped ? " is-equipped" : "") + '" data-action="open-item" data-id="' + esc(item.id) + '" tabindex="0" role="button">' +
+            '<div class="equip-card-top-bar">' +
+              '<span class="tier-ribbon tier-' + tierCls + '">' + starSvg + '<span>' + esc(item.tier) + "</span></span>" +
+              '<label class="compare-check-wrap" title="비교 목록에 추가 (최대 3개)">' +
+                '<input type="checkbox" class="compare-check" data-action="toggle-compare" data-id="' + esc(item.id) + '"' + (isCompared ? " checked" : "") + ' aria-label="' + esc(item.name) + ' 비교 선택" />' +
+                '<span class="compare-check-label">비교</span>' +
+              "</label>" +
+            "</div>" +
+            '<div class="equip-card-center">' +
+              renderIconHtml(item.icon, item.slot, item.name, "item-icon-circle tier-circle-" + tierCls) +
+              '<h3 class="equip-card-title">' + esc(item.name) + "</h3>" +
+              '<div class="equip-wear-line">' + esc(item.wear || ("Lv " + item.level)) + " · " + esc(item.slot) + (item.attackType && item.attackType !== "공통" ? " · " + esc(item.attackType) : "") + "</div>" +
+              (subRule ? '<div class="isolet-badge">예외 · 이솔렛 서브검 (손목 부가옵션 적용)</div>' : "") +
+            "</div>" +
+            '<div class="stat-chip-grid is-centered">' + statPills + "</div>" +
+            '<div class="equip-card-footer">' +
+              '<span class="equip-card-hint">상세 · 부가옵션</span>' +
+              '<button type="button" class="btn-equip-card' + (isEquipped ? " is-equipped" : "") + '" data-action="equip-item" data-id="' + esc(item.id) + '" aria-pressed="' + String(isEquipped) + '">' +
+                (isEquipped ? "장착 중" : "장착") +
+              "</button>" +
+            "</div>" +
+          "</article>"
+        );
+      }).join("") + "</div>";
+    }
+
+    var paginationHtml = buildPaginationHtml(_state.equipPage, totalPages);
+    var eqCount = _callbacks.getEquippedCount();
+    ws.innerHTML =
+      '<div class="items-toolbar">' +
+        '<div class="items-toolbar-row">' +
+          '<div class="search-wrap">' +
+            '<input type="text" id="itemSearchInput" class="search-input" value="' + esc(f.search) + '" placeholder="장비명, 옵션, 어빌리티 검색" aria-label="장비 검색" />' +
+            '<span class="search-kbd" aria-hidden="true">^K</span>' +
+          "</div>" +
+          '<select id="itemTierFilter" class="cycle-select" aria-label="티어 필터">' + tierOpts + "</select>" +
+          '<select id="itemAtkFilter" class="cycle-select" aria-label="계열 필터">' + atkOpts + "</select>" +
+          '<select id="itemPageSizeSelect" class="cycle-select" aria-label="페이지당 표시 수">' + sizeOpts + "</select>" +
+          '<div class="view-mode-toggle" role="group" aria-label="보기 방식">' +
+            '<button type="button" class="view-mode-btn' + (mode === "table" ? " is-active" : "") + '" data-action="set-equip-view" data-mode="table" aria-pressed="' + String(mode === "table") + '">표 보기</button>' +
+            '<button type="button" class="view-mode-btn' + (mode === "card" ? " is-active" : "") + '" data-action="set-equip-view" data-mode="card" aria-pressed="' + String(mode === "card") + '">카드 보기</button>' +
+          "</div>" +
+          '<button type="button" id="maxStatToggle" class="switch-btn switch-mint' + (useMax ? " active" : "") + '" aria-pressed="' + String(useMax) + '">' +
+            '<span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>' +
+            '<span class="switch-text">' + (useMax ? "한계작 강조 ON" : "한계작 강조") + "</span>" +
+          "</button>" +
+          '<div class="items-toolbar-right">' +
+            '<button type="button" class="btn btn-sm btn-soft" data-action="open-calc">계산기 (' + eqCount + '/9)</button>' +
+            '<span class="muted-note"><strong>' + items.length + "</strong> / " + _data.equipment.length + "건</span>" +
+            '<label class="btn btn-sm" for="itemDbImportInput" style="cursor:pointer;">JSON 불러오기</label>' +
+          "</div>" +
+        "</div>" +
+        '<div class="cat-chips" role="group" aria-label="부위 필터">' + slotChips + "</div>" +
+      "</div>" +
+      '<div class="items-scroll-area">' + bodyHtml + paginationHtml + "</div>";
+  }
+
+  function renderAbilityView(ws) {
+    var f = _state.abilityFilters;
+    var q = f.search.trim().toLowerCase();
+    var mode = _state.abilityViewMode === "card" ? "card" : "table";
+    var list = _data.ability.filter(function (ab) {
+      if (f.group !== "전체" && ab.group !== f.group) return false;
+      if (q) {
+        var hay = [
+          ab.name,
+          ab.group,
+          ab.slot,
+          ab.note,
+          (ab.baseEffects || []).join(" "),
+          (ab.addEffects || []).join(" ")
+        ].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+
+    var groupChips = ABILITY_GROUPS.map(function (g) {
+      return '<button type="button" class="chip' + (f.group === g ? " active" : "") + '" data-action="filter-ab-group" data-group="' + esc(g) + '">' + esc(g) + "</button>";
+    }).join("");
+
+    var bodyHtml = "";
+    if (list.length === 0) {
+      bodyHtml = '<div class="items-empty">조건에 맞는 어빌리티가 없습니다.</div>';
+    } else if (mode === "table") {
+      var rowsHtml = list.map(function (ab, idx) {
+        var altCls = idx % 2 === 1 ? " is-alt" : "";
+        var baseChips = (ab.baseEffects || []).map(function (e) { return '<span class="effect-chip is-base">' + esc(e) + "</span>"; }).join("");
+        var addChips = (ab.addEffects || []).map(function (e) { return '<span class="effect-chip">' + esc(e) + "</span>"; }).join("");
+        return (
+          '<tr class="ability-head-row' + altCls + '">' +
+            '<td class="equip-info-cell" rowspan="2">' +
+              '<div class="equip-info-wrap">' +
+                renderIconHtml(ab.icon, "아티팩트", ab.name, "item-icon-sm") +
+                '<div class="equip-name-stack">' +
+                  '<strong>' + esc(ab.name) + (ab.isNew ? ' <span class="db-new-badge">NEW</span>' : "") + "</strong>" +
+                  '<small>' + esc(ab.group || "기타") + (ab.slot ? " · " + esc(ab.slot) : "") + "</small>" +
+                "</div>" +
+              "</div>" +
+            "</td>" +
+            '<td class="ability-prob-cell"><span class="ability-kind-tag is-base">기본</span><em>' + esc(ab.baseProb || "고정") + "</em></td>" +
+            '<td><div class="effect-chips">' + (baseChips || '<span class="muted-note">-</span>') + "</div></td>" +
+          "</tr>" +
+          '<tr class="ability-sub-row' + altCls + '">' +
+            '<td class="ability-prob-cell"><span class="ability-kind-tag">추가</span><em>' + esc(ab.addProb || "-") + "</em></td>" +
+            '<td><div class="effect-chips">' + (addChips || '<span class="muted-note">-</span>') + "</div></td>" +
+          "</tr>"
+        );
+      }).join("");
+
+      bodyHtml =
+        '<div class="ability-db-table-wrap">' +
+          '<table class="ability-db-table">' +
+            '<thead><tr><th class="ability-name-th">어빌리티</th><th class="ability-prob-th">구분 · 확률</th><th>효과</th></tr></thead>' +
+            "<tbody>" + rowsHtml + "</tbody>" +
+          "</table>" +
+        "</div>";
+    } else {
+      bodyHtml = '<div class="ability-grid">' + list.map(function (ab) {
+        var baseChips = (ab.baseEffects || []).map(function (e) { return '<span class="effect-chip is-base">' + esc(e) + "</span>"; }).join("");
+        var addChips = (ab.addEffects || []).map(function (e) { return '<span class="effect-chip">' + esc(e) + "</span>"; }).join("");
+        return (
+          '<article class="ability-card">' +
+            '<div class="ability-card-head">' +
+              renderIconHtml(ab.icon, "아티팩트", ab.name, "item-icon-sm") +
+              '<div>' +
+                '<div class="equip-card-meta">' +
+                  '<span class="tier-pill">' + esc(ab.group || "기타") + "</span>" +
+                  (ab.slot ? '<span class="cat-tag">' + esc(ab.slot) + "</span>" : "") +
+                "</div>" +
+                '<h3 class="equip-card-title">' + esc(ab.name) + "</h3>" +
+              "</div>" +
+            "</div>" +
+            '<div class="ability-row-block">' +
+              '<div class="ability-row-label">기본 · ' + esc(ab.baseProb || "고정") + "</div>" +
+              '<div class="effect-chips">' + (baseChips || '<span class="muted-note">-</span>') + "</div>" +
+            "</div>" +
+            '<div class="ability-row-block">' +
+              '<div class="ability-row-label">추가 · ' + esc(ab.addProb || "-") + "</div>" +
+              '<div class="effect-chips">' + (addChips || '<span class="muted-note">-</span>') + "</div>" +
+            "</div>" +
+            (ab.note ? '<div class="equip-card-note">' + esc(ab.note) + "</div>" : "") +
+          "</article>"
+        );
+      }).join("") + "</div>";
+    }
+
+    ws.innerHTML =
+      '<div class="items-toolbar">' +
+        '<div class="items-toolbar-row">' +
+          '<div class="search-wrap">' +
+            '<input type="text" id="itemSearchInput" class="search-input" value="' + esc(f.search) + '" placeholder="어빌리티명, 효과 검색" aria-label="어빌리티 검색" />' +
+            '<span class="search-kbd" aria-hidden="true">^K</span>' +
+          "</div>" +
+          '<div class="view-mode-toggle" role="group" aria-label="어빌리티 보기 방식">' +
+            '<button type="button" class="view-mode-btn' + (mode === "table" ? " is-active" : "") + '" data-action="set-ability-view" data-mode="table" aria-pressed="' + String(mode === "table") + '">표 보기</button>' +
+            '<button type="button" class="view-mode-btn' + (mode === "card" ? " is-active" : "") + '" data-action="set-ability-view" data-mode="card" aria-pressed="' + String(mode === "card") + '">카드 보기</button>' +
+          "</div>" +
+          '<div class="items-toolbar-right">' +
+            '<span class="muted-note">검색 결과 <strong>' + list.length + "</strong> / " + _data.ability.length + "건</span>" +
+            '<label class="btn btn-sm" for="itemDbImportInput" style="cursor:pointer;">ability.json 불러오기</label>' +
+          "</div>" +
+        "</div>" +
+        '<div class="cat-chips" role="group" aria-label="어빌리티 종류 필터">' + groupChips + "</div>" +
+      "</div>" +
+      '<div class="items-scroll-area">' + bodyHtml + "</div>";
+  }
+
+  function renderOptionsView(ws) {
+    var f = _state.optionFilters;
+    var q = f.search.trim().toLowerCase();
+    var list = _data.options.filter(function (opt) {
+      if (f.slot !== "전체" && opt.slot !== f.slot) return false;
+      if (f.grade !== "전체" && opt.grade !== f.grade) return false;
+      if (q) {
+        var hay = [opt.slot, opt.grade, opt.level, opt.text, opt.note, (opt.tags || []).join(" ")].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+
+    var slotChips = SLOTS.map(function (s) {
+      return '<button type="button" class="chip' + (f.slot === s ? " active" : "") + '" data-action="filter-opt-slot" data-slot="' + esc(s) + '">' + esc(s) + "</button>";
+    }).join("");
+
+    var gradeOpts = OPTION_GRADES.map(function (g) {
+      return '<option value="' + esc(g) + '"' + (f.grade === g ? " selected" : "") + ">" + (g === "전체" ? "전체 등급" : esc(g)) + "</option>";
+    }).join("");
+
+    var showIsoletTip = f.slot === "무기" || f.slot === "손목" || f.slot === "전체";
+    var rowsHtml = list.length === 0
+      ? '<tr><td colspan="5" class="table-empty">조건에 맞는 공식 부가옵션이 없습니다.</td></tr>'
+      : list.map(function (opt) {
+          var tags = (opt.tags || []).map(function (t) { return '<span class="opt-tag">' + esc(t) + "</span>"; }).join("");
+          return (
+            "<tr>" +
+              '<td><span class="cat-tag">' + esc(opt.slot) + "</span></td>" +
+              '<td><span class="grade-badge grade-' + esc(String(opt.grade || "Normal").toLowerCase()) + '">' + esc(opt.grade) + "</span></td>" +
+              '<td class="opt-level">' + esc(opt.level || "-") + "</td>" +
+              '<td class="opt-text">' + esc(opt.text) + (opt.note ? '<div class="opt-note">' + esc(opt.note) + "</div>" : "") + "</td>" +
+              '<td><div class="effect-chips">' + tags + "</div></td>" +
+            "</tr>"
+          );
+        }).join("");
+
+    ws.innerHTML =
+      '<div class="items-toolbar">' +
+        '<div class="items-toolbar-row">' +
+          '<div class="search-wrap">' +
+            '<input type="text" id="itemSearchInput" class="search-input" value="' + esc(f.search) + '" placeholder="부가옵션 문구, 태그 검색" aria-label="부가옵션 검색" />' +
+            '<span class="search-kbd" aria-hidden="true">^K</span>' +
+          "</div>" +
+          '<select id="optGradeFilter" class="cycle-select" aria-label="등급 필터">' + gradeOpts + "</select>" +
+          '<div class="items-toolbar-right">' +
+            '<span class="muted-note">검색 결과 <strong>' + list.length + "</strong> / " + _data.options.length + "건</span>" +
+            '<label class="btn btn-sm" for="itemDbImportInput" style="cursor:pointer;">options.json 불러오기</label>' +
+          "</div>" +
+        "</div>" +
+        '<div class="cat-chips" role="group" aria-label="부가옵션 부위 필터">' + slotChips + "</div>" +
+      "</div>" +
+      '<div class="items-scroll-area">' +
+        (showIsoletTip ? '<div class="isolet-callout">예외 규칙: <strong>이솔렛의 서브검</strong>은 무기 슬롯이지만 <strong>손목</strong> 부위 공식 부가옵션이 적용됩니다.</div>' : "") +
+        '<div class="table-card">' +
+          '<table class="data-table">' +
+            "<thead><tr><th>부위</th><th>등급</th><th>레벨</th><th>옵션 내용</th><th>태그</th></tr></thead>" +
+            "<tbody>" + rowsHtml + "</tbody>" +
+          "</table>" +
+        "</div>" +
+      "</div>";
+  }
+
+  function getFilteredCosmetics(tabKey) {
+    var rows = Array.isArray(_data[tabKey]) ? _data[tabKey] : [];
+    var f = _state.cosmetics[tabKey] || { search: "" };
+    var q = String(f.search || "").trim().toLowerCase();
+    return rows.filter(function (r) {
+      if (f.onlyNew && !r.isNew) return false;
+      if (!f.showHidden && r.isHidden) return false;
+      if (tabKey === "avatar") {
+        if (f.slot && f.slot !== "전체" && r.slot !== f.slot) return false;
+        if (f.source && f.source !== "전체" && r.source !== f.source) return false;
+      } else if (tabKey === "ext_weapon") {
+        if (f.weaponType && f.weaponType !== "전체" && r.weaponType !== f.weaponType) return false;
+        if (f.character && f.character !== "전체") {
+          var wChars = Array.isArray(r.characters) ? r.characters : [];
+          if (wChars.length && wChars.indexOf("전체") < 0 && wChars.indexOf(f.character) < 0) return false;
+        }
+        if (f.source && f.source !== "전체" && r.source !== f.source) return false;
+      } else if (tabKey === "hair") {
+        if (f.source && f.source !== "전체" && r.source !== f.source) return false;
+        if (f.kind && f.kind !== "전체" && r.kind !== f.kind) return false;
+        if (f.character && f.character !== "전체") {
+          var hChars = Array.isArray(r.characters) ? r.characters : [];
+          if (hChars.length && hChars.indexOf("전체") < 0 && hChars.indexOf(f.character) < 0) return false;
+        }
+      } else if (tabKey === "ext_costume") {
+        if (f.character && f.character !== "전체") {
+          var cChars = Array.isArray(r.characters) ? r.characters : [];
+          if (cChars.length && cChars.indexOf("전체") < 0 && cChars.indexOf(f.character) < 0) return false;
+        }
+        if (f.source && f.source !== "전체" && r.source !== f.source) return false;
+      }
+      if (q) {
+        var hay = [r.name, r.slot, r.weaponType, r.kind, r.source, (r.characters || []).join(" ")].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderCosmeticSourceCell(r) {
+    var src = r.source || "-";
+    var prob = r.prob ? ' <em class="cos-prob">(' + esc(r.prob) + ")</em>" : "";
+    var extra = r.extraSourceCount > 0 ? ' <em class="cos-extra">외 ' + esc(r.extraSourceCount) + "곳</em>" : "";
+    return esc(src) + prob + extra;
+  }
+
+  function renderCosmeticPagination(page, totalPages) {
+    if (totalPages <= 1) return "";
+    var btns = [];
+    btns.push('<button type="button" class="btn btn-sm" data-action="cos-page" data-page="' + Math.max(1, page - 1) + '"' + (page <= 1 ? " disabled" : "") + ">‹ 이전</button>");
+    var start = Math.max(1, page - 2);
+    var end = Math.min(totalPages, start + 4);
+    for (var p = start; p <= end; p++) {
+      btns.push('<button type="button" class="btn btn-sm' + (p === page ? " btn-primary" : "") + '" data-action="cos-page" data-page="' + p + '">' + p + "</button>");
+    }
+    btns.push('<button type="button" class="btn btn-sm" data-action="cos-page" data-page="' + Math.min(totalPages, page + 1) + '"' + (page >= totalPages ? " disabled" : "") + ">다음 ›</button>");
+    return '<div class="cos-pager">' + btns.join("") + "</div>";
+  }
+
+  function openCosmeticModal(tabKey, itemId) {
+    var rows = Array.isArray(_data[tabKey]) ? _data[tabKey] : [];
+    var item = rows.find(function (r) { return r.id === itemId; });
+    if (!item) return false;
+    var modal = $("itemDetailModal");
+    var body = $("itemDetailBody");
+    var titleEl = $("itemDetailTitle");
+    if (!modal || !body) return false;
+    titleEl.textContent = item.name;
+    var charsText = Array.isArray(item.characters) && item.characters.length ? item.characters.join(", ") : "전체";
+    var badge1 = item.slot || item.weaponType || item.kind || tabKey;
+    body.innerHTML =
+      '<div class="item-modal-hero">' +
+        renderIconHtml(item.icon, "아티팩트", item.name, "item-icon-lg") +
+        '<div class="item-modal-meta">' +
+          '<div class="equip-card-meta">' +
+            '<span class="tier-pill">' + esc(badge1) + "</span>" +
+            (item.isNew ? '<span class="upd-new-badge">NEW</span>' : "") +
+            (item.isHidden ? '<span class="cat-tag">Hidden</span>' : "") +
+          "</div>" +
+          '<div class="detail-npc">획득처: ' + renderCosmeticSourceCell(item) + "</div>" +
+          '<div class="detail-npc">착용 가능: ' + esc(charsText) + "</div>" +
+          '<div class="muted-note" style="margin-top:6px;">로컬 리소스: <code>' + esc(item.icon || "미등록") + "</code></div>" +
+        "</div>" +
+        '<div class="item-modal-actions">' +
+          '<button type="button" class="btn btn-sm btn-primary" data-action="modal-try-sim" data-tab="' + esc(tabKey) + '" data-id="' + esc(item.id) + '">아바타 시뮬레이터 착용</button>' +
+        "</div>" +
+      "</div>";
+    modal.classList.add("open");
+    return true;
+  }
+
+  function renderAppearanceView(ws, tabKey) {
+    var tabMeta = SUB_TABS.find(function (t) { return t.key === tabKey; });
+    var rows = Array.isArray(_data[tabKey]) ? _data[tabKey] : [];
+    var meta = _cosmeticMeta[tabKey] || {};
+    var f = _state.cosmetics[tabKey];
+    var filtered = getFilteredCosmetics(tabKey);
+    var pageSize = _state.cosmetics.pageSize || 20;
+    var totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    if (_state.cosmetics.page > totalPages) _state.cosmetics.page = totalPages;
+    var page = Math.max(1, _state.cosmetics.page);
+    var pageItems = filtered.slice((page - 1) * pageSize, page * pageSize);
+    var totalKnown = Number(meta.totalKnown) || rows.length;
+    var isGallery = _state.cosmetics.viewMode === "gallery";
+
+    var filterControls = "";
+    if (tabKey === "avatar") {
+      var avSlots = ["전체"].concat(meta.slots || ["투구", "머리", "몸", "다리", "효과"]);
+      var avSlotChips = avSlots.map(function (s) {
+        return '<button type="button" class="chip' + (f.slot === s ? " active" : "") + '" data-action="cos-slot" data-val="' + esc(s) + '">' + esc(s) + "</button>";
+      }).join("");
+      var avSources = ["전체"].concat(meta.sources || []);
+      rows.forEach(function (r) { if (r.source && avSources.indexOf(r.source) < 0) avSources.push(r.source); });
+      filterControls =
+        '<div class="cos-filter-row">' +
+          '<div class="cat-chips" role="group" aria-label="아바타 부위">' + avSlotChips + "</div>" +
+          '<select id="cosSourceFilter" class="select-input">' + avSources.map(function (s) { return '<option value="' + esc(s) + '"' + (f.source === s ? " selected" : "") + ">" + esc(s === "전체" ? "전체 획득처" : s) + "</option>"; }).join("") + "</select>" +
+        "</div>";
+    } else if (tabKey === "ext_weapon") {
+      var wTypes = ["전체"].concat(meta.weaponTypes || []);
+      var wChars = ["전체"].concat(meta.characters || []);
+      filterControls =
+        '<div class="cos-filter-row">' +
+          '<select id="cosWeaponTypeFilter" class="select-input">' + wTypes.map(function (s) { return '<option value="' + esc(s) + '"' + (f.weaponType === s ? " selected" : "") + ">" + esc(s === "전체" ? "전체 무기 종류" : s) + "</option>"; }).join("") + "</select>" +
+          '<select id="cosCharFilter" class="select-input">' + wChars.map(function (s) { return '<option value="' + esc(s) + '"' + (f.character === s ? " selected" : "") + ">" + esc(s === "전체" ? "전체 캐릭터" : s) + "</option>"; }).join("") + "</select>" +
+        "</div>";
+    } else if (tabKey === "hair") {
+      var hSources = ["전체"].concat(meta.sources || []);
+      var hKinds = ["전체", "공용", "전용"];
+      var hChars = ["전체"].concat(meta.characters || []);
+      filterControls =
+        '<div class="cos-filter-row">' +
+          '<div class="cat-chips">' + hKinds.map(function (k) { return '<button type="button" class="chip' + (f.kind === k ? " active" : "") + '" data-action="cos-kind" data-val="' + esc(k) + '">' + esc(k) + "</button>"; }).join("") + "</div>" +
+          '<select id="cosSourceFilter" class="select-input">' + hSources.map(function (s) { return '<option value="' + esc(s) + '"' + (f.source === s ? " selected" : "") + ">" + esc(s === "전체" ? "전체 획득처" : s) + "</option>"; }).join("") + "</select>" +
+          '<select id="cosCharFilter" class="select-input">' + hChars.map(function (s) { return '<option value="' + esc(s) + '"' + (f.character === s ? " selected" : "") + ">" + esc(s === "전체" ? "전체 캐릭터" : s) + "</option>"; }).join("") + "</select>" +
+        "</div>";
+    } else if (tabKey === "ext_costume") {
+      var cChars = ["전체"].concat(meta.characters || []);
+      filterControls =
+        '<div class="cos-filter-row">' +
+          '<select id="cosCharFilter" class="select-input">' + cChars.map(function (s) { return '<option value="' + esc(s) + '"' + (f.character === s ? " selected" : "") + ">" + esc(s === "전체" ? "전체 캐릭터" : s) + "</option>"; }).join("") + "</select>" +
+        "</div>";
+    }
+
+    var bodyHtml = "";
+    if (rows.length === 0) {
+      bodyHtml =
+        '<div class="items-empty-card">' +
+          "<h3>" + esc(tabMeta.label) + " 로컬 리소스 대기 중</h3>" +
+          "<p><code>assets/images/" + esc(tabKey) + "/</code> 폴더에 이미지를 넣고 <code>python3 scripts/sync_nexon_updates.py --scan-assets --run-sync</code>를 실행하거나 JSON을 불러오세요.</p>" +
+          '<label class="btn btn-primary" for="itemDbImportInput" style="cursor:pointer;">JSON 불러오기</label>' +
+        "</div>";
+    } else if (pageItems.length === 0) {
+      bodyHtml = '<div class="items-empty">검색 조건에 맞는 항목이 없습니다. 조건을 조금 넓혀보세요.</div>';
+    } else if (isGallery) {
+      bodyHtml =
+        '<div class="cos-gallery-grid">' +
+          pageItems.map(function (r) {
+            var sub = r.slot || r.weaponType || r.kind || "";
+            return (
+              '<article class="cos-card" data-action="open-cosmetic" data-tab="' + esc(tabKey) + '" data-id="' + esc(r.id) + '">' +
+                '<div class="cos-card-thumb">' + renderIconHtml(r.icon, "아티팩트", r.name, "item-icon-lg") +
+                  (r.isNew ? '<span class="upd-new-badge cos-card-new">NEW</span>' : "") +
+                "</div>" +
+                '<div class="cos-card-body">' +
+                  '<strong class="cos-card-name">' + esc(r.name) + "</strong>" +
+                  '<span class="cat-tag">' + esc(sub) + "</span>" +
+                  '<div class="cos-card-src">' + renderCosmeticSourceCell(r) + "</div>" +
+                "</div>" +
+                '<div class="cos-card-foot">' +
+                  '<button type="button" class="btn btn-sm btn-soft" data-action="try-sim" data-tab="' + esc(tabKey) + '" data-id="' + esc(r.id) + '">시뮬 착용</button>' +
+                "</div>" +
+              "</article>"
+            );
+          }).join("") +
+        "</div>" +
+        renderCosmeticPagination(page, totalPages);
+    } else {
+      var col2Label = tabKey === "avatar" ? "분류" : (tabKey === "ext_weapon" ? "무기 종류" : (tabKey === "hair" ? "종류" : "캐릭터"));
+      var trs = pageItems.map(function (r) {
+        var col2 = tabKey === "avatar" ? r.slot : (tabKey === "ext_weapon" ? r.weaponType : (tabKey === "hair" ? r.kind : ((r.characters || []).join(", ") || "전체")));
+        var charCol = (tabKey === "hair" || tabKey === "ext_weapon")
+          ? "<td>" + esc((r.characters || []).slice(0, 3).join(", ") + ((r.characters || []).length > 3 ? " 외" : "")) + "</td>"
+          : "";
+        return (
+          '<tr class="cos-row" data-action="open-cosmetic" data-tab="' + esc(tabKey) + '" data-id="' + esc(r.id) + '">' +
+            '<td><div class="cos-name-cell">' + renderIconHtml(r.icon, "아티팩트", r.name, "item-icon-sm") + '<strong>' + esc(r.name) + "</strong>" + (r.isNew ? '<span class="upd-new-badge">NEW</span>' : "") + "</div></td>" +
+            '<td><span class="cat-tag">' + esc(col2 || "-") + "</span></td>" +
+            charCol +
+            '<td class="cos-src-cell">' + renderCosmeticSourceCell(r) + "</td>" +
+            '<td style="text-align:right;"><button type="button" class="btn btn-sm btn-soft" data-action="try-sim" data-tab="' + esc(tabKey) + '" data-id="' + esc(r.id) + '">시뮬 착용</button></td>' +
+          "</tr>"
+        );
+      }).join("");
+      bodyHtml =
+        '<div class="table-card">' +
+          '<table class="data-table">' +
+            "<thead><tr><th>이름</th><th>" + esc(col2Label) + "</th>" + ((tabKey === "hair" || tabKey === "ext_weapon") ? "<th>캐릭터</th>" : "") + "<th>획득처</th><th style='text-align:right;'>시뮬</th></tr></thead>" +
+            "<tbody>" + trs + "</tbody>" +
+          "</table>" +
+        "</div>" +
+        renderCosmeticPagination(page, totalPages);
+    }
+
+    var localNote = totalKnown > rows.length
+      ? '로컬 수집 <strong>' + rows.length + "</strong>건 / 전체 공지 " + totalKnown.toLocaleString("ko-KR") + "건"
+      : '항목 <strong>' + filtered.length + "</strong> / " + rows.length + "건";
+
+    ws.innerHTML =
+      '<div class="items-toolbar">' +
+        '<div class="items-toolbar-row">' +
+          '<div class="search-wrap">' +
+            '<input type="text" id="itemSearchInput" class="search-input" value="' + esc(f.search || "") + '" placeholder="' + esc(tabMeta.label) + ' 검색 (이름, 획득처)" />' +
+            '<span class="search-kbd" aria-hidden="true">^K</span>' +
+          "</div>" +
+          '<div class="items-toolbar-right">' +
+            '<span class="muted-note" title="추가 리소스는 assets/images/' + esc(tabKey) + '/ 폴더에 넣고 sync_nexon_updates.py --scan-assets 실행">' + localNote + "</span>" +
+            '<button type="button" class="toggle-pill' + (f.onlyNew ? " active" : "") + '" data-action="cos-toggle-new">New</button>' +
+            '<button type="button" class="toggle-pill' + (f.showHidden ? " active" : "") + '" data-action="cos-toggle-hidden">Hidden</button>' +
+            '<div class="view-toggle-group">' +
+              '<button type="button" class="btn btn-sm' + (!isGallery ? " btn-primary" : "") + '" data-action="cos-view" data-mode="list">리스트</button>' +
+              '<button type="button" class="btn btn-sm' + (isGallery ? " btn-primary" : "") + '" data-action="cos-view" data-mode="gallery">갤러리</button>' +
+            "</div>" +
+            '<button type="button" class="btn btn-sm btn-soft" data-action="open-avatar-sim">아바타 시뮬레이터 →</button>' +
+            '<label class="btn btn-sm" for="itemDbImportInput" style="cursor:pointer;">JSON 불러오기</label>' +
+          "</div>" +
+        "</div>" +
+        filterControls +
+      "</div>" +
+      '<div class="items-scroll-area">' + bodyHtml + "</div>";
+  }
+
+  function renderCompareDock() {
+    var dock = $("compareDock");
+    if (!dock) return;
+    if (_state.compareIds.length === 0) {
+      dock.classList.remove("open");
+      dock.innerHTML = "";
+      return;
+    }
+    var selected = _state.compareIds.map(getItemById).filter(Boolean);
+    var slotsHtml = "";
+    for (var i = 0; i < 3; i++) {
+      var it = selected[i];
+      if (it) {
+        slotsHtml +=
+          '<div class="tray-slot is-filled">' +
+            renderIconHtml(it.icon, it.slot, it.name, "item-icon-sm") +
+            '<span class="tray-slot-name">' + esc(it.name) + "</span>" +
+            '<button type="button" class="compare-chip-x" data-action="remove-compare" data-id="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 제거">×</button>' +
+          "</div>";
+      } else {
+        slotsHtml +=
+          '<div class="tray-slot is-empty">' +
+            "<span>+ 비교할 장비 추가</span>" +
+          "</div>";
+      }
+    }
+    dock.classList.add("open");
+    dock.innerHTML =
+      '<div class="compare-tray-slots">' + slotsHtml + "</div>" +
+      '<div class="compare-dock-actions">' +
+        '<button type="button" class="btn btn-sm btn-primary" data-action="open-compare-modal">비교하기 (' + selected.length + "/3)</button>" +
+        '<button type="button" class="btn btn-sm" data-action="clear-compare">초기화</button>' +
+      "</div>";
+  }
+
+  function openItemModalById(itemId) {
+    var item = getItemById(itemId);
+    if (!item) return false;
+    _state.detailItemId = itemId;
+    var modal = $("itemDetailModal");
+    var body = $("itemDetailBody");
+    var titleEl = $("itemDetailTitle");
+    if (!modal || !body) return false;
+
+    titleEl.textContent = item.name;
+    var subRule = isIsoletSubSword(item);
+    var targetOptSlot = item.optionSlot || item.slot;
+    var matchedOpts = _data.options.filter(function (o) { return o.slot === targetOptSlot; });
+
+    var statRows = STAT_KEYS.map(function (k) {
+      var st = resolveItemStat(item, k, true);
+      if (st.base === 0 && st.cap === 0) return "";
+      return (
+        "<tr>" +
+          "<td>" + esc(k) + "</td>" +
+          '<td class="num-cell">' + st.base + "</td>" +
+          '<td class="num-cell"><strong>' + st.cap + "</strong></td>" +
+          '<td class="num-cell">' + (st.delta > 0 ? '<span class="stat-delta">+' + st.delta + "</span>" : "-") + "</td>" +
+        "</tr>"
+      );
+    }).join("");
+
+    var sourceHtml = "";
+    var srcIds = Array.isArray(item.sourceQuestIds) ? item.sourceQuestIds : [];
+    if (srcIds.length > 0) {
+      sourceHtml =
+        '<div class="detail-box">' +
+          '<div class="detail-box-title"><h4>획득 관련 퀘스트 · 던전</h4><span class="meta-hint">클릭 시 관계도로 이동</span></div>' +
+          '<div class="req-list">' +
+            srcIds.map(function (qid) {
+              var q = _questsMap.get(qid);
+              return (
+                '<button type="button" class="req-item" data-action="jump-quest" data-quest-id="' + esc(qid) + '">' +
+                  "<span>" + esc(q ? q.name : qid) + "</span>" +
+                  '<span class="req-link-hint">관계도 이동</span>' +
+                "</button>"
+              );
+            }).join("") +
+          "</div>" +
+        "</div>";
+    }
+
+    var recOptChips = (item.recommendedOptions || []).map(function (t) { return '<span class="item-tag">' + esc(t) + "</span>"; }).join("");
+    var recAbChips = (item.recommendedAbilities || []).map(function (t) { return '<span class="item-tag">' + esc(t) + "</span>"; }).join("");
+
+    var optsTableHtml = matchedOpts.length === 0
+      ? '<div class="muted-note">해당 부위의 등록된 부가옵션이 없습니다.</div>'
+      : '<div class="modal-opt-list">' + matchedOpts.map(function (o) {
+          return (
+            '<div class="modal-opt-row">' +
+              '<span class="grade-badge grade-' + esc(String(o.grade || "Normal").toLowerCase()) + '">' + esc(o.grade) + "</span>" +
+              '<div class="modal-opt-text"><span>' + esc(o.text) + '</span><small>Lv ' + esc(o.level || "-") + "</small></div>" +
+            "</div>"
+          );
+        }).join("") + "</div>";
+
+    var isEquipped = Boolean(_callbacks.isItemEquipped(item.id));
+    body.innerHTML =
+      '<div class="item-modal-hero">' +
+        renderIconHtml(item.icon, item.slot, item.name, "item-icon-lg") +
+        '<div class="item-modal-meta">' +
+          '<div class="equip-card-meta">' +
+            '<span class="tier-pill">' + esc(item.tier) + "</span>" +
+            '<span class="cat-tag">' + esc(item.slot) + "</span>" +
+            '<span class="cat-tag">' + esc(item.subType || item.slot) + "</span>" +
+            (item.attackType && item.attackType !== "공통" ? '<span class="cat-tag">' + esc(item.attackType) + "</span>" : "") +
+          "</div>" +
+          '<div class="detail-npc">착용 조건: ' + esc(item.wear || ("Lv " + item.level)) + "</div>" +
+          (item.note ? '<div class="item-modal-note">' + esc(item.note) + "</div>" : "") +
+        "</div>" +
+        '<div class="item-modal-actions">' +
+          '<button type="button" class="btn btn-sm ' + (isEquipped ? "btn-soft is-equipped" : "btn-primary") + '" data-action="modal-equip-item" data-id="' + esc(item.id) + '">' +
+            (isEquipped ? "장착 해제" : "장착하기") +
+          "</button>" +
+          '<button type="button" class="btn btn-sm" data-action="modal-open-calc">계산기 이동</button>' +
+        "</div>" +
+      "</div>" +
+      (subRule ? '<div class="isolet-callout"><strong>예외 규칙:</strong> 이솔렛의 서브검은 무기 슬롯이지만 <strong>손목</strong> 부위 공식 부가옵션이 적용됩니다.</div>' : "") +
+      '<div class="item-modal-grid">' +
+        '<div class="item-modal-col">' +
+          '<div class="detail-box">' +
+            '<div class="detail-box-title"><h4>스탯 요약 (기본 최대 · 한계작)</h4></div>' +
+            '<table class="data-table compact-table">' +
+              "<thead><tr><th>능력치</th><th class='num-cell'>기본 최대</th><th class='num-cell'>한계작 최종</th><th class='num-cell'>상승폭</th></tr></thead>" +
+              "<tbody>" + (statRows || '<tr><td colspan="4" class="table-empty">스탯 정보 없음</td></tr>') + "</tbody>" +
+            "</table>" +
+          "</div>" +
+          sourceHtml +
+        "</div>" +
+        '<div class="item-modal-col">' +
+          ((recOptChips || recAbChips)
+            ? '<div class="detail-box">' +
+                (recOptChips ? '<div class="modal-sub-block"><h4>추천 부가옵션</h4><div class="item-tags">' + recOptChips + "</div></div>" : "") +
+                (recAbChips ? '<div class="modal-sub-block"><h4>추천 어빌리티</h4><div class="item-tags">' + recAbChips + "</div></div>" : "") +
+              "</div>"
+            : "") +
+          '<div class="detail-box">' +
+            '<div class="detail-box-title"><h4>' + esc(targetOptSlot) + ' 부위 공식 부가옵션 (' + matchedOpts.length + '건)</h4></div>' +
+            optsTableHtml +
+          "</div>" +
+        "</div>" +
+      "</div>";
+
+    modal.classList.add("open");
+    return true;
+  }
+
+  function closeItemModal() {
+    var modal = $("itemDetailModal");
+    if (modal) modal.classList.remove("open");
+    _state.detailItemId = null;
+  }
+
+  function renderCompareModalBody() {
+    var body = $("compareModalBody");
+    if (!body) return;
+    var items = _state.compareIds.map(getItemById).filter(Boolean);
+    if (items.length === 0) {
+      closeCompareModal();
+      return;
+    }
+    var useMax = _state.useMaxStats;
+
+    var headCells = items.map(function (it) {
+      return (
+        "<th>" +
+          '<div class="compare-th">' +
+            renderIconHtml(it.icon, it.slot, it.name, "item-icon-sm") +
+            "<div><strong>" + esc(it.name) + '</strong><div class="compare-sub">' + esc(it.tier) + " · " + esc(it.slot) + "</div></div>" +
+          "</div>" +
+        "</th>"
+      );
+    }).join("");
+
+    var statRows = STAT_KEYS.map(function (k) {
+      var vals = items.map(function (it) { return resolveItemStat(it, k, useMax); });
+      var maxVal = Math.max.apply(null, vals.map(function (v) { return v.display; }));
+      if (maxVal === 0) return "";
+      var cells = vals.map(function (v) {
+        var isBest = items.length > 1 && v.display === maxVal && v.display > 0;
+        var deltaHtml = useMax && v.delta > 0 ? ' <em class="stat-delta">+' + v.delta + "</em>" : "";
+        return '<td class="num-cell' + (isBest ? " stat-best" : "") + '">' + v.display + deltaHtml + "</td>";
+      }).join("");
+      return "<tr><td><strong>" + esc(k) + "</strong></td>" + cells + "</tr>";
+    }).join("");
+
+    body.innerHTML =
+      '<div class="compare-toolbar">' +
+        '<span class="muted-note">기준: <strong>' + (useMax ? "한계작 총합" : "기본 최대치") + "</strong> (각 행 최고 수치 강조)</span>" +
+        '<button type="button" class="toggle-pill' + (useMax ? " active" : "") + '" data-action="toggle-compare-max">' +
+          (useMax ? "한계작 총합 ON" : "한계작 총합 보기") +
+        "</button>" +
+      "</div>" +
+      '<div class="table-card">' +
+        '<table class="data-table">' +
+          "<thead><tr><th>항목</th>" + headCells + "</tr></thead>" +
+          "<tbody>" +
+            "<tr><td><strong>착용 조건</strong></td>" + items.map(function (it) { return "<td>" + esc(it.wear || ("Lv " + it.level)) + "</td>"; }).join("") + "</tr>" +
+            statRows +
+            "<tr><td><strong>추천 옵션</strong></td>" + items.map(function (it) { return "<td>" + esc((it.recommendedOptions || []).join(", ") || "-") + "</td>"; }).join("") + "</tr>" +
+            "<tr><td><strong>추천 어빌</strong></td>" + items.map(function (it) { return "<td>" + esc((it.recommendedAbilities || []).join(", ") || "-") + "</td>"; }).join("") + "</tr>" +
+          "</tbody>" +
+        "</table>" +
+      "</div>";
+  }
+
+  function openCompareModal() {
+    if (_state.compareIds.length === 0) return;
+    renderCompareModalBody();
+    $("compareModal").classList.add("open");
+  }
+
+  function closeCompareModal() {
+    var modal = $("compareModal");
+    if (modal) modal.classList.remove("open");
+  }
+
+  function toggleCompare(itemId) {
+    var idx = _state.compareIds.indexOf(itemId);
+    if (idx >= 0) {
+      _state.compareIds.splice(idx, 1);
+    } else {
+      if (_state.compareIds.length >= 3) {
+        _callbacks.onToast("장비 비교는 최대 3개까지 선택할 수 있습니다.", "warn");
+        return false;
+      }
+      _state.compareIds.push(itemId);
+    }
+    renderCompareDock();
+    return true;
+  }
+
+  function render() {
+    renderSubTabs();
+    var ws = $("itemsWorkspace");
+    if (!ws) return;
+    if (_state.activeSubTab === "equipment") renderEquipmentView(ws);
+    else if (_state.activeSubTab === "ability") renderAbilityView(ws);
+    else if (_state.activeSubTab === "options") renderOptionsView(ws);
+    else renderAppearanceView(ws, _state.activeSubTab);
+    renderCompareDock();
+  }
+
+  function bindEvents() {
+    if (_bound) return;
+    _bound = true;
+
+    var subTabs = $("itemsSubTabs");
+    if (subTabs) {
+      subTabs.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-subtab]");
+        if (!btn) return;
+        _state.activeSubTab = btn.dataset.subtab;
+        render();
+        _callbacks.onSubTabChange(_state.activeSubTab);
+      });
+    }
+
+    var ws = $("itemsWorkspace");
+    if (ws) {
+      // Image load failure fallback without inline onerror
+      ws.addEventListener("error", function (e) {
+        if (e.target && e.target.tagName === "IMG" && e.target.parentElement) {
+          e.target.parentElement.classList.add("is-fallback");
+        }
+      }, true);
+
+      ws.addEventListener("input", function (e) {
+        if (e.target.id === "itemSearchInput") {
+          var val = e.target.value;
+          if (_state.activeSubTab === "equipment") {
+            _state.equipFilters.search = val;
+            _state.equipPage = 1;
+          }
+          else if (_state.activeSubTab === "ability") _state.abilityFilters.search = val;
+          else if (_state.activeSubTab === "options") _state.optionFilters.search = val;
+          else if (_state.cosmetics[_state.activeSubTab]) {
+            _state.cosmetics[_state.activeSubTab].search = val;
+            _state.cosmetics.page = 1;
+          }
+          else _state.appearanceSearch[_state.activeSubTab] = val;
+
+          var pos = e.target.selectionStart;
+          render();
+          var nextInput = $("itemSearchInput");
+          if (nextInput) {
+            nextInput.focus();
+            try { nextInput.setSelectionRange(pos, pos); } catch (_) {}
+          }
+        }
+      });
+
+      ws.addEventListener("change", function (e) {
+        if (e.target.id === "itemTierFilter") {
+          _state.equipFilters.tier = e.target.value;
+          _state.equipPage = 1;
+          render();
+        } else if (e.target.id === "itemAtkFilter") {
+          _state.equipFilters.attackType = e.target.value;
+          _state.equipPage = 1;
+          render();
+        } else if (e.target.id === "itemPageSizeSelect") {
+          _state.equipPageSize = Number(e.target.value) || 0;
+          _state.equipPage = 1;
+          render();
+        } else if (e.target.id === "optGradeFilter") {
+          _state.optionFilters.grade = e.target.value;
+          render();
+        } else if (e.target.id === "cosSourceFilter" && _state.cosmetics[_state.activeSubTab]) {
+          _state.cosmetics[_state.activeSubTab].source = e.target.value;
+          _state.cosmetics.page = 1;
+          render();
+        } else if (e.target.id === "cosWeaponTypeFilter" && _state.cosmetics.ext_weapon) {
+          _state.cosmetics.ext_weapon.weaponType = e.target.value;
+          _state.cosmetics.page = 1;
+          render();
+        } else if (e.target.id === "cosCharFilter" && _state.cosmetics[_state.activeSubTab]) {
+          _state.cosmetics[_state.activeSubTab].character = e.target.value;
+          _state.cosmetics.page = 1;
+          render();
+        } else if (e.target.matches('[data-action="toggle-compare"]')) {
+          var ok = toggleCompare(e.target.dataset.id);
+          if (!ok) e.target.checked = false;
+          render();
+        }
+      });
+
+      ws.addEventListener("click", function (e) {
+        if (e.target.closest(".compare-check-wrap")) {
+          e.stopPropagation();
+          return;
+        }
+        var btn = e.target.closest("[data-action]");
+        if (!btn) {
+          if (e.target.closest("#maxStatToggle")) {
+            _state.useMaxStats = !_state.useMaxStats;
+            render();
+          }
+          return;
+        }
+        var action = btn.dataset.action;
+        if (action === "filter-slot") {
+          _state.equipFilters.slot = btn.dataset.slot;
+          _state.equipPage = 1;
+          render();
+        } else if (action === "set-equip-view") {
+          _state.equipViewMode = btn.dataset.mode === "card" ? "card" : "table";
+          render();
+        } else if (action === "set-ability-view") {
+          _state.abilityViewMode = btn.dataset.mode === "card" ? "card" : "table";
+          render();
+        } else if (action === "equip-page") {
+          var pg = Number(btn.dataset.page);
+          if (Number.isFinite(pg) && pg >= 1) {
+            _state.equipPage = Math.round(pg);
+            render();
+          }
+        } else if (action === "filter-ab-group") {
+          _state.abilityFilters.group = btn.dataset.group;
+          render();
+        } else if (action === "filter-opt-slot") {
+          _state.optionFilters.slot = btn.dataset.slot;
+          render();
+        } else if (action === "open-item") {
+          openItemModalById(btn.dataset.id);
+        } else if (action === "equip-item") {
+          e.stopPropagation();
+          _callbacks.onToggleEquip(btn.dataset.id);
+          render();
+        } else if (action === "open-calc") {
+          _callbacks.onOpenCalc();
+        } else if (action === "cos-slot" && _state.cosmetics.avatar) {
+          _state.cosmetics.avatar.slot = btn.dataset.val;
+          _state.cosmetics.page = 1;
+          render();
+        } else if (action === "cos-kind" && _state.cosmetics.hair) {
+          _state.cosmetics.hair.kind = btn.dataset.val;
+          _state.cosmetics.page = 1;
+          render();
+        } else if (action === "cos-toggle-new" && _state.cosmetics[_state.activeSubTab]) {
+          _state.cosmetics[_state.activeSubTab].onlyNew = !_state.cosmetics[_state.activeSubTab].onlyNew;
+          _state.cosmetics.page = 1;
+          render();
+        } else if (action === "cos-toggle-hidden" && _state.cosmetics[_state.activeSubTab]) {
+          _state.cosmetics[_state.activeSubTab].showHidden = !_state.cosmetics[_state.activeSubTab].showHidden;
+          _state.cosmetics.page = 1;
+          render();
+        } else if (action === "cos-view") {
+          _state.cosmetics.viewMode = btn.dataset.mode === "gallery" ? "gallery" : "list";
+          render();
+        } else if (action === "cos-page") {
+          var cp = Number(btn.dataset.page);
+          if (Number.isFinite(cp) && cp >= 1) {
+            _state.cosmetics.page = Math.round(cp);
+            render();
+          }
+        } else if (action === "open-cosmetic") {
+          openCosmeticModal(btn.dataset.tab || _state.activeSubTab, btn.dataset.id);
+        } else if (action === "try-sim") {
+          e.stopPropagation();
+          var tKey = btn.dataset.tab || _state.activeSubTab;
+          var cItem = (_data[tKey] || []).find(function (x) { return x.id === btn.dataset.id; });
+          if (cItem) _callbacks.onTryInAvatarSim(tKey, cItem);
+        } else if (action === "open-avatar-sim") {
+          _callbacks.onTryInAvatarSim(_state.activeSubTab, null);
+        }
+      });
+
+      ws.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        if (e.target.closest('[data-action="equip-item"]')) return;
+        var card = e.target.closest('.equip-card[data-action="open-item"]');
+        if (!card || e.target.classList.contains("compare-check")) return;
+        e.preventDefault();
+        openItemModalById(card.dataset.id);
+      });
+    }
+
+    var dock = $("compareDock");
+    if (dock) {
+      dock.addEventListener("error", function (e) {
+        if (e.target && e.target.tagName === "IMG" && e.target.parentElement) {
+          e.target.parentElement.classList.add("is-fallback");
+        }
+      }, true);
+      dock.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        if (btn.dataset.action === "remove-compare") {
+          toggleCompare(btn.dataset.id);
+          render();
+        } else if (btn.dataset.action === "clear-compare") {
+          _state.compareIds = [];
+          render();
+        } else if (btn.dataset.action === "open-compare-modal") {
+          openCompareModal();
+        }
+      });
+    }
+
+    var detailModal = $("itemDetailModal");
+    if (detailModal) {
+      detailModal.addEventListener("error", function (e) {
+        if (e.target && e.target.tagName === "IMG" && e.target.parentElement) {
+          e.target.parentElement.classList.add("is-fallback");
+        }
+      }, true);
+      detailModal.addEventListener("click", function (e) {
+        if (e.target === detailModal || e.target.closest("#closeItemDetailModalBtn")) {
+          closeItemModal();
+          return;
+        }
+        var jump = e.target.closest('[data-action="jump-quest"]');
+        if (jump) {
+          var qid = jump.dataset.questId;
+          closeItemModal();
+          _callbacks.onJumpToQuest(qid);
+          return;
+        }
+        var equipBtn = e.target.closest('[data-action="modal-equip-item"]');
+        if (equipBtn) {
+          var eid = equipBtn.dataset.id;
+          _callbacks.onToggleEquip(eid);
+          openItemModalById(eid);
+          render();
+          return;
+        }
+        if (e.target.closest('[data-action="modal-open-calc"]')) {
+          closeItemModal();
+          _callbacks.onOpenCalc();
+        }
+        var trySimBtn = e.target.closest('[data-action="modal-try-sim"]');
+        if (trySimBtn) {
+          var tk = trySimBtn.dataset.tab;
+          var cid = trySimBtn.dataset.id;
+          var found = (_data[tk] || []).find(function (x) { return x.id === cid; });
+          closeItemModal();
+          if (found) _callbacks.onTryInAvatarSim(tk, found);
+        }
+      });
+    }
+
+    var compareModal = $("compareModal");
+    if (compareModal) {
+      compareModal.addEventListener("error", function (e) {
+        if (e.target && e.target.tagName === "IMG" && e.target.parentElement) {
+          e.target.parentElement.classList.add("is-fallback");
+        }
+      }, true);
+      compareModal.addEventListener("click", function (e) {
+        if (e.target === compareModal || e.target.closest("#closeCompareModalBtn")) {
+          closeCompareModal();
+          return;
+        }
+        if (e.target.closest('[data-action="toggle-compare-max"]')) {
+          _state.useMaxStats = !_state.useMaxStats;
+          renderCompareModalBody();
+          render();
+        }
+      });
+    }
+
+    var importInput = $("itemDbImportInput");
+    if (importInput) {
+      importInput.addEventListener("change", function (e) {
+        var file = e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            var tab = _state.activeSubTab;
+            if (parsed && !Array.isArray(parsed) && typeof parsed === "object" && (parsed.avatar || parsed.ext_weapon || parsed.hair || parsed.ext_costume)) {
+              var loaded = 0;
+              ["avatar", "ext_weapon", "hair", "ext_costume"].forEach(function (k) {
+                if (Array.isArray(parsed[k])) {
+                  _data[k] = parsed[k];
+                  loaded += parsed[k].length;
+                }
+              });
+              if (parsed.meta) _cosmeticMeta = Object.assign({}, _cosmeticMeta, parsed.meta);
+              _state.cosmetics.page = 1;
+              render();
+              _callbacks.onToast("cosmetics.json 통합 데이터 " + loaded + "건을 불러왔습니다.", "success");
+              return;
+            }
+            if (!Array.isArray(parsed)) throw new Error("배열([...]) 또는 cosmetics.json 객체 형태여야 합니다.");
+            if (tab === "equipment") {
+              _data.equipment = adaptRawEquipment(parsed);
+              _state.compareIds = [];
+              _callbacks.onItemsChanged(_data.equipment);
+            } else {
+              _data[tab] = parsed;
+              _state.cosmetics.page = 1;
+            }
+            render();
+            _callbacks.onToast(tab + " 탭에 " + parsed.length + "건을 불러왔습니다.", "success");
+          } catch (err) {
+            _callbacks.onToast(err.message || "JSON 불러오기 실패", "warn");
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+  }
+
+  function init(config) {
+    var cfg = config || {};
+    _data.equipment = Array.isArray(cfg.items) ? cfg.items.slice() : [];
+    _data.ability = Array.isArray(cfg.abilities) ? cfg.abilities.slice() : [];
+    _data.options = Array.isArray(cfg.options) ? cfg.options.slice() : [];
+    var cos = cfg.cosmetics || (global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.cosmetics) || {};
+    _data.avatar = Array.isArray(cos.avatar) ? cos.avatar.slice() : [];
+    _data.ext_weapon = Array.isArray(cos.ext_weapon) ? cos.ext_weapon.slice() : [];
+    _data.hair = Array.isArray(cos.hair) ? cos.hair.slice() : [];
+    _data.ext_costume = Array.isArray(cos.ext_costume) ? cos.ext_costume.slice() : [];
+    if (cos.meta && typeof cos.meta === "object") {
+      _cosmeticMeta = Object.assign({}, _cosmeticMeta, cos.meta);
+    }
+    _questsMap = cfg.questsMap instanceof Map ? cfg.questsMap : new Map();
+    if (typeof cfg.onJumpToQuest === "function") _callbacks.onJumpToQuest = cfg.onJumpToQuest;
+    if (typeof cfg.onToast === "function") _callbacks.onToast = cfg.onToast;
+    if (typeof cfg.onSubTabChange === "function") _callbacks.onSubTabChange = cfg.onSubTabChange;
+    if (typeof cfg.onToggleEquip === "function") _callbacks.onToggleEquip = cfg.onToggleEquip;
+    if (typeof cfg.onOpenCalc === "function") _callbacks.onOpenCalc = cfg.onOpenCalc;
+    if (typeof cfg.onTryInAvatarSim === "function") _callbacks.onTryInAvatarSim = cfg.onTryInAvatarSim;
+    if (typeof cfg.isItemEquipped === "function") _callbacks.isItemEquipped = cfg.isItemEquipped;
+    if (typeof cfg.getEquippedCount === "function") _callbacks.getEquippedCount = cfg.getEquippedCount;
+    if (typeof cfg.onItemsChanged === "function") _callbacks.onItemsChanged = cfg.onItemsChanged;
+    bindEvents();
+    render();
+  }
+
+  function setSlotFilter(slot) {
+    _state.activeSubTab = "equipment";
+    _state.equipFilters.slot = SLOTS.indexOf(slot) >= 0 ? slot : "전체";
+    _state.equipPage = 1;
+    render();
+    return true;
+  }
+
+  function setQuestsMap(map) {
+    if (map instanceof Map) _questsMap = map;
+  }
+
+  function setActiveSubTab(tabKey) {
+    var exists = SUB_TABS.some(function (t) { return t.key === tabKey; });
+    if (!exists) return false;
+    _state.activeSubTab = tabKey;
+    render();
+    return true;
+  }
+
+  function getActiveSubTab() {
+    return _state.activeSubTab;
+  }
+
+  function closeAllModals() {
+    closeItemModal();
+    closeCompareModal();
+  }
+
+  function hasOpenModal() {
+    var d = $("itemDetailModal");
+    var c = $("compareModal");
+    return Boolean((d && d.classList.contains("open")) || (c && c.classList.contains("open")));
+  }
+
+  function focusSearch() {
+    var el = $("itemSearchInput");
+    if (el) {
+      el.focus();
+      el.select();
+    }
+  }
+
+  global.TWItems = {
+    STAT_KEYS: STAT_KEYS,
+    resolveItemStat: resolveItemStat,
+    isIsoletSubSword: isIsoletSubSword,
+    getItemById: getItemById,
+    openItemModalById: openItemModalById,
+    openCosmeticModal: openCosmeticModal,
+    getFilteredCosmetics: getFilteredCosmetics,
+    closeAllModals: closeAllModals,
+    hasOpenModal: hasOpenModal,
+    setQuestsMap: setQuestsMap,
+    setActiveSubTab: setActiveSubTab,
+    getActiveSubTab: getActiveSubTab,
+    setSlotFilter: setSlotFilter,
+    focusSearch: focusSearch,
+    render: render,
+    init: init
+  };
+})(window);

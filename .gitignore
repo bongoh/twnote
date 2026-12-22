@@ -1,0 +1,8 @@
+TW/
+TW_extracted/
+.vscode/
+*.har
+.DS_Store
+venv/
+__pycache__/
+*.pyc

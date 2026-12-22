@@ -1,0 +1,46 @@
+[
+  { "id": "opt_wep_1", "slot": "무기", "grade": "Special", "level": "275~310", "text": "공격 시 주는 피해량이 10~15% 증가합니다.", "tags": ["피해량", "딜"] },
+  { "id": "opt_wep_2", "slot": "무기", "grade": "Special", "level": "275~310", "text": "적의 방어력을 5~8% 무시하고 피해를 줍니다.", "tags": ["방무", "보스"] },
+  { "id": "opt_wep_3", "slot": "무기", "grade": "Rare", "level": "275~310", "text": "속성 수치가 5~10 증가합니다.", "tags": ["속성"] },
+  { "id": "opt_wep_4", "slot": "무기", "grade": "Magic", "level": "250~310", "text": "찌르기/베기/마법 공격력이 15~30 증가합니다.", "tags": ["주스탯"] },
+
+  { "id": "opt_arm_1", "slot": "갑옷", "grade": "Special", "level": "275~310", "text": "받는 모든 피해량이 5~10% 감소합니다.", "tags": ["피감", "생존"] },
+  { "id": "opt_arm_2", "slot": "갑옷", "grade": "Rare", "level": "275~310", "text": "최대 HP가 15,000~30,000 증가합니다.", "tags": ["HP", "생존"] },
+  { "id": "opt_arm_3", "slot": "갑옷", "grade": "Magic", "level": "250~310", "text": "회피율 보정이 5~12 증가합니다.", "tags": ["회피"] },
+  { "id": "opt_arm_4", "slot": "갑옷", "grade": "Normal", "level": "200~310", "text": "물리/마법 방어력이 12~25 증가합니다.", "tags": ["방어"] },
+
+  { "id": "opt_wri_1", "slot": "손목", "grade": "Special", "level": "275~310", "text": "고정 회피율이 3~5 증가합니다. (밴드 전용)", "tags": ["회피", "밴드"], "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다." },
+  { "id": "opt_wri_2", "slot": "손목", "grade": "Special", "level": "275~310", "text": "고정 크리티컬이 2~4 증가합니다.", "tags": ["크리티컬"], "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다." },
+  { "id": "opt_wri_3", "slot": "손목", "grade": "Rare", "level": "275~310", "text": "명중률 보정이 6~12 증가합니다.", "tags": ["명중"], "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다." },
+  { "id": "opt_wri_4", "slot": "손목", "grade": "Magic", "level": "250~310", "text": "방어력/마법방어력이 15~30 증가합니다.", "tags": ["방어"], "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다." },
+
+  { "id": "opt_hlm_1", "slot": "투구", "grade": "Special", "level": "275~310", "text": "경험치 획득량이 50~100% 증가합니다.", "tags": ["경험치", "사냥"] },
+  { "id": "opt_hlm_2", "slot": "투구", "grade": "Special", "level": "275~310", "text": "레어 아이템 획득 확률이 50% 증가합니다.", "tags": ["레어", "파밍"] },
+  { "id": "opt_hlm_3", "slot": "투구", "grade": "Rare", "level": "275~310", "text": "최종 대미지가 2~4% 증가합니다.", "tags": ["피해량", "딜"] },
+  { "id": "opt_hlm_4", "slot": "투구", "grade": "Magic", "level": "250~310", "text": "상태이상 저항 확률이 10~20% 증가합니다.", "tags": ["저항", "생존"] },
+
+  { "id": "opt_hed_1", "slot": "머리", "grade": "Special", "level": "275~310", "text": "크리티컬 확률 보정이 6~10 증가합니다.", "tags": ["크리티컬"] },
+  { "id": "opt_hed_2", "slot": "머리", "grade": "Rare", "level": "275~310", "text": "최종 대미지가 2~3% 증가합니다.", "tags": ["피해량"] },
+  { "id": "opt_hed_3", "slot": "머리", "grade": "Magic", "level": "250~310", "text": "이동속도가 1~2 증가합니다.", "tags": ["이속"] },
+  { "id": "opt_hed_4", "slot": "머리", "grade": "Normal", "level": "200~310", "text": "명중률이 4~8 증가합니다.", "tags": ["명중"] },
+
+  { "id": "opt_bdy_1", "slot": "몸", "grade": "Special", "level": "275~310", "text": "치명타 피해량이 8~14% 증가합니다.", "tags": ["치피", "딜"] },
+  { "id": "opt_bdy_2", "slot": "몸", "grade": "Rare", "level": "275~310", "text": "이동속도가 2~4 증가합니다.", "tags": ["이속"] },
+  { "id": "opt_bdy_3", "slot": "몸", "grade": "Magic", "level": "250~310", "text": "공격 피해량이 3~6% 증가합니다.", "tags": ["피해량"] },
+  { "id": "opt_bdy_4", "slot": "몸", "grade": "Normal", "level": "200~310", "text": "회피율이 4~8 증가합니다.", "tags": ["회피"] },
+
+  { "id": "opt_hnd_1", "slot": "손", "grade": "Special", "level": "275~310", "text": "고정 명중률이 3~5 증가합니다.", "tags": ["명중"] },
+  { "id": "opt_hnd_2", "slot": "손", "grade": "Rare", "level": "275~310", "text": "공격 속도가 5~10% 증가합니다.", "tags": ["공속"] },
+  { "id": "opt_hnd_3", "slot": "손", "grade": "Magic", "level": "250~310", "text": "명중률 보정이 6~12 증가합니다.", "tags": ["명중"] },
+  { "id": "opt_hnd_4", "slot": "손", "grade": "Normal", "level": "200~310", "text": "크리티컬이 4~7 증가합니다.", "tags": ["크리티컬"] },
+
+  { "id": "opt_leg_1", "slot": "다리", "grade": "Special", "level": "275~310", "text": "이동속도가 3~5 증가합니다.", "tags": ["이속"] },
+  { "id": "opt_leg_2", "slot": "다리", "grade": "Rare", "level": "275~310", "text": "민첩성이 10~18 증가합니다.", "tags": ["민첩"] },
+  { "id": "opt_leg_3", "slot": "다리", "grade": "Magic", "level": "250~310", "text": "회피율 보정이 6~10 증가합니다.", "tags": ["회피"] },
+  { "id": "opt_leg_4", "slot": "다리", "grade": "Normal", "level": "200~310", "text": "받는 피해량이 1~3% 감소합니다.", "tags": ["피감"] },
+
+  { "id": "opt_art_1", "slot": "아티팩트", "grade": "Special", "level": "275~310", "text": "모든 능력치가 10~20 증가합니다.", "tags": ["올스탯"] },
+  { "id": "opt_art_2", "slot": "아티팩트", "grade": "Special", "level": "275~310", "text": "공격 피해량이 6~10% 증가합니다.", "tags": ["피해량"] },
+  { "id": "opt_art_3", "slot": "아티팩트", "grade": "Rare", "level": "275~310", "text": "마법방어력이 20~35 증가합니다.", "tags": ["마방", "신성"] },
+  { "id": "opt_art_4", "slot": "아티팩트", "grade": "Magic", "level": "250~310", "text": "명중/크리티컬이 5~10 증가합니다.", "tags": ["명중", "크리티컬"] }
+]

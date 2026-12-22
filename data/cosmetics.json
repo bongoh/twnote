@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-22",
+  "meta": {
+    "avatar": {
+      "totalKnown": 2872,
+      "slots": [
+        "투구",
+        "머리",
+        "몸",
+        "다리",
+        "효과"
+      ],
+      "sources": [
+        "화려한 아바타 모음집 (1~10회)",
+        "화려한 아바타 모음집 (11~20회)",
+        "화려한 아바타 모음집 (21~30회)",
+        "화려한 아바타 모음집 (31~40회)",
+        "화려한 아바타 모음집 (41~50회)",
+        "화려한 아바타 모음집 (51~60회)",
+        "화려한 아바타 모음집 (61~70회)",
+        "화려한 아바타 모음집 (71~83회)",
+        "스페셜 아바타 세트 상자 Vol.1",
+        "스페셜 아바타 세트 상자 Vol.2",
+        "스페셜 아바타 세트 상자 Vol.3",
+        "스페셜 아바타 세트 상자 Vol.4",
+        "스페셜 아바타 세트 상자 Vol.5",
+        "테일즈 프리미엄 아바타 상자 Vol.1",
+        "2026 트윈문 축제",
+        "2026 메이플 스토리 M 콜라보 이벤트",
+        "2026 젤리삐 우체국 이벤트",
+        "2026 네냐플 대축제",
+        "2026 블루코럴 대소동1",
+        "2026 블루코럴 대소동2 일루미네이션",
+        "2026 23주년 별조각 축제",
+        "2025 트윈문 축제",
+        "2024 던전밥 X 테일즈위버",
+        "2024 테일즈위버 X 테일즈 오브 베스페리아",
+        "2019 메이플 스토리 콜라보 이벤트",
+        "月-아바타 교환"
+      ]
+    },
+    "ext_weapon": {
+      "totalKnown": 424,
+      "weaponTypes": [
+        "단검",
+        "세검",
+        "장검",
+        "대검",
+        "단도",
+        "평도",
+        "태도",
+        "창",
+        "봉",
+        "채찍",
+        "카라",
+        "클로",
+        "스몰소드",
+        "플레일",
+        "도끼",
+        "스태프",
+        "로드",
+        "메이스",
+        "완드",
+        "건",
+        "셉터",
+        "핸드벨",
+        "물리검",
+        "마법검",
+        "사이드",
+        "해머",
+        "토템",
+        "핸드런처",
+        "물리총",
+        "마법총",
+        "아밍소드",
+        "소드셰이프"
+      ],
+      "characters": [
+        "루시안",
+        "보리스",
+        "막시민",
+        "시벨린",
+        "조슈아",
+        "란지에",
+        "이자크",
+        "밀라",
+        "티치엘",
+        "이스핀",
+        "나야트레이",
+        "아나이스",
+        "클로에",
+        "벤야",
+        "이솔렛",
+        "로아미니",
+        "녹턴",
+        "리체",
+        "예프넨"
+      ]
+    },
+    "hair": {
+      "totalKnown": 245,
+      "sources": [
+        "카리스마 헤어 1회차",
+        "카리스마 헤어 2회차",
+        "카리스마 헤어 3회차",
+        "카리스마 헤어 4회차",
+        "카리스마 헤어 5회차",
+        "카리스마 헤어 6회차",
+        "카리스마 헤어 7회차",
+        "카리스마 헤어 8회차",
+        "카리스마 헤어 9회차",
+        "카리스마 헤어 10회차",
+        "카리스마 헤어 11회차",
+        "카리스마 헤어 12회차",
+        "카리스마 헤어 13회차",
+        "카리스마 헤어 14회차",
+        "카리스마 헤어 15회차",
+        "카리스마 헤어 16회차",
+        "카리스마 헤어 17회차",
+        "카리스마 헤어 18회차",
+        "카리스마 헤어 19회차",
+        "카리스마 헤어 20회차",
+        "카리스마 헤어 21회차",
+        "카리스마 헤어 22회차",
+        "카리스마 헤어 23회차",
+        "카리스마 헤어 24회차",
+        "카리스마 헤어 25회차",
+        "카리스마 헤어 26회차",
+        "카리스마 헤어 27회차",
+        "카리스마 헤어 28회차",
+        "카리스마 헤어 29회차",
+        "카리스마 헤어 30회차",
+        "카리스마 헤어 31회차",
+        "카리스마 헤어 32회차",
+        "카리스마 헤어 33회차",
+        "카리스마 헤어 34회차",
+        "카리스마 헤어 35회차",
+        "카리스마 헤어 36회차",
+        "카리스마 헤어 37회차",
+        "카리스마 헤어 38회차",
+        "카리스마 헤어 39회차"
+      ],
+      "kinds": [
+        "공용",
+        "전용"
+      ],
+      "characters": [
+        "루시안",
+        "보리스",
+        "막시민",
+        "시벨린",
+        "조슈아",
+        "란지에",
+        "이자크",
+        "밀라",
+        "티치엘",
+        "이스핀",
+        "나야트레이",
+        "아나이스",
+        "클로에",
+        "벤야",
+        "이솔렛",
+        "로아미니",
+        "녹턴",
+        "리체",
+        "예프넨"
+      ]
+    },
+    "ext_costume": {
+      "totalKnown": 0,
+      "characters": [
+        "루시안",
+        "보리스",
+        "막시민",
+        "시벨린",
+        "조슈아",
+        "란지에",
+        "이자크",
+        "밀라",
+        "티치엘",
+        "이스핀",
+        "나야트레이",
+        "아나이스",
+        "클로에",
+        "벤야",
+        "이솔렛",
+        "로아미니",
+        "녹턴",
+        "리체",
+        "예프넨"
+      ],
+      "sources": []
+    }
+  },
+  "avatar": [
+    {
+      "id": "av_0001",
+      "name": "♣ 파일럿 캡",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_000__파일럿_캡.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0002",
+      "name": "♣ 미니 로열 크라운",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_001__미니_로열_크라운.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0003",
+      "name": "♣ 토끼 모자",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_002__토끼_모자.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0004",
+      "name": "♣ 펑키 햇",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_003__펑키_햇.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0005",
+      "name": "♣ 리본 헤드 드레스",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_004__리본_헤드_드레스.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0006",
+      "name": "♣ 천사의 티아라",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_005__천사의_티아라.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0007",
+      "name": "♣ 핑크 리본 베레모",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_006__핑크_리본_베레모.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0008",
+      "name": "♣ 코튼 벨 베레모",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_007__코튼_벨_베레모.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0009",
+      "name": "♣ 블랙캣 리본 후드",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_008__블랙캣_리본_후드.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0010",
+      "name": "♣ 블루 마린 베레모",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_009__블루_마린_베레모.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0011",
+      "name": "♣ 소년 모자",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_010__소년_모자.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0012",
+      "name": "♣ 언밸런스 미니 베레모",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_011__언밸런스_미니_베레모.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0013",
+      "name": "♣ 푸른 깃털 검은 베레모",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_012__푸른_깃털_검은_베레모.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0014",
+      "name": "♣ 바다 머리 장식",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_013__바다_머리_장식.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0015",
+      "name": "♣ 늘어뜨린 토끼귀 모자",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_014__늘어뜨린_토끼귀_모자.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0016",
+      "name": "♣ 토끼귀 밀짚모자",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_015__토끼귀_밀짚모자.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0017",
+      "name": "♣ 리프 젤리삐 모자",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_016__리프_젤리삐_모자.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0018",
+      "name": "♣ 머메이드 카추샤",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_017__머메이드_카추샤.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0019",
+      "name": "♣ 돌고래 모자",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_018__돌고래_모자.webp",
+      "simSlot": "head"
+    },
+    {
+      "id": "av_0020",
+      "name": "♣ 우산 든 젤리삐",
+      "slot": "투구",
+      "source": "화려한 아바타 모음집 (1~10회)",
+      "prob": "0.3600%",
+      "extraSourceCount": 0,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "avatar/av_019__우산_든_젤리삐.webp",
+      "simSlot": "head"
+    }
+  ],
+  "ext_weapon": [
+    {
+      "id": "ew_0001",
+      "name": "드래고닉 레거시(세검)",
+      "weaponType": "세검",
+      "characters": [
+        "루시안",
+        "이스핀"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_000_드래고닉_레거시(세검).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0002",
+      "name": "드래고닉 레거시(태도)",
+      "weaponType": "태도",
+      "characters": [
+        "보리스",
+        "막시민"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_001_드래고닉_레거시(태도).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0003",
+      "name": "드래고닉 레거시(단도)",
+      "weaponType": "단도",
+      "characters": [
+        "나야트레이",
+        "막시민"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_002_드래고닉_레거시(단도).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0004",
+      "name": "드래고닉 레거시(스태프)",
+      "weaponType": "스태프",
+      "characters": [
+        "티치엘",
+        "클로에",
+        "조슈아"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_003_드래고닉_레거시(스태프).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0005",
+      "name": "드래고닉 레거시(채찍)",
+      "weaponType": "채찍",
+      "characters": [
+        "밀라"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_004_드래고닉_레거시(채찍).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0006",
+      "name": "드래고닉 레거시(창)",
+      "weaponType": "창",
+      "characters": [
+        "시벨린"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_005_드래고닉_레거시(창).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0007",
+      "name": "슈팅스타(검)",
+      "weaponType": "세검",
+      "characters": [
+        "루시안",
+        "이스핀"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_006_슈팅스타(검).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0008",
+      "name": "슈팅스타(도)",
+      "weaponType": "태도",
+      "characters": [
+        "보리스",
+        "막시민"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_007_슈팅스타(도).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0009",
+      "name": "슈팅스타(단도)",
+      "weaponType": "단도",
+      "characters": [
+        "나야트레이",
+        "막시민"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_008_슈팅스타(단도).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0010",
+      "name": "슈팅스타(스태프)",
+      "weaponType": "스태프",
+      "characters": [
+        "티치엘",
+        "클로에",
+        "조슈아"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_009_슈팅스타(스태프).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0011",
+      "name": "슈팅스타(채찍)",
+      "weaponType": "채찍",
+      "characters": [
+        "밀라"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_010_슈팅스타(채찍).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0012",
+      "name": "슈팅스타(창)",
+      "weaponType": "창",
+      "characters": [
+        "시벨린"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_011_슈팅스타(창).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0013",
+      "name": "키친(검)",
+      "weaponType": "세검",
+      "characters": [
+        "루시안",
+        "이스핀"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_012_키친(검).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0014",
+      "name": "키친(도)",
+      "weaponType": "태도",
+      "characters": [
+        "보리스",
+        "막시민"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_013_키친(도).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0015",
+      "name": "키친(단도)",
+      "weaponType": "단도",
+      "characters": [
+        "나야트레이",
+        "막시민"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_014_키친(단도).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0016",
+      "name": "키친(스태프)",
+      "weaponType": "스태프",
+      "characters": [
+        "티치엘",
+        "클로에",
+        "조슈아"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_015_키친(스태프).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0017",
+      "name": "키친(채찍)",
+      "weaponType": "채찍",
+      "characters": [
+        "밀라"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_016_키친(채찍).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0018",
+      "name": "키친(창)",
+      "weaponType": "창",
+      "characters": [
+        "시벨린"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_017_키친(창).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0019",
+      "name": "야채(검)",
+      "weaponType": "세검",
+      "characters": [
+        "루시안",
+        "이스핀"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_018_야채(검).webp",
+      "simSlot": "weapon_av"
+    },
+    {
+      "id": "ew_0020",
+      "name": "야채(도)",
+      "weaponType": "태도",
+      "characters": [
+        "보리스",
+        "막시민"
+      ],
+      "source": "",
+      "isNew": false,
+      "isHidden": false,
+      "icon": "ext_weapon/ew_019_야채(도).webp",
+      "simSlot": "weapon_av"
+    }
+  ],
+  "hair": [
+    {
+      "id": "hr_0001",
+      "name": "긴 머리 업 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 8회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_000_긴_머리_업_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0002",
+      "name": "청순가련 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 8회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_001_청순가련_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0003",
+      "name": "갈라테아 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 8회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_002_갈라테아_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0004",
+      "name": "루이스 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_003_루이스_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0005",
+      "name": "네롤리 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_004_네롤리_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0006",
+      "name": "데이지 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_005_데이지_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0007",
+      "name": "피냐 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_006_피냐_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0008",
+      "name": "로맨틱 웨이브 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_007_로맨틱_웨이브_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0009",
+      "name": "콜크 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_008_콜크_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0010",
+      "name": "지나 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 1,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_009_지나_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0011",
+      "name": "해클리 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 3,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_010_해클리_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0012",
+      "name": "레이어드 단발 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 3,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_011_레이어드_단발_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0013",
+      "name": "와일드 엣지 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 3,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_012_와일드_엣지_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0014",
+      "name": "롱 웨이브 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 3,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_013_롱_웨이브_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0015",
+      "name": "멘즈 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 3,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_014_멘즈_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0016",
+      "name": "보브컷 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 9회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 3,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_015_보브컷_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0017",
+      "name": "X-MAS 메리",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 11회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 2,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_016_X-MAS_메리.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0018",
+      "name": "X-MAS 노엘",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 11회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 2,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_017_X-MAS_노엘.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0019",
+      "name": "어쉬메트릭 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 10회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 3,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_018_어쉬메트릭_스타일.webp",
+      "simSlot": "hair"
+    },
+    {
+      "id": "hr_0020",
+      "name": "트윈테일 스타일",
+      "kind": "공용",
+      "characters": [
+        "전체"
+      ],
+      "source": "카리스마 헤어 10회차",
+      "prob": "6.6667%",
+      "extraSourceCount": 3,
+      "isNew": false,
+      "isHidden": false,
+      "icon": "hair/hr_019_트윈테일_스타일.webp",
+      "simSlot": "hair"
+    }
+  ],
+  "ext_costume": []
+}

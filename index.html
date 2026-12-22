@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TW</title>
+  <meta name="description" content="테일즈위버 퀘스트·숙제 선행 관계도, 일일/주간 KST 자동 리셋, 부캐 프로필 관리, 아이템·부가옵션 DB를 지원하는 아기자기한 정적 웹 애플리케이션" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23FAF7F0' stroke='%236AA9EC' stroke-width='2'/%3E%3Cpath d='M9 11h14v12H9z' rx='2' fill='%23DCEEFF' stroke='%234E92E8' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%23F6C85F'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Quicksand:wght@600;700&display=swap" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="is-auth-locked">
+  <!-- Client Password Gate Overlay -->
+  <div class="auth-gate-backdrop" id="authGateOverlay" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+    <div class="auth-gate-card" id="authGateCard">
+      <div class="auth-gate-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+      </div>
+      <h2 id="authGateTitle">TW</h2>
+      <p class="auth-gate-sub">허가된 사용자만 입장할 수 있습니다.</p>
+      <form class="auth-gate-form-inner" id="authGateForm" autocomplete="off">
+        <input type="password" id="authPasswordInput" class="auth-gate-input" inputmode="numeric" autocomplete="off" placeholder="비밀번호 입력" aria-label="비밀번호 입력" required />
+        <label class="auth-gate-remember">
+          <input type="checkbox" id="authRememberChk" />
+          <span>이 브라우저에 로그인 유지</span>
+        </label>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary auth-gate-submit">입장하기</button>
+        <p class="auth-gate-error" id="authErrorMsg" role="alert" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="header-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="전체 메뉴 열기" aria-controls="mobileDrawer">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6.5" x2="20" y2="6.5"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17.5" x2="20" y2="17.5"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="홈으로 이동">
+          <span class="brand">
+            <span class="brand-logo" id="brandLogoSlot" aria-hidden="true"></span>
+            <h1>TW</h1>
+            <span class="version-pill">2026.12</span>
+            <span class="source-pill" id="dataSourceBadge">로딩 중</span>
+          </span>
+        </button>
+      </div>
+
+      <nav class="desktop-nav" id="desktopNav" aria-label="주 메뉴"></nav>
+
+      <div class="topbar-right">
+        <div class="profile-pill">
+          <svg class="profile-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
+          </svg>
+          <select id="profileSelect" class="profile-select" aria-label="활성 캐릭터 선택"></select>
+          <button type="button" class="profile-manage-btn" id="openProfileModalBtn">관리</button>
+        </div>
+
+        <div class="menu-wrap desktop-only-control">
+          <button type="button" class="btn btn-pill" id="dataMenuBtn" aria-expanded="false" aria-controls="dataMenuPopover">백업 · 리셋</button>
+          <div class="popover-menu" id="dataMenuPopover" role="menu">
+            <div class="menu-section-label">퀘스트 DB</div>
+            <label class="menu-item" role="menuitem" for="jsonImportInput">
+              <span>quests.json 불러오기</span>
+              <input type="file" id="jsonImportInput" accept=".json" class="visually-hidden" />
+            </label>
+            <button type="button" class="menu-item" id="exportDbBtn" role="menuitem">quests.json 내보내기</button>
+
+            <div class="menu-divider"></div>
+            <div class="menu-section-label">진행도 백업</div>
+            <button type="button" class="menu-item" id="exportBackupBtn" role="menuitem">전체 진행도 백업</button>
+            <label class="menu-item" role="menuitem" for="backupImportInput">
+              <span>진행도 백업 복원</span>
+              <input type="file" id="backupImportInput" accept=".json" class="visually-hidden" />
+            </label>
+
+            <div class="menu-divider"></div>
+            <div class="menu-section-label">수동 리셋 (현재 캐릭터)</div>
+            <button type="button" class="menu-item" id="resetDailyBtn" role="menuitem">일일 숙제만 리셋</button>
+            <button type="button" class="menu-item" id="resetWeeklyBtn" role="menuitem">주간 숙제만 리셋</button>
+            <button type="button" class="menu-item danger" id="resetAllBtn" role="menuitem">현재 캐릭터 전체 초기화</button>
+            <div class="menu-divider"></div>
+            <button type="button" class="menu-item" id="lockAppBtn" role="menuitem">화면 잠금</button>
+          </div>
+        </div>
+
+        <button type="button" class="theme-circle-btn" id="themeToggleBtn" aria-label="테마 전환" title="테마 전환"></button>
+      </div>
+    </header>
+
+    <div class="mega-menu-panel" id="megaMenuPanel" aria-label="전체 하위 메뉴" aria-hidden="true">
+      <div class="mega-menu-inner" id="megaMenuGrid"></div>
+    </div>
+  </div>
+
+  <!-- Mobile Accordion Drawer -->
+  <div class="drawer-backdrop" id="mobileDrawerBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="모바일 전체 메뉴">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <strong>TW</strong>
+        <span class="version-pill">2026.12</span>
+      </div>
+      <button type="button" class="btn btn-sm" id="closeMobileDrawerBtn" aria-label="메뉴 닫기">닫기</button>
+    </div>
+
+    <div class="drawer-profile-strip">
+      <select id="drawerProfileSelect" class="select-input" aria-label="모바일 캐릭터 선택"></select>
+      <button type="button" class="btn btn-sm" id="drawerOpenMyBuildBtn">내 스펙</button>
+      <button type="button" class="btn btn-sm btn-soft" id="drawerOpenProfileBtn">캐릭터 관리</button>
+    </div>
+
+    <nav class="drawer-nav" id="mobileDrawerNav" aria-label="모바일 아코디언 메뉴"></nav>
+
+    <div class="drawer-utils">
+      <div class="menu-section-label">백업 · 리셋</div>
+      <div class="drawer-util-grid">
+        <button type="button" class="btn btn-sm" data-drawer-action="reset-daily">일일 리셋</button>
+        <button type="button" class="btn btn-sm" data-drawer-action="reset-weekly">주간 리셋</button>
+        <button type="button" class="btn btn-sm" data-drawer-action="export-backup">진행도 백업</button>
+        <label class="btn btn-sm" for="backupImportInput" style="cursor:pointer;">백업 복원</label>
+        <label class="btn btn-sm" for="jsonImportInput" style="cursor:pointer;">DB 불러오기</label>
+        <button type="button" class="btn btn-sm btn-danger" data-drawer-action="reset-all">전체 초기화</button>
+        <button type="button" class="btn btn-sm" data-drawer-action="lock-app">화면 잠금</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Module 0: Home Dashboard -->
+  <section class="app-view" id="view-home" hidden aria-label="홈 대시보드">
+    <div class="home-scroll" id="homeContent"></div>
+  </section>
+
+  <!-- Module 0.5: My Character Build Storage & Ability Efficiency Comparator -->
+  <section class="app-view" id="view-build" hidden aria-label="내 캐릭터 스펙 및 효율 비교">
+    <nav class="calc-subtabs-wrap" aria-label="내 캐릭터 하위 탭">
+      <div class="calc-subtabs" id="buildSubTabs"></div>
+    </nav>
+    <div class="build-workspace" id="buildWorkspace"></div>
+  </section>
+
+  <!-- Module 1: Quests & Homework Graph -->
+  <section class="app-view" id="view-quests" aria-label="퀘스트 및 숙제 선행 관계도">
+    <div class="quest-toolbar-wrap">
+      <div class="quest-toolbar-bar">
+        <div class="search-wrap">
+          <input type="text" id="searchInput" class="search-input" placeholder="퀘스트, 던전, NPC 검색" aria-label="퀘스트 검색" />
+          <span class="search-kbd" aria-hidden="true">^K</span>
+        </div>
+
+        <button type="button" class="switch-btn switch-coral" id="reqToggle" aria-pressed="false">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          <span class="switch-text">필수만 보기</span>
+        </button>
+
+        <select id="cycleFilter" class="cycle-select" aria-label="반복 주기 필터">
+          <option value="all">전체 주기</option>
+          <option value="once">1회성</option>
+          <option value="daily">일일 숙제</option>
+          <option value="weekly">주간 숙제</option>
+          <option value="ongoing">상시 성장</option>
+        </select>
+
+        <div class="cat-chips" role="group" aria-label="대분류 필터">
+          <button type="button" class="chip active" data-cat="all">전체</button>
+          <button type="button" class="chip" data-cat="story">스토리</button>
+          <button type="button" class="chip" data-cat="limit">각성/극한</button>
+          <button type="button" class="chip" data-cat="system">성장/내실</button>
+          <button type="button" class="chip" data-cat="dungeon">숙제/던전</button>
+        </div>
+
+        <div class="progress-summary-pill">
+          <div class="progress-summary-top">
+            <span class="progress-summary-label">진행률</span>
+            <strong id="statPermanent">0 / 0 (0%)</strong>
+          </div>
+          <div class="progress-track mini-track">
+            <div class="progress-fill is-quest" id="questProgressBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="compact-routine-pills">
+          <button type="button" class="stat-pill stat-pill-btn" id="statDailyBtn" title="클릭하여 일일 숙제만 필터링">일일 <strong id="statDaily">0/0</strong></button>
+          <button type="button" class="stat-pill stat-pill-btn" id="statWeeklyBtn" title="클릭하여 주간 숙제만 필터링">주간 <strong id="statWeekly">0/0</strong></button>
+          <span class="stat-pill stat-ready" title="입장 가능한 던전 수">입장 <strong id="statReadyDungeons">0</strong></span>
+          <span class="reset-hint visually-hidden" id="resetHint">KST 00:00 리셋</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile-tier-jump" id="mobileTierJump" aria-label="단계 빠른 이동">
+      <button type="button" class="tier-jump-chip" data-tier-jump="0">1단계</button>
+      <button type="button" class="tier-jump-chip" data-tier-jump="1">2단계</button>
+      <button type="button" class="tier-jump-chip" data-tier-jump="2">3단계</button>
+      <button type="button" class="tier-jump-chip" data-tier-jump="3">4단계</button>
+      <button type="button" class="tier-jump-chip" data-tier-jump="4">5단계</button>
+      <button type="button" class="tier-jump-chip" data-tier-jump="5">6단계</button>
+    </div>
+
+    <div class="workspace">
+      <div class="graph-canvas-wrap">
+        <main class="graph-scroll" id="graphScroll">
+          <div class="graph-zoom-sizer" id="graphZoomSizer">
+            <div class="graph-stage" id="graphStage">
+              <svg class="svg-layer" id="svgLayer" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </main>
+
+        <div class="zoom-pill" id="graphZoomBar" aria-label="관계도 확대 축소 컨트롤">
+          <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="축소" title="축소">−</button>
+          <button type="button" class="zoom-btn zoom-fit-btn" id="zoomFitBtn" title="6단계를 한 화면에 맞춰 보기">한눈에</button>
+          <button type="button" class="zoom-btn zoom-pct-btn" id="zoomResetBtn" title="100% 기본 크기로 복귀">100%</button>
+          <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="확대" title="확대">+</button>
+        </div>
+      </div>
+
+      <div class="sheet-backdrop" id="detailSheetBackdrop"></div>
+      <aside class="detail-panel" id="detailPanel" aria-label="선택된 퀘스트 상세 정보"></aside>
+    </div>
+  </section>
+
+  <!-- Module 2: Items, Abilities, Official Bonus Options & Appearance DB -->
+  <section class="app-view" id="view-items" hidden aria-label="아이템 및 공식 부가옵션 DB">
+    <nav class="items-subtabs-wrap" aria-label="아이템 DB 하위 탭">
+      <div class="items-subtabs" id="itemsSubTabs"></div>
+    </nav>
+    <input type="file" id="itemDbImportInput" accept=".json" class="visually-hidden" />
+    <div class="items-workspace" id="itemsWorkspace"></div>
+    <div class="compare-dock" id="compareDock" aria-live="polite"></div>
+  </section>
+
+  <!-- Module 3: Calculator Hub (10 Tabs) -->
+  <section class="app-view" id="view-calc" hidden aria-label="계산기 허브">
+    <nav class="calc-subtabs-wrap" aria-label="계산기 하위 탭">
+      <div class="calc-subtabs" id="calcSubTabs"></div>
+    </nav>
+    <div class="calc-workspace" id="calcWorkspace"></div>
+  </section>
+
+  <!-- Module 4: Unified Info Hub (Skills 19 Chars + 7 Info Pages) -->
+  <section class="app-view" id="view-info" hidden aria-label="테일즈위버 정보 허브">
+    <nav class="calc-subtabs-wrap" aria-label="정보 하위 탭">
+      <div class="calc-subtabs" id="infoSubTabs"></div>
+    </nav>
+    <div class="info-workspace" id="infoWorkspace"></div>
+  </section>
+
+  <!-- Module 5: Simulator Hub (9 Interactive Simulators) -->
+  <section class="app-view" id="view-sim" hidden aria-label="시뮬레이터 허브">
+    <nav class="calc-subtabs-wrap" aria-label="시뮬레이터 하위 탭">
+      <div class="calc-subtabs" id="simSubTabs"></div>
+    </nav>
+    <div class="sim-workspace" id="simWorkspace"></div>
+  </section>
+
+  <!-- Module 6: Phase 4 Guide Hub (Spec-Up Roadmap & Boss Strategy) -->
+  <section class="app-view" id="view-guide" hidden aria-label="스펙업 및 보스 공략 가이드">
+    <nav class="calc-subtabs-wrap" aria-label="가이드 하위 탭">
+      <div class="calc-subtabs" id="guideSubTabs"></div>
+    </nav>
+    <div class="guide-workspace" id="guideWorkspace"></div>
+  </section>
+
+  <!-- Dynamic Contextual Placeholder View for Upcoming Mega-Menu Sections -->
+  <section class="app-view" id="view-placeholder" hidden aria-label="개발 예정 메뉴 안내">
+    <div class="roadmap-view" id="placeholderContent"></div>
+  </section>
+
+  <!-- Mobile Fixed Bottom Navigation (5 Tabs) -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="모바일 하단 메뉴"></nav>
+
+  <!-- Character Profile Modal -->
+  <div class="modal-backdrop" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="profileModalTitle">캐릭터 프로필 관리</h3>
+        <button type="button" class="btn btn-sm" id="closeProfileModalBtn" aria-label="모달 닫기">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-list" id="profileList"></div>
+
+        <form class="profile-form" id="profileForm">
+          <h4 id="profileFormTitle">새 캐릭터 추가</h4>
+          <input type="hidden" id="profileEditId" value="" />
+          <div class="form-row">
+            <input type="text" id="profileNameInput" class="text-input" placeholder="캐릭터 이름 (예: 부캐1)" maxlength="24" required />
+            <select id="profileJobSelect" class="select-input" aria-label="직업 선택"></select>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-sm" id="profileCancelEditBtn" hidden>취소</button>
+            <button type="submit" class="btn btn-sm btn-primary" id="profileSubmitBtn">추가</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div class="modal-backdrop" id="itemDetailModal" role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="itemDetailTitle">장비 상세 정보</h3>
+        <button type="button" class="btn btn-sm" id="closeItemDetailModalBtn" aria-label="장비 상세 모달 닫기">닫기</button>
+      </div>
+      <div class="modal-body" id="itemDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- Equipment Compare Modal -->
+  <div class="modal-backdrop" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <h3 id="compareModalTitle">장비 비교 (최대 3개)</h3>
+        <button type="button" class="btn btn-sm" id="closeCompareModalBtn" aria-label="장비 비교 모달 닫기">닫기</button>
+      </div>
+      <div class="modal-body" id="compareModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Plain scripts in exact load order for 100% file:// compatibility -->
+  <script src="./data/quests.data.js"></script>
+  <script src="./data/items.data.js"></script>
+  <script src="./data/calc-hit.data.js"></script>
+  <script src="./data/calc-buffs.data.js"></script>
+  <script src="./data/calc-phase-a.data.js"></script>
+  <script src="./data/calc-phase-b.data.js"></script>
+  <script src="./data/calc-damage.data.js"></script>
+  <script src="./data/calc-inner.data.js"></script>
+  <script src="./data/info-skills.data.js"></script>
+  <script src="./data/info-pages.data.js"></script>
+  <script src="./data/sim-data.data.js"></script>
+  <script src="./data/guide-data.data.js"></script>
+  <script src="./data/cosmetics.data.js"></script>
+  <script src="./data/events-updates.data.js"></script>
+  <script src="./data/avatar-sim-manifest.data.js"></script>
+  <script src="./data/moncard-guide.data.js"></script>
+  <script src="./assets/images/calc/manifest.js"></script>
+  <script src="./js/icons.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/quests-graph.js"></script>
+  <script src="./js/quests-detail.js"></script>
+  <script src="./js/items-db.js"></script>
+  <script src="./js/calc.js"></script>
+  <script src="./js/calc-buff.js"></script>
+  <script src="./js/calc-phase-a.js"></script>
+  <script src="./js/calc-phase-b.js"></script>
+  <script src="./js/calc-damage.js"></script>
+  <script src="./js/calc-inner.js"></script>
+  <script src="./js/info-events-updates.js"></script>
+  <script src="./js/info-hub.js"></script>
+  <script src="./js/sim-avatar.js"></script>
+  <script src="./js/sim-hub.js"></script>
+  <script src="./js/guide-moncard.js"></script>
+  <script src="./js/guide-beginner.js"></script>
+  <script src="./js/guide-hub.js"></script>
+  <script src="./js/my-build.js"></script>
+  <script src="./js/routine-tracker.js"></script>
+  <script src="./js/nav.js"></script>
+  <script src="./js/auth-gate.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

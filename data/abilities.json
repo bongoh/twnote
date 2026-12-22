@@ -1,0 +1,4491 @@
+[
+  {
+    "id": "ab_고대_정령의_예리한_칼날",
+    "name": "고대 정령의 예리한 칼날",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "베기 11"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +8%",
+      "베기 5~10",
+      "공격 피해량 +5000",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "명중률 보정 6~10"
+    ],
+    "icon": "ability/고대_정령.png",
+    "slot": "무기",
+    "note": "베기 계열 무기 추천",
+    "parsedBase": [
+      {
+        "stat": "hack",
+        "min": 11,
+        "max": 11,
+        "raw": "베기 11"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 8,
+        "max": 8,
+        "raw": "공격 피해량 +8%"
+      },
+      {
+        "stat": "hack",
+        "min": 5,
+        "max": 10,
+        "raw": "베기 5~10"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 5000,
+        "max": 5000,
+        "raw": "공격 피해량 +5000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "acc",
+        "min": 6,
+        "max": 10,
+        "raw": "명중률 보정 6~10"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_매서운_칼날",
+    "name": "고대 정령의 매서운 칼날",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "찌르기 11"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +8%",
+      "찌르기 5~10",
+      "공격 피해량 +5000",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "명중률 보정 6~10"
+    ],
+    "icon": "ability/고대_정령.png",
+    "slot": "무기",
+    "note": "찌르기 계열 무기 추천",
+    "parsedBase": [
+      {
+        "stat": "stab",
+        "min": 11,
+        "max": 11,
+        "raw": "찌르기 11"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 8,
+        "max": 8,
+        "raw": "공격 피해량 +8%"
+      },
+      {
+        "stat": "stab",
+        "min": 5,
+        "max": 10,
+        "raw": "찌르기 5~10"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 5000,
+        "max": 5000,
+        "raw": "공격 피해량 +5000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "acc",
+        "min": 6,
+        "max": 10,
+        "raw": "명중률 보정 6~10"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_마력_증폭",
+    "name": "고대 정령의 마력 증폭",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 공격력 11"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +8%",
+      "마법 공격력 5~10",
+      "공격 피해량 +5000",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "명중률 보정 6~10"
+    ],
+    "icon": "ability/고대_정령.png",
+    "slot": "무기",
+    "note": "마공 계열 무기 추천",
+    "parsedBase": [
+      {
+        "stat": "matk",
+        "min": 11,
+        "max": 11,
+        "raw": "마법 공격력 11"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 8,
+        "max": 8,
+        "raw": "공격 피해량 +8%"
+      },
+      {
+        "stat": "matk",
+        "min": 5,
+        "max": 10,
+        "raw": "마법 공격력 5~10"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 5000,
+        "max": 5000,
+        "raw": "공격 피해량 +5000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "acc",
+        "min": 6,
+        "max": 10,
+        "raw": "명중률 보정 6~10"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_백마법_증폭",
+    "name": "고대 정령의 백마법 증폭",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 11"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +8%",
+      "마법 방어력 5~10",
+      "공격 피해량 +5000",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "명중률 보정 6~10"
+    ],
+    "icon": "ability/고대_정령.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 11,
+        "max": 11,
+        "raw": "마법 방어력 11"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 8,
+        "max": 8,
+        "raw": "공격 피해량 +8%"
+      },
+      {
+        "stat": "mr",
+        "min": 5,
+        "max": 10,
+        "raw": "마법 방어력 5~10"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 5000,
+        "max": 5000,
+        "raw": "공격 피해량 +5000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "acc",
+        "min": 6,
+        "max": 10,
+        "raw": "명중률 보정 6~10"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_치명타",
+    "name": "고대 정령의 치명타",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "크리티컬 8"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +6%",
+      "공격 피해량 +5000",
+      "베기 4~8",
+      "찌르기 4~8",
+      "마법 공격력 4~8",
+      "마법 방어력 4~8"
+    ],
+    "icon": "ability/고대_정령.png",
+    "parsedBase": [
+      {
+        "stat": "crit",
+        "min": 8,
+        "max": 8,
+        "raw": "크리티컬 8"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 6,
+        "max": 6,
+        "raw": "공격 피해량 +6%"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 5000,
+        "max": 5000,
+        "raw": "공격 피해량 +5000"
+      },
+      {
+        "stat": "hack",
+        "min": 4,
+        "max": 8,
+        "raw": "베기 4~8"
+      },
+      {
+        "stat": "stab",
+        "min": 4,
+        "max": 8,
+        "raw": "찌르기 4~8"
+      },
+      {
+        "stat": "matk",
+        "min": 4,
+        "max": 8,
+        "raw": "마법 공격력 4~8"
+      },
+      {
+        "stat": "mr",
+        "min": 4,
+        "max": 8,
+        "raw": "마법 방어력 4~8"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_적중검",
+    "name": "고대 정령의 적중검",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "명중률 보정 9"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +6%",
+      "공격 피해량 +5000",
+      "베기 4~8",
+      "찌르기 4~8",
+      "마법 공격력 4~8",
+      "마법 방어력 4~8"
+    ],
+    "icon": "ability/고대_정령.png",
+    "parsedBase": [
+      {
+        "stat": "acc",
+        "min": 9,
+        "max": 9,
+        "raw": "명중률 보정 9"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 6,
+        "max": 6,
+        "raw": "공격 피해량 +6%"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 5000,
+        "max": 5000,
+        "raw": "공격 피해량 +5000"
+      },
+      {
+        "stat": "hack",
+        "min": 4,
+        "max": 8,
+        "raw": "베기 4~8"
+      },
+      {
+        "stat": "stab",
+        "min": 4,
+        "max": 8,
+        "raw": "찌르기 4~8"
+      },
+      {
+        "stat": "matk",
+        "min": 4,
+        "max": 8,
+        "raw": "마법 공격력 4~8"
+      },
+      {
+        "stat": "mr",
+        "min": 4,
+        "max": 8,
+        "raw": "마법 방어력 4~8"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_마법_보호(손목)",
+    "name": "고대 정령의 마법 보호(손목)",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 9"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "피해 저항 +7%",
+      "마법 피해 감소 -50",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "SP 회복력 4~14",
+      "회피율 6~12"
+    ],
+    "icon": "ability/고대_정령.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 9,
+        "max": 9,
+        "raw": "마법 방어력 9"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 7,
+        "max": 7,
+        "raw": "피해 저항 +7%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 50,
+        "max": 50,
+        "raw": "마법 피해 감소 -50"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "spRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "SP 회복력 4~14"
+      },
+      {
+        "stat": "eva",
+        "min": 6,
+        "max": 12,
+        "raw": "회피율 6~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_방어_연마",
+    "name": "고대 정령의 방어 연마",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "물리 방어력 18"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "피해 저항 +7%",
+      "물리 피해 감소 -50",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "SP 회복력 4~14",
+      "회피율 6~12"
+    ],
+    "icon": "ability/고대_정령.png",
+    "parsedBase": [
+      {
+        "stat": "def",
+        "min": 18,
+        "max": 18,
+        "raw": "물리 방어력 18"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 7,
+        "max": 7,
+        "raw": "피해 저항 +7%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 50,
+        "max": 50,
+        "raw": "물리 피해 감소 -50"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "spRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "SP 회복력 4~14"
+      },
+      {
+        "stat": "eva",
+        "min": 6,
+        "max": 12,
+        "raw": "회피율 6~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_기민함",
+    "name": "고대 정령의 기민함",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "회피율 보정 9"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "회피율 6~12",
+      "물리 피해 감소 -50",
+      "마법 피해 감소 -50",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "SP 회복력 4~14"
+    ],
+    "icon": "ability/고대_정령.png",
+    "parsedBase": [
+      {
+        "stat": "eva",
+        "min": 9,
+        "max": 9,
+        "raw": "회피율 보정 9"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "eva",
+        "min": 6,
+        "max": 12,
+        "raw": "회피율 6~12"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 50,
+        "max": 50,
+        "raw": "물리 피해 감소 -50"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 50,
+        "max": 50,
+        "raw": "마법 피해 감소 -50"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "spRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "SP 회복력 4~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_생명력",
+    "name": "고대 정령의 생명력",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "최대 HP 8000"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +8%",
+      "물리 피해 감소 -80",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "물리 방어력 6~10"
+    ],
+    "icon": "ability/고대_정령.png",
+    "parsedBase": [
+      {
+        "stat": "hp",
+        "min": 8000,
+        "max": 8000,
+        "raw": "최대 HP 8000"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 8,
+        "max": 8,
+        "raw": "피해 저항 +8%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 80,
+        "max": 80,
+        "raw": "물리 피해 감소 -80"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "def",
+        "min": 6,
+        "max": 10,
+        "raw": "물리 방어력 6~10"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_마나",
+    "name": "고대 정령의 마나",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "최대 MP 3000"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +8%",
+      "마법 피해 감소 -80",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "마법 방어력 4~8"
+    ],
+    "icon": "ability/고대_정령.png",
+    "parsedBase": [
+      {
+        "stat": "mp",
+        "min": 3000,
+        "max": 3000,
+        "raw": "최대 MP 3000"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 8,
+        "max": 8,
+        "raw": "피해 저항 +8%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 80,
+        "max": 80,
+        "raw": "마법 피해 감소 -80"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "mr",
+        "min": 4,
+        "max": 8,
+        "raw": "마법 방어력 4~8"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_마법_보호(갑옷)",
+    "name": "고대 정령의 마법 보호(갑옷)",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 35"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +8%",
+      "마법 피해 감소 -80",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "마법 방어력 4~8"
+    ],
+    "icon": "ability/고대_정령.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 35,
+        "max": 35,
+        "raw": "마법 방어력 35"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 8,
+        "max": 8,
+        "raw": "피해 저항 +8%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 80,
+        "max": 80,
+        "raw": "마법 피해 감소 -80"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "mr",
+        "min": 4,
+        "max": 8,
+        "raw": "마법 방어력 4~8"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_갑옷_연마",
+    "name": "고대 정령의 갑옷 연마",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "물리 방어력 35"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +8%",
+      "물리 피해 감소 -80",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "물리 방어력 6~10"
+    ],
+    "icon": "ability/고대_정령.png",
+    "parsedBase": [
+      {
+        "stat": "def",
+        "min": 35,
+        "max": 35,
+        "raw": "물리 방어력 35"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 8,
+        "max": 8,
+        "raw": "피해 저항 +8%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 80,
+        "max": 80,
+        "raw": "물리 피해 감소 -80"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "def",
+        "min": 6,
+        "max": 10,
+        "raw": "물리 방어력 6~10"
+      }
+    ]
+  },
+  {
+    "id": "ab_고대_정령의_민첩함",
+    "name": "고대 정령의 민첩함",
+    "group": "고대 정령",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "이동속도 5"
+    ],
+    "addProb": "각 1/4",
+    "addEffects": [
+      "회피율 4~8",
+      "HP 회복력 4~14",
+      "MP 회복력 4~14",
+      "SP 회복력 4~14"
+    ],
+    "icon": "ability/고대_정령.png",
+    "parsedBase": [
+      {
+        "stat": "speed",
+        "min": 5,
+        "max": 5,
+        "raw": "이동속도 5"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "eva",
+        "min": 4,
+        "max": 8,
+        "raw": "회피율 4~8"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "HP 회복력 4~14"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "MP 회복력 4~14"
+      },
+      {
+        "stat": "spRegen",
+        "min": 4,
+        "max": 14,
+        "raw": "SP 회복력 4~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_예리한_칼날",
+    "name": "심연의 예리한 칼날",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "베기 13"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +9%",
+      "베기 7~12",
+      "공격 피해량 +6000",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "명중률 보정 8~12"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "hack",
+        "min": 13,
+        "max": 13,
+        "raw": "베기 13"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 9,
+        "max": 9,
+        "raw": "공격 피해량 +9%"
+      },
+      {
+        "stat": "hack",
+        "min": 7,
+        "max": 12,
+        "raw": "베기 7~12"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 6000,
+        "max": 6000,
+        "raw": "공격 피해량 +6000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "acc",
+        "min": 8,
+        "max": 12,
+        "raw": "명중률 보정 8~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_매서운_칼날",
+    "name": "심연의 매서운 칼날",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "찌르기 13"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +9%",
+      "찌르기 7~12",
+      "공격 피해량 +6000",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "명중률 보정 8~12"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "stab",
+        "min": 13,
+        "max": 13,
+        "raw": "찌르기 13"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 9,
+        "max": 9,
+        "raw": "공격 피해량 +9%"
+      },
+      {
+        "stat": "stab",
+        "min": 7,
+        "max": 12,
+        "raw": "찌르기 7~12"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 6000,
+        "max": 6000,
+        "raw": "공격 피해량 +6000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "acc",
+        "min": 8,
+        "max": 12,
+        "raw": "명중률 보정 8~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_마력_증폭",
+    "name": "심연의 마력 증폭",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 공격력 13"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +9%",
+      "마법 공격력 7~12",
+      "공격 피해량 +6000",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "명중률 보정 8~12"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "matk",
+        "min": 13,
+        "max": 13,
+        "raw": "마법 공격력 13"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 9,
+        "max": 9,
+        "raw": "공격 피해량 +9%"
+      },
+      {
+        "stat": "matk",
+        "min": 7,
+        "max": 12,
+        "raw": "마법 공격력 7~12"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 6000,
+        "max": 6000,
+        "raw": "공격 피해량 +6000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "acc",
+        "min": 8,
+        "max": 12,
+        "raw": "명중률 보정 8~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_백마법_증폭",
+    "name": "심연의 백마법 증폭",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 13"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +9%",
+      "마법 방어력 7~12",
+      "공격 피해량 +6000",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "명중률 보정 8~12"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 13,
+        "max": 13,
+        "raw": "마법 방어력 13"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 9,
+        "max": 9,
+        "raw": "공격 피해량 +9%"
+      },
+      {
+        "stat": "mr",
+        "min": 7,
+        "max": 12,
+        "raw": "마법 방어력 7~12"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 6000,
+        "max": 6000,
+        "raw": "공격 피해량 +6000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "acc",
+        "min": 8,
+        "max": 12,
+        "raw": "명중률 보정 8~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_치명타",
+    "name": "심연의 치명타",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "크리티컬 10"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +7%",
+      "공격 피해량 +6000",
+      "베기 6~10",
+      "찌르기 6~10",
+      "마법 공격력 6~10",
+      "마법 방어력 6~10"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "crit",
+        "min": 10,
+        "max": 10,
+        "raw": "크리티컬 10"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 7,
+        "max": 7,
+        "raw": "공격 피해량 +7%"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 6000,
+        "max": 6000,
+        "raw": "공격 피해량 +6000"
+      },
+      {
+        "stat": "hack",
+        "min": 6,
+        "max": 10,
+        "raw": "베기 6~10"
+      },
+      {
+        "stat": "stab",
+        "min": 6,
+        "max": 10,
+        "raw": "찌르기 6~10"
+      },
+      {
+        "stat": "matk",
+        "min": 6,
+        "max": 10,
+        "raw": "마법 공격력 6~10"
+      },
+      {
+        "stat": "mr",
+        "min": 6,
+        "max": 10,
+        "raw": "마법 방어력 6~10"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_적중검",
+    "name": "심연의 적중검",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "명중률 보정 11"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +7%",
+      "공격 피해량 +6000",
+      "베기 6~10",
+      "찌르기 6~10",
+      "마법 공격력 6~10",
+      "마법 방어력 6~10"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "acc",
+        "min": 11,
+        "max": 11,
+        "raw": "명중률 보정 11"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 7,
+        "max": 7,
+        "raw": "공격 피해량 +7%"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 6000,
+        "max": 6000,
+        "raw": "공격 피해량 +6000"
+      },
+      {
+        "stat": "hack",
+        "min": 6,
+        "max": 10,
+        "raw": "베기 6~10"
+      },
+      {
+        "stat": "stab",
+        "min": 6,
+        "max": 10,
+        "raw": "찌르기 6~10"
+      },
+      {
+        "stat": "matk",
+        "min": 6,
+        "max": 10,
+        "raw": "마법 공격력 6~10"
+      },
+      {
+        "stat": "mr",
+        "min": 6,
+        "max": 10,
+        "raw": "마법 방어력 6~10"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_마법_보호(손목)",
+    "name": "심연의 마법 보호(손목)",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 11"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "피해 저항 +8%",
+      "마법 피해 감소 -70",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "SP 회복력 6~16",
+      "회피율 8~14"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 11,
+        "max": 11,
+        "raw": "마법 방어력 11"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 8,
+        "max": 8,
+        "raw": "피해 저항 +8%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 70,
+        "max": 70,
+        "raw": "마법 피해 감소 -70"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "spRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "SP 회복력 6~16"
+      },
+      {
+        "stat": "eva",
+        "min": 8,
+        "max": 14,
+        "raw": "회피율 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_방어_연마",
+    "name": "심연의 방어 연마",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "물리 방어력 20"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "피해 저항 +8%",
+      "물리 피해 감소 -70",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "SP 회복력 6~16",
+      "회피율 8~14"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "def",
+        "min": 20,
+        "max": 20,
+        "raw": "물리 방어력 20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 8,
+        "max": 8,
+        "raw": "피해 저항 +8%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 70,
+        "max": 70,
+        "raw": "물리 피해 감소 -70"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "spRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "SP 회복력 6~16"
+      },
+      {
+        "stat": "eva",
+        "min": 8,
+        "max": 14,
+        "raw": "회피율 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_기민함",
+    "name": "심연의 기민함",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "회피율 보정 11"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "회피율 8~14",
+      "물리 피해 감소 -70",
+      "마법 피해 감소 -70",
+      "MP 회복력 6~16",
+      "MP 회복력 6~16",
+      "SP 회복력 6~16"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "eva",
+        "min": 11,
+        "max": 11,
+        "raw": "회피율 보정 11"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "eva",
+        "min": 8,
+        "max": 14,
+        "raw": "회피율 8~14"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 70,
+        "max": 70,
+        "raw": "물리 피해 감소 -70"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 70,
+        "max": 70,
+        "raw": "마법 피해 감소 -70"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "spRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "SP 회복력 6~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_생명력",
+    "name": "심연의 생명력",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "최대 HP 10000"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +9%",
+      "물리 피해 감소 -100",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "물리 방어력 8~12"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "hp",
+        "min": 10000,
+        "max": 10000,
+        "raw": "최대 HP 10000"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 9,
+        "max": 9,
+        "raw": "피해 저항 +9%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "물리 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "def",
+        "min": 8,
+        "max": 12,
+        "raw": "물리 방어력 8~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_마나",
+    "name": "심연의 마나",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "최대 MP 5000"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +9%",
+      "마법 피해 감소 -100",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "마법 방어력 6~10"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "mp",
+        "min": 5000,
+        "max": 5000,
+        "raw": "최대 MP 5000"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 9,
+        "max": 9,
+        "raw": "피해 저항 +9%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "마법 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "mr",
+        "min": 6,
+        "max": 10,
+        "raw": "마법 방어력 6~10"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_마법_보호(갑옷)",
+    "name": "심연의 마법 보호(갑옷)",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 40"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +9%",
+      "마법 피해 감소 -100",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "마법 방어력 6~10"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 40,
+        "max": 40,
+        "raw": "마법 방어력 40"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 9,
+        "max": 9,
+        "raw": "피해 저항 +9%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "마법 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "mr",
+        "min": 6,
+        "max": 10,
+        "raw": "마법 방어력 6~10"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_갑옷_연마",
+    "name": "심연의 갑옷 연마",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "물리 방어력 40"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +9%",
+      "물리 피해 감소 -100",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "물리 방어력 8~12"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "def",
+        "min": 40,
+        "max": 40,
+        "raw": "물리 방어력 40"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 9,
+        "max": 9,
+        "raw": "피해 저항 +9%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "물리 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "def",
+        "min": 8,
+        "max": 12,
+        "raw": "물리 방어력 8~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_심연의_민첩함",
+    "name": "심연의 민첩함",
+    "group": "심연",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "이동속도 7"
+    ],
+    "addProb": "각 1/4",
+    "addEffects": [
+      "회피율 6~10",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "SP 회복력 6~16"
+    ],
+    "icon": "ability/심연.png",
+    "parsedBase": [
+      {
+        "stat": "speed",
+        "min": 7,
+        "max": 7,
+        "raw": "이동속도 7"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "eva",
+        "min": 6,
+        "max": 10,
+        "raw": "회피율 6~10"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "spRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "SP 회복력 6~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_예리한_칼날",
+    "name": "상실의 예리한 칼날",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "베기 17"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +10%",
+      "베기 7~15",
+      "공격 피해량 +7000",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "명중률 보정 8~14"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "hack",
+        "min": 17,
+        "max": 17,
+        "raw": "베기 17"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 10,
+        "max": 10,
+        "raw": "공격 피해량 +10%"
+      },
+      {
+        "stat": "hack",
+        "min": 7,
+        "max": 15,
+        "raw": "베기 7~15"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 7000,
+        "max": 7000,
+        "raw": "공격 피해량 +7000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "acc",
+        "min": 8,
+        "max": 14,
+        "raw": "명중률 보정 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_매서운_칼날",
+    "name": "상실의 매서운 칼날",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "찌르기 17"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +10%",
+      "찌르기 7~15",
+      "공격 피해량 +7000",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "명중률 보정 8~14"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "stab",
+        "min": 17,
+        "max": 17,
+        "raw": "찌르기 17"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 10,
+        "max": 10,
+        "raw": "공격 피해량 +10%"
+      },
+      {
+        "stat": "stab",
+        "min": 7,
+        "max": 15,
+        "raw": "찌르기 7~15"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 7000,
+        "max": 7000,
+        "raw": "공격 피해량 +7000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "acc",
+        "min": 8,
+        "max": 14,
+        "raw": "명중률 보정 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_마력_증폭",
+    "name": "상실의 마력 증폭",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 공격력 17"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +10%",
+      "마법 공격력 7~15",
+      "공격 피해량 +7000",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "명중률 보정 8~14"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "matk",
+        "min": 17,
+        "max": 17,
+        "raw": "마법 공격력 17"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 10,
+        "max": 10,
+        "raw": "공격 피해량 +10%"
+      },
+      {
+        "stat": "matk",
+        "min": 7,
+        "max": 15,
+        "raw": "마법 공격력 7~15"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 7000,
+        "max": 7000,
+        "raw": "공격 피해량 +7000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "acc",
+        "min": 8,
+        "max": 14,
+        "raw": "명중률 보정 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_백마법_증폭",
+    "name": "상실의 백마법 증폭",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 17"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +10%",
+      "마법 방어력 7~15",
+      "공격 피해량 +7000",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "명중률 보정 8~14"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 17,
+        "max": 17,
+        "raw": "마법 방어력 17"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 10,
+        "max": 10,
+        "raw": "공격 피해량 +10%"
+      },
+      {
+        "stat": "mr",
+        "min": 7,
+        "max": 15,
+        "raw": "마법 방어력 7~15"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 7000,
+        "max": 7000,
+        "raw": "공격 피해량 +7000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "acc",
+        "min": 8,
+        "max": 14,
+        "raw": "명중률 보정 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_치명타",
+    "name": "상실의 치명타",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "크리티컬 12"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +8%",
+      "공격 피해량 +7000",
+      "베기 6~12",
+      "찌르기 6~12",
+      "마법 공격력 6~12",
+      "마법 방어력 6~12"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "crit",
+        "min": 12,
+        "max": 12,
+        "raw": "크리티컬 12"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 8,
+        "max": 8,
+        "raw": "공격 피해량 +8%"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 7000,
+        "max": 7000,
+        "raw": "공격 피해량 +7000"
+      },
+      {
+        "stat": "hack",
+        "min": 6,
+        "max": 12,
+        "raw": "베기 6~12"
+      },
+      {
+        "stat": "stab",
+        "min": 6,
+        "max": 12,
+        "raw": "찌르기 6~12"
+      },
+      {
+        "stat": "matk",
+        "min": 6,
+        "max": 12,
+        "raw": "마법 공격력 6~12"
+      },
+      {
+        "stat": "mr",
+        "min": 6,
+        "max": 12,
+        "raw": "마법 방어력 6~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_적중검",
+    "name": "상실의 적중검",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "명중률 보정 13"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +8%",
+      "공격 피해량 +7000",
+      "베기 6~12",
+      "찌르기 6~12",
+      "마법 공격력 6~12",
+      "마법 방어력 6~12"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "acc",
+        "min": 13,
+        "max": 13,
+        "raw": "명중률 보정 13"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 8,
+        "max": 8,
+        "raw": "공격 피해량 +8%"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 7000,
+        "max": 7000,
+        "raw": "공격 피해량 +7000"
+      },
+      {
+        "stat": "hack",
+        "min": 6,
+        "max": 12,
+        "raw": "베기 6~12"
+      },
+      {
+        "stat": "stab",
+        "min": 6,
+        "max": 12,
+        "raw": "찌르기 6~12"
+      },
+      {
+        "stat": "matk",
+        "min": 6,
+        "max": 12,
+        "raw": "마법 공격력 6~12"
+      },
+      {
+        "stat": "mr",
+        "min": 6,
+        "max": 12,
+        "raw": "마법 방어력 6~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_마법_보호(손목)",
+    "name": "상실의 마법 보호(손목)",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 13"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "피해 저항 +9%",
+      "마법 피해 감소 -70",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "SP 회복력 6~16",
+      "회피율 8~16"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 13,
+        "max": 13,
+        "raw": "마법 방어력 13"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 9,
+        "max": 9,
+        "raw": "피해 저항 +9%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 70,
+        "max": 70,
+        "raw": "마법 피해 감소 -70"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "spRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "SP 회복력 6~16"
+      },
+      {
+        "stat": "eva",
+        "min": 8,
+        "max": 16,
+        "raw": "회피율 8~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_방어_연마",
+    "name": "상실의 방어 연마",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "물리 방어력 22"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "피해 저항 +9%",
+      "물리 피해 감소 -70",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "SP 회복력 6~16",
+      "회피율 8~16"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "def",
+        "min": 22,
+        "max": 22,
+        "raw": "물리 방어력 22"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 9,
+        "max": 9,
+        "raw": "피해 저항 +9%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 70,
+        "max": 70,
+        "raw": "물리 피해 감소 -70"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "spRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "SP 회복력 6~16"
+      },
+      {
+        "stat": "eva",
+        "min": 8,
+        "max": 16,
+        "raw": "회피율 8~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_기민함",
+    "name": "상실의 기민함",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "회피율 보정 13"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "회피율 8~16",
+      "물리 피해 감소 -70",
+      "마법 피해 감소 -70",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "SP 회복력 6~16"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "eva",
+        "min": 13,
+        "max": 13,
+        "raw": "회피율 보정 13"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "eva",
+        "min": 8,
+        "max": 16,
+        "raw": "회피율 8~16"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 70,
+        "max": 70,
+        "raw": "물리 피해 감소 -70"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 70,
+        "max": 70,
+        "raw": "마법 피해 감소 -70"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "spRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "SP 회복력 6~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_생명력",
+    "name": "상실의 생명력",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "최대 HP 12000"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +10%",
+      "물리 피해 감소 -100",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "물리 방어력 8~14"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "hp",
+        "min": 12000,
+        "max": 12000,
+        "raw": "최대 HP 12000"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 10,
+        "max": 10,
+        "raw": "피해 저항 +10%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "물리 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "def",
+        "min": 8,
+        "max": 14,
+        "raw": "물리 방어력 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_마나",
+    "name": "상실의 마나",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "최대 MP 7000"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +10%",
+      "마법 피해 감소 -100",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "마법 방어력 6~12"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "mp",
+        "min": 7000,
+        "max": 7000,
+        "raw": "최대 MP 7000"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 10,
+        "max": 10,
+        "raw": "피해 저항 +10%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "마법 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "mr",
+        "min": 6,
+        "max": 12,
+        "raw": "마법 방어력 6~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_마법_보호(갑옷)",
+    "name": "상실의 마법 보호(갑옷)",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 45"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +10%",
+      "마법 피해 감소 -100",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "마법 방어력 6~12"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 45,
+        "max": 45,
+        "raw": "마법 방어력 45"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 10,
+        "max": 10,
+        "raw": "피해 저항 +10%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "마법 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "mr",
+        "min": 6,
+        "max": 12,
+        "raw": "마법 방어력 6~12"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_갑옷_연마",
+    "name": "상실의 갑옷 연마",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "물리 방어력 45"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +10%",
+      "물리 피해 감소 -100",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "물리 방어력 8~14"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "def",
+        "min": 45,
+        "max": 45,
+        "raw": "물리 방어력 45"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 10,
+        "max": 10,
+        "raw": "피해 저항 +10%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "물리 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "def",
+        "min": 8,
+        "max": 14,
+        "raw": "물리 방어력 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_상실의_민첩함",
+    "name": "상실의 민첩함",
+    "group": "상실",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "이동속도 9"
+    ],
+    "addProb": "각 1/4",
+    "addEffects": [
+      "회피율 6~12",
+      "HP 회복력 6~16",
+      "MP 회복력 6~16",
+      "SP 회복력 6~16"
+    ],
+    "icon": "ability/상실.png",
+    "parsedBase": [
+      {
+        "stat": "speed",
+        "min": 9,
+        "max": 9,
+        "raw": "이동속도 9"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "eva",
+        "min": 6,
+        "max": 12,
+        "raw": "회피율 6~12"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "HP 회복력 6~16"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "MP 회복력 6~16"
+      },
+      {
+        "stat": "spRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "SP 회복력 6~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_예리한_칼날",
+    "name": "야성의 예리한 칼날",
+    "group": "야성",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "베기 20"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +11%",
+      "베기 9~18",
+      "공격 피해량 +10000",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "명중률 보정 10~16"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "hack",
+        "min": 20,
+        "max": 20,
+        "raw": "베기 20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 11,
+        "max": 11,
+        "raw": "공격 피해량 +11%"
+      },
+      {
+        "stat": "hack",
+        "min": 9,
+        "max": 18,
+        "raw": "베기 9~18"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 10000,
+        "max": 10000,
+        "raw": "공격 피해량 +10000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "acc",
+        "min": 10,
+        "max": 16,
+        "raw": "명중률 보정 10~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_매서운_칼날",
+    "name": "야성의 매서운 칼날",
+    "group": "야성",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "찌르기 20"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +11%",
+      "찌르기 9~18",
+      "공격 피해량 +10000",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "명중률 보정 10~16"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "stab",
+        "min": 20,
+        "max": 20,
+        "raw": "찌르기 20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 11,
+        "max": 11,
+        "raw": "공격 피해량 +11%"
+      },
+      {
+        "stat": "stab",
+        "min": 9,
+        "max": 18,
+        "raw": "찌르기 9~18"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 10000,
+        "max": 10000,
+        "raw": "공격 피해량 +10000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "acc",
+        "min": 10,
+        "max": 16,
+        "raw": "명중률 보정 10~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_마력_증폭",
+    "name": "야성의 마력 증폭",
+    "group": "야성",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 공격력 20"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +11%",
+      "마법 공격력 9~18",
+      "공격 피해량 +10000",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "명중률 보정 10~16"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "matk",
+        "min": 20,
+        "max": 20,
+        "raw": "마법 공격력 20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 11,
+        "max": 11,
+        "raw": "공격 피해량 +11%"
+      },
+      {
+        "stat": "matk",
+        "min": 9,
+        "max": 18,
+        "raw": "마법 공격력 9~18"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 10000,
+        "max": 10000,
+        "raw": "공격 피해량 +10000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "acc",
+        "min": 10,
+        "max": 16,
+        "raw": "명중률 보정 10~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_백마법_증폭",
+    "name": "야성의 백마법 증폭",
+    "group": "야성",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 20"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +11%",
+      "마법 방어력 9~18",
+      "공격 피해량 +10000",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "명중률 보정 10~16"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 20,
+        "max": 20,
+        "raw": "마법 방어력 20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 11,
+        "max": 11,
+        "raw": "공격 피해량 +11%"
+      },
+      {
+        "stat": "mr",
+        "min": 9,
+        "max": 18,
+        "raw": "마법 방어력 9~18"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 10000,
+        "max": 10000,
+        "raw": "공격 피해량 +10000"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "acc",
+        "min": 10,
+        "max": 16,
+        "raw": "명중률 보정 10~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_치명타",
+    "name": "야성의 치명타",
+    "group": "야성",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "크리티컬 15"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +9%",
+      "공격 피해량 +10000",
+      "베기 8~14",
+      "찌르기 8~14",
+      "마법 공격력 8~14",
+      "마법 방어력 8~14"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "crit",
+        "min": 15,
+        "max": 15,
+        "raw": "크리티컬 15"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 9,
+        "max": 9,
+        "raw": "공격 피해량 +9%"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 10000,
+        "max": 10000,
+        "raw": "공격 피해량 +10000"
+      },
+      {
+        "stat": "hack",
+        "min": 8,
+        "max": 14,
+        "raw": "베기 8~14"
+      },
+      {
+        "stat": "stab",
+        "min": 8,
+        "max": 14,
+        "raw": "찌르기 8~14"
+      },
+      {
+        "stat": "matk",
+        "min": 8,
+        "max": 14,
+        "raw": "마법 공격력 8~14"
+      },
+      {
+        "stat": "mr",
+        "min": 8,
+        "max": 14,
+        "raw": "마법 방어력 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_적중검",
+    "name": "야성의 적중검",
+    "group": "야성",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "명중률 보정 16"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "공격 피해량 +9%",
+      "공격 피해량 +10000",
+      "베기 8~14",
+      "찌르기 8~14",
+      "마법 공격력 8~14",
+      "마법 방어력 8~14"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "acc",
+        "min": 16,
+        "max": 16,
+        "raw": "명중률 보정 16"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 9,
+        "max": 9,
+        "raw": "공격 피해량 +9%"
+      },
+      {
+        "stat": "flatDmg",
+        "min": 10000,
+        "max": 10000,
+        "raw": "공격 피해량 +10000"
+      },
+      {
+        "stat": "hack",
+        "min": 8,
+        "max": 14,
+        "raw": "베기 8~14"
+      },
+      {
+        "stat": "stab",
+        "min": 8,
+        "max": 14,
+        "raw": "찌르기 8~14"
+      },
+      {
+        "stat": "matk",
+        "min": 8,
+        "max": 14,
+        "raw": "마법 공격력 8~14"
+      },
+      {
+        "stat": "mr",
+        "min": 8,
+        "max": 14,
+        "raw": "마법 방어력 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_마법_보호(손목)",
+    "name": "야성의 마법 보호(손목)",
+    "group": "야성",
+    "isNew": false,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 15"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "피해 저항 +10%",
+      "마법 피해 감소 -100",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "SP 회복력 6~16",
+      "회피율 10~18"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 15,
+        "max": 15,
+        "raw": "마법 방어력 15"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 10,
+        "max": 10,
+        "raw": "피해 저항 +10%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "마법 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "spRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "SP 회복력 6~16"
+      },
+      {
+        "stat": "eva",
+        "min": 10,
+        "max": 18,
+        "raw": "회피율 10~18"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_방어_연마",
+    "name": "야성의 방어 연마",
+    "group": "야성",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "물리 방어력 30"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "피해 저항 +10%",
+      "물리 피해 감소 -100",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "SP 회복력 6~16",
+      "회피율 10~18"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "def",
+        "min": 30,
+        "max": 30,
+        "raw": "물리 방어력 30"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 10,
+        "max": 10,
+        "raw": "피해 저항 +10%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "물리 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "spRegen",
+        "min": 6,
+        "max": 16,
+        "raw": "SP 회복력 6~16"
+      },
+      {
+        "stat": "eva",
+        "min": 10,
+        "max": 18,
+        "raw": "회피율 10~18"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_생명력",
+    "name": "야성의 생명력",
+    "group": "야성",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "최대 HP 30000"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +11%",
+      "물리 피해 감소 -150",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "물리 방어력 10~16"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "hp",
+        "min": 30000,
+        "max": 30000,
+        "raw": "최대 HP 30000"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 11,
+        "max": 11,
+        "raw": "피해 저항 +11%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 150,
+        "max": 150,
+        "raw": "물리 피해 감소 -150"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "def",
+        "min": 10,
+        "max": 16,
+        "raw": "물리 방어력 10~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_마나",
+    "name": "야성의 마나",
+    "group": "야성",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "최대 MP 9000"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +11%",
+      "마법 피해 감소 -150",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "마법 방어력 8~14"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "mp",
+        "min": 9000,
+        "max": 9000,
+        "raw": "최대 MP 9000"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 11,
+        "max": 11,
+        "raw": "피해 저항 +11%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 150,
+        "max": 150,
+        "raw": "마법 피해 감소 -150"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "mr",
+        "min": 8,
+        "max": 14,
+        "raw": "마법 방어력 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_마법_보호(갑옷)",
+    "name": "야성의 마법 보호(갑옷)",
+    "group": "야성",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "마법 방어력 60"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +11%",
+      "마법 피해 감소 -150",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "마법 방어력 8~14"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 60,
+        "max": 60,
+        "raw": "마법 방어력 60"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 11,
+        "max": 11,
+        "raw": "피해 저항 +11%"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 150,
+        "max": 150,
+        "raw": "마법 피해 감소 -150"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "mr",
+        "min": 8,
+        "max": 14,
+        "raw": "마법 방어력 8~14"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_갑옷_연마",
+    "name": "야성의 갑옷 연마",
+    "group": "야성",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "물리 방어력 60"
+    ],
+    "addProb": "각 1/5",
+    "addEffects": [
+      "피해 저항 +11%",
+      "물리 피해 감소 -150",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "물리 방어력 10~16"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "def",
+        "min": 60,
+        "max": 60,
+        "raw": "물리 방어력 60"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 11,
+        "max": 11,
+        "raw": "피해 저항 +11%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 150,
+        "max": 150,
+        "raw": "물리 피해 감소 -150"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "def",
+        "min": 10,
+        "max": 16,
+        "raw": "물리 방어력 10~16"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_기민함",
+    "name": "야성의 기민함",
+    "group": "야성",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "회피율 보정 16"
+    ],
+    "addProb": "각 1/6",
+    "addEffects": [
+      "회피율 9~20",
+      "물리 피해 감소 -100",
+      "마법 피해 감소 -100",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "SP 회복력 8~18"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "eva",
+        "min": 16,
+        "max": 16,
+        "raw": "회피율 보정 16"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "eva",
+        "min": 9,
+        "max": 20,
+        "raw": "회피율 9~20"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "물리 피해 감소 -100"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "마법 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "spRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "SP 회복력 8~18"
+      }
+    ]
+  },
+  {
+    "id": "ab_야성의_민첩함",
+    "name": "야성의 민첩함",
+    "group": "야성",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "이동속도 12"
+    ],
+    "addProb": "각 1/4",
+    "addEffects": [
+      "회피율 7~15",
+      "HP 회복력 8~18",
+      "MP 회복력 8~18",
+      "SP 회복력 8~18"
+    ],
+    "icon": "ability/야성.png",
+    "parsedBase": [
+      {
+        "stat": "speed",
+        "min": 12,
+        "max": 12,
+        "raw": "이동속도 12"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "eva",
+        "min": 7,
+        "max": 15,
+        "raw": "회피율 7~15"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "HP 회복력 8~18"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "MP 회복력 8~18"
+      },
+      {
+        "stat": "spRegen",
+        "min": 8,
+        "max": 18,
+        "raw": "SP 회복력 8~18"
+      }
+    ]
+  },
+  {
+    "id": "ab_최상급_대지_룬석",
+    "name": "최상급 대지 룬석",
+    "group": "최상급 룬석",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "대지 속성 +20"
+    ],
+    "addProb": "각 1/3",
+    "addEffects": [
+      "빙한 속성 +20",
+      "바람 속성 +20",
+      "암흑 속성 +20"
+    ],
+    "icon": "ability/최상급_룬석.png",
+    "parsedBase": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "대지 속성 +20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "빙한 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "바람 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "암흑 속성 +20"
+      }
+    ]
+  },
+  {
+    "id": "ab_최상급_암흑_룬석",
+    "name": "최상급 암흑 룬석",
+    "group": "최상급 룬석",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "암흑 속성 +20"
+    ],
+    "addProb": "각 1/3",
+    "addEffects": [
+      "빙한 속성 +20",
+      "전격 속성 +20",
+      "바람 속성 +20"
+    ],
+    "icon": "ability/최상급_룬석.png",
+    "parsedBase": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "암흑 속성 +20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "빙한 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "전격 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "바람 속성 +20"
+      }
+    ]
+  },
+  {
+    "id": "ab_최상급_빙한_룬석",
+    "name": "최상급 빙한 룬석",
+    "group": "최상급 룬석",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "빙한 속성 +20"
+    ],
+    "addProb": "각 1/3",
+    "addEffects": [
+      "전격 속성 +20",
+      "바람 속성 +20",
+      "신성 속성 +20"
+    ],
+    "icon": "ability/최상급_룬석.png",
+    "parsedBase": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "빙한 속성 +20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "전격 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "바람 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "신성 속성 +20"
+      }
+    ]
+  },
+  {
+    "id": "ab_최상급_바람_룬석",
+    "name": "최상급 바람 룬석",
+    "group": "최상급 룬석",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "바람 속성 +20"
+    ],
+    "addProb": "각 1/3",
+    "addEffects": [
+      "화염 속성 +20",
+      "전격 속성 +20",
+      "신성 속성 +20"
+    ],
+    "icon": "ability/최상급_룬석.png",
+    "parsedBase": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "바람 속성 +20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "화염 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "전격 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "신성 속성 +20"
+      }
+    ]
+  },
+  {
+    "id": "ab_최상급_전격_룬석",
+    "name": "최상급 전격 룬석",
+    "group": "최상급 룬석",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "전격 속성 +20"
+    ],
+    "addProb": "각 1/3",
+    "addEffects": [
+      "화염 속성 +20",
+      "대지 속성 +20",
+      "신성 속성 +20"
+    ],
+    "icon": "ability/최상급_룬석.png",
+    "parsedBase": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "전격 속성 +20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "화염 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "대지 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "신성 속성 +20"
+      }
+    ]
+  },
+  {
+    "id": "ab_최상급_신성_룬석",
+    "name": "최상급 신성 룬석",
+    "group": "최상급 룬석",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "신성 속성 +20"
+    ],
+    "addProb": "각 1/3",
+    "addEffects": [
+      "화염 속성 +20",
+      "대지 속성 +20",
+      "암흑 속성 +20"
+    ],
+    "icon": "ability/최상급_룬석.png",
+    "parsedBase": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "신성 속성 +20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "화염 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "대지 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "암흑 속성 +20"
+      }
+    ]
+  },
+  {
+    "id": "ab_최상급_화염_룬석",
+    "name": "최상급 화염 룬석",
+    "group": "최상급 룬석",
+    "isNew": true,
+    "baseProb": "고정",
+    "baseEffects": [
+      "화염 속성 +20"
+    ],
+    "addProb": "각 1/3",
+    "addEffects": [
+      "빙한 속성 +20",
+      "대지 속성 +20",
+      "암흑 속성 +20"
+    ],
+    "icon": "ability/최상급_룬석.png",
+    "parsedBase": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "화염 속성 +20"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "빙한 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "대지 속성 +20"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 20,
+        "raw": "암흑 속성 +20"
+      }
+    ]
+  },
+  {
+    "id": "ab_불사의_적중검",
+    "name": "불사의 적중검",
+    "group": "불사",
+    "isNew": true,
+    "baseProb": "1/13",
+    "baseEffects": [
+      "명중률 보정 +1~13"
+    ],
+    "addProb": "각 1/8",
+    "addEffects": [
+      "피해 저항 +5%~10%",
+      "물리 피해 감소 -90",
+      "물리 피해 감소 -100",
+      "마법 피해 감소 -90",
+      "마법 피해 감소 -100",
+      "HP 회복력 15~20",
+      "MP 회복력 15~20",
+      "SP 회복력 15~20"
+    ],
+    "icon": "ability/불사.png",
+    "parsedBase": [
+      {
+        "stat": "acc",
+        "min": 1,
+        "max": 13,
+        "raw": "명중률 보정 +1~13"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 5,
+        "max": 10,
+        "raw": "피해 저항 +5%~10%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 90,
+        "max": 90,
+        "raw": "물리 피해 감소 -90"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "물리 피해 감소 -100"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 90,
+        "max": 90,
+        "raw": "마법 피해 감소 -90"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "마법 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "HP 회복력 15~20"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "MP 회복력 15~20"
+      },
+      {
+        "stat": "spRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "SP 회복력 15~20"
+      }
+    ]
+  },
+  {
+    "id": "ab_불사의_기민함",
+    "name": "불사의 기민함",
+    "group": "불사",
+    "isNew": true,
+    "baseProb": "1/13",
+    "baseEffects": [
+      "회피율 보정 +1~13"
+    ],
+    "addProb": "각 1/8",
+    "addEffects": [
+      "피해 저항 +5%~10%",
+      "물리 피해 감소 -90",
+      "물리 피해 감소 -100",
+      "마법 피해 감소 -90",
+      "마법 피해 감소 -100",
+      "HP 회복력 15~20",
+      "MP 회복력 15~20",
+      "SP 회복력 15~20"
+    ],
+    "icon": "ability/불사.png",
+    "parsedBase": [
+      {
+        "stat": "eva",
+        "min": 1,
+        "max": 13,
+        "raw": "회피율 보정 +1~13"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 5,
+        "max": 10,
+        "raw": "피해 저항 +5%~10%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 90,
+        "max": 90,
+        "raw": "물리 피해 감소 -90"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "물리 피해 감소 -100"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 90,
+        "max": 90,
+        "raw": "마법 피해 감소 -90"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "마법 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "HP 회복력 15~20"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "MP 회복력 15~20"
+      },
+      {
+        "stat": "spRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "SP 회복력 15~20"
+      }
+    ]
+  },
+  {
+    "id": "ab_불사의_치명타",
+    "name": "불사의 치명타",
+    "group": "불사",
+    "isNew": true,
+    "baseProb": "1/13",
+    "baseEffects": [
+      "크리티컬 +1~12"
+    ],
+    "addProb": "각 1/8",
+    "addEffects": [
+      "피해 저항 +5%~10%",
+      "물리 피해 감소 -90",
+      "물리 피해 감소 -100",
+      "마법 피해 감소 -90",
+      "마법 피해 감소 -100",
+      "HP 회복력 15~20",
+      "MP 회복력 15~20",
+      "SP 회복력 15~20"
+    ],
+    "icon": "ability/불사.png",
+    "parsedBase": [
+      {
+        "stat": "crit",
+        "min": 1,
+        "max": 12,
+        "raw": "크리티컬 +1~12"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 5,
+        "max": 10,
+        "raw": "피해 저항 +5%~10%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 90,
+        "max": 90,
+        "raw": "물리 피해 감소 -90"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "물리 피해 감소 -100"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 90,
+        "max": 90,
+        "raw": "마법 피해 감소 -90"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "마법 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "HP 회복력 15~20"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "MP 회복력 15~20"
+      },
+      {
+        "stat": "spRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "SP 회복력 15~20"
+      }
+    ]
+  },
+  {
+    "id": "ab_불사의_생명력",
+    "name": "불사의 생명력",
+    "group": "불사",
+    "isNew": true,
+    "baseProb": "1/5",
+    "baseEffects": [
+      "최대 HP +6000~10000"
+    ],
+    "addProb": "각 1/8",
+    "addEffects": [
+      "피해 저항 +5%~10%",
+      "물리 피해 감소 -90",
+      "물리 피해 감소 -100",
+      "마법 피해 감소 -90",
+      "마법 피해 감소 -100",
+      "HP 회복력 15~20",
+      "MP 회복력 15~20",
+      "SP 회복력 15~20"
+    ],
+    "icon": "ability/불사.png",
+    "parsedBase": [
+      {
+        "stat": "hp",
+        "min": 6000,
+        "max": 10000,
+        "raw": "최대 HP +6000~10000"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgResPct",
+        "min": 5,
+        "max": 10,
+        "raw": "피해 저항 +5%~10%"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 90,
+        "max": 90,
+        "raw": "물리 피해 감소 -90"
+      },
+      {
+        "stat": "physDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "물리 피해 감소 -100"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 90,
+        "max": 90,
+        "raw": "마법 피해 감소 -90"
+      },
+      {
+        "stat": "magDmgRed",
+        "min": 100,
+        "max": 100,
+        "raw": "마법 피해 감소 -100"
+      },
+      {
+        "stat": "hpRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "HP 회복력 15~20"
+      },
+      {
+        "stat": "mpRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "MP 회복력 15~20"
+      },
+      {
+        "stat": "spRegen",
+        "min": 15,
+        "max": 20,
+        "raw": "SP 회복력 15~20"
+      }
+    ]
+  },
+  {
+    "id": "ab_안식의_매서운_칼날",
+    "name": "안식의 매서운 칼날",
+    "group": "안식",
+    "isNew": true,
+    "baseProb": "1/15",
+    "baseEffects": [
+      "찌르기 공격력 +1~15"
+    ],
+    "addProb": "각 1/8",
+    "addEffects": [
+      "공격 피해량 +5~10%",
+      "대지 속성 +20~30",
+      "암흑 속성 +20~30",
+      "빙한 속성 +20~30",
+      "바람 속성 +20~30",
+      "전격 속성 +20~30",
+      "신성 속성 +20~30",
+      "화염 속성 +20~30"
+    ],
+    "icon": "ability/안식.png",
+    "parsedBase": [
+      {
+        "stat": "stab",
+        "min": 1,
+        "max": 15,
+        "raw": "찌르기 공격력 +1~15"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 5,
+        "max": 10,
+        "raw": "공격 피해량 +5~10%"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "대지 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "암흑 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "빙한 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "바람 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "전격 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "신성 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "화염 속성 +20~30"
+      }
+    ]
+  },
+  {
+    "id": "ab_안식의_예리한_칼날",
+    "name": "안식의 예리한 칼날",
+    "group": "안식",
+    "isNew": true,
+    "baseProb": "1/15",
+    "baseEffects": [
+      "베기 공격력 +1~15"
+    ],
+    "addProb": "각 1/8",
+    "addEffects": [
+      "공격 피해량 +5~10%",
+      "대지 속성 +20~30",
+      "암흑 속성 +20~30",
+      "빙한 속성 +20~30",
+      "바람 속성 +20~30",
+      "전격 속성 +20~30",
+      "신성 속성 +20~30",
+      "화염 속성 +20~30"
+    ],
+    "icon": "ability/안식.png",
+    "parsedBase": [
+      {
+        "stat": "hack",
+        "min": 1,
+        "max": 15,
+        "raw": "베기 공격력 +1~15"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 5,
+        "max": 10,
+        "raw": "공격 피해량 +5~10%"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "대지 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "암흑 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "빙한 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "바람 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "전격 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "신성 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "화염 속성 +20~30"
+      }
+    ]
+  },
+  {
+    "id": "ab_안식의_마력_증폭",
+    "name": "안식의 마력 증폭",
+    "group": "안식",
+    "isNew": true,
+    "baseProb": "1/15",
+    "baseEffects": [
+      "마법 공격력 +1~15"
+    ],
+    "addProb": "각 1/8",
+    "addEffects": [
+      "공격 피해량 +5~10%",
+      "대지 속성 +20~30",
+      "암흑 속성 +20~30",
+      "빙한 속성 +20~30",
+      "바람 속성 +20~30",
+      "전격 속성 +20~30",
+      "신성 속성 +20~30",
+      "화염 속성 +20~30"
+    ],
+    "icon": "ability/안식.png",
+    "parsedBase": [
+      {
+        "stat": "matk",
+        "min": 1,
+        "max": 15,
+        "raw": "마법 공격력 +1~15"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 5,
+        "max": 10,
+        "raw": "공격 피해량 +5~10%"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "대지 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "암흑 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "빙한 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "바람 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "전격 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "신성 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "화염 속성 +20~30"
+      }
+    ]
+  },
+  {
+    "id": "ab_안식의_백마법_증폭",
+    "name": "안식의 백마법 증폭",
+    "group": "안식",
+    "isNew": true,
+    "baseProb": "1/15",
+    "baseEffects": [
+      "마법 방어력 +1~15"
+    ],
+    "addProb": "각 1/8",
+    "addEffects": [
+      "공격 피해량 +5~10%",
+      "대지 속성 +20~30",
+      "암흑 속성 +20~30",
+      "빙한 속성 +20~30",
+      "바람 속성 +20~30",
+      "전격 속성 +20~30",
+      "신성 속성 +20~30",
+      "화염 속성 +20~30"
+    ],
+    "icon": "ability/안식.png",
+    "parsedBase": [
+      {
+        "stat": "mr",
+        "min": 1,
+        "max": 15,
+        "raw": "마법 방어력 +1~15"
+      }
+    ],
+    "parsedAdd": [
+      {
+        "stat": "dmgPct",
+        "min": 5,
+        "max": 10,
+        "raw": "공격 피해량 +5~10%"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "대지 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "암흑 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "빙한 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "바람 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "전격 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "신성 속성 +20~30"
+      },
+      {
+        "stat": "element",
+        "min": 20,
+        "max": 30,
+        "raw": "화염 속성 +20~30"
+      }
+    ]
+  }
+]
