@@ -476,6 +476,7 @@
     var steps = [];
     var totalCostMan = 0;
     var unpricedCount = 0;
+    var unpricedSeen = {};
 
     for (var i = fromIdx; i < toIdx; i++) {
       var rawStep = allSteps[i];
@@ -506,7 +507,7 @@
         var rawPrice = prices[name];
         var hasPrice = rawPrice !== "" && rawPrice !== null && rawPrice !== undefined && Number.isFinite(Number(rawPrice));
         var userUnit = hasPrice ? Math.max(0, Number(rawPrice)) : null;
-        if (!hasPrice) unpricedCount++;
+        if (!hasPrice && !unpricedSeen[name]) { unpricedSeen[name] = true; unpricedCount++; }
         var uCost = userUnit !== null ? Math.round(userUnit * count) : 0;
         stepSum += uCost;
         return {
@@ -1086,12 +1087,13 @@
     if (pickedItem && pickedItem.maxStats && pickedItem.baseStats) {
       var statKeys = Object.keys(pickedItem.maxStats);
       statChipsHtml = '<div class="enc-stat-chips">' + statKeys.map(function (sk) {
-        var limVal = Math.max(0, (Number(pickedItem.maxStats[sk]) || 0) - (Number(pickedItem.baseStats[sk]) || 0));
+        var baseVal = Math.max(0, Math.round(Number(pickedItem.baseStats[sk]) || 0));
+        var maxVal = Math.max(baseVal, Math.round(Number(pickedItem.maxStats[sk]) || baseVal));
         var active = st.statKey === sk;
         return (
           '<button type="button" class="buff-base-chip' + (active ? " is-active" : "") + '"' +
-            ' data-pb-action="enc-stat-key" data-stat-key="' + esc(sk) + '" data-limit="' + limVal + '">' +
-            esc(sk) + " (+" + limVal + ")" +
+            ' data-pb-action="enc-stat-key" data-stat-key="' + esc(sk) + '" data-base="' + baseVal + '" data-limit="' + maxVal + '">' +
+            esc(sk) + " (" + baseVal + "→" + maxVal + ")" +
           "</button>"
         );
       }).join("") + "</div>";
@@ -1234,6 +1236,10 @@
   function updateLiveResults(mode) {
     if (mode === "onekill") {
       var ok = calculateOnekill();
+      if (ok.mode === "level") {
+        var manualInp = document.querySelector('[data-pb-input="ok-manualDamage"]');
+        if (manualInp) manualInp.value = ok.perHit;
+      }
       var hpHint = $("okGroundHpHint");
       if (hpHint) hpHint.textContent = "HP " + fmtNum(ok.targetHp);
       var exSum = $("okExtraSum");
@@ -1434,12 +1440,14 @@
           saveCalcState(calc);
           updateLiveResults("equipment");
         } else if (target.dataset.pbSelect === "eq-from") {
-          eq.fromIdx = Math.min(3, Math.max(0, Number(target.value) || 0));
-          if (eq.toIdx <= eq.fromIdx) eq.toIdx = Math.min(4, eq.fromIdx + 1);
+          var maxTierIdx = Math.max(1, ((getData().equipment || {}).tiers || []).length - 1);
+          eq.fromIdx = Math.min(maxTierIdx - 1, Math.max(0, Number(target.value) || 0));
+          if (eq.toIdx <= eq.fromIdx) eq.toIdx = Math.min(maxTierIdx, eq.fromIdx + 1);
           saveCalcState(calc);
           render("equipment", ws);
         } else if (target.dataset.pbSelect === "eq-to") {
-          eq.toIdx = Math.min(4, Math.max(eq.fromIdx + 1, Number(target.value) || 4));
+          var maxTierIdx2 = Math.max(1, ((getData().equipment || {}).tiers || []).length - 1);
+          eq.toIdx = Math.min(maxTierIdx2, Math.max(eq.fromIdx + 1, Number(target.value) || maxTierIdx2));
           saveCalcState(calc);
           render("equipment", ws);
         }
@@ -1468,9 +1476,12 @@
             if (it && it.maxStats && it.baseStats) {
               var firstKey = Object.keys(it.maxStats)[0];
               if (firstKey) {
+                var bStat = Math.max(0, Math.round(Number(it.baseStats[firstKey]) || 0));
+                var mStat = Math.max(bStat, Math.round(Number(it.maxStats[firstKey]) || bStat));
                 en.statKey = firstKey;
-                en.limit = Math.max(0, (Number(it.maxStats[firstKey]) || 0) - (Number(it.baseStats[firstKey]) || 0));
-                _callbacks.onToast(it.name + " 한계치를 불러왔습니다.");
+                en.current = bStat;
+                en.limit = mStat;
+                _callbacks.onToast(it.name + " (" + firstKey + " " + bStat + "→" + mStat + ") 불러옴");
               }
             }
           }
@@ -1553,7 +1564,8 @@
           render("encrypt", ws);
         } else if (action === "enc-stat-key") {
           en.statKey = btn.dataset.statKey || "";
-          en.limit = Math.max(0, Number(btn.dataset.limit) || 0);
+          en.current = Math.max(0, Number(btn.dataset.base) || 0);
+          en.limit = Math.max(en.current, Number(btn.dataset.limit) || 0);
           saveCalcState(calc);
           render("encrypt", ws);
         }

@@ -620,3 +620,28 @@ NPC 고정가 재료 단가 = 흥정 체크 시 Math.round(정가 × (1 - haggle
 | 패시브 8종(`damage.*` 아이콘) · 파티 시너지 7종 · 보스 7종 | `data/calc-damage.json` | `passives`, `partySynergies`, `bosses` |
 | 계수·배율·방어관통·에타 맥뎀 캡 엔진 | `js/calc-damage.js` | `calculateDamage` |
 | 변경 후 폴백 JS 재생성 | 터미널 | `python3 scripts/sync_data_js.py` |
+
+
+---
+
+## Step 3 수식 정합성 보완 (2026.12)
+
+- **#1 명중·크리티컬 한계작 3단계 (`statMode`):**
+  - `base`: 전 부위 `baseStats` (노작 기본 최대치)
+  - `practical` *(기본 권장)*: 5셋(투구·머리·몸·손·다리)·일반 손목·아티팩트는 `maxStats`, 무기·갑옷·이솔렛 서브검의 비주력 `명중`/`크리티컬`은 `baseStats` 유지 (아퀼 무기 280 > 세크리드 무기 130 역전 방지)
+  - `max`: 전 부위 전 스탯 `maxStats` 이론 상한
+- **최종 크리티컬 공식 (`×3` / `×1` 분리):**
+  - `최종 크리티컬 = (도핑 AGI × 2) + ((장비·내실·스탯 크리) × 3) + (최종 크리 고정 보정 × 1)`
+  - `BONUS_PRESETS`의 `발굴지 비석`은 `critScale: "final"` (`×1`), `아바타·칭호·룬` 및 `부가옵션·어빌`은 `critScale: "stat"` (`×3`)으로 분리 적용
+- **마법 베기 (`MBLADE`) 타입 계수:** `primaryKey: 베기 (equipW1 4.2, HACK statW1 1.4)` + `secondaryKey: 마법공격 (equipW2 4.2, INT statW2 1.4)`
+
+
+---
+
+## Step 5 공식 확률표 · 19캐릭터 실스킬 · 후행 추가 피해 통일 (2026.12)
+
+- **에타 맥뎀 캡 후행 추가 피해량 (`#7` · `#10` · `내 스펙` 통일):**
+  - `cappedHit = min(etaCap, rawCritHit)` 이후 `totalSkillDmg = (cappedHit * hits + weaponAdd) + floor((cappedHit * hits + weaponAdd) * addPct / 100)`
+- **전투 버프 6대 상한 (`v9.11`):** 공격 피해량 290% · 계열 73% · 최종 대미지 45% · 피해 저항 62% · 피해 완화 40% · 적 능력치 감소 60%
+- **`정의의 심판` 교정:** `finalPct` → `critPct` (레벨당 +0.75%, Lv.40 최대 +30%)
+- **공식 확률표 교정 (`sim-data.json`):** `+12~+15` (0.010/0.009/0.008%), 시에나 증폭 (100/80/60/40/20/10/3/2/1/0.5%), 시에나 추가옵션 3등급, 에이라 망치(값 3 제거), 코어 v9.16 2원화(`stepsByTier`)

@@ -153,11 +153,37 @@
     };
   }
 
+  function getCoreSteps(tierKey) {
+    var core = getData().core || {};
+    if (core.stepsByTier && Array.isArray(core.stepsByTier[tierKey])) {
+      return core.stepsByTier[tierKey];
+    }
+    return core.steps || [];
+  }
+
+  function rollSienaAuraLine(options) {
+    var opt = rollWeightedValue(options);
+    if (!opt) return { id: "", name: "", val: 0, unit: "", grade: "" };
+    if (Array.isArray(opt.tiers) && opt.tiers.length > 0) {
+      var tierPool = opt.tiers.map(function (t) { return { tier: t, weight: Number(t.probPct) || 0 }; });
+      var chosen = rollWeightedValue(tierPool).tier;
+      var val;
+      if (chosen.min === chosen.max) {
+        val = chosen.min;
+      } else {
+        val = chosen.min + Math.floor(Math.random() * (chosen.max - chosen.min + 1));
+      }
+      return { id: opt.id, name: opt.name, val: val, unit: opt.unit || "", grade: chosen.grade || "" };
+    }
+    var fallbackVal = opt.min + Math.floor(Math.random() * (opt.max - opt.min + 1));
+    return { id: opt.id, name: opt.name, val: fallbackVal, unit: opt.unit || "", grade: "" };
+  }
+
   function calcExpectedCore(fromIdx, toIdx, tierKey, currency, discount) {
     var core = getData().core || {};
     var tier = (core.tiers && core.tiers[tierKey]) || { seedMult: 1, elsoMult: 1 };
     var disc = discount ? (1 - (Number(core.discountPct) || 20) / 100) : 1;
-    var steps = core.steps || [];
+    var steps = getCoreSteps(tierKey);
     var expAttempts = 0, expSeedMan = 0, expElso = 0;
     for (var i = fromIdx; i < toIdx && i < steps.length - 1; i++) {
       var s = steps[i];
@@ -344,8 +370,8 @@
 
   function renderCore(ws) {
     var cfg = getData().core || { steps: [], tiers: {} };
-    var steps = cfg.steps || [];
     var s = _state.core;
+    var steps = getCoreSteps(s.tier);
     var exp = calcExpectedCore(s.fromIdx, s.toIdx, s.tier, s.currency, s.discount);
     var opts = steps.map(function (st) { return '<option value="' + st.idx + '">' + esc(st.label) + "</option>"; });
     ws.innerHTML =
@@ -417,7 +443,7 @@
     var opts = cfg.options || [];
     var optHtml = '<option value="">선택 안 함</option>' + opts.map(function (o) { return '<option value="' + o.id + '">' + esc(o.name) + "</option>"; }).join("");
     var curHtml = s.current.length
-      ? s.current.map(function (c) { return '<div class="sim-aura-line"><strong>' + esc(c.name) + '</strong><span>+' + c.val + esc(c.unit) + "</span></div>"; }).join("")
+      ? s.current.map(function (c) { return '<div class="sim-aura-line"><strong>' + (c.grade ? "[" + esc(c.grade) + "] " : "") + esc(c.name) + '</strong><span>+' + c.val + esc(c.unit) + "</span></div>"; }).join("")
       : '<div class="sim-log-empty">아직 재설정하지 않았습니다.</div>';
     ws.innerHTML =
       '<div class="sim-shell" data-sim-mode="siena_aura">' +
@@ -455,8 +481,8 @@
               '<button type="button" class="view-mode-btn' + (s.currency === "seed" ? " is-active" : "") + '" data-sim-action="amp-curr" data-val="seed">시드</button>' +
               '<button type="button" class="view-mode-btn' + (s.currency === "elso" ? " is-active" : "") + '" data-sim-action="amp-curr" data-val="elso">엘소</button>' +
             "</div>" +
-            '<label class="pa-field sim-inline-field"><span>시작</span><select class="select-input" data-sim-select="amp-from">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (v) { return '<option value="' + v + '"' + (s.fromLv === v ? " selected" : "") + ">" + v + "단계</option>"; }).join("") + "</select></label>" +
-            '<label class="pa-field sim-inline-field"><span>목표</span><select class="select-input" data-sim-select="amp-to">' + [2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (v) { return '<option value="' + v + '"' + (s.toLv === v ? " selected" : "") + ">" + v + "단계</option>"; }).join("") + "</select></label>" +
+            '<label class="pa-field sim-inline-field"><span>시작</span><select class="select-input" data-sim-select="amp-from">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (v) { return '<option value="' + v + '"' + (s.fromLv === v ? " selected" : "") + ">" + v + "단계</option>"; }).join("") + "</select></label>" +
+            '<label class="pa-field sim-inline-field"><span>목표</span><select class="select-input" data-sim-select="amp-to">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (v) { return '<option value="' + v + '"' + (s.toLv === v ? " selected" : "") + ">" + v + "단계</option>"; }).join("") + "</select></label>" +
           "</div>" +
           '<div class="sim-action-bar">' +
             '<button type="button" class="btn btn-primary" data-sim-action="amp-roll">1회 증폭</button>' +
@@ -598,6 +624,7 @@
         global.TWAvatarSim.startLoop();
       } else {
         global.TWAvatarSim.unmount();
+        if (global.TWAvatarSim.drawBoardPreview) global.TWAvatarSim.drawBoardPreview();
       }
       return;
     }
@@ -732,18 +759,19 @@
       } else if (act === "core-roll" || act === "core-auto") {
         var cs = _state.core;
         var ccfg = getData().core || { steps: [], tiers: {} };
+        var cSteps = getCoreSteps(cs.tier);
         var tier = (ccfg.tiers && ccfg.tiers[cs.tier]) || { seedMult: 1, elsoMult: 1 };
         var disc = cs.discount ? 0.8 : 1;
         var maxC = act === "core-auto" ? MAX_AUTO_ROLLS : 1;
         for (var ci = 0; ci < maxC && cs.curIdx < cs.toIdx; ci++) {
-          var cStep = ccfg.steps[cs.curIdx];
+          var cStep = cSteps[cs.curIdx];
           if (!cStep || !cStep.probPct) break;
           cs.tries++;
           cs.costSeedMan += Math.round(cStep.seedMan * tier.seedMult * disc);
           cs.costElso += Math.round(cStep.elso * tier.elsoMult * disc);
           if (Math.random() * 100 < cStep.probPct) {
             cs.curIdx++;
-            pushLog(cs.logs, "#" + cs.tries + " 성공! " + ccfg.steps[cs.curIdx].label);
+            pushLog(cs.logs, "#" + cs.tries + " 성공! " + cSteps[cs.curIdx].label);
           } else if (maxC === 1) pushLog(cs.logs, "#" + cs.tries + " 실패 (" + cStep.label + " 유지)");
         }
         render();
@@ -775,15 +803,13 @@
         var maxA = act === "aura-auto" ? MAX_AUTO_ROLLS : 1;
         for (var ai = 0; ai < maxA; ai++) {
           au.rolls++;
-          var o1 = rollWeightedValue(aOpts);
-          var o2 = rollWeightedValue(aOpts);
-          var v1 = o1.min + Math.floor(Math.random() * (o1.max - o1.min + 1));
-          var v2 = o2.min + Math.floor(Math.random() * (o2.max - o2.min + 1));
-          au.current = [{ id: o1.id, name: o1.name, val: v1, unit: o1.unit }, { id: o2.id, name: o2.name, val: v2, unit: o2.unit }];
-          var match1 = !au.target1 || (o1.id === au.target1 || o2.id === au.target1);
-          var match2 = !au.target2 || (o1.id === au.target2 || o2.id === au.target2);
+          var l1 = rollSienaAuraLine(aOpts);
+          var l2 = rollSienaAuraLine(aOpts);
+          au.current = [l1, l2];
+          var match1 = !au.target1 || (l1.id === au.target1 || l2.id === au.target1);
+          var match2 = !au.target2 || (l1.id === au.target2 || l2.id === au.target2);
           if (act === "aura-auto" && (au.target1 || au.target2) && match1 && match2) {
-            pushLog(au.logs, "#" + au.rolls + " 목표 달성: " + o1.name + " / " + o2.name);
+            pushLog(au.logs, "#" + au.rolls + " 목표 달성: [" + l1.grade + "]" + l1.name + " / [" + l2.grade + "]" + l2.name);
             break;
           }
         }

@@ -6,3 +6,25 @@ TW_extracted/
 venv/
 __pycache__/
 *.pyc
+
+# === Cloudflare R2 Offload Candidates (Step 8) ===
+# rclone sync로 R2 버킷에 업로드하고 js/asset-config.js의 R2_BASE + r2Enabled를 켠 뒤,
+# Git 저장소 용량을 줄이려면 아래 줄의 '#'을 제거하세요.
+# assets/images/avatar/
+# assets/images/ext_weapon/
+# assets/images/ext_costume/
+# assets/images/hair/
+# assets/images/avatar_sim/
+saves/
+
+# Local avatar-sim dump (upload to Cloudflare R2 instead of Git/Pages)
+tmp_avatar_dump/
+tmp_har_inspect/
+
+# Local backup folders & scratch scripts/reports
+.backup_*/
+scripts/old/
+avatar_internals_report.txt
+run_local.py
+scripts/run_local.py
+start_tw.command

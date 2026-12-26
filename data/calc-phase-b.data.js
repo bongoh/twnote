@@ -19,6 +19,27 @@ window.TW_FALLBACK_DATA.calcPhaseB = {
         "note": "엔드 사냥터 잡몹 기준 (직접 HP 수정 가능)"
       },
       {
+        "id": "psyche_illusion",
+        "name": "사과의 섬 - 허상",
+        "hp": 12000000,
+        "isUndead": false,
+        "note": "뉴비 엘소(ELSO) 파밍 사냥터 (HP는 참고치 · 직접 입력 탭에서 조정 가능)"
+      },
+      {
+        "id": "palsaek_dream",
+        "name": "루비코나 - 팔색조의 꿈",
+        "hp": 32000000,
+        "isUndead": false,
+        "note": "방구차 엘소 고속 파밍 사냥터 (풀 레어 30분 ~15만 ELSO)"
+      },
+      {
+        "id": "void_realm_ok",
+        "name": "공허의 영역 (주화단)",
+        "hp": 75000000,
+        "isUndead": false,
+        "note": "에타 41+ 주화단 사냥터 (명중 2,500+ 요구)"
+      },
+      {
         "id": "custom",
         "name": "직접 입력",
         "hp": 24500000,

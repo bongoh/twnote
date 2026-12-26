@@ -506,6 +506,9 @@
             "</div>" +
             '<div class="calc-top-controls">' +
               '<input type="text" id="infoTableSearch" class="search-input info-search-input" value="' + esc(_state.infoSearch[tabMeta.key] || "") + '" placeholder="표 내용 검색" aria-label="정보 표 검색" />' +
+              (tabMeta.key === "eta"
+                ? '<button type="button" class="btn btn-sm btn-primary" data-info-action="open-eta-hub">에타 순위 · 통계 허브 →</button>'
+                : "") +
               (tabMeta.calcTab
                 ? '<button type="button" class="btn btn-sm btn-soft" data-info-action="open-calc" data-calc-tab="' + esc(tabMeta.calcTab) + '">' + esc(tabMeta.calcLabel || "계산기 이동") + "</button>"
                 : "") +
@@ -710,6 +713,8 @@
         render();
       } else if (action === "open-calc") {
         _callbacks.onOpenCalcTab(btn.dataset.calcTab || "hit");
+      } else if (action === "open-eta-hub") {
+        if (global.TWNav && global.TWNav.triggerRouteById) global.TWNav.triggerRouteById("eta-ranking");
       } else if (action === "toggle-seed-item") {
         var sel = Object.assign({}, loadSeedSelection());
         var name = btn.dataset.seedName;

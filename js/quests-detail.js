@@ -6,6 +6,9 @@
   "use strict";
 
   var QUEST_TO_BOSS_GUIDE = {
+    excavation: "excavation_dungeon",
+    gaiden_5: "tir_kalag_ss",
+    shinjo_relic: "shinjo_nest",
     mercurial: "core_master",
     abyss_treasure: "core_master",
     eta_system: "lumina_corridor",

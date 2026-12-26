@@ -487,8 +487,13 @@
         var ms = getModeState(mode, calc);
         var val = target.value === "" ? 0 : Number(target.value);
         if (!Number.isFinite(val)) return;
+        ms.basePresetId = "";
         ms.customBaseExp = Math.max(0, Math.round(val));
         saveCalcState(calc);
+        root.querySelectorAll('[data-buff-action="select-base"]').forEach(function (b) {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-pressed", "false");
+        });
         updateLiveResults(mode);
         return;
       }

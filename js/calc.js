@@ -5,6 +5,7 @@
 (function (global) {
   "use strict";
 
+  var TRUST_POTION_RANGE = { min: 6, max: 34, placeholder: "6~34" };
   var SLOTS = ["무기", "갑옷", "손목", "투구", "머리", "몸", "손", "다리", "효과", "아티팩트"];
   var SET_SLOTS = ["투구", "머리", "몸", "손", "다리"];
 
@@ -74,6 +75,12 @@
       label: "내실",
       ready: true,
       desc: "코어·렐릭·소울 링크(10종)·에타·발굴지 비석·시에나 증폭·주간 숙제의 업그레이드 수량·재료·예상 비용을 한 번에 계산합니다."
+    },
+    {
+      key: "farming",
+      label: "파밍 · ELSO · 주화단",
+      ready: true,
+      desc: "어밴던 로드 마정석 시드 변환, 에타별 ELSO 주간 한계량·방구차 도핑, 주화단(에타 41+) 상자깡 기대 수익을 계산합니다."
     }
   ];
 
@@ -94,7 +101,7 @@
         "무기": "aquilus_weapon",
         "갑옷": "aquilus_armor",
         "손목": "aquilus_wrist",
-        "아티팩트": "psyche_defensio"
+        "아티팩트": "ext_item_311"
       }
     },
     {
@@ -137,8 +144,8 @@
     },
     {
       key: "secris",
-      label: "세크리스 5셋",
-      fullLabel: "세크리스 풀셋",
+      label: "세크리드 5셋",
+      fullLabel: "세크리드 풀셋",
       tierClass: "secris",
       fiveSet: {
         "투구": "secris_helm",
@@ -157,9 +164,15 @@
   ];
 
   var BONUS_PRESETS = [
-    { key: "excavation", label: "발굴지 비석", acc: 140, crit: 140, iconKey: "buff.excavation", fallbackBadge: "비", desc: "중앙 비석 명중·크리 강화" },
-    { key: "avatarTitle", label: "아바타 · 칭호 · 룬", acc: 60, crit: 60, iconKey: "quick.avatarTitle", fallbackBadge: "칭", desc: "외형·칭호·룬 빠른 가산" },
-    { key: "optionBuff", label: "부가옵션 · 어빌", acc: 35, crit: 35, iconKey: "quick.optionBuff", fallbackBadge: "옵", desc: "명중/크리 보정 옵션 합" }
+    { key: "excavation", label: "발굴지 비석", acc: 140, crit: 140, critScale: "final", iconKey: "buff.excavation", fallbackBadge: "비", desc: "중앙 비석 명중 +140 · 최종 크리 고정 +140 (×1)" },
+    { key: "avatarTitle", label: "아바타 · 칭호 · 룬", acc: 60, crit: 60, critScale: "stat", iconKey: "quick.avatarTitle", fallbackBadge: "칭", desc: "외형·칭호·룬 명중 +60 · 크리 스탯 +60 (×3)" },
+    { key: "optionBuff", label: "부가옵션 · 어빌", acc: 35, crit: 35, critScale: "stat", iconKey: "quick.optionBuff", fallbackBadge: "옵", desc: "부가옵션·어빌 명중 +35 · 크리 스탯 +35 (×3)" }
+  ];
+
+  var STAT_MODES = [
+    { key: "base", label: "기본 최대", desc: "모든 부위 기본 최대치(노작)" },
+    { key: "practical", label: "실전 한계작", desc: "5셋·손목(비서브검)·아티 한계작 / 무기·갑옷 명중·크리 노작" },
+    { key: "max", label: "이론 상한", desc: "전 부위 전 스탯 maxStats 이론 상한" }
   ];
 
   var DEFAULT_BOSS_CUTLINES = [
@@ -194,7 +207,7 @@
 
   var DEFAULT_HIT_DATA = {
     version: "2026.12",
-    calcTypes: ["찌르기", "베기", "물리 복합", "마법 공격", "마법 방어"],
+    calcTypes: ["찌르기", "베기", "물리 복합", "마법 베기", "마법 공격", "마법 방어"],
     relicDefaults: { name: "신조의 렐릭", baseAcc: 17, abilityLabel: "불사의 적중검" },
     avatarDefaults: { baseAcc: 15, baseCrit: 0 },
     titles: [{ id: "none", name: "없음", acc: 0, crit: 0 }],
@@ -215,6 +228,7 @@
   };
   var _bound = false;
   var _tabsBound = false;
+  var _filterByJob = true;
 
   function $(id) {
     return document.getElementById(id);
@@ -249,14 +263,14 @@
     if (!rel || typeof rel !== "string") return "";
     var trimmed = rel.trim().replace(/^\/+/, "");
     if (trimmed.indexOf("..") >= 0 || /^https?:/i.test(trimmed) || /^javascript:/i.test(trimmed)) return "";
-    return "./assets/images/" + encodeRelPath(trimmed);
+    return (global.TWAsset && global.TWAsset.resolveImageUrl) ? global.TWAsset.resolveImageUrl(trimmed) : ("./assets/images/" + encodeRelPath(trimmed));
   }
 
   function safeItemIconSrc(item) {
     if (!item || !item.icon || typeof item.icon !== "string") return "";
     var trimmed = item.icon.trim().replace(/^\/+/, "");
     if (!trimmed || trimmed.indexOf("..") >= 0 || /^https?:/i.test(trimmed) || /^javascript:/i.test(trimmed)) return "";
-    return "./assets/images/" + encodeRelPath(trimmed);
+    return (global.TWAsset && global.TWAsset.resolveImageUrl) ? global.TWAsset.resolveImageUrl(trimmed) : ("./assets/images/" + encodeRelPath(trimmed));
   }
 
   function renderItemThumb(item, slotFallback, wrapClass) {
@@ -318,6 +332,7 @@
     return {
       activeSubTab: "hit",
       calcType: "찌르기",
+      statMode: "practical",
       useMaxStats: true,
       includeFullSet: false,
       dexMode: "direct",
@@ -327,6 +342,7 @@
       hitBuffs: {},
       bonusAcc: 0,
       bonusCrit: 0,
+      bonusFinalCrit: 0,
       bonuses: { excavation: false, avatarTitle: false, optionBuff: false },
       equipped: equipped,
       slotEnabled: slotEnabled,
@@ -412,6 +428,12 @@
     return SLOTS.indexOf(item.slot) >= 0 ? item.slot : "무기";
   }
 
+  function resolveStatMode(calc) {
+    var c = calc || getCalc();
+    if (c.statMode === "base" || c.statMode === "practical" || c.statMode === "max") return c.statMode;
+    return c.useMaxStats ? "practical" : "base";
+  }
+
   function getItemStatDisplay(item, statKey, useMax) {
     if (!item) return 0;
     if (global.TWItems && typeof global.TWItems.resolveItemStat === "function") {
@@ -423,9 +445,25 @@
       return Math.max(base, Number(item.maxStats[statKey]) || 0);
     }
     if (item.enchantLimit && item.enchantLimit[statKey] != null) {
-      return base + Math.max(0, Number(item.enchantLimit[statKey]) || 0);
+      var raw = Number(item.enchantLimit[statKey]) || 0;
+      return (base > 0 && raw >= base) ? raw : (base + Math.max(0, raw));
     }
     return base;
+  }
+
+  function getSlotStatDisplay(item, slot, statKey, statMode) {
+    if (!item) return 0;
+    if (item.fixedSpec) return getItemStatDisplay(item, statKey, false);
+    var mode = statMode === "base" || statMode === "practical" || statMode === "max" ? statMode : "practical";
+    if (mode === "base") return getItemStatDisplay(item, statKey, false);
+    if (mode === "max") return getItemStatDisplay(item, statKey, true);
+    // practical mode: 5-set, normal wrist (non-sub-sword), artifact/effect use maxStats;
+    // weapons, armors, and sub-swords keep baseStats for non-primary 명중/크리티컬.
+    if (statKey === "명중" || statKey === "크리티컬") {
+      if (slot === "무기" || slot === "갑옷") return getItemStatDisplay(item, statKey, false);
+      if (slot === "손목" && isIsoletSub(item)) return getItemStatDisplay(item, statKey, false);
+    }
+    return getItemStatDisplay(item, statKey, true);
   }
 
   function getEquippedMap() {
@@ -537,7 +575,8 @@
 
   function calculateSummary(overrideCalc) {
     var calc = overrideCalc || getCalc();
-    var useMax = Boolean(calc.useMaxStats);
+    var statMode = resolveStatMode(calc);
+    var useMax = statMode !== "base";
     var dexMode = calc.dexMode === "buff" ? "buff" : "direct";
     var slotRows = [];
     var equipAcc = 0;
@@ -551,8 +590,8 @@
       var enabled = !calc.slotEnabled || calc.slotEnabled[slot] !== false;
       var itemId = calc.equipped ? calc.equipped[slot] : null;
       var item = itemId ? getItemById(itemId) : null;
-      var baseAcc = getItemStatDisplay(item, "명중", useMax);
-      var baseCrit = getItemStatDisplay(item, "크리티컬", useMax);
+      var baseAcc = getSlotStatDisplay(item, slot, "명중", statMode);
+      var baseCrit = getSlotStatDisplay(item, slot, "크리티컬", statMode);
       var ov = (calc.overrides && calc.overrides[slot]) || null;
       var hasAccOv = Boolean(ov && ov.acc !== null && ov.acc !== undefined);
       var hasCritOv = Boolean(ov && ov.crit !== null && ov.crit !== undefined);
@@ -623,7 +662,8 @@
     var dexFlatSum = 0;
     var buffHitBonus = 0;
     var presetBonusAcc = 0;
-    var presetBonusCrit = 0;
+    var presetStatCrit = 0;
+    var presetFinalCrit = 0;
 
     if (dexMode === "buff") {
       var hb = calc.hitBuffs || {};
@@ -639,26 +679,35 @@
         var bp = BONUS_PRESETS[j];
         if (calc.bonuses && calc.bonuses[bp.key]) {
           presetBonusAcc += bp.acc;
-          presetBonusCrit += bp.crit;
+          if (bp.critScale === "final") presetFinalCrit += bp.crit;
+          else presetStatCrit += bp.crit;
         }
       }
     }
 
     var finalDex = dexMode === "buff"
-      ? (Math.floor(baseDex * (1 + dexPctSum / 100)) + dexFlatSum)
+      ? (function () {
+          var auraScaled = Math.floor(baseDex * 1.1);
+          var restPct = Math.max(0, dexPctSum - 10);
+          var enhanced = restPct > 0 ? Math.floor(auraScaled * (1 + restPct / 100)) : auraScaled;
+          return enhanced + dexFlatSum;
+        })()
       : dopedDex;
 
     var dopedAgi = Math.max(0, Number(calc.dopedAgi) || 0);
     var manualBonusAcc = Number(calc.bonusAcc) || 0;
     var manualBonusCrit = Number(calc.bonusCrit) || 0;
+    var manualFinalCrit = Number(calc.bonusFinalCrit) || 0;
     var modeBonusAcc = dexMode === "buff" ? buffHitBonus : presetBonusAcc;
     var totalBonusAcc = modeBonusAcc + manualBonusAcc;
-    var totalBonusCrit = presetBonusCrit + manualBonusCrit;
+    var presetBonusCrit = presetStatCrit + presetFinalCrit;
+    var totalBonusCrit = presetStatCrit + manualBonusCrit;
+    var totalFinalCritBonus = presetFinalCrit + manualFinalCrit;
 
     var gearAccTotal = equipAcc + extraAccSum + accRowsTotal;
     var totalAcc = finalDex + gearAccTotal + totalBonusAcc;
     var totalCritStat = equipCrit + accRowsCrit + totalBonusCrit;
-    var totalCrit = (dopedAgi * 2) + (totalCritStat * 3);
+    var totalCrit = (dopedAgi * 2) + (totalCritStat * 3) + totalFinalCritBonus;
 
     var bosses = (_hitData.bossCutlines || DEFAULT_BOSS_CUTLINES).map(function (b) {
       return Object.assign({}, b, evaluateCutline(totalAcc, totalCrit, b.acc, b.crit));
@@ -680,6 +729,7 @@
     var groundEval = evaluateHuntingGround(totalAcc, selectedGround);
 
     return {
+      statMode: statMode,
       useMaxStats: useMax,
       dexMode: dexMode,
       calcType: calc.calcType || "찌르기",
@@ -707,11 +757,15 @@
       buffHitBonus: buffHitBonus,
       presetBonusAcc: presetBonusAcc,
       presetBonusCrit: presetBonusCrit,
+      presetStatCrit: presetStatCrit,
+      presetFinalCrit: presetFinalCrit,
       manualBonusAcc: manualBonusAcc,
       manualBonusCrit: manualBonusCrit,
+      manualFinalCrit: manualFinalCrit,
       modeBonusAcc: modeBonusAcc,
       totalBonusAcc: totalBonusAcc,
       totalBonusCrit: totalBonusCrit,
+      totalFinalCritBonus: totalFinalCritBonus,
       totalCritStat: totalCritStat,
       totalAcc: totalAcc,
       totalCrit: totalCrit,
@@ -903,7 +957,7 @@
       meterHtml +
       '<div class="calc-hero-crit-strip">' +
         '<div><span>내 크리티컬</span><strong id="calcTotalCrit">' + fmtNum(sum.totalCrit) + "</strong></div>" +
-        '<small id="calcCritFormula">(AGI ' + fmtNum(sum.dopedAgi) + "×2) + (" + fmtNum(sum.totalCritStat) + "×3)</small>" +
+        '<small id="calcCritFormula">(AGI ' + fmtNum(sum.dopedAgi) + "×2) + (크리스탯 " + fmtNum(sum.totalCritStat) + "×3)" + (sum.totalFinalCritBonus !== 0 ? (" + 고정 " + fmtSigned(sum.totalFinalCritBonus) + "×1") : "") + "</small>" +
       "</div>"
     );
   }
@@ -921,6 +975,7 @@
     if (sum.manualBonusAcc !== 0) {
       rows.push('<tr><td>+ 수동 추가 명중 보정</td><td class="num-cell">' + fmtSigned(sum.manualBonusAcc) + "</td></tr>");
     }
+    rows.push('<tr><td>크리티컬 계산 <small>AGI×2(' + fmtNum(sum.critFromAgi) + ') + 스탯×3(' + fmtNum(sum.critFromGear) + ')' + (sum.totalFinalCritBonus !== 0 ? (' + 고정×1(' + fmtSigned(sum.totalFinalCritBonus) + ')') : '') + '</small></td><td class="num-cell">' + fmtNum(sum.totalCrit) + "</td></tr>");
     var footHtml = '<tr class="is-total"><td>내 명중</td><td class="num-cell">' + fmtNum(sum.totalAcc) + "</td></tr>";
     if (ge) {
       footHtml +=
@@ -931,15 +986,30 @@
     return { body: rows.join(""), foot: footHtml };
   }
 
+  function getActiveCharFilterCtx() {
+    if (!global.TWState || !global.TWState.getActiveProfile) return { job: "미지정", style: "" };
+    var prof = global.TWState.getActiveProfile();
+    if (!prof || !prof.job || prof.job === "미지정") return { job: "미지정", style: "" };
+    var st = prof.attackStyle || prof.calcType || "";
+    if (global.TWCharRules) st = global.TWCharRules.resolveStyle(prof.job, st);
+    return { job: prof.job, style: st };
+  }
+
   function renderSlotOptions(slot, selectedId) {
+    var ctx = _filterByJob ? getActiveCharFilterCtx() : null;
     var candidates = _items.filter(function (it) {
-      return resolveEquipSlot(it) === slot;
+      if (resolveEquipSlot(it) !== slot) return false;
+      if (selectedId && it.id === selectedId) return true;
+      if (_filterByJob && ctx && ctx.job !== "미지정" && global.TWCharRules) {
+        return global.TWCharRules.canEquipItem(it, ctx.job, ctx.style, { strictStyle: true, targetSlot: slot });
+      }
+      return true;
     });
     var html = '<option value="">미장착 (0 / 0)</option>';
-    var useMax = getCalc().useMaxStats;
+    var statMode = resolveStatMode(getCalc());
     candidates.forEach(function (it) {
-      var acc = getItemStatDisplay(it, "명중", useMax);
-      var crit = getItemStatDisplay(it, "크리티컬", useMax);
+      var acc = getSlotStatDisplay(it, slot, "명중", statMode);
+      var crit = getSlotStatDisplay(it, slot, "크리티컬", statMode);
       var subTag = isIsoletSub(it) ? " [이솔렛 서브검]" : "";
       html +=
         '<option value="' + esc(it.id) + '"' + (it.id === selectedId ? " selected" : "") + ">" +
@@ -1091,7 +1161,7 @@
           ' data-action="toggle-bonus" data-bonus="' + esc(bp.key) + '" aria-pressed="' + String(active) + '" title="' + esc(bp.desc) + '">' +
           renderCalcIcon(bp.iconKey, fbBadge, "calc-bonus-icon") +
           "<span>" + esc(bp.label) + "</span>" +
-          "<em>+" + bp.acc + "/+" + bp.crit + "</em>" +
+          "<em>명+" + bp.acc + "/크+" + bp.crit + (bp.critScale === "final" ? "(×1)" : "(×3)") + "</em>" +
         "</button>"
       );
     }).join("");
@@ -1120,8 +1190,12 @@
             '<input type="number" id="calcBonusAcc" step="1" class="text-input calc-num-input" data-calc-input="bonusAcc" value="' + sum.manualBonusAcc + '" />' +
           "</div>" +
           '<div class="calc-field">' +
-            '<label for="calcBonusCrit">수동 추가 크리 <small>(×3 반영)</small></label>' +
+            '<label for="calcBonusCrit">수동 크리 스탯 <small>(장비·내실 ×3)</small></label>' +
             '<input type="number" id="calcBonusCrit" step="1" class="text-input calc-num-input" data-calc-input="bonusCrit" value="' + sum.manualBonusCrit + '" />' +
+          "</div>" +
+          '<div class="calc-field">' +
+            '<label for="calcBonusFinalCrit">최종 크리 고정 <small>(최종 ×1)</small></label>' +
+            '<input type="number" id="calcBonusFinalCrit" step="1" class="text-input calc-num-input" data-calc-input="bonusFinalCrit" value="' + sum.manualFinalCrit + '" />' +
           "</div>" +
         "</div>" +
         '<div class="calc-section-block calc-quick-bonus-wrap">' +
@@ -1152,8 +1226,12 @@
             '<input type="number" id="calcBonusAcc" step="1" class="text-input calc-num-input" data-calc-input="bonusAcc" value="' + sum.manualBonusAcc + '" />' +
           "</div>" +
           '<div class="calc-field">' +
-            '<label for="calcBonusCrit">수동 추가 크리 <small>(×3 반영)</small></label>' +
+            '<label for="calcBonusCrit">수동 크리 스탯 <small>(장비·내실 ×3)</small></label>' +
             '<input type="number" id="calcBonusCrit" step="1" class="text-input calc-num-input" data-calc-input="bonusCrit" value="' + sum.manualBonusCrit + '" />' +
+          "</div>" +
+          '<div class="calc-field">' +
+            '<label for="calcBonusFinalCrit">최종 크리 고정 <small>(최종 ×1)</small></label>' +
+            '<input type="number" id="calcBonusFinalCrit" step="1" class="text-input calc-num-input" data-calc-input="bonusFinalCrit" value="' + sum.manualFinalCrit + '" />' +
           "</div>" +
         "</div>" +
         '<div class="calc-dex-summary-pill">' +
@@ -1278,10 +1356,13 @@
                 "<span>계산 타입</span>" +
                 '<select id="calcTypeSelect" class="select-input">' + calcTypeOptions + "</select>" +
               "</label>" +
-              '<button type="button" id="calcMaxStatToggle" class="switch-btn switch-mint' + (calc.useMaxStats ? " active" : "") + '" aria-pressed="' + String(calc.useMaxStats) + '">' +
-                '<span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>' +
-                '<span class="switch-text">' + (calc.useMaxStats ? "한계작 총합 ON" : "기본 최대치") + "</span>" +
-              "</button>" +
+              '<div class="calc-seg-control" role="group" aria-label="한계작 기준">' +
+                STAT_MODES.map(function (sm) {
+                  var on = sum.statMode === sm.key;
+                  return '<button type="button" class="calc-seg-btn' + (on ? " is-on" : "") + '" data-action="set-stat-mode" data-mode="' + sm.key + '" aria-pressed="' + String(on) + '" title="' + esc(sm.desc) + '">' + esc(sm.label) + "</button>";
+                }).join("") +
+              "</div>" +
+              '<button type="button" class="toggle-pill' + (_filterByJob ? " active" : "") + '" data-action="toggle-calc-job-filter" title="활성 캐릭터·계열이 착용 가능한 장비만 드롭다운에 표시">내 캐릭터 장비만</button>' +
               '<button type="button" class="btn btn-sm" data-action="open-db-equipment">장비 DB</button>' +
               '<button type="button" class="btn btn-sm" data-action="unequip-all">해제</button>' +
               '<button type="button" class="btn btn-sm btn-danger" data-action="reset-calc">초기화</button>' +
@@ -1350,11 +1431,12 @@
                 '<div class="calc-step-title"><span class="calc-step-no">3</span><h3>사냥터 비교</h3></div>' +
                 '<span class="meta-hint">35종 프리셋</span>' +
               "</div>" +
-              '<label class="calc-field">' +
+              '<div class="calc-field">' +
                 '<label for="calcGroundSelect">사냥터 / 콘텐츠 (필요 명중)</label>' +
                 '<select id="calcGroundSelect" class="select-input">' + renderGroundSelectOptions(calc.selectedGroundId) + "</select>" +
-              "</label>" +
+              "</div>" +
               '<p class="calc-ground-note">대략적인 명중 요구치로 캐릭터 · 패치 상황에 따라 실제와 다를 수 있습니다.</p>' +
+              '<p class="calc-ground-note calc-passive-hint">💡 <strong>명중 패시브 참고:</strong> 막시민(적중검), 이자크(카운터 어택 +20%), 란지에(보정기) 등 자체 명중 패시브 보유 캐릭터는 체감 요구 명중이 다소 낮아집니다.</p>' +
             "</section>" +
 
             '<div class="calc-hero-card' + heroStatusCls + '" id="calcHeroCard" aria-live="polite">' +
@@ -1393,7 +1475,7 @@
               '<div class="calc-formula-body">' +
                 "<p><strong>최종 명중</strong> = 최종 DEX + 활성 장비 명중 + 어빌·부가·시에나 + 렐릭·칭호·아바타·기타 + 버프/내실 보정</p>" +
                 "<p><strong>버프 DEX</strong> = 내림(기본 DEX × (1 + DEX% 합/100)) + 고정 DEX 합</p>" +
-                "<p><strong>최종 크리티컬</strong> = (도핑 AGI × 2) + ((장비·내실 크리 + 크리 보정) × 3)</p>" +
+                "<p><strong>최종 크리티컬</strong> = (도핑 AGI × 2) + ((장비·내실·스탯 크리) × 3) + (최종 크리 고정 × 1)</p>" +
                 "<p>상수 수정: <code>data/calc-hit.json</code> 편집 후 <code>python3 scripts/sync_data_js.py</code> 실행</p>" +
               "</div>" +
             "</details>" +
@@ -1418,6 +1500,8 @@
       global.TWCalcDamage.render($("calcWorkspace"));
     } else if (tab.ready && tab.key === "inner" && global.TWCalcInner) {
       global.TWCalcInner.render($("calcWorkspace"));
+    } else if (tab.ready && tab.key === "farming" && global.TWCalcFarming) {
+      global.TWCalcFarming.render($("calcWorkspace"));
     } else {
       renderComingSoon(tab);
     }
@@ -1712,8 +1796,20 @@
       if (!btn) return;
       var action = btn.dataset.action;
 
-      if (action === "apply-preset") {
+      if (action === "toggle-calc-job-filter") {
+        _filterByJob = !_filterByJob;
+        render();
+      } else if (action === "apply-preset") {
         applySetPreset(btn.dataset.preset);
+      } else if (action === "set-stat-mode") {
+        var smCalc = getCalc();
+        var nextMode = btn.dataset.mode;
+        if (nextMode === "base" || nextMode === "practical" || nextMode === "max") {
+          smCalc.statMode = nextMode;
+          smCalc.useMaxStats = nextMode !== "base";
+          saveCalc(smCalc);
+          render();
+        }
       } else if (action === "set-dex-mode") {
         var mCalc = getCalc();
         mCalc.dexMode = btn.dataset.mode === "buff" ? "buff" : "direct";
@@ -1828,6 +1924,9 @@
     renderCalcIcon: renderCalcIcon,
     safeItemIconSrc: safeItemIconSrc,
     renderItemThumb: renderItemThumb,
+    resolveStatMode: resolveStatMode,
+    getSlotStatDisplay: getSlotStatDisplay,
+    TRUST_POTION_RANGE: TRUST_POTION_RANGE,
     calculateSummary: calculateSummary
   };
 })(window);

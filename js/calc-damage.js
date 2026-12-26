@@ -6,6 +6,7 @@
   "use strict";
 
   var SLOTS = ["무기", "갑옷", "손목", "투구", "머리", "몸", "손", "다리", "효과", "아티팩트"];
+  var BUFF_CAPS_DMG = { atkPct: 290, seriesPct: 73, finalPct: 45, dmgResPct: 62, dmgMitigation: 40, statRedPct: 60 };
 
   var _data = null;
   var _items = [];
@@ -117,6 +118,7 @@
     if (!item || !typeCfg) return;
     var base = item.baseStats || {};
     var max = item.maxStats || base;
+    var isHybrid = typeCfg.id === "PHYSICAL_HYBRID" || typeCfg.id === "MBLADE";
     var b1 = Math.max(0, Math.round(Number(base[typeCfg.primaryKey]) || 0));
     var b2 = Math.max(0, Math.round(Number(base[typeCfg.secondaryKey]) || 0));
     var m1 = Math.max(b1, Math.round(Number(max[typeCfg.primaryKey]) || b1));
@@ -125,7 +127,7 @@
     slotObj.baseP = b1;
     slotObj.enchP = Math.max(0, m1 - b1);
     slotObj.baseS = b2;
-    slotObj.enchS = Math.max(0, m2 - b2);
+    slotObj.enchS = isHybrid ? Math.max(0, m2 - b2) : 0;
   }
 
   function getEtaCap(lv) {
@@ -138,9 +140,10 @@
   function getItemsForSlot(slotKey) {
     return (Array.isArray(_items) ? _items : []).filter(function (it) {
       if (!it) return false;
-      if (it.slot === slotKey) return true;
-      if (slotKey === "손목" && it.optionSlot === "손목") return true;
-      return false;
+      var isSub = it.isSubWeapon === true || it.optionSlot === "손목";
+      if (slotKey === "무기") return it.slot === "무기" && !isSub;
+      if (slotKey === "손목") return it.slot === "손목" || isSub;
+      return it.slot === slotKey;
     });
   }
 
@@ -242,15 +245,26 @@
     });
 
     var ex = p.extra || {};
-    var atkPct = pAtk + partyAtk + (Number(ex.atk) || 0);
-    var seriesPct = (Number(f.baseSeriesPct) || 0) + (Number(ex.series) || 0);
+    var rawAtkPct = pAtk + partyAtk + (Number(ex.atk) || 0);
+    var rawSeriesPct = (Number(f.baseSeriesPct) || 0) + (Number(ex.series) || 0);
+    var rawFinalPct = pFinal + (Number(ex.final) || 0);
+    var rawStatRed = Math.max(0, partyStatRed + (Number(ex.statRed) || 0));
+    var maxStatRed = Math.min(BUFF_CAPS_DMG.statRedPct, Number(f.maxEnemyStatRedPct) || 60);
+
+    var atkPct = Math.min(BUFF_CAPS_DMG.atkPct, rawAtkPct);
+    var seriesPct = Math.min(BUFF_CAPS_DMG.seriesPct, rawSeriesPct);
     var addPct = pAdd + (Number(ex.add) || 0);
     var sienaPct = slotSienaPct + (Number(ex.siena) || 0);
     var critBonusPct = pCrit + (Number(ex.crit) || 0);
-    var finalPct = pFinal + (Number(ex.final) || 0);
+    var finalPct = Math.min(BUFF_CAPS_DMG.finalPct, rawFinalPct);
     var takenPct = partyTaken + (Number(ex.taken) || 0);
-    var maxStatRed = Number(f.maxEnemyStatRedPct) || 60;
-    var statRedPct = Math.min(maxStatRed, Math.max(0, partyStatRed + (Number(ex.statRed) || 0)));
+    var statRedPct = Math.min(maxStatRed, rawStatRed);
+
+    var capWarnings = [];
+    if (rawAtkPct > BUFF_CAPS_DMG.atkPct) capWarnings.push("공격피해 " + rawAtkPct.toFixed(1) + "%/" + BUFF_CAPS_DMG.atkPct + "%");
+    if (rawSeriesPct > BUFF_CAPS_DMG.seriesPct) capWarnings.push("계열 " + rawSeriesPct.toFixed(1) + "%/" + BUFF_CAPS_DMG.seriesPct + "%");
+    if (rawFinalPct > BUFF_CAPS_DMG.finalPct) capWarnings.push("최종뎀 " + rawFinalPct.toFixed(1) + "%/" + BUFF_CAPS_DMG.finalPct + "%");
+    if (rawStatRed > maxStatRed) capWarnings.push("능감 " + rawStatRed.toFixed(1) + "%/" + maxStatRed + "%");
 
     // 7-boss penetration checks
     var pierceChecks = bosses.map(function (b) {
@@ -276,18 +290,23 @@
     var element = Math.max(0, Number(p.element) || 0);
     var elementMult = Math.max(1, 1 + (element - (Number(f.elementBase) || 80)) * (Number(f.elementScale) || 0.005));
     var comboMult = p.combo ? (1 + (Number(f.comboBonusPct) || 15) / 100) : 1;
-    var skillPct = Math.max(0, Number(p.skillPct) || 0);
+    var curSkillObj = (charCfg.skills || [])[Number(p.skillIdx) || 0] || null;
+    var isYeonGyeok = Boolean(curSkillObj && String(curSkillObj.name || "").indexOf("연격") >= 0);
+    var sienaDelayPct = [0, 2, 6, 12, 16].indexOf(Number(p.sienaDelayPct)) >= 0 ? Number(p.sienaDelayPct) : 0;
+    var yeonBonusPct = (isYeonGyeok && sienaDelayPct >= 12) ? 20 : ((isYeonGyeok && sienaDelayPct >= 6) ? 15 : ((isYeonGyeok && sienaDelayPct >= 2) ? 10 : 0));
+    var yeonBonusHits = (isYeonGyeok && sienaDelayPct >= 12) ? 1 : 0;
+    var skillPct = Math.max(0, (Number(p.skillPct) || 0) + yeonBonusPct);
     var critPct = Math.max(0, Number(p.critPct) || 0);
     var totalCritPct = critPct + critBonusPct;
-    var hits = Math.max(1, Math.round(Number(p.hits) || 1));
+    var hits = Math.max(1, Math.round((Number(p.hits) || 1) + yeonBonusHits));
     var etaLevel = Math.min(100, Math.max(1, Math.round(Number(p.etaLevel) || 1)));
     var weaponAdd = Math.max(0, Math.round(Number(p.weaponAdd) || 0));
 
     var baseOneHit = netCoeff * (skillPct / 100) * elementMult * comboMult;
+    // Post-cap addPct rule unified with #7 One-Kill and my-build.js
     var multProduct =
       (1 + atkPct / 100) *
       (1 + seriesPct / 100) *
-      (1 + addPct / 100) *
       (1 + sienaPct / 100) *
       (1 + finalPct / 100) *
       (1 + takenPct / 100) *
@@ -296,8 +315,10 @@
     var etaCap = getEtaCap(etaLevel);
     var cappedHit = Math.min(etaCap, rawCritHit);
     var isCapped = rawCritHit >= etaCap;
-    var weaponPart = Math.floor(weaponAdd * (1 + addPct / 100));
-    var totalSkillDmg = (cappedHit * hits) + weaponPart;
+    var baseSkillTotal = (cappedHit * hits) + weaponAdd;
+    var addDmgPart = Math.floor(baseSkillTotal * (addPct / 100));
+    var weaponPart = weaponAdd;
+    var totalSkillDmg = baseSkillTotal + addDmgPart;
 
     return {
       presetKey: ctx.presetKey,
@@ -331,6 +352,7 @@
         comboMult: comboMult,
         multProduct: multProduct
       },
+      capWarnings: capWarnings,
       pierceChecks: pierceChecks,
       damage: {
         netCoeff: netCoeff,
@@ -342,6 +364,7 @@
         hits: hits,
         weaponAdd: weaponAdd,
         weaponPart: weaponPart,
+        addDmgPart: addDmgPart,
         totalSkillDmg: totalSkillDmg
       }
     };
@@ -418,7 +441,8 @@
       ["속성 / 콤보 배율", "×" + fmtDec(sum.mults.elementMult, 2) + " / ×" + fmtDec(sum.mults.comboMult, 2)],
       ["원시 1타 크리 대미지", fmtNum(dm.rawCritHit)],
       ["에타 Lv " + sum.preset.etaLevel + " 상한 적용 1타", fmtNum(dm.cappedHit) + (dm.isCapped ? " (캡)" : "")],
-      ["무기 추가 대미지 (추피 적용)", "+" + fmtNum(dm.weaponPart)]
+      ["무기 추가 대미지", "+" + fmtNum(dm.weaponAdd)],
+      ["후행 추가 피해량 (+" + fmtDec(sum.mults.addPct, 1) + "%)", "+" + fmtNum(dm.addDmgPart || 0)]
     ];
     var body = rows.map(function (r) {
       return "<tr><td>" + esc(r[0]) + '</td><td class="num"><strong>' + esc(r[1]) + "</strong></td></tr>";
@@ -447,8 +471,13 @@
     var typeOpts = types.map(function (t) {
       return '<option value="' + esc(t.id) + '"' + (p.calcType === t.id ? " selected" : "") + ">" + esc(t.label) + "</option>";
     }).join("");
-    var skillOpts = (sum.charCfg.skills || []).map(function (sk, idx) {
-      return '<option value="' + idx + '"' + (Number(p.skillIdx) === idx ? " selected" : "") + ">" + esc(sk.name) + " (" + sk.skillPct + "% × " + sk.hits + "타)</option>";
+    var allCharSkills = (sum.charCfg.skills || []).map(function (sk, idx) { return { sk: sk, idx: idx }; });
+    var matchedTypeSkills = allCharSkills.filter(function (x) { return !x.sk.calcType || x.sk.calcType === p.calcType; });
+    var orderedSkills = matchedTypeSkills.length > 0 ? matchedTypeSkills : allCharSkills;
+    var skillOpts = orderedSkills.map(function (entry) {
+      var sk = entry.sk;
+      var roleTag = sk.role ? ("[" + sk.role + "] ") : "";
+      return '<option value="' + entry.idx + '"' + (Number(p.skillIdx) === entry.idx ? " selected" : "") + ">" + esc(roleTag + sk.name) + " (" + sk.skillPct + "% × " + sk.hits + "타)</option>";
     }).join("");
     var bossOpts = bosses.map(function (b) {
       return '<option value="' + esc(b.id) + '"' + (p.bossId === b.id ? " selected" : "") + ">" + esc(b.name) + "</option>";
@@ -570,6 +599,12 @@
               "</div>" +
               '<div class="pa-form-grid ok-stats-grid">' +
                 '<label class="pa-field"><span>스킬 프리셋</span><select class="select-input" data-pc-select="skill">' + skillOpts + "</select></label>" +
+                '<label class="pa-field"><span>(연격) 시에나 중딜 감소</span><select class="select-input" data-pc-select="sienaDelay">' +
+                  [0, 2, 6, 12, 16].map(function (v) {
+                    var lbl = v === 0 ? "미적용 (0%)" : (v + "% (연격 " + (v >= 12 ? "+20%·+1타" : (v >= 6 ? "+15%" : "+10%")) + ")");
+                    return '<option value="' + v + '"' + (Number(p.sienaDelayPct) === v ? " selected" : "") + ">" + lbl + "</option>";
+                  }).join("") +
+                "</select></label>" +
                 '<label class="pa-field"><span>에타 레벨 (맥뎀 상한)</span><input type="number" min="1" max="100" class="text-input calc-num-input" data-pc-input="etaLevel" value="' + (Number(p.etaLevel) || 1) + '" /></label>' +
                 '<label class="pa-field"><span>스킬 배율 (%)</span><input type="number" min="0" step="10" class="text-input calc-num-input" data-pc-input="skillPct" value="' + (Number(p.skillPct) || 0) + '" /></label>' +
                 '<label class="pa-field"><span>크리티컬 배율 (%)</span><input type="number" min="0" step="10" class="text-input calc-num-input" data-pc-input="critPct" value="' + (Number(p.critPct) || 0) + '" /></label>' +
@@ -748,20 +783,41 @@
         p.passives[t.dataset.id] = Math.max(0, Number(t.value) || 0);
         saveCalcState(ctx.calc);
         updateLiveResults();
+      } else if (t.dataset.pcSelect === "sienaDelay") {
+        p.sienaDelayPct = Math.max(0, Number(t.value) || 0);
+        saveCalcState(ctx.calc);
+        updateLiveResults();
       } else if (t.dataset.pcSelect === "boss") {
         p.bossId = t.value;
         saveCalcState(ctx.calc);
         updateLiveResults();
       } else if (t.dataset.pcSelect === "character") {
+        var prevCalcType = p.calcType;
         p.character = t.value;
         var ch = (getData().characters || []).find(function (c) { return c.name === p.character; });
         if (ch) {
-          p.calcType = ch.defaultType || p.calcType;
-          p.skillIdx = 0;
-          if (ch.skills && ch.skills[0]) {
-            p.skillPct = ch.skills[0].skillPct;
-            p.critPct = ch.skills[0].critPct;
-            p.hits = ch.skills[0].hits;
+          p.calcType = (global.TWCharRules && global.TWCharRules.getDefaultStyle)
+            ? global.TWCharRules.getDefaultStyle(p.character)
+            : (ch.defaultType || p.calcType);
+          var firstIdx = 0;
+          if (Array.isArray(ch.skills) && ch.skills.length) {
+            var foundIdx = ch.skills.findIndex(function (sk) { return !sk.calcType || sk.calcType === p.calcType; });
+            firstIdx = foundIdx >= 0 ? foundIdx : 0;
+            p.skillIdx = firstIdx;
+            p.skillPct = ch.skills[firstIdx].skillPct;
+            p.critPct = ch.skills[firstIdx].critPct;
+            p.hits = ch.skills[firstIdx].hits;
+          }
+        }
+        if (p.calcType !== prevCalcType) {
+          var tcCh = (getData().calcTypes || []).find(function (x) { return x.id === p.calcType; });
+          if (tcCh) {
+            SLOTS.forEach(function (sk) {
+              if (p.slots[sk] && p.slots[sk].itemId) {
+                var it = (_items || []).find(function (x) { return x.id === p.slots[sk].itemId; });
+                if (it) applyItemToSlot(p.slots[sk], it, tcCh);
+              }
+            });
           }
         }
         saveCalcState(ctx.calc);
@@ -873,8 +929,14 @@
             loaded++;
           }
         });
-        if (ctx.calc && Number(ctx.calc.dopedDex) > 0) {
-          p.stats.dex = Math.round(Number(ctx.calc.dopedDex));
+        var hitSummary = (global.TWCalc && typeof global.TWCalc.calculateSummary === "function")
+          ? global.TWCalc.calculateSummary(ctx.calc)
+          : null;
+        var importedDex = hitSummary && Number(hitSummary.finalDex) > 0
+          ? hitSummary.finalDex
+          : (ctx.calc ? Number(ctx.calc.dopedDex) || 0 : 0);
+        if (importedDex > 0) {
+          p.stats.dex = Math.round(importedDex);
         }
         saveCalcState(ctx.calc);
         render(ws);

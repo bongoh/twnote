@@ -7,10 +7,13 @@
   var CHECKS_STORAGE_KEY = "tw_db_guide_checks_v1";
 
   var SUB_TABS = [
+    { key: "newbie", label: "0→310 쌩뉴비 육성" },
     { key: "specup", label: "빠른 성장 · 진입 루트" },
     { key: "boss", label: "보스 · 던전 실전 공략" },
-    { key: "eclipse_craft", label: "이클립스 장비 제작" },
-    { key: "moncard", label: "몬스터카드 제작" }
+    { key: "eclipse_craft", label: "이클립스 · 아퀼 제작" },
+    { key: "moncard", label: "몬스터카드 제작" },
+    { key: "medals_cash", label: "훈장 도감 · 추천 캐시" },
+    { key: "farming_guide", label: "파밍 · 주화단 · 방구차" }
   ];
 
   var _data = null;
@@ -25,6 +28,7 @@
     activeSubTab: "specup",
     routeMode: "burning",
     selectedJob: "",
+    medalSearch: "",
     checks: null
   };
   var _bound = false;
@@ -182,18 +186,121 @@
       "</div>";
   }
 
+  function buildMedalsTbodyHtml(medals, query) {
+    var q = String(query || "").trim().toLowerCase();
+    var filtered = (medals || []).filter(function (m) {
+      if (!q) return true;
+      return [m.name, m.source, m.npc, m.usage, m.tag].join(" ").toLowerCase().indexOf(q) >= 0;
+    });
+    if (!filtered.length) {
+      return '<tr><td colspan="4" class="table-empty">검색 조건에 맞는 훈장/재화가 없습니다.</td></tr>';
+    }
+    return filtered.map(function (m) {
+      return (
+        "<tr>" +
+          '<td><strong>' + esc(m.name) + '</strong><div><span class="cat-tag">' + esc(m.tag || "") + "</span></div></td>" +
+          "<td>" + esc(m.source) + "</td>" +
+          "<td><strong>" + esc(m.npc) + "</strong></td>" +
+          "<td>" + esc(m.usage) + "</td>" +
+        "</tr>"
+      );
+    }).join("");
+  }
+
+  function renderMedalsCashView(ws) {
+    var data = getData();
+    var medals = Array.isArray(data.medalsDirectory) ? data.medalsDirectory : [];
+    var cashItems = Array.isArray(data.recommendedCash) ? data.recommendedCash : [];
+    var cashCards = cashItems.map(function (c) {
+      var bullets = (c.contents || []).map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("");
+      return (
+        '<article class="guide-step-card">' +
+          '<div class="guide-step-head">' +
+            '<span class="guide-stage-pill">' + esc(c.rank) + "</span>" +
+            "<strong>" + esc(c.name) + "</strong>" +
+            '<span class="muted-note" style="margin-left:auto;">' + esc(c.priceNote || "") + "</span>" +
+          "</div>" +
+          '<ul class="guide-bullet-list">' + bullets + "</ul>" +
+          '<p class="guide-step-summary" style="margin-top:8px;">💡 ' + esc(c.reason) + "</p>" +
+        "</article>"
+      );
+    }).join("");
+
+    ws.innerHTML =
+      '<div class="guide-shell" data-guide-mode="medals_cash">' +
+        '<section class="calc-top-bar buff-top-bar">' +
+          '<div class="calc-top-row">' +
+            '<div class="calc-top-title">' +
+              '<span class="calc-eyebrow">2026.12 최신 교환처 · 월간/시즌 효율 과금 가이드</span>' +
+              "<h2>훈장 · 재화 사용처 도감 &amp; 추천 캐시템</h2>" +
+            "</div>" +
+            '<div class="calc-top-controls">' +
+              '<input type="search" id="guideMedalSearch" class="search-input" value="' + esc(_state.medalSearch) + '" placeholder="훈장명, NPC, 교환품 검색 (예: 금관장식, 크라운, 시트린)" style="min-width:240px;" />' +
+            "</div>" +
+          "</div>" +
+        "</section>" +
+
+        '<section class="info-table-card">' +
+          "<h3>훈장 · 주요 재화 사용처 도감 (" + medals.length + "종)</h3>" +
+          '<div class="info-data-table-wrap">' +
+            '<table class="info-data-table">' +
+              "<thead><tr><th>훈장 / 재화</th><th>주요 획득처</th><th>교환 NPC · 위치</th><th>핵심 사용처 (2026.12)</th></tr></thead>" +
+              '<tbody id="guideMedalTbody">' + buildMedalsTbodyHtml(medals, _state.medalSearch) + "</tbody>" +
+            "</table>" +
+          "</div>" +
+        "</section>" +
+
+        '<section class="info-table-card" style="margin-top:16px;">' +
+          "<h3>월간 · 시즌 추천 캐시템 &amp; 테일즈 다이어리</h3>" +
+          '<div class="guide-step-grid">' + cashCards + "</div>" +
+        "</section>" +
+      "</div>";
+  }
+
+  function renderFarmingGuideView(ws) {
+    var fg = (getData().farmingGuide) || { abandonTips: [], coinSquadTips: [], bangguchaTips: [] };
+    function listHtml(arr) {
+      return '<ul class="guide-bullet-list">' + (arr || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
+    }
+    ws.innerHTML =
+      '<div class="guide-shell" data-guide-mode="farming_guide">' +
+        '<section class="calc-top-bar buff-top-bar">' +
+          '<div class="calc-top-row">' +
+            '<div class="calc-top-title">' +
+              '<span class="calc-eyebrow">2026.12 시드 · ELSO · 주화단(에타 41+) 핵심 공략</span>' +
+              "<h2>어밴던 로드 · 주화단 · 엘소 방구차 가이드</h2>" +
+            "</div>" +
+            '<div class="calc-top-controls">' +
+              '<button type="button" class="btn btn-sm btn-primary" data-guide-action="open-calc" data-calc-tab="farming">#12 파밍·ELSO·주화단 계산기 열기 →</button>' +
+            "</div>" +
+          "</div>" +
+        "</section>" +
+        '<div class="guide-step-grid">' +
+          '<article class="guide-step-card"><div class="guide-step-head"><span class="guide-stage-pill">시드 수급</span><strong>어밴던 로드 (4/5단계) &amp; 마정석 변환</strong></div>' + listHtml(fg.abandonTips) + "</article>" +
+          '<article class="guide-step-card"><div class="guide-step-head"><span class="guide-stage-pill">에타 41+ 엔드</span><strong>주화단 (환희 · 슬픔 · 공허) 진입 가이드</strong></div>' + listHtml(fg.coinSquadTips) + "</article>" +
+          '<article class="guide-step-card"><div class="guide-step-head"><span class="guide-stage-pill">ELSO 고속 파밍</span><strong>엘소 파밍용 방구차 &amp; 주간 한계량</strong></div>' + listHtml(fg.bangguchaTips) + "</article>" +
+        "</div>" +
+      "</div>";
+  }
+
   function render() {
     renderSubTabs();
     var ws = $("guideWorkspace");
     if (!ws) return;
     var data = getData();
     var checks = loadChecks();
-    if (_state.activeSubTab === "boss" && global.TWGuideBeginner) {
+    if (_state.activeSubTab === "newbie" && global.TWGuideNewbie) {
+      ws.innerHTML = global.TWGuideNewbie.renderHtml(checks);
+    } else if (_state.activeSubTab === "boss" && global.TWGuideBeginner) {
       ws.innerHTML = global.TWGuideBeginner.renderBossViewHtml(data);
     } else if (_state.activeSubTab === "eclipse_craft" && global.TWGuideBeginner) {
       ws.innerHTML = global.TWGuideBeginner.renderEclipseCraftHtml(data, checks);
     } else if (_state.activeSubTab === "moncard" && global.TWMonCard) {
       ws.innerHTML = global.TWMonCard.renderHtml();
+    } else if (_state.activeSubTab === "medals_cash") {
+      renderMedalsCashView(ws);
+    } else if (_state.activeSubTab === "farming_guide") {
+      renderFarmingGuideView(ws);
     } else {
       renderSpecupView(ws);
     }
@@ -215,6 +322,7 @@
 
   function closeLightbox() {
     if (global.TWGuideBeginner && global.TWGuideBeginner.closeLightbox()) return true;
+    if (global.TWGuideNewbie && global.TWGuideNewbie.closeModal && global.TWGuideNewbie.closeModal()) return true;
     if (global.TWMonCard && global.TWMonCard.closeLightbox && global.TWMonCard.closeLightbox()) return true;
     return false;
   }
@@ -236,11 +344,18 @@
     _bound = true;
 
     ws.addEventListener("input", function (e) {
+      if (e.target && e.target.id === "guideMedalSearch") {
+        _state.medalSearch = e.target.value;
+        var tb = $("guideMedalTbody");
+        if (tb) tb.innerHTML = buildMedalsTbodyHtml(getData().medalsDirectory || [], _state.medalSearch);
+        return;
+      }
       if (global.TWGuideBeginner && global.TWGuideBeginner.handleInput(e, { onRefresh: render })) return;
     });
 
     ws.addEventListener("change", function (e) {
       if (_state.activeSubTab === "moncard" && global.TWMonCard && global.TWMonCard.handleChange(e)) return;
+      if (_state.activeSubTab === "newbie" && global.TWGuideNewbie && global.TWGuideNewbie.handleChange(e, { onRefresh: render })) return;
       if (e.target.dataset && e.target.dataset.guideCheck) {
         var ch = Object.assign({}, loadChecks());
         ch[e.target.dataset.guideCheck] = Boolean(e.target.checked);
@@ -254,6 +369,16 @@
 
     ws.addEventListener("click", function (e) {
       if (_state.activeSubTab === "moncard" && global.TWMonCard && global.TWMonCard.handleClick(e)) return;
+      if (_state.activeSubTab === "newbie" && global.TWGuideNewbie && global.TWGuideNewbie.handleClick(e, {
+        onRefresh: render,
+        onOpenTab: setActiveSubTab,
+        onToggleCheck: function (checkId, checked) {
+          var ch = Object.assign({}, loadChecks());
+          ch[checkId] = Boolean(checked);
+          saveChecks(ch);
+          render();
+        }
+      })) return;
       if (global.TWGuideBeginner && global.TWGuideBeginner.handleClick(e, { onRefresh: render, onOpenBoss: openBossById })) return;
       var btn = e.target.closest("[data-guide-action]");
       if (!btn) return;
@@ -289,6 +414,9 @@
     if (typeof cfg.onOpenCalcTab === "function") _callbacks.onOpenCalcTab = cfg.onOpenCalcTab;
     if (typeof cfg.onOpenInfoTab === "function") _callbacks.onOpenInfoTab = cfg.onOpenInfoTab;
     if (typeof cfg.onToast === "function") _callbacks.onToast = cfg.onToast;
+    if (global.TWGuideNewbie) {
+      global.TWGuideNewbie.init({ data: cfg.newbieGuide });
+    }
     if (global.TWMonCard) {
       global.TWMonCard.init({
         data: cfg.moncardGuide,

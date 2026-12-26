@@ -33,14 +33,96 @@
   ];
 
   var CALC_SLOTS = ["무기", "갑옷", "손목", "투구", "머리", "몸", "손", "다리", "효과", "아티팩트"];
-  var CALC_SUB_TABS = ["hit", "inherit", "eta", "exp", "rare", "weapon", "onekill", "equipment", "encrypt", "damage", "inner"];
-  var CALC_TYPES = ["찌르기", "베기", "물리 복합", "마법 공격", "마법 방어"];
+  var CALC_SUB_TABS = ["hit", "inherit", "eta", "exp", "rare", "weapon", "onekill", "equipment", "encrypt", "damage", "inner", "farming"];
+  var CALC_TYPES = ["찌르기", "베기", "물리 복합", "마법 베기", "마법 공격", "마법 방어"];
 
   var TW_BUILD_STATS = ["STAB", "HACK", "INT", "DEF", "MR", "DEX", "AGI"];
   var TW_PET_SKILL_KEYS = ["focus", "smash", "swift", "harden", "life", "treasure", "sharp", "agile"];
   var TW_ENCHANT_MODES = ["none", "primary_max", "hybrid_max", "acc_crit_max", "full_max", "custom"];
 
+  var TW_PROFILE_ROLES = [
+    { id: "main", label: "본캐" },
+    { id: "sub", label: "주력 부캐" },
+    { id: "explore", label: "탐험 · 숙제" },
+    { id: "burning", label: "버닝 · 육성" }
+  ];
+  var TW_PROFILE_ROLE_IDS = ["main", "sub", "explore", "burning"];
+  var TW_PROFILE_ELEMENTS = ["", "화", "수", "풍", "지", "뇌", "백", "흑", "무"];
+  var TW_GEAR_TIERS = [
+    { id: "", label: "미지정" },
+    { id: "burning", label: "버닝 · 도약" },
+    { id: "true_infernal", label: "진 인퍼널" },
+    { id: "aquilus", label: "아퀼루스" },
+    { id: "abyss", label: "어비스" },
+    { id: "eclipse", label: "이클립스" },
+    { id: "secris", label: "세크리스" }
+  ];
+  var TW_GEAR_TIER_IDS = ["", "burning", "true_infernal", "aquilus", "abyss", "eclipse", "secris"];
+  var ALLOWED_BUILD_CALC_TYPES = ["STAB", "HACK", "PHYSICAL_HYBRID", "MBLADE", "MATK", "MR"];
+  var CHAR_DEFAULT_CALC_TYPE = {
+    "나야트레이": "STAB",
+    "루시안": "PHYSICAL_HYBRID",
+    "보리스": "MBLADE",
+    "막시민": "MBLADE",
+    "시벨린": "STAB",
+    "조슈아": "MATK",
+    "란지에": "MATK",
+    "이자크": "HACK",
+    "밀라": "HACK",
+    "티치엘": "MR",
+    "이스핀": "STAB",
+    "아나이스": "MATK",
+    "이솔렛": "HACK",
+    "클로에": "MATK",
+    "벤야": "MR",
+    "로아미니": "MATK",
+    "녹턴": "STAB",
+    "리체": "HACK",
+    "예프넨": "HACK"
+  };
+
+  function getDefaultCalcTypeForJob(job) {
+    if (global.TWCharRules && typeof global.TWCharRules.getDefaultStyle === "function" && job && job !== "미지정") {
+      return global.TWCharRules.getDefaultStyle(job);
+    }
+    if (job && CHAR_DEFAULT_CALC_TYPE[job]) return CHAR_DEFAULT_CALC_TYPE[job];
+    return "STAB";
+  }
+
+  function resolveProfileStyle(job, rawStyle, fallbackStyle) {
+    if (!job || job === "미지정") return "";
+    if (global.TWCharRules && typeof global.TWCharRules.resolveStyle === "function") {
+      var cand = rawStyle || fallbackStyle;
+      return global.TWCharRules.resolveStyle(job, cand);
+    }
+    if (ALLOWED_BUILD_CALC_TYPES.indexOf(rawStyle) >= 0) return rawStyle;
+    if (ALLOWED_BUILD_CALC_TYPES.indexOf(fallbackStyle) >= 0) return fallbackStyle;
+    return getDefaultCalcTypeForJob(job);
+  }
+
+  function styleToHitCalcType(style) {
+    if (global.TWCharRules && typeof global.TWCharRules.getHitCalcLabel === "function") {
+      return global.TWCharRules.getHitCalcLabel(style);
+    }
+    var map = { STAB: "찌르기", HACK: "베기", PHYSICAL_HYBRID: "물리 복합", MBLADE: "마법 베기", MATK: "마법 공격", MR: "마법 방어" };
+    return map[style] || "찌르기";
+  }
+
+  function normalizeQuickSpec(raw) {
+    var qs = raw && typeof raw === "object" ? raw : {};
+    return {
+      useOverride: Boolean(qs.useOverride),
+      acc: Math.min(9999, Math.max(0, toFiniteNumber(qs.acc, 0))),
+      crit: Math.min(9999, Math.max(0, toFiniteNumber(qs.crit, 0)))
+    };
+  }
+
   var _state = null;
+  var _wasFreshLoad = false;
+  var LOCAL_BACKUP_API = "/api/local-backup";
+  var IDB_NAME = "tw_db_local_backup_v1";
+  var IDB_STORE = "snapshots";
+  var IDB_KEY = "latest";
 
   function toFiniteNumber(val, fallback) {
     var n = Number(val);
@@ -66,6 +148,7 @@
         enchP: 0,
         baseS: 0,
         enchS: 0,
+        enhanceLevel: 0,
         baseAcc: 0,
         baseCrit: 0,
         baseDef: 0,
@@ -75,6 +158,11 @@
         abilities: [
           { id: "", addIdx: -1, addVal: 0 },
           { id: "", addIdx: -1, addVal: 0 }
+        ],
+        options: [
+          { id: "", val: 0 },
+          { id: "", val: 0 },
+          { id: "", val: 0 }
         ],
         optionId: "",
         optionVal: 0
@@ -87,7 +175,7 @@
       level: 310,
       etaLevel: 10,
       runeLevel: 40,
-      calcType: "STAB",
+      calcType: getDefaultCalcTypeForJob(charName),
       skillIdx: 0,
       skillPct: 560,
       critPct: 250,
@@ -95,6 +183,7 @@
       weaponAdd: 0,
       element: 210,
       combo: false,
+      sienaDelayPct: 0,
       bossId: "apeteria_normal",
       stats: {
         STAB: 310,
@@ -107,9 +196,9 @@
       },
       statBuffs: {
         dexPct: 0,
-        dexFlat: 200,
+        dexFlat: 0,
         agiPct: 0,
-        agiFlat: 200,
+        agiFlat: 0,
         primaryFlat: 0,
         secondaryFlat: 0,
         accFlat: 0,
@@ -167,6 +256,13 @@
         taken: 0,
         statRed: 0
       },
+      ingameCheck: {
+        open: false,
+        mr: 0,
+        def: 0,
+        acc: 0,
+        eva: 0
+      },
       slots: slots
     };
   }
@@ -174,7 +270,7 @@
   function normalizeBuildPreset(raw, fallbackLabel, job) {
     var def = createDefaultBuildPreset(fallbackLabel, job);
     var p = raw && typeof raw === "object" ? raw : {};
-    var allowedTypes = ["STAB", "HACK", "PHYSICAL_HYBRID", "MATK", "MR"];
+    var allowedTypes = ["STAB", "HACK", "PHYSICAL_HYBRID", "MBLADE", "MATK", "MR"];
     var stRaw = p.stats && typeof p.stats === "object" ? p.stats : {};
     var sbRaw = p.statBuffs && typeof p.statBuffs === "object" ? p.statBuffs : {};
     var inRaw = p.inner && typeof p.inner === "object" ? p.inner : {};
@@ -182,6 +278,7 @@
     var petSkRaw = petRaw.skills && typeof petRaw.skills === "object" ? petRaw.skills : {};
     var psRaw = p.passives && typeof p.passives === "object" ? p.passives : {};
     var exRaw = p.extra && typeof p.extra === "object" ? p.extra : {};
+    var igRaw = p.ingameCheck && typeof p.ingameCheck === "object" ? p.ingameCheck : {};
     var slRaw = p.slots && typeof p.slots === "object" ? p.slots : {};
 
     var stats = {};
@@ -211,6 +308,23 @@
           addVal: Math.max(0, toFiniteDec(ab.addVal, 0, 2))
         });
       }
+      var optRawArr = Array.isArray(s.options) ? s.options : null;
+      var normOpts = [];
+      for (var oi = 0; oi < 3; oi++) {
+        if (optRawArr && optRawArr[oi] && typeof optRawArr[oi] === "object") {
+          normOpts.push({
+            id: typeof optRawArr[oi].id === "string" ? optRawArr[oi].id.trim() : "",
+            val: Math.max(0, toFiniteDec(optRawArr[oi].val, 0, 2))
+          });
+        } else if (!optRawArr && oi === 0 && typeof s.optionId === "string" && s.optionId.trim()) {
+          normOpts.push({
+            id: s.optionId.trim(),
+            val: Math.max(0, toFiniteDec(s.optionVal, 0, 2))
+          });
+        } else {
+          normOpts.push({ id: "", val: 0 });
+        }
+      }
       slots[sk] = {
         enabled: typeof s.enabled === "boolean" ? s.enabled : true,
         itemId: typeof s.itemId === "string" ? s.itemId.trim() : "",
@@ -220,6 +334,7 @@
         enchP: Math.max(0, toFiniteNumber(s.enchP, 0)),
         baseS: Math.max(0, toFiniteNumber(s.baseS, 0)),
         enchS: Math.max(0, toFiniteNumber(s.enchS, 0)),
+        enhanceLevel: Math.min(15, Math.max(0, toFiniteNumber(s.enhanceLevel, 0))),
         baseAcc: Math.max(0, toFiniteNumber(s.baseAcc, 0)),
         baseCrit: Math.max(0, toFiniteNumber(s.baseCrit, 0)),
         baseDef: Math.max(0, toFiniteNumber(s.baseDef, 0)),
@@ -227,8 +342,9 @@
         baseEva: Math.max(0, toFiniteNumber(s.baseEva, 0)),
         sienaPct: Math.max(0, toFiniteDec(s.sienaPct, 0, 2)),
         abilities: abilities,
-        optionId: typeof s.optionId === "string" ? s.optionId.trim() : "",
-        optionVal: Math.max(0, toFiniteDec(s.optionVal, 0, 2))
+        options: normOpts,
+        optionId: normOpts[0].id,
+        optionVal: normOpts[0].val
       };
     }
 
@@ -246,6 +362,7 @@
       weaponAdd: Math.max(0, toFiniteNumber(p.weaponAdd, def.weaponAdd)),
       element: Math.max(0, toFiniteNumber(p.element, def.element)),
       combo: Boolean(p.combo),
+      sienaDelayPct: [0, 2, 6, 12, 16].indexOf(Number(p.sienaDelayPct)) >= 0 ? Number(p.sienaDelayPct) : 0,
       bossId: typeof p.bossId === "string" && p.bossId.trim() ? p.bossId.trim() : def.bossId,
       stats: stats,
       statBuffs: {
@@ -301,6 +418,13 @@
         taken: toFiniteDec(exRaw.taken, 0, 2),
         statRed: toFiniteDec(exRaw.statRed, 0, 2)
       },
+      ingameCheck: {
+        open: Boolean(igRaw.open),
+        mr: Math.max(0, toFiniteNumber(igRaw.mr, 0)),
+        def: Math.max(0, toFiniteNumber(igRaw.def, 0)),
+        acc: Math.max(0, toFiniteNumber(igRaw.acc, 0)),
+        eva: Math.max(0, toFiniteNumber(igRaw.eva, 0))
+      },
       slots: slots
     };
   }
@@ -316,6 +440,7 @@
       filterByJob: true,
       rankSlot: "무기",
       rankSlotIdx: 0,
+      rankOptIdx: 0,
       rankAddMode: "bestDmg",
       rankSort: "dmgPct",
       rankGroupFilter: "전체",
@@ -349,6 +474,7 @@
       filterByJob: typeof b.filterByJob === "boolean" ? b.filterByJob : true,
       rankSlot: CALC_SLOTS.indexOf(b.rankSlot) >= 0 ? b.rankSlot : "무기",
       rankSlotIdx: Number(b.rankSlotIdx) === 1 ? 1 : 0,
+      rankOptIdx: [0, 1, 2].indexOf(Number(b.rankOptIdx)) >= 0 ? Number(b.rankOptIdx) : 0,
       rankAddMode: allowedAddMode.indexOf(b.rankAddMode) >= 0 ? b.rankAddMode : "bestDmg",
       rankSort: allowedSort.indexOf(b.rankSort) >= 0 ? b.rankSort : "dmgPct",
       rankGroupFilter: typeof b.rankGroupFilter === "string" && b.rankGroupFilter.trim() ? b.rankGroupFilter.trim() : "전체",
@@ -387,6 +513,7 @@
       etaLevel: 1,
       element: 210,
       combo: false,
+      sienaDelayPct: 0,
       bossId: "apeteria_normal",
       stats: { primary: 310, secondary: 200, dex: 310 },
       passives: {
@@ -408,7 +535,7 @@
   function normalizeDamagePreset(raw) {
     var def = createDefaultDamagePreset();
     var p = raw && typeof raw === "object" ? raw : {};
-    var allowedTypes = ["STAB", "HACK", "PHYSICAL_HYBRID", "MATK", "MR"];
+    var allowedTypes = ["STAB", "HACK", "PHYSICAL_HYBRID", "MBLADE", "MATK", "MR"];
     var stRaw = p.stats && typeof p.stats === "object" ? p.stats : {};
     var psRaw = p.passives && typeof p.passives === "object" ? p.passives : {};
     var exRaw = p.extra && typeof p.extra === "object" ? p.extra : {};
@@ -446,6 +573,7 @@
       etaLevel: Math.min(100, Math.max(1, toFiniteNumber(p.etaLevel, def.etaLevel))),
       element: Math.max(0, toFiniteNumber(p.element, def.element)),
       combo: Boolean(p.combo),
+      sienaDelayPct: [0, 2, 6, 12, 16].indexOf(Number(p.sienaDelayPct)) >= 0 ? Number(p.sienaDelayPct) : 0,
       bossId: typeof p.bossId === "string" && p.bossId.trim() ? p.bossId.trim() : def.bossId,
       stats: {
         primary: Math.max(0, toFiniteNumber(stRaw.primary, def.stats.primary)),
@@ -487,6 +615,7 @@
     return {
       activeSubTab: "hit",
       calcType: "찌르기",
+      statMode: "practical",
       useMaxStats: true,
       includeFullSet: false,
       dexMode: "direct",
@@ -496,6 +625,7 @@
       hitBuffs: {},
       bonusAcc: 0,
       bonusCrit: 0,
+      bonusFinalCrit: 0,
       bonuses: {
         excavation: false,
         avatarTitle: false,
@@ -549,7 +679,8 @@
           box: true,
           golgoda: false,
           quest: false,
-          questTp: false
+          questTp: false,
+          emotion_chamber: false
         }
       },
       weapon: {
@@ -816,7 +947,10 @@
     var dmgPresetsRaw = dmgRaw.presets && typeof dmgRaw.presets === "object" ? dmgRaw.presets : {};
     var normActivePreset = [1, 2, 3].indexOf(Number(dmgRaw.activePreset)) >= 0 ? Number(dmgRaw.activePreset) : 1;
 
-    var allowedBosses = ["eclipse_6", "apeteria_normal", "apeteria_hard"];
+    var allowedStatModes = ["base", "practical", "max"];
+    var normStatMode = allowedStatModes.indexOf(c.statMode) >= 0
+      ? c.statMode
+      : (typeof c.useMaxStats === "boolean" ? (c.useMaxStats ? "practical" : "base") : def.statMode);
     var allowedInheritGrades = ["normal", "abyss", "eclipse"];
     var allowedWeaponGroups = ["stab", "phys_hybrid", "hack", "matk", "magic_hack", "mr"];
     var allowedEqParts = ["무기", "손목", "갑옷", "투구", "머리", "몸", "손", "다리"];
@@ -873,7 +1007,8 @@
     return {
       activeSubTab: CALC_SUB_TABS.indexOf(c.activeSubTab) >= 0 ? c.activeSubTab : def.activeSubTab,
       calcType: CALC_TYPES.indexOf(c.calcType) >= 0 ? c.calcType : def.calcType,
-      useMaxStats: typeof c.useMaxStats === "boolean" ? c.useMaxStats : def.useMaxStats,
+      statMode: normStatMode,
+      useMaxStats: normStatMode !== "base",
       includeFullSet: Boolean(c.includeFullSet),
       dexMode: c.dexMode === "buff" ? "buff" : "direct",
       dopedDex: Math.max(0, toFiniteNumber(c.dopedDex, def.dopedDex)),
@@ -882,6 +1017,7 @@
       hitBuffs: hitBuffs,
       bonusAcc: toFiniteNumber(c.bonusAcc, def.bonusAcc),
       bonusCrit: toFiniteNumber(c.bonusCrit, def.bonusCrit),
+      bonusFinalCrit: toFiniteNumber(c.bonusFinalCrit, def.bonusFinalCrit),
       bonuses: {
         excavation: Boolean(bonuses.excavation),
         avatarTitle: Boolean(bonuses.avatarTitle),
@@ -912,7 +1048,7 @@
       },
       overrides: overrides,
       selectedGroundId: typeof c.selectedGroundId === "string" ? c.selectedGroundId.trim() : "",
-      selectedBossId: allowedBosses.indexOf(c.selectedBossId) >= 0 ? c.selectedBossId : def.selectedBossId,
+      selectedBossId: typeof c.selectedBossId === "string" && c.selectedBossId.trim() ? c.selectedBossId.trim() : def.selectedBossId,
       customBoss: {
         enabled: Boolean(cb.enabled),
         acc: Math.max(0, toFiniteNumber(cb.acc, def.customBoss.acc)),
@@ -1054,12 +1190,43 @@
     return (utcMidnight.getUTCDay() + 6) % 7; // 0=Mon .. 6=Sun
   }
 
+  function createDefaultPlanState() {
+    return {
+      targetId: "",
+      budgetEok: 100,
+      burningMode: "burning",
+      spendStyle: "value",
+      pinnedAt: "",
+      customCostsEok: {},
+      customCuts: {},
+      manualDoneIds: []
+    };
+  }
+
+  function normalizePlanState(raw) {
+    var def = createDefaultPlanState();
+    var r = raw && typeof raw === "object" ? raw : {};
+    var allowedSpend = ["f2p_min", "value", "fast_seed"];
+    return {
+      targetId: typeof r.targetId === "string" ? r.targetId.trim() : "",
+      budgetEok: Math.max(0, toFiniteNumber(r.budgetEok, def.budgetEok)),
+      burningMode: r.burningMode === "noburning" ? "noburning" : "burning",
+      spendStyle: allowedSpend.indexOf(r.spendStyle) >= 0 ? r.spendStyle : "value",
+      pinnedAt: typeof r.pinnedAt === "string" ? r.pinnedAt : "",
+      customCostsEok: r.customCostsEok && typeof r.customCostsEok === "object" ? r.customCostsEok : {},
+      customCuts: r.customCuts && typeof r.customCuts === "object" ? r.customCuts : {},
+      manualDoneIds: uniqueArray(r.manualDoneIds)
+    };
+  }
+
   function createDefaultRoutineState() {
     return {
       dailyDays: {},
       weeklyCounts: {},
       allowCarry: true,
       onlyPlayable: false,
+      showExtendedRoutines: true,
+      showNewbieRoutines: false,
       cycleFilter: "all"
     };
   }
@@ -1097,6 +1264,8 @@
       weeklyCounts: weeklyCounts,
       allowCarry: typeof r.allowCarry === "boolean" ? r.allowCarry : def.allowCarry,
       onlyPlayable: Boolean(r.onlyPlayable),
+      showExtendedRoutines: typeof r.showExtendedRoutines === "boolean" ? r.showExtendedRoutines : true,
+      showNewbieRoutines: Boolean(r.showNewbieRoutines),
       cycleFilter: allowedCycles.indexOf(r.cycleFilter) >= 0 ? r.cycleFilter : "all"
     };
   }
@@ -1164,12 +1333,55 @@
     return map;
   }
 
-  function createProfile(id, name, job, now) {
+  function createProfile(id, name, job, now, extra) {
     var safeJob = TW_CHARACTERS.indexOf(job) >= 0 ? job : "미지정";
+    var ex = extra && typeof extra === "object" ? extra : {};
+    var safeRole = TW_PROFILE_ROLE_IDS.indexOf(ex.role) >= 0 ? ex.role : (id === "main" ? "main" : "sub");
+    var rawStyle = ex.attackStyle || ex.calcType;
+    var specObj = (global.TWCharRules && global.TWCharRules.resolveSpec && safeJob !== "미지정")
+      ? global.TWCharRules.resolveSpec(safeJob, ex.buildSpec, rawStyle)
+      : null;
+    var safeBuildSpec = specObj ? specObj.id : "";
+    var safeAttackStyle = specObj ? specObj.calcType : resolveProfileStyle(safeJob, rawStyle, getDefaultCalcTypeForJob(safeJob));
+    var safeCalcType = safeAttackStyle || (ALLOWED_BUILD_CALC_TYPES.indexOf(rawStyle) >= 0 ? rawStyle : getDefaultCalcTypeForJob(safeJob));
+    var fallbackEl = (global.TWCharRules && global.TWCharRules.getDefaultElement && safeJob !== "미지정")
+      ? global.TWCharRules.getDefaultElement(safeJob, safeBuildSpec, safeCalcType)
+      : "";
+    var safeElement = (typeof ex.element === "string" && ex.element && TW_PROFILE_ELEMENTS.indexOf(ex.element) >= 0)
+      ? ex.element
+      : (TW_PROFILE_ELEMENTS.indexOf(fallbackEl) >= 0 ? fallbackEl : "");
+    var safeGearTier = TW_GEAR_TIER_IDS.indexOf(ex.gearTier) >= 0 ? ex.gearTier : "";
+    var build = createDefaultBuildState(safeJob);
+    ["1", "2", "3"].forEach(function (pk) {
+      if (!build.presets[pk]) return;
+      build.presets[pk].calcType = safeCalcType;
+      if (safeJob !== "미지정") build.presets[pk].character = safeJob;
+    });
+    var ap = build.presets["1"];
+    var initCalc = createDefaultCalcState();
+    initCalc.calcType = styleToHitCalcType(safeCalcType);
+    if (ex.level !== undefined && ex.level !== "" && Number.isFinite(Number(ex.level))) {
+      ap.level = Math.min(310, Math.max(1, toFiniteNumber(ex.level, ap.level)));
+    }
+    if (ex.etaLevel !== undefined && ex.etaLevel !== "" && Number.isFinite(Number(ex.etaLevel))) {
+      ap.etaLevel = Math.min(100, Math.max(1, toFiniteNumber(ex.etaLevel, ap.etaLevel)));
+    }
+    if (ex.runeLevel !== undefined && ex.runeLevel !== "" && Number.isFinite(Number(ex.runeLevel))) {
+      ap.runeLevel = Math.min(100, Math.max(1, toFiniteNumber(ex.runeLevel, ap.runeLevel)));
+    }
     return {
       id: id,
-      name: (name || "본캐").trim() || "본캐",
+      name: (name || "본캐").trim().slice(0, 24) || "본캐",
       job: safeJob,
+      role: safeRole,
+      pinned: Boolean(ex.pinned),
+      calcType: safeCalcType,
+      attackStyle: safeAttackStyle,
+      buildSpec: safeBuildSpec,
+      element: safeElement,
+      gearTier: safeGearTier,
+      memo: typeof ex.memo === "string" ? ex.memo.trim().slice(0, 120) : "",
+      quickSpec: normalizeQuickSpec(ex.quickSpec),
       completedIds: [],
       achievedIds: [],
       dailyDoneIds: [],
@@ -1177,19 +1389,46 @@
       completedSteps: [],
       lastDailyKey: getKstDailyKey(now),
       lastWeeklyKey: getKstWeeklyKey(now),
-      calc: createDefaultCalcState(),
-      build: createDefaultBuildState(safeJob),
-      routine: createDefaultRoutineState()
+      calc: initCalc,
+      build: build,
+      routine: createDefaultRoutineState(),
+      plan: createDefaultPlanState()
     };
   }
 
   function normalizeProfile(raw, now) {
     var p = raw && typeof raw === "object" ? raw : {};
+    var safeId = typeof p.id === "string" && p.id.trim() ? p.id.trim() : "profile_" + Date.now();
     var safeJob = TW_CHARACTERS.indexOf(p.job) >= 0 ? p.job : "미지정";
+    var build = normalizeBuildState(p.build, safeJob);
+    var activePresetKey = String(build.activePreset || 1);
+    var ap = build.presets && build.presets[activePresetKey];
+    var fallbackCalcType = (ap && ALLOWED_BUILD_CALC_TYPES.indexOf(ap.calcType) >= 0)
+      ? ap.calcType
+      : getDefaultCalcTypeForJob(safeJob);
+    var safeRole = TW_PROFILE_ROLE_IDS.indexOf(p.role) >= 0 ? p.role : (safeId === "main" ? "main" : "sub");
+    var rawNormStyle = p.attackStyle || p.calcType;
+    var normSpecObj = (global.TWCharRules && global.TWCharRules.resolveSpec && safeJob !== "미지정")
+      ? global.TWCharRules.resolveSpec(safeJob, p.buildSpec, rawNormStyle || fallbackCalcType)
+      : null;
+    var safeBuildSpec = normSpecObj ? normSpecObj.id : "";
+    var safeAttackStyle = normSpecObj ? normSpecObj.calcType : resolveProfileStyle(safeJob, rawNormStyle, fallbackCalcType);
+    var safeCalcType = safeAttackStyle || (ALLOWED_BUILD_CALC_TYPES.indexOf(p.calcType) >= 0 ? p.calcType : fallbackCalcType);
+    var safeElement = TW_PROFILE_ELEMENTS.indexOf(p.element) >= 0 ? p.element : "";
+    var safeGearTier = TW_GEAR_TIER_IDS.indexOf(p.gearTier) >= 0 ? p.gearTier : "";
     return {
-      id: typeof p.id === "string" && p.id.trim() ? p.id.trim() : "profile_" + Date.now(),
-      name: typeof p.name === "string" && p.name.trim() ? p.name.trim() : "캐릭터",
+      id: safeId,
+      name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 24) : "캐릭터",
       job: safeJob,
+      role: safeRole,
+      pinned: Boolean(p.pinned),
+      calcType: safeCalcType,
+      attackStyle: safeAttackStyle,
+      buildSpec: safeBuildSpec,
+      element: safeElement,
+      gearTier: safeGearTier,
+      memo: typeof p.memo === "string" ? p.memo.trim().slice(0, 120) : "",
+      quickSpec: normalizeQuickSpec(p.quickSpec),
       completedIds: uniqueArray(p.completedIds),
       achievedIds: uniqueArray(p.achievedIds),
       dailyDoneIds: uniqueArray(p.dailyDoneIds),
@@ -1198,8 +1437,9 @@
       lastDailyKey: typeof p.lastDailyKey === "string" && p.lastDailyKey ? p.lastDailyKey : getKstDailyKey(now),
       lastWeeklyKey: typeof p.lastWeeklyKey === "string" && p.lastWeeklyKey ? p.lastWeeklyKey : getKstWeeklyKey(now),
       calc: normalizeCalcState(p.calc),
-      build: normalizeBuildState(p.build, safeJob),
-      routine: normalizeRoutineState(p.routine)
+      build: build,
+      routine: normalizeRoutineState(p.routine),
+      plan: normalizePlanState(p.plan)
     };
   }
 
@@ -1212,8 +1452,11 @@
     }
   }
 
-  function save() {
+  function save(opts) {
     if (!_state) return;
+    if (!opts || !opts.preserveTimestamp) {
+      _state.updatedAt = new Date().toISOString();
+    }
     try {
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify(_state));
     } catch (_) {
@@ -1277,15 +1520,18 @@
       var activeExists = profiles.some(function (p) {
         return p.id === raw.activeProfileId;
       });
+      _wasFreshLoad = false;
       _state = {
         schemaVersion: SCHEMA_VERSION,
+        updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
         activeProfileId: activeExists ? raw.activeProfileId : profiles[0].id,
         theme: raw.theme === "dark" ? "dark" : "light",
         profiles: profiles
       };
     } else {
+      _wasFreshLoad = true;
       _state = migrateFromV3(questsDb, refDate);
-      save();
+      save({ preserveTimestamp: true });
     }
 
     return _state;
@@ -1627,6 +1873,8 @@
     if (patch && typeof patch === "object") {
       if (typeof patch.allowCarry === "boolean") p.routine.allowCarry = patch.allowCarry;
       if (typeof patch.onlyPlayable === "boolean") p.routine.onlyPlayable = patch.onlyPlayable;
+      if (typeof patch.showExtendedRoutines === "boolean") p.routine.showExtendedRoutines = patch.showExtendedRoutines;
+      if (typeof patch.showNewbieRoutines === "boolean") p.routine.showNewbieRoutines = patch.showNewbieRoutines;
       if (["all", "daily", "weekly"].indexOf(patch.cycleFilter) >= 0) p.routine.cycleFilter = patch.cycleFilter;
     }
     save();
@@ -1687,10 +1935,14 @@
     return nextC;
   }
 
-  function addProfile(name, job, now) {
+  function generateProfileId() {
+    return "char_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+  }
+
+  function addProfile(name, job, now, extra) {
     var st = getState();
-    var id = "char_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-    var profile = createProfile(id, name, job, now);
+    var id = generateProfileId();
+    var profile = createProfile(id, name, job, now, extra);
     st.profiles.push(profile);
     st.activeProfileId = profile.id;
     save();
@@ -1699,19 +1951,201 @@
 
   function updateProfile(id, patch) {
     var st = getState();
+    var pt = patch && typeof patch === "object" ? patch : {};
     for (var i = 0; i < st.profiles.length; i++) {
-      if (st.profiles[i].id === id) {
-        if (patch && typeof patch.name === "string" && patch.name.trim()) {
-          st.profiles[i].name = patch.name.trim();
-        }
-        if (patch && TW_CHARACTERS.indexOf(patch.job) >= 0) {
-          st.profiles[i].job = patch.job;
-        }
-        save();
-        return st.profiles[i];
+      var p = st.profiles[i];
+      if (p.id !== id) continue;
+      var prevJob = p.job;
+      if (typeof pt.name === "string" && pt.name.trim()) {
+        p.name = pt.name.trim().slice(0, 24);
       }
+      if (TW_CHARACTERS.indexOf(pt.job) >= 0) {
+        p.job = pt.job;
+      }
+      if (TW_PROFILE_ROLE_IDS.indexOf(pt.role) >= 0) {
+        p.role = pt.role;
+      }
+      if (typeof pt.pinned === "boolean") {
+        p.pinned = pt.pinned;
+      }
+      if (TW_PROFILE_ELEMENTS.indexOf(pt.element) >= 0) {
+        p.element = pt.element;
+      }
+      if (TW_GEAR_TIER_IDS.indexOf(pt.gearTier) >= 0) {
+        p.gearTier = pt.gearTier;
+      }
+      if (typeof pt.memo === "string") {
+        p.memo = pt.memo.trim().slice(0, 120);
+      }
+      if (pt.quickSpec && typeof pt.quickSpec === "object") {
+        p.quickSpec = normalizeQuickSpec(pt.quickSpec);
+      }
+
+      p.build = normalizeBuildState(p.build, p.job);
+      var activeKey = String(p.build.activePreset || 1);
+      var ap = p.build.presets[activeKey];
+
+      var jobChanged = TW_CHARACTERS.indexOf(pt.job) >= 0 && pt.job !== prevJob;
+      var reqStyle = pt.attackStyle !== undefined ? pt.attackStyle : pt.calcType;
+      if (TW_CHARACTERS.indexOf(pt.job) >= 0 && pt.job !== "미지정") {
+        if (ap) ap.character = pt.job;
+        ["1", "2", "3"].forEach(function (pk) {
+          if (pk === activeKey || !p.build.presets[pk]) return;
+          if (!p.build.presets[pk].character || p.build.presets[pk].character === prevJob) {
+            p.build.presets[pk].character = pt.job;
+          }
+        });
+      }
+      if (jobChanged || reqStyle !== undefined || pt.buildSpec !== undefined) {
+        var updSpec = (global.TWCharRules && global.TWCharRules.resolveSpec && p.job !== "미지정")
+          ? global.TWCharRules.resolveSpec(p.job, pt.buildSpec !== undefined ? pt.buildSpec : (jobChanged ? "" : p.buildSpec), reqStyle || p.calcType)
+          : null;
+        p.buildSpec = updSpec ? updSpec.id : "";
+        var resolvedStyle = updSpec ? updSpec.calcType : resolveProfileStyle(p.job, reqStyle || p.calcType, getDefaultCalcTypeForJob(p.job));
+        p.attackStyle = resolvedStyle;
+        if (resolvedStyle) {
+          p.calcType = resolvedStyle;
+        } else if (ALLOWED_BUILD_CALC_TYPES.indexOf(reqStyle) >= 0) {
+          p.calcType = reqStyle;
+        }
+        ["1", "2", "3"].forEach(function (pk) {
+          if (!p.build.presets[pk]) return;
+          if (pk === activeKey || jobChanged || p.build.presets[pk].character === p.job) {
+            p.build.presets[pk].calcType = p.calcType;
+          }
+        });
+        p.calc = normalizeCalcState(p.calc);
+        p.calc.calcType = styleToHitCalcType(p.calcType);
+      }
+      if (ap) {
+        if (pt.level !== undefined && pt.level !== "" && Number.isFinite(Number(pt.level))) {
+          ap.level = Math.min(310, Math.max(1, toFiniteNumber(pt.level, ap.level)));
+        }
+        if (pt.etaLevel !== undefined && pt.etaLevel !== "" && Number.isFinite(Number(pt.etaLevel))) {
+          ap.etaLevel = Math.min(100, Math.max(1, toFiniteNumber(pt.etaLevel, ap.etaLevel)));
+        }
+        if (pt.runeLevel !== undefined && pt.runeLevel !== "" && Number.isFinite(Number(pt.runeLevel))) {
+          ap.runeLevel = Math.min(100, Math.max(1, toFiniteNumber(pt.runeLevel, ap.runeLevel)));
+        }
+        if (Array.isArray(pt.clearSlots) && pt.clearSlots.length > 0 && ap.slots) {
+          pt.clearSlots.forEach(function (sk) {
+            var sl = ap.slots[sk];
+            if (!sl) return;
+            sl.itemId = "";
+            sl.baseP = 0;
+            sl.enchP = 0;
+            sl.baseS = 0;
+            sl.enchS = 0;
+            sl.baseAcc = 0;
+            sl.baseCrit = 0;
+            sl.baseDef = 0;
+            sl.baseMr = 0;
+            sl.baseEva = 0;
+          });
+        }
+      }
+      save();
+      return p;
     }
     return null;
+  }
+
+  function duplicateProfile(id, now) {
+    var st = getState();
+    var srcIdx = -1;
+    for (var i = 0; i < st.profiles.length; i++) {
+      if (st.profiles[i].id === id) { srcIdx = i; break; }
+    }
+    if (srcIdx < 0) return null;
+    var src = st.profiles[srcIdx];
+    var cloned = JSON.parse(JSON.stringify(src));
+    var refDate = now instanceof Date ? now : new Date();
+    cloned.id = generateProfileId();
+    cloned.name = ((src.name || "캐릭터") + " (복사)").slice(0, 24);
+    cloned.role = src.role === "main" ? "sub" : src.role;
+    cloned.pinned = false;
+    var normalized = normalizeProfile(cloned, refDate);
+    st.profiles.splice(srcIdx + 1, 0, normalized);
+    st.activeProfileId = normalized.id;
+    save();
+    return normalized;
+  }
+
+  function moveProfile(id, delta) {
+    var st = getState();
+    var idx = -1;
+    for (var i = 0; i < st.profiles.length; i++) {
+      if (st.profiles[i].id === id) { idx = i; break; }
+    }
+    if (idx < 0) return false;
+    var step = Number(delta) < 0 ? -1 : 1;
+    var targetIdx = idx + step;
+    if (targetIdx < 0 || targetIdx >= st.profiles.length) return false;
+    var tmp = st.profiles[idx];
+    st.profiles[idx] = st.profiles[targetIdx];
+    st.profiles[targetIdx] = tmp;
+    save();
+    return true;
+  }
+
+  function togglePinProfile(id) {
+    var st = getState();
+    var found = null;
+    for (var i = 0; i < st.profiles.length; i++) {
+      if (st.profiles[i].id === id) {
+        st.profiles[i].pinned = !st.profiles[i].pinned;
+        found = st.profiles[i];
+        break;
+      }
+    }
+    if (!found) return null;
+    var pinned = [];
+    var unpinned = [];
+    for (var j = 0; j < st.profiles.length; j++) {
+      if (st.profiles[j].pinned) pinned.push(st.profiles[j]);
+      else unpinned.push(st.profiles[j]);
+    }
+    st.profiles = pinned.concat(unpinned);
+    save();
+    return found;
+  }
+
+  function exportSingleProfile(id) {
+    var st = getState();
+    var target = null;
+    for (var i = 0; i < st.profiles.length; i++) {
+      if (st.profiles[i].id === id) { target = st.profiles[i]; break; }
+    }
+    if (!target) return null;
+    return {
+      app: "tw-db",
+      kind: "single-profile",
+      exportedAt: new Date().toISOString(),
+      schemaVersion: SCHEMA_VERSION,
+      profile: JSON.parse(JSON.stringify(target))
+    };
+  }
+
+  function importSingleProfile(jsonObj, now) {
+    var raw = null;
+    if (jsonObj && typeof jsonObj === "object") {
+      if (jsonObj.kind === "single-profile" && jsonObj.profile && typeof jsonObj.profile === "object") {
+        raw = jsonObj.profile;
+      } else if (Array.isArray(jsonObj.profiles) && jsonObj.profiles.length === 1 && jsonObj.profiles[0] && typeof jsonObj.profiles[0] === "object") {
+        raw = jsonObj.profiles[0];
+      }
+    }
+    if (!raw) {
+      throw new Error("유효한 개별 캐릭터 JSON 파일이 아닙니다.");
+    }
+    var refDate = now instanceof Date ? now : new Date();
+    var prof = normalizeProfile(raw, refDate);
+    prof.id = generateProfileId();
+    var st = getState();
+    st.profiles.push(prof);
+    st.activeProfileId = prof.id;
+    save();
+    return prof;
   }
 
   function deleteProfile(id) {
@@ -1792,6 +2226,26 @@
     return p.build;
   }
 
+  function getPlanState(profile) {
+    var p = profile || getActiveProfile();
+    p.plan = normalizePlanState(p.plan);
+    return p.plan;
+  }
+
+  function savePlanState(nextPlan) {
+    var p = getActiveProfile();
+    p.plan = normalizePlanState(nextPlan);
+    save();
+    return p.plan;
+  }
+
+  function resetPlanState() {
+    var p = getActiveProfile();
+    p.plan = createDefaultPlanState();
+    save();
+    return p.plan;
+  }
+
   function setTheme(theme) {
     var st = getState();
     st.theme = theme === "dark" ? "dark" : "light";
@@ -1822,19 +2276,184 @@
     var activeExists = profiles.some(function (p) {
       return p.id === jsonObj.activeProfileId;
     });
+    _wasFreshLoad = false;
     _state = {
       schemaVersion: SCHEMA_VERSION,
+      updatedAt: typeof jsonObj.exportedAt === "string" && jsonObj.exportedAt ? jsonObj.exportedAt : new Date().toISOString(),
       activeProfileId: activeExists ? jsonObj.activeProfileId : profiles[0].id,
       theme: jsonObj.theme === "dark" ? "dark" : "light",
       profiles: profiles
     };
-    save();
+    save({ preserveTimestamp: true });
     return _state;
+  }
+
+
+  function openBackupIdb() {
+    return new Promise(function (resolve, reject) {
+      if (!global.indexedDB) return reject(new Error("indexedDB unavailable"));
+      try {
+        var req = global.indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error("idb open failed")); };
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function idbWriteSnapshot(payload) {
+    return openBackupIdb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(payload, IDB_KEY);
+          tx.oncomplete = function () { db.close(); resolve(true); };
+          tx.onerror = function () { db.close(); reject(tx.error || new Error("idb write failed")); };
+        } catch (err) {
+          db.close();
+          reject(err);
+        }
+      });
+    }).catch(function () { return false; });
+  }
+
+  function idbReadSnapshot() {
+    return openBackupIdb().then(function (db) {
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(IDB_STORE, "readonly");
+          var req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+          req.onsuccess = function () { db.close(); resolve(req.result || null); };
+          req.onerror = function () { db.close(); resolve(null); };
+        } catch (_) {
+          db.close();
+          resolve(null);
+        }
+      });
+    }).catch(function () { return null; });
+  }
+
+  function canUseLocalBackupApi() {
+    try {
+      return Boolean(global.fetch && global.location && /^https?:$/i.test(global.location.protocol));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function fetchWithTimeout(url, options, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = global.setTimeout ? global.setTimeout(function () {
+        if (!done) { done = true; reject(new Error("timeout")); }
+      }, ms || 1500) : null;
+      global.fetch(url, options).then(function (res) {
+        if (timer && global.clearTimeout) global.clearTimeout(timer);
+        if (!done) { done = true; resolve(res); }
+      }).catch(function (err) {
+        if (timer && global.clearTimeout) global.clearTimeout(timer);
+        if (!done) { done = true; reject(err); }
+      });
+    });
+  }
+
+  function parseIsoMs(str) {
+    if (!str || typeof str !== "string") return 0;
+    var t = Date.parse(str);
+    return Number.isFinite(t) ? t : 0;
+  }
+
+  async function saveLocalBackup() {
+    var payload = exportBackup();
+    if (_state) {
+      _state.updatedAt = payload.exportedAt;
+      save({ preserveTimestamp: true });
+    }
+    var idbOk = await idbWriteSnapshot(payload);
+    var fileOk = false;
+    var savedPath = "";
+    if (canUseLocalBackupApi()) {
+      try {
+        var res = await fetchWithTimeout(LOCAL_BACKUP_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }, 2000);
+        if (res && res.ok) {
+          var j = await res.json();
+          if (j && j.ok) {
+            fileOk = true;
+            savedPath = j.path || "saves/tw_backup.json";
+          }
+        }
+      } catch (_) {
+        // Static host or no local server -> IndexedDB snapshot still saved
+      }
+    }
+    return {
+      ok: fileOk || idbOk,
+      fileSaved: fileOk,
+      idbSaved: idbOk,
+      path: savedPath,
+      exportedAt: payload.exportedAt
+    };
+  }
+
+  async function readBestLocalBackup() {
+    if (canUseLocalBackupApi()) {
+      try {
+        var res = await fetchWithTimeout(LOCAL_BACKUP_API, { cache: "no-store" }, 1500);
+        if (res && res.ok) {
+          var j = await res.json();
+          if (j && j.exists && j.data && Array.isArray(j.data.profiles) && j.data.profiles.length > 0) {
+            return { data: j.data, source: j.path || "saves/tw_backup.json", isFile: true };
+          }
+        }
+      } catch (_) {}
+    }
+    var snap = await idbReadSnapshot();
+    if (snap && Array.isArray(snap.profiles) && snap.profiles.length > 0) {
+      return { data: snap, source: "브라우저 로컬 스냅샷", isFile: false };
+    }
+    return null;
+  }
+
+  async function tryAutoRestoreBackup() {
+    var best = await readBestLocalBackup();
+    if (!best || !best.data) return { restored: false };
+    var curMs = parseIsoMs(_state && _state.updatedAt);
+    var bkMs = parseIsoMs(best.data.exportedAt);
+    // Restore automatically if localStorage was empty/fresh OR local file backup is strictly newer (> 2s)
+    var shouldRestore = _wasFreshLoad || (best.isFile && bkMs > curMs + 2000);
+    if (!shouldRestore) return { restored: false, availableSource: best.source, exportedAt: best.data.exportedAt || "" };
+    importBackup(best.data);
+    return { restored: true, source: best.source, exportedAt: best.data.exportedAt || "" };
+  }
+
+  async function restoreLastBackup() {
+    var best = await readBestLocalBackup();
+    if (!best || !best.data) {
+      throw new Error("저장된 로컬 백업이 없습니다. 먼저 [로컬 백업 저장]을 눌러 백업을 만들어 주세요.");
+    }
+    importBackup(best.data);
+    return { restored: true, source: best.source, exportedAt: best.data.exportedAt || "" };
   }
 
   global.TWState = {
     STORAGE_KEY: STORAGE_KEY,
     TW_CHARACTERS: TW_CHARACTERS,
+    TW_PROFILE_ROLES: TW_PROFILE_ROLES,
+    TW_PROFILE_ELEMENTS: TW_PROFILE_ELEMENTS,
+    TW_GEAR_TIERS: TW_GEAR_TIERS,
+    CHAR_DEFAULT_CALC_TYPE: CHAR_DEFAULT_CALC_TYPE,
+    getDefaultCalcTypeForJob: getDefaultCalcTypeForJob,
     TW_BUILD_STATS: TW_BUILD_STATS,
     TW_ENCHANT_MODES: TW_ENCHANT_MODES,
     CALC_SLOTS: CALC_SLOTS,
@@ -1851,6 +2470,9 @@
     getBuildState: getBuildState,
     saveBuildState: saveBuildState,
     resetBuildState: resetBuildState,
+    getPlanState: getPlanState,
+    savePlanState: savePlanState,
+    resetPlanState: resetPlanState,
     getKstDateParts: getKstDateParts,
     getKstWeekdayIndex: getKstWeekdayIndex,
     getKstDailyKey: getKstDailyKey,
@@ -1882,11 +2504,19 @@
     manualReset: manualReset,
     addProfile: addProfile,
     updateProfile: updateProfile,
+    duplicateProfile: duplicateProfile,
+    moveProfile: moveProfile,
+    togglePinProfile: togglePinProfile,
+    exportSingleProfile: exportSingleProfile,
+    importSingleProfile: importSingleProfile,
     deleteProfile: deleteProfile,
     setActiveProfile: setActiveProfile,
     getTheme: getTheme,
     setTheme: setTheme,
     exportBackup: exportBackup,
-    importBackup: importBackup
+    importBackup: importBackup,
+    saveLocalBackup: saveLocalBackup,
+    restoreLastBackup: restoreLastBackup,
+    tryAutoRestoreBackup: tryAutoRestoreBackup
   };
 })(window);

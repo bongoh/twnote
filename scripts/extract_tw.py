@@ -5,11 +5,13 @@ Extracts:
   1. Equipment DB (*장비 DB*.html or sample_equip.html) -> equipment.json/.csv + items_viewer_ready.json
   2. Ability DB (*어빌리티 DB*.html or sample_ability.html) -> ability.json/.csv (rowspan=2 paired)
   3. Other populated SPA tabs (avatar, ext_weapon, ext_costume, hair, options) -> <cat>.json/.csv
-  4. HAR image archives (*.har recursively) -> assets/images/{equipment,ability,har_misc}/*.webp
+  4. HAR image archives (*.har recursively) -> assets/images/{equipment,ability,har_misc}
 
-Optional Pillow (PIL) compresses extracted images to WebP (quality=85); falls back to raw ext otherwise.
+Equipment & ability icons preserve original extension (.png) by default to stay consistent
+with data/items.json; large appearance sets use WebP when Pillow is installed (or --force-webp).
 """
 
+import argparse
 import base64
 import csv
 import hashlib
@@ -34,6 +36,7 @@ DEFAULT_OUTPUT = BASE_DIR / "TW_extracted"
 STAT_COLS = ["찌르기", "베기", "물리방어", "마법공격", "마법방어", "명중", "회피", "민첩", "크리티컬"]
 WEBP_QUALITY = 85
 VOID_TAGS = {"img", "br", "input", "meta", "link", "hr", "col", "source", "area", "base", "embed", "param", "track", "wbr"}
+KEEP_EXT_CATEGORIES = {"equipment", "ability"}
 
 WEAPON_SUBTYPES = {
     "단검", "단도", "대검", "도끼", "로드", "마법검", "마법총", "메이스",
@@ -91,14 +94,21 @@ def parse_sf_images(html_text: str) -> dict:
     )
 
 
-def save_image_bytes(raw_bytes: bytes, mime_hint: str, img_root: Path, category: str, item_name: str) -> str:
+def save_image_bytes(
+    raw_bytes: bytes,
+    mime_hint: str,
+    img_root: Path,
+    category: str,
+    item_name: str,
+    force_webp: bool = False,
+) -> str:
     sub_dir = img_root / category
     sub_dir.mkdir(parents=True, exist_ok=True)
     stem = sanitize_name(item_name)
     digest = hashlib.sha1(raw_bytes).hexdigest()
 
-    use_webp = HAS_PIL and "svg" not in mime_hint
-    ext = "webp" if use_webp else (
+    use_webp = HAS_PIL and "svg" not in mime_hint and (force_webp or category not in KEEP_EXT_CATEGORIES)
+    raw_ext = (
         "webp" if "webp" in mime_hint else (
             "jpg" if ("jpeg" in mime_hint or "jpg" in mime_hint) else (
                 "gif" if "gif" in mime_hint else (
@@ -107,6 +117,7 @@ def save_image_bytes(raw_bytes: bytes, mime_hint: str, img_root: Path, category:
             )
         )
     )
+    ext = "webp" if use_webp else raw_ext
 
     encoded = raw_bytes
     if use_webp:
@@ -118,11 +129,7 @@ def save_image_bytes(raw_bytes: bytes, mime_hint: str, img_root: Path, category:
                 img.save(buf, format="WEBP", quality=WEBP_QUALITY, method=6)
                 encoded = buf.getvalue()
         except Exception:
-            ext = "webp" if "webp" in mime_hint else (
-                "jpg" if ("jpeg" in mime_hint or "jpg" in mime_hint) else (
-                    "gif" if "gif" in mime_hint else "png"
-                )
-            )
+            ext = raw_ext
             encoded = raw_bytes
 
     enc_digest = hashlib.sha1(encoded).hexdigest()
@@ -145,7 +152,13 @@ def save_image_bytes(raw_bytes: bytes, mime_hint: str, img_root: Path, category:
         counter += 1
 
 
-def save_data_uri(data_uri: str, img_root: Path, category: str, item_name: str) -> str:
+def save_data_uri(
+    data_uri: str,
+    img_root: Path,
+    category: str,
+    item_name: str,
+    force_webp: bool = False,
+) -> str:
     if not data_uri or "base64," not in data_uri or "image/svg" in data_uri.lower():
         return ""
     mime_part, b64_part = data_uri.split("base64,", 1)
@@ -156,11 +169,10 @@ def save_data_uri(data_uri: str, img_root: Path, category: str, item_name: str) 
         return ""
     if not raw_bytes:
         return ""
-    return save_image_bytes(raw_bytes, mime_part.lower(), img_root, category, item_name)
+    return save_image_bytes(raw_bytes, mime_part.lower(), img_root, category, item_name, force_webp=force_webp)
 
 
 def resolve_img_from_node(node: dict, sf_imgs: dict) -> str:
-    """Recursively find first usable image data URI (src or SingleFile CSS var)."""
     if node.get("tag") == "img":
         attrs = node.get("attrs", {})
         src = attrs.get("src", "")
@@ -209,8 +221,6 @@ def find_first(node: dict, tag=None, cls=None):
 
 
 class TbodyTreeParser(HTMLParser):
-    """Build lightweight DOM trees for a specific tbody#id, handling HTML5 implicit closes."""
-
     def __init__(self, target_tbody_id: str) -> None:
         super().__init__(convert_charrefs=True)
         self.target_id = target_tbody_id
@@ -240,7 +250,6 @@ class TbodyTreeParser(HTMLParser):
         if not self._in_target:
             return
 
-        # HTML5 implicit closures inside table bodies
         if tag == "tr":
             self._close_open_tr()
             tr = self._new_el("tr", attr_map)
@@ -303,8 +312,12 @@ def extract_tbody_rows(html: str, tbody_id: str) -> list:
     return parser.rows
 
 
+def strip_parens(txt: str) -> str:
+    return re.sub(r"\([^)]*\)", "", str(txt or "")).strip()
+
+
 def parse_range(txt: str) -> tuple:
-    nums = [int(n) for n in re.findall(r"\d+", str(txt or ""))]
+    nums = [int(n) for n in re.findall(r"\d+", strip_parens(txt))]
     if not nums:
         return (0, 0)
     if len(nums) == 1:
@@ -313,7 +326,7 @@ def parse_range(txt: str) -> tuple:
 
 
 def parse_max_num(txt: str) -> int:
-    nums = [int(n) for n in re.findall(r"\d+", str(txt or ""))]
+    nums = [int(n) for n in re.findall(r"\d+", strip_parens(txt))]
     return nums[-1] if nums else 0
 
 
@@ -323,12 +336,12 @@ def parse_level(wear_text: str) -> int:
 
 
 def infer_tier(name: str) -> str:
-    for t in ["세크리스", "세크리드", "이클립스", "어비스", "아퀼루스", "피타", "왕국", "공화국", "네냐플", "아티팩트", "베베정령", "진-", "하이"]:
+    for t in ["세크리드", "세크리스", "이클립스", "어비스", "아퀼루스", "피타", "왕국", "공화국", "네냐플", "아티팩트", "베베정령", "진-", "하이"]:
         if t in name:
             if t in ("왕국", "공화국", "네냐플"):
                 return "왕국/공화국"
-            if t == "세크리드":
-                return "세크리스"
+            if t == "세크리스":
+                return "세크리드"
             return t
     return "기타"
 
@@ -346,7 +359,6 @@ def infer_slot(sub_type: str, name: str) -> str:
     if st in EXACT_SLOT_MAP:
         return EXACT_SLOT_MAP[st]
 
-    # Keyword fallbacks when subType is missing or newly added
     if any(k in st for k in ("투구", "헬름")) or "헬름" in name:
         return "투구"
     if any(k in st for k in ("갑옷", "로브", "아머", "메일", "슈츠")):
@@ -402,12 +414,13 @@ def collect_files(input_dir: Path, patterns: list) -> list:
     return files
 
 
-def extract_equipment(input_dir: Path, data_dir: Path, img_root: Path) -> int:
+def extract_equipment(input_dir: Path, data_dir: Path, img_root: Path, force_webp: bool = False) -> int:
     files = collect_files(input_dir, ["*장비 DB*.html", "*equip*.html"])
     if not files:
         return 0
     print(f"[equipment] 대상 HTML: {len(files)}개")
     equip_map = {}
+    skipped_cols = 0
 
     for fp in files:
         html = fp.read_text(encoding="utf-8", errors="ignore")
@@ -420,12 +433,20 @@ def extract_equipment(input_dir: Path, data_dir: Path, img_root: Path) -> int:
             strong_el = find_first(tr, "strong")
             if not strong_el:
                 continue
-            # Exclude .db-label ("NEW" / "Hidden") from item name!
             label_els = find_all(strong_el, cls="db-label")
             labels = [node_text(lbl).upper() for lbl in label_els if node_text(lbl)]
             is_new = any("NEW" in lbl for lbl in labels)
             name = node_text(strong_el, exclude_classes={"db-label"})
             if not name:
+                continue
+
+            stat_tds = find_all(tr, "td", "equip-stat")
+            if len(stat_tds) != len(STAT_COLS):
+                skipped_cols += 1
+                print(
+                    f"  [WARN] '{name}' ({fp.name}): td.equip-stat={len(stat_tds)} != {len(STAT_COLS)}, 건너뜀",
+                    file=sys.stderr,
+                )
                 continue
 
             name_block = find_first(tr, cls="equip-name-block") or tr
@@ -438,15 +459,14 @@ def extract_equipment(input_dir: Path, data_dir: Path, img_root: Path) -> int:
 
             thumb = find_first(tr, cls="equip-thumb") or tr
             data_uri = resolve_img_from_node(thumb, sf_imgs)
-            icon_rel = save_data_uri(data_uri, img_root, "equipment", name) if data_uri else ""
+            icon_rel = save_data_uri(data_uri, img_root, "equipment", name, force_webp=force_webp) if data_uri else ""
 
-            stat_tds = find_all(tr, "td", "equip-stat")
             stats = {}
             flat_stats = {}
             for col_name, td in zip(STAT_COLS, stat_tds):
                 rng_el = find_first(td, cls="range")
                 lim_el = find_first(td, cls="limit")
-                r_txt = node_text(rng_el) if rng_el else node_text(td)
+                r_txt = node_text(rng_el) if rng_el else node_text(td, exclude_classes={"limit"})
                 l_txt = node_text(lim_el) if lim_el else ""
                 mn, mx = parse_range(r_txt)
                 lim_val = parse_max_num(l_txt)
@@ -481,7 +501,6 @@ def extract_equipment(input_dir: Path, data_dir: Path, img_root: Path) -> int:
     equip_list = sorted(equip_map.values(), key=lambda x: (x.get("dataIndex", 999999), x.get("name", "")))
     save_json_and_csv(equip_list, data_dir, "equipment")
 
-    # Viewer-ready normalized format with unambiguous baseStats (base max) + maxStats (cap) + statRanges
     viewer_items = []
     for idx, eq in enumerate(equip_list, 1):
         base_stats = {}
@@ -528,11 +547,11 @@ def extract_equipment(input_dir: Path, data_dir: Path, img_root: Path) -> int:
         json.dumps(viewer_items, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"  -> 장비 {len(equip_list)}건 추출 완료 (equipment.json, items_viewer_ready.json)")
+    print(f"  -> 장비 {len(equip_list)}건 추출 완료 (스킵 {skipped_cols}건)")
     return len(equip_list)
 
 
-def extract_abilities(input_dir: Path, data_dir: Path, img_root: Path) -> int:
+def extract_abilities(input_dir: Path, data_dir: Path, img_root: Path, force_webp: bool = False) -> int:
     files = collect_files(input_dir, ["*어빌리티 DB*.html", "*ability*.html"])
     if not files:
         return 0
@@ -570,7 +589,7 @@ def extract_abilities(input_dir: Path, data_dir: Path, img_root: Path) -> int:
                 eff_chips = [node_text(b) for b in find_all(tr, cls="ability-chip") if node_text(b)]
                 thumb = find_first(tr, cls="equip-thumb") or tr
                 data_uri = resolve_img_from_node(thumb, sf_imgs)
-                icon_rel = save_data_uri(data_uri, img_root, "ability", group or name) if data_uri else ""
+                icon_rel = save_data_uri(data_uri, img_root, "ability", group or name, force_webp=force_webp) if data_uri else ""
 
                 current = {
                     "id": f"ab_{sanitize_name(name)}",
@@ -599,7 +618,7 @@ def extract_abilities(input_dir: Path, data_dir: Path, img_root: Path) -> int:
     return len(ab_list)
 
 
-def extract_generic_spa_tab(input_dir: Path, data_dir: Path, img_root: Path, category: str, tbody_id: str, patterns: list) -> int:
+def extract_generic_spa_tab(input_dir: Path, data_dir: Path, img_root: Path, category: str, tbody_id: str, patterns: list, force_webp: bool = False) -> int:
     files = collect_files(input_dir, patterns)
     if not files:
         return 0
@@ -619,7 +638,7 @@ def extract_generic_spa_tab(input_dir: Path, data_dir: Path, img_root: Path, cat
             rec["name"] = vals[0]
             data_uri = resolve_img_from_node(tr, sf_imgs)
             if data_uri:
-                rec["icon"] = save_data_uri(data_uri, img_root, category, vals[0])
+                rec["icon"] = save_data_uri(data_uri, img_root, category, vals[0], force_webp=force_webp)
             sig = json.dumps(rec, ensure_ascii=False, sort_keys=True)
             if sig not in seen_sig:
                 seen_sig.add(sig)
@@ -631,7 +650,7 @@ def extract_generic_spa_tab(input_dir: Path, data_dir: Path, img_root: Path, cat
     return len(rows_out)
 
 
-def extract_har_images(input_dir: Path, img_root: Path) -> int:
+def extract_har_images(input_dir: Path, img_root: Path, force_webp: bool = False) -> int:
     har_files = sorted(input_dir.rglob("*.har"))
     if not har_files:
         return 0
@@ -673,7 +692,7 @@ def extract_har_images(input_dir: Path, img_root: Path) -> int:
             except Exception:
                 continue
 
-            if save_image_bytes(raw_bytes, mime, img_root, category, stem):
+            if save_image_bytes(raw_bytes, mime, img_root, category, stem, force_webp=force_webp):
                 saved += 1
 
     print(f"  -> HAR 고유 이미지 {saved}장 추출 완료")
@@ -681,26 +700,33 @@ def extract_har_images(input_dir: Path, img_root: Path) -> int:
 
 
 def main() -> int:
-    input_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_INPUT
-    out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else DEFAULT_OUTPUT
-    if not input_dir.exists():
-        print(f"ERROR: 입력 폴더를 찾을 수 없습니다: {input_dir}", file=sys.stderr)
+    ap = argparse.ArgumentParser(description="Extract TalesWeaver SingleFile HTML & HAR datasets")
+    ap.add_argument("input_dir", nargs="?", type=Path, default=DEFAULT_INPUT)
+    ap.add_argument("out_dir", nargs="?", type=Path, default=DEFAULT_OUTPUT)
+    ap.add_argument("--force-webp", action="store_true", help="Convert equipment/ability icons to WebP as well")
+    args = ap.parse_args()
+
+    if not args.input_dir.exists():
+        print(f"ERROR: 입력 폴더를 찾을 수 없습니다: {args.input_dir}", file=sys.stderr)
         return 1
 
-    data_dir = out_dir / "data"
-    img_root = out_dir / "assets" / "images"
+    data_dir = args.out_dir / "data"
+    img_root = args.out_dir / "assets" / "images"
     data_dir.mkdir(parents=True, exist_ok=True)
     img_root.mkdir(parents=True, exist_ok=True)
 
-    print(f"입력: {input_dir}")
-    print(f"출력: {out_dir}")
-    print(f"이미지 압축 모드: {'WebP (Pillow q=' + str(WEBP_QUALITY) + ')' if HAS_PIL else '원본 유지 (Pillow 미설치)'}\n")
+    print(f"입력: {args.input_dir}")
+    print(f"출력: {args.out_dir}")
+    print(
+        f"이미지 모드: equipment/ability={'WebP' if (args.force_webp and HAS_PIL) else '원본(.png) 유지'}, "
+        f"기타={'WebP (q=' + str(WEBP_QUALITY) + ')' if HAS_PIL else '원본 유지'}\n"
+    )
 
-    extract_equipment(input_dir, data_dir, img_root)
-    extract_abilities(input_dir, data_dir, img_root)
+    extract_equipment(args.input_dir, data_dir, img_root, force_webp=args.force_webp)
+    extract_abilities(args.input_dir, data_dir, img_root, force_webp=args.force_webp)
     for category, tbody_id, patterns in TAB_TBODY_MAP:
-        extract_generic_spa_tab(input_dir, data_dir, img_root, category, tbody_id, patterns)
-    extract_har_images(input_dir, img_root)
+        extract_generic_spa_tab(args.input_dir, data_dir, img_root, category, tbody_id, patterns, force_webp=args.force_webp)
+    extract_har_images(args.input_dir, img_root, force_webp=args.force_webp)
 
     print("\n완료 요약:")
     for sub in sorted(img_root.iterdir()):

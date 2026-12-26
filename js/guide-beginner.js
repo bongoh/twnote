@@ -6,7 +6,7 @@
   "use strict";
 
   var BRACKET_FILTERS = [
-    { key: "all", label: "전체 (18)" },
+    { key: "all", label: "전체" },
     { key: "1500", label: "1,500~1,600 입문" },
     { key: "eclipse6", label: "이클립스 6보스" },
     { key: "1700", label: "1,700~1,800 중급" },
@@ -24,6 +24,8 @@
 
   var _focusTimer = null;
   var _lbBound = false;
+  var _lbKeyBound = false;
+  var ZOOM_STEPS = [1, 1.5, 2, 2.5];
 
   function esc(str) {
     if (global.TWGraph && global.TWGraph.escapeHtml) return global.TWGraph.escapeHtml(str);
@@ -422,7 +424,56 @@
           "<h3>제작 · 호감도 · 조제 · 강화 전 과정 스크린샷 (" + ((ec.images || []).length) + "장 · 클릭 확대)</h3>" +
           renderGalleryStrip(ec.images, "eclipse_craft_all", false) +
         "</section>" +
+
+        renderGatheringBrewingHtml(ec.gatheringBrewingFull) +
+        renderAquilusPitaHtml(ec.aquilusPitaGuide) +
       "</div>"
+    );
+  }
+
+  function renderGatheringBrewingHtml(gb) {
+    if (!gb) return "";
+    var gSteps = (gb.gatherSteps || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
+    var bSteps = (gb.brewSteps || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
+    var mapRows = (gb.maps || []).map(function (m) {
+      return "<tr><td><strong>" + esc(m.item) + "</strong></td><td>" + esc(m.map) + "</td><td>" + esc(m.warp) + "</td></tr>";
+    }).join("");
+    return (
+      '<section class="guide-checklist-card">' +
+        '<div class="guide-chk-head">' +
+          '<div><span class="calc-eyebrow">공략 6편 기반 완전판</span><h3>' + esc(gb.title) + "</h3></div>" +
+          '<span class="tier-pill">채집맵 7곳</span>' +
+        "</div>" +
+        '<div class="guide-craft-grid">' +
+          '<div class="guide-info-box"><h4>채집 Lv.4~6</h4><ul class="guide-bullet-list">' + gSteps + "</ul></div>" +
+          '<div class="guide-info-box"><h4>조제 Lv.1~6</h4><ul class="guide-bullet-list">' + bSteps + "</ul></div>" +
+        "</div>" +
+        (gb.wolA ? '<div class="guide-warn-banner">' + esc(gb.wolA) + "</div>" : "") +
+        '<div class="info-data-table-wrap"><table class="info-data-table"><thead><tr><th>채집 품목</th><th>맵</th><th>이동 경로</th></tr></thead><tbody>' + mapRows + "</tbody></table></div>" +
+        renderGalleryStrip(gb.images, "ec_gather_full", true) +
+      "</section>"
+    );
+  }
+
+  function renderAquilusPitaHtml(ap) {
+    if (!ap) return "";
+    var partRows = (ap.parts || []).map(function (p) {
+      return "<tr><td><strong>" + esc(p.part) + "</strong></td><td>" + esc(p.fragment) + "</td><td>" + esc(p.opt) + "</td><td>" + esc(p.ability) + "</td><td>" + esc(p.cost) + "</td></tr>";
+    }).join("");
+    var pitaSteps = (ap.pitaSteps || []).map(function (s, i) {
+      return "<li><strong>" + (i + 1) + ".</strong> " + esc(s) + "</li>";
+    }).join("");
+    return (
+      '<section class="guide-checklist-card">' +
+        '<div class="guide-chk-head">' +
+          '<div><span class="calc-eyebrow">공략 7편 기반 직작 가이드</span><h3>' + esc(ap.title) + "</h3></div>" +
+          '<span class="tier-pill">아퀼 6부위 · 피타</span>' +
+        "</div>" +
+        (ap.upgradeOrder ? '<div class="guide-quick-pattern"><em>노버닝 스펙업 순서</em><strong>' + esc(ap.upgradeOrder) + "</strong></div>" : "") +
+        '<div class="info-data-table-wrap"><table class="info-data-table"><thead><tr><th>부위</th><th>프시키 파편</th><th>필수 부가옵션</th><th>어빌리티</th><th>예상 시드</th></tr></thead><tbody>' + partRows + "</tbody></table></div>" +
+        '<div class="guide-roula-box"><h4 style="margin:0 0 6px;">노작 페어리피타 무기 강화 순서</h4><ul class="guide-roula-list">' + pitaSteps + "</ul></div>" +
+        renderGalleryStrip(ap.images, "ec_aquilus_pita", true) +
+      "</section>"
     );
   }
 
@@ -450,10 +501,55 @@
           stepLightbox(-1);
         } else if (e.target.closest("[data-gb-lb='next']")) {
           stepLightbox(1);
+        } else if (e.target.closest("[data-gb-lb='zoom-in']")) {
+          adjustLightboxZoom(1);
+        } else if (e.target.closest("[data-gb-lb='zoom-out']")) {
+          adjustLightboxZoom(-1);
+        } else if (e.target.closest("[data-gb-lb='zoom-reset']")) {
+          setLightboxZoom(1);
+        } else if (e.target.closest("[data-gb-lb='zoom-toggle']")) {
+          var cur = (_state.lightbox && _state.lightbox.zoom) || 1;
+          setLightboxZoom(cur > 1.05 ? 1 : 1.75);
+        }
+      });
+    }
+    if (!_lbKeyBound && typeof document.addEventListener === "function") {
+      _lbKeyBound = true;
+      document.addEventListener("keydown", function (e) {
+        if (!_state.lightbox) return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          stepLightbox(-1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          stepLightbox(1);
         }
       });
     }
     return el;
+  }
+
+  function setLightboxZoom(val) {
+    if (!_state.lightbox) return false;
+    var num = Math.max(1, Math.min(2.5, Number(val) || 1));
+    _state.lightbox.zoom = Math.round(num * 100) / 100;
+    renderLightbox();
+    return true;
+  }
+
+  function adjustLightboxZoom(dir) {
+    if (!_state.lightbox) return false;
+    var cur = Number(_state.lightbox.zoom) || 1;
+    var next = cur;
+    if (dir > 0) {
+      next = ZOOM_STEPS.find(function (z) { return z > cur + 0.01; }) || ZOOM_STEPS[ZOOM_STEPS.length - 1];
+    } else {
+      for (var i = ZOOM_STEPS.length - 1; i >= 0; i--) {
+        if (ZOOM_STEPS[i] < cur - 0.01) { next = ZOOM_STEPS[i]; break; }
+      }
+      if (next === cur) next = ZOOM_STEPS[0];
+    }
+    return setLightboxZoom(next);
   }
 
   function renderLightbox() {
@@ -467,14 +563,24 @@
     var item = lb.list[lb.index] || lb.list[0];
     var url = safeImgSrc(item.src);
     var total = lb.list.length;
+    var zoom = Number(lb.zoom) || 1;
+    var pct = Math.round(zoom * 100);
+    var imgStyle = zoom > 1
+      ? ' style="width:calc(min(860px, 90vw) * ' + zoom + ');max-width:none;max-height:none;"'
+      : "";
     el.innerHTML =
       '<div class="guide-lightbox-dialog">' +
         '<div class="guide-lightbox-head">' +
           "<span>" + (lb.index + 1) + " / " + total + "</span>" +
+          '<div class="guide-lightbox-zoom">' +
+            '<button type="button" class="btn btn-sm" data-gb-lb="zoom-out" aria-label="축소">−</button>' +
+            '<button type="button" class="btn btn-sm" data-gb-lb="zoom-reset" title="100%로 초기화">' + pct + "%</button>" +
+            '<button type="button" class="btn btn-sm" data-gb-lb="zoom-in" aria-label="확대">+</button>' +
+          "</div>" +
           '<button type="button" class="btn btn-sm" data-gb-lb="close" aria-label="확대 창 닫기">닫기 (ESC)</button>' +
         "</div>" +
-        '<div class="guide-lightbox-body">' +
-          '<img class="guide-lightbox-img" src="' + esc(url) + '" alt="' + esc(item.caption || "") + '" />' +
+        '<div class="guide-lightbox-body' + (zoom > 1 ? " is-zoomed" : "") + '">' +
+          '<img class="guide-lightbox-img' + (zoom > 1 ? " is-zoomed" : "") + '" data-gb-lb="zoom-toggle" src="' + esc(url) + '" alt="' + esc(item.caption || "") + '"' + imgStyle + ' title="클릭하여 100% / 175% 전환" />' +
         "</div>" +
         '<div class="guide-lightbox-foot">' +
           '<p class="guide-lightbox-cap">' + esc(item.caption || "") + "</p>" +
@@ -493,7 +599,15 @@
     var list = _galleryRegistry[galleryKey];
     if (!Array.isArray(list) || !list.length) return false;
     var safeIdx = Math.max(0, Math.min(list.length - 1, Number(idx) || 0));
-    _state.lightbox = { galleryKey: galleryKey, list: list, index: safeIdx };
+    _state.lightbox = { galleryKey: galleryKey, list: list, index: safeIdx, zoom: 1 };
+    renderLightbox();
+    return true;
+  }
+
+  function openLightboxList(images, idx) {
+    if (!Array.isArray(images) || !images.length) return false;
+    var safeIdx = Math.max(0, Math.min(images.length - 1, Number(idx) || 0));
+    _state.lightbox = { galleryKey: "_ext", list: images, index: safeIdx, zoom: 1 };
     renderLightbox();
     return true;
   }
@@ -502,6 +616,7 @@
     var lb = _state.lightbox;
     if (!lb || !lb.list || lb.list.length <= 1) return false;
     lb.index = (lb.index + delta + lb.list.length) % lb.list.length;
+    lb.zoom = 1;
     renderLightbox();
     return true;
   }
@@ -626,6 +741,9 @@
     renderBossViewHtml: renderBossViewHtml,
     renderEclipseCraftHtml: renderEclipseCraftHtml,
     openLightbox: openLightbox,
+    openLightboxList: openLightboxList,
+    setLightboxZoom: setLightboxZoom,
+    adjustLightboxZoom: adjustLightboxZoom,
     stepLightbox: stepLightbox,
     closeLightbox: closeLightbox,
     focusBoss: focusBoss,

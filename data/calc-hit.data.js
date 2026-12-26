@@ -6,6 +6,7 @@ window.TW_FALLBACK_DATA.calcHit = {
     "찌르기",
     "베기",
     "물리 복합",
+    "마법 베기",
     "마법 공격",
     "마법 방어"
   ],
@@ -45,6 +46,12 @@ window.TW_FALLBACK_DATA.calcHit = {
       "name": "룬의 아이들 V",
       "acc": 11,
       "crit": 0
+    },
+    {
+      "id": "burning_rush_master",
+      "name": "Burning Rush Master (버닝 · 올스탯+10 · 경치+30%)",
+      "acc": 10,
+      "crit": 10
     }
   ],
   "dexBuffs": [
@@ -366,8 +373,8 @@ window.TW_FALLBACK_DATA.calcHit = {
       "id": "eclipse_raid",
       "group": "주요 보스 · 사냥터",
       "name": "이클립스 토벌전",
-      "minAcc": 2300,
-      "maxAcc": 2350,
+      "minAcc": 2400,
+      "maxAcc": 2450,
       "questId": "apeteria_normal",
       "critCut": 4300
     },
@@ -470,9 +477,32 @@ window.TW_FALLBACK_DATA.calcHit = {
       "name": "17~20단계",
       "minAcc": 2450,
       "maxAcc": 2500
+    },
+    {
+      "id": "colorless_land",
+      "group": "주요 보스 · 사냥터",
+      "name": "색을 잃은 땅",
+      "minAcc": 2400,
+      "maxAcc": 2450
+    },
+    {
+      "id": "golgoda_vanguard",
+      "group": "주요 보스 · 사냥터",
+      "name": "골고다 협곡 선봉대",
+      "minAcc": 2450,
+      "maxAcc": 2450
     }
   ],
   "bossCutlines": [
+    {
+      "id": "abyss_shinjo",
+      "name": "어비스 지옥 · 신조 어려움",
+      "acc": 1350,
+      "crit": 2400,
+      "questId": "abyss_treasure",
+      "sub": "4각 핵심 파밍 컷라인 (ver.261105)",
+      "tone": "mint"
+    },
     {
       "id": "eclipse_6",
       "name": "이클립스 6보스",
@@ -494,10 +524,37 @@ window.TW_FALLBACK_DATA.calcHit = {
     {
       "id": "apeteria_hard",
       "name": "토벌전 · 아페테리아 (어려움)",
-      "acc": 2300,
+      "acc": 2450,
       "crit": 4300,
       "questId": "apeteria_normal",
-      "sub": "최상위 보스 풀도핑 컷라인",
+      "sub": "최상위 보스 풀도핑 컷라인 (ver.261105)",
+      "tone": "lavender"
+    },
+    {
+      "id": "orly_vestige",
+      "name": "오방베스 (오방헬 · 베스티지)",
+      "acc": 2150,
+      "crit": 4000,
+      "questId": "apeteria_normal",
+      "sub": "베스티지(명중 1,800+) + 오를리 방어전 지옥(명중 2,150 / 크리 4,000) 묶음 파티",
+      "tone": "sky"
+    },
+    {
+      "id": "joy_sorrow_normal",
+      "name": "추종하는 환희 · 응시하는 슬픔 (일반 · 주화단)",
+      "acc": 2650,
+      "crit": 4300,
+      "questId": "emotion_chamber",
+      "sub": "주화단 진입 구간 (에타 41+ · 마을 스탯 3,100+ · 공허 2,500+)",
+      "tone": "peach"
+    },
+    {
+      "id": "joy_sorrow_hard",
+      "name": "추종하는 환희 · 응시하는 슬픔 (어려움)",
+      "acc": 2950,
+      "crit": 4600,
+      "questId": "emotion_chamber",
+      "sub": "최상위 엔드 세크리드 구간 (감정 격리실 2,950 / 4,800 · 주간 SEED 한도 공유)",
       "tone": "lavender"
     }
   ]

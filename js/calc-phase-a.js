@@ -21,7 +21,8 @@
       box: true,
       golgoda: false,
       quest: false,
-      questTp: false
+      questTp: false,
+      emotion_chamber: false
     }
   };
 
@@ -736,17 +737,30 @@
    * 3. #6 무기 강화 대미지 계산기 (Weapon Enhancement Damage Calculator)
    * ========================================================================== */
 
+  var ATTACK_TYPE_TO_GROUP = {
+    "찌르기": "stab",
+    "물복": "phys_hybrid",
+    "베기": "hack",
+    "마공": "matk",
+    "마검": "magic_hack",
+    "마방": "mr"
+  };
+
   function getWeaponItems() {
     return (Array.isArray(_items) ? _items : []).filter(function (it) {
-      return it && it.slot === "무기";
+      return it && it.slot === "무기" && !it.isSubWeapon && it.optionSlot !== "손목";
     });
   }
 
   function applyWeaponItemStats(wpnState, item, group) {
     if (!item || !group) return;
-    var src = wpnState.useMaxStats ? (item.maxStats || item.baseStats || {}) : (item.baseStats || item.maxStats || {});
-    wpnState.stat1 = Math.max(0, Math.round(Number(src[group.stat1Key]) || 0));
-    wpnState.stat2 = Math.max(0, Math.round(Number(src[group.stat2Key]) || 0));
+    var base = item.baseStats || {};
+    var max = item.maxStats || base;
+    var isHybrid = group.id === "phys_hybrid" || group.id === "magic_hack";
+    var src1 = wpnState.useMaxStats ? max : base;
+    var src2 = (wpnState.useMaxStats && isHybrid) ? max : base;
+    wpnState.stat1 = Math.max(0, Math.round(Number(src1[group.stat1Key]) || 0));
+    wpnState.stat2 = Math.max(0, Math.round(Number(src2[group.stat2Key]) || 0));
   }
 
   function calculateWeapon(overrideCalc) {
@@ -1351,10 +1365,13 @@
         wpn.itemId = pickedId;
         if (pickedId) {
           var item = getWeaponItems().find(function (it) { return it.id === pickedId; });
+          if (item && item.attackType && ATTACK_TYPE_TO_GROUP[item.attackType]) {
+            wpn.groupKey = ATTACK_TYPE_TO_GROUP[item.attackType];
+          }
           var grp = ((getData().weapon || {}).groups || []).find(function (g) { return g.id === wpn.groupKey; });
           if (item && grp) {
             applyWeaponItemStats(wpn, item, grp);
-            _callbacks.onToast(item.name + " 스탯을 불러왔습니다.");
+            _callbacks.onToast(item.name + " (" + grp.label + ") 스탯을 불러왔습니다.");
           }
         }
         saveCalcState(calc);

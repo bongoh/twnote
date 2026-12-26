@@ -274,6 +274,17 @@ window.TW_FALLBACK_DATA.calcPhaseA = {
           "ruina_gemma": 2,
           "genero_gemma": 2
         }
+      },
+      {
+        "id": "emotion_chamber",
+        "name": "감정 격리실 교환 (감정의 코어 조각/결정)",
+        "desc": "2026.11.26 신규 교환처 (주간 완주 기준 일일 제네로 젬마 +2 환산)",
+        "defaultOn": false,
+        "daily": {
+          "ruina_lapis": 0,
+          "ruina_gemma": 0,
+          "genero_gemma": 2
+        }
       }
     ]
   },

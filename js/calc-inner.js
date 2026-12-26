@@ -140,9 +140,16 @@
    * Individual Inner Calculation Engines
    * ========================================================================== */
 
+  function getCoreStepsForTier(simCore, tierKey) {
+    if (simCore && simCore.stepsByTier && Array.isArray(simCore.stepsByTier[tierKey])) {
+      return simCore.stepsByTier[tierKey];
+    }
+    return (simCore && Array.isArray(simCore.steps)) ? simCore.steps : [];
+  }
+
   function calcCore(coreState, discount20) {
     var sim = getSimData().core || { tiers: {}, steps: [] };
-    var steps = Array.isArray(sim.steps) ? sim.steps : [];
+    var steps = getCoreStepsForTier(sim, coreState.tier);
     var tierObj = (sim.tiers && sim.tiers[coreState.tier]) || { label: "머큐리얼 / 어비스", seedMult: 1, elsoMult: 1 };
     var disc = discount20 ? (1 - (Number(sim.discountPct) || 20) / 100) : 1;
     var fromIdx = Math.max(0, Math.min(steps.length - 1, Math.round(Number(coreState.fromIdx) || 0)));
@@ -285,6 +292,16 @@
     var expEok = 0;
     var seedEok = 0;
 
+    // Single source of truth for 7 Eta materials from TWCalcPhaseA (calc-phase-a.json)
+    var usedPhaseA = false;
+    if (toLv > fromLv && global.TWCalcPhaseA && typeof global.TWCalcPhaseA.calculateEta === "function") {
+      var paRes = global.TWCalcPhaseA.calculateEta({ eta: { fromLv: fromLv, toLv: toLv, sources: {} } });
+      if (paRes && paRes.totals) {
+        Object.keys(paRes.totals).forEach(function (k) { addMat(mats, k, paRes.totals[k]); });
+        usedPhaseA = true;
+      }
+    }
+
     if (toLv > fromLv) {
       for (var lv = fromLv; lv < toLv; lv++) {
         var row = rows[lv - 1];
@@ -292,17 +309,19 @@
         var c = row.cells;
         expEok += parseCleanNum(String(c[1] || "").replace(/억/g, ""));
         seedEok += parseCleanNum(String(c[2] || "").replace(/억/g, ""));
-        var specialText = String(c[3] || "");
-        if (specialText) {
-          var re = /([가-힣\s]+?)\s*([0-9,]+)\s*개/g;
-          var m;
-          while ((m = re.exec(specialText)) !== null) {
-            var nm = m[1].replace(/\+/g, "").trim();
-            var key = MAT_NAME_TO_KEY[nm];
-            if (key) addMat(mats, key, parseCleanNum(m[2]));
+        if (!usedPhaseA) {
+          var specialText = String(c[3] || "");
+          if (specialText) {
+            var re = /([가-힣\s]+?)\s*([0-9,]+)\s*개/g;
+            var m;
+            while ((m = re.exec(specialText)) !== null) {
+              var nm = m[1].replace(/\+/g, "").trim();
+              var key = MAT_NAME_TO_KEY[nm];
+              if (key) addMat(mats, key, parseCleanNum(m[2]));
+            }
           }
+          addMat(mats, "exp_essence", parseCleanNum(c[4]));
         }
-        addMat(mats, "exp_essence", parseCleanNum(c[4]));
       }
     }
 
@@ -501,7 +520,7 @@
     var res = calculateAll(st);
     var d = getInnerData();
     var sim = getSimData();
-    var coreSteps = (sim.core && sim.core.steps) || [];
+    var coreSteps = getCoreStepsForTier(sim.core, st.core.tier);
     var relicSteps = (sim.relic && sim.relic.steps) || [];
     var excTiers = (d.excavation && d.excavation.tiers) || [];
 
@@ -766,7 +785,9 @@
         if (!st.pricesMan) st.pricesMan = {};
         var pv = Number(el.value);
         st.pricesMan[el.dataset.inPrice] = Number.isFinite(pv) && pv > 0 ? pv : 0;
-        changed = true;
+        saveInnerState(st);
+        updatePriceOutputs(host, st);
+        return;
       }
 
       if (changed) {
@@ -774,6 +795,41 @@
         render(host);
       }
     });
+
+    host.addEventListener("input", function (e) {
+      var el = e.target;
+      if (!el || !el.dataset.inPrice) return;
+      var st = getInnerState();
+      if (!st.pricesMan) st.pricesMan = {};
+      var pv = el.value === "" ? 0 : Number(el.value);
+      if (!Number.isFinite(pv)) return;
+      st.pricesMan[el.dataset.inPrice] = pv > 0 ? pv : 0;
+      saveInnerState(st);
+      updatePriceOutputs(host, st);
+    });
+  }
+
+  function updatePriceOutputs(host, st) {
+    var res = calculateAll(st);
+    var kpiCards = host.querySelectorAll(".in-kpi-card strong");
+    if (kpiCards[3]) kpiCards[3].textContent = fmtEokFromMan(res.totals.grandTotalSeedMan);
+    var elsoSpan = host.querySelector(".in-elso-rate > span b");
+    if (elsoSpan) elsoSpan.textContent = fmtEokFromMan(res.totals.elsoSeedMan);
+    var rows = host.querySelectorAll(".in-basket-table tbody tr");
+    res.basketRows.forEach(function (r, idx) {
+      if (rows[idx]) {
+        var td = rows[idx].querySelector("td:last-child strong");
+        if (td) td.textContent = r.subMan > 0 ? fmtEokFromMan(r.subMan) : "-";
+      }
+    });
+    var tfoot = host.querySelector(".in-basket-table tfoot tr");
+    if (tfoot) {
+      tfoot.innerHTML =
+        '<td colspan="3"><strong>총 환산 예산 (직접 시드 ' + fmtEokFromMan(res.totals.directSeedMan) +
+        " + 재료 " + fmtEokFromMan(res.totals.materialSeedMan) +
+        " + 엘소 환산 " + fmtEokFromMan(res.totals.elsoSeedMan) +
+        ')</strong></td><td class="in-num"><strong>' + fmtEokFromMan(res.totals.grandTotalSeedMan) + "</strong></td>";
+    }
   }
 
   function init(cfg) {

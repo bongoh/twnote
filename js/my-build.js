@@ -43,8 +43,22 @@
     STAB: ["공통 아티팩트", "능력", "힘", "찌르기", "물리 복합"],
     HACK: ["공통 아티팩트", "능력", "힘", "베기", "물리 복합", "마법 베기"],
     PHYSICAL_HYBRID: ["공통 아티팩트", "능력", "힘", "물리 복합", "찌르기", "베기"],
+    MBLADE: ["공통 아티팩트", "능력", "힘", "마법 베기", "베기", "마법공격"],
     MATK: ["공통 아티팩트", "능력", "힘", "마법공격", "마법 베기"],
     MR: ["공통 아티팩트", "능력", "힘", "마법방어(신성)"]
+  };
+
+  var MBLADE_TYPE_FALLBACK = {
+    id: "MBLADE",
+    label: "마법 베기",
+    primaryKey: "베기",
+    secondaryKey: "마법공격",
+    equipW1: 4.2,
+    equipW2: 4.2,
+    stat1Label: "HACK",
+    stat2Label: "INT",
+    statW1: 1.4,
+    statW2: 1.4
   };
 
   // 전투 버프 도핑 목록 (data/info-pages.json battle_buff_limit 기준)
@@ -77,6 +91,7 @@
     series: 73,
     final: 45,
     dmgRes: 62,
+    dmgMitigation: 40,
     statRed: 60
   };
 
@@ -143,6 +158,7 @@
     STAB: "찌르기",
     HACK: "베기",
     PHYSICAL_HYBRID: "물리 복합",
+    MBLADE: "마법 베기",
     MATK: "마법 공격",
     MR: "마법 방어"
   };
@@ -198,6 +214,9 @@
 
   function safeAssetSrc(icon) {
     if (!icon || typeof icon !== "string") return "";
+    if (global.TWAsset && typeof global.TWAsset.resolveImageUrl === "function") {
+      return global.TWAsset.resolveImageUrl(icon);
+    }
     var trimmed = icon.trim().replace(/^\/+/, "");
     if (!trimmed || trimmed.indexOf("..") >= 0 || /^https?:/i.test(trimmed) || /^javascript:/i.test(trimmed)) return "";
     return "./assets/images/" + encodeRelPath(trimmed);
@@ -209,16 +228,26 @@
     if (!src) return '<span class="' + c + ' is-fb" aria-hidden="true">' + esc(fallbackText || "◇") + "</span>";
     return (
       '<span class="' + c + '" aria-hidden="true">' +
-        '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline-flex\';" />' +
+        '<img src="' + esc(src) + '" alt="" class="mb-thumb-img" loading="lazy" decoding="async" />' +
         '<span class="mb-thumb-fb">' + esc(fallbackText || "◇") + "</span>" +
       "</span>"
     );
   }
 
+  function ensureCalcTypesWithMblade(dataObj) {
+    if (!dataObj || !Array.isArray(dataObj.calcTypes)) return dataObj;
+    var hasMblade = dataObj.calcTypes.some(function (t) { return t && t.id === "MBLADE"; });
+    if (!hasMblade) {
+      dataObj.calcTypes = dataObj.calcTypes.slice();
+      dataObj.calcTypes.splice(3, 0, MBLADE_TYPE_FALLBACK);
+    }
+    return dataObj;
+  }
+
   function getDmgData() {
-    if (_dmgData && typeof _dmgData === "object") return _dmgData;
+    if (_dmgData && typeof _dmgData === "object") return ensureCalcTypesWithMblade(_dmgData);
     var fb = global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.calcDamage;
-    if (fb && typeof fb === "object") return fb;
+    if (fb && typeof fb === "object") return ensureCalcTypesWithMblade(fb);
     return {
       formula: { polishBonusFlat: 10, elementBase: 80, elementScale: 0.005, comboBonusPct: 15, maxEnemyStatRedPct: 60, baseSeriesPct: 25 },
       calcTypes: [{ id: "STAB", label: "찌르기", primaryKey: "찌르기", secondaryKey: "베기", equipW1: 7.7, equipW2: 0.7, stat1Label: "STAB", stat2Label: "HACK", statW1: 2.1, statW2: 0.5 }],
@@ -315,6 +344,26 @@
     return null;
   }
 
+
+  function getSlotOptions(slotObj) {
+    if (!slotObj) return [{ id: "", val: 0 }, { id: "", val: 0 }, { id: "", val: 0 }];
+    if (!Array.isArray(slotObj.options) || slotObj.options.length < 3) {
+      var prev = Array.isArray(slotObj.options) ? slotObj.options : [];
+      var out = [];
+      for (var i = 0; i < 3; i++) {
+        if (prev[i] && typeof prev[i] === "object") {
+          out.push({ id: String(prev[i].id || ""), val: Number(prev[i].val) || 0 });
+        } else if (i === 0 && slotObj.optionId) {
+          out.push({ id: String(slotObj.optionId), val: Number(slotObj.optionVal) || 0 });
+        } else {
+          out.push({ id: "", val: 0 });
+        }
+      }
+      slotObj.options = out;
+    }
+    return slotObj.options;
+  }
+
   function getOptionById(id) {
     if (!id) return null;
     for (var i = 0; i < _options.length; i++) {
@@ -327,13 +376,19 @@
   function getItemsForSlot(slotKey, preset, filterByJob) {
     var baseList = _items.filter(function (it) {
       if (!it) return false;
-      if (it.slot === slotKey) return true;
-      if (slotKey === "손목" && (it.isSubWeapon === true || it.optionSlot === "손목")) return true;
-      return false;
+      var isSub = it.isSubWeapon === true || it.optionSlot === "손목";
+      if (slotKey === "무기") return it.slot === "무기" && !isSub;
+      if (slotKey === "손목") return it.slot === "손목" || isSub;
+      return it.slot === slotKey;
     });
     if (!filterByJob || !preset) return baseList;
 
     var charName = preset.character || "";
+    if (global.TWCharRules && typeof global.TWCharRules.canEquipItem === "function") {
+      return baseList.filter(function (it) {
+        return global.TWCharRules.canEquipItem(it, charName, preset.calcType, { strictStyle: true, targetSlot: slotKey });
+      });
+    }
     var rule = CHAR_EQUIP_RULES[charName];
     if ((slotKey === "무기" || slotKey === "손목" || slotKey === "갑옷") && rule && Array.isArray(rule[slotKey])) {
       var allowed = rule[slotKey];
@@ -350,9 +405,55 @@
     return baseList;
   }
 
+  function getIncompatibleSlots(preset, targetJob) {
+    if (!preset || !preset.slots || !targetJob || targetJob === "미지정") return [];
+    var rule = CHAR_EQUIP_RULES[targetJob];
+    if (!rule) return [];
+    var sourceItems = _items.length > 0
+      ? _items
+      : ((global.TW_FALLBACK_DATA && Array.isArray(global.TW_FALLBACK_DATA.items)) ? global.TW_FALLBACK_DATA.items : []);
+    if (sourceItems.length === 0) return [];
+    var itemMap = {};
+    for (var i = 0; i < sourceItems.length; i++) {
+      var it = sourceItems[i];
+      if (it && it.id) itemMap[it.id] = it;
+    }
+    var checkSlots = ["무기", "손목", "갑옷"];
+    var bad = [];
+    for (var j = 0; j < checkSlots.length; j++) {
+      var sk = checkSlots[j];
+      var sl = preset.slots[sk];
+      if (!sl || !sl.itemId) continue;
+      var item = itemMap[sl.itemId];
+      if (!item) continue;
+      var ok = (global.TWCharRules && typeof global.TWCharRules.canEquipItem === "function")
+        ? global.TWCharRules.canEquipItem(item, targetJob, preset.calcType, { strictStyle: false, targetSlot: sk })
+        : (rule[sk] && rule[sk].indexOf(item.subType || "") >= 0);
+      if (!ok) {
+        bad.push({ slot: sk, itemId: item.id, itemName: item.name || item.id, subType: item.subType || "" });
+      }
+    }
+    return bad;
+  }
+
+  function isAbilityAllowedForSlot(ab, slotKey) {
+    if (!ab) return false;
+    var abSlot = String(ab.slot || "").trim();
+    if (!abSlot) return true;
+    return abSlot === slotKey;
+  }
+
   function getOptionsForSlot(slotKey) {
     var optSlot = slotKey === "효과" ? "아티팩트" : slotKey;
-    return _options.filter(function (op) { return op && op.slot === optSlot; });
+    var primary = [];
+    var common = [];
+    for (var i = 0; i < _options.length; i++) {
+      var op = _options[i];
+      if (!op) continue;
+      if (op.slot === optSlot) primary.push(op);
+      else if (op.slot === "공통") common.push(op);
+    }
+    return primary.concat(common);
   }
 
   function getAbilityGroups() {
@@ -371,36 +472,129 @@
    * Bonus Option Parser (36 entries from data/options.json)
    * ========================================================================== */
 
+  function parseOptionClause(rawClause) {
+    var t = String(rawClause || "").trim();
+    if (!t) return [];
+    // Ignore non-combat / trigger-only / novelty options from official Game/8-2
+    if (/헛소리|폭죽|생일|케이크|시간을 알려|LP|P\.P|태양초|얼음 꽃|신선뿌리|황금 가시|물고기|조합 성공률|재사용 대기|부활|피버|현재 HP가|최대 HP중|HP가\s*\d+~\d+%\s*이/.test(t)) {
+      return [];
+    }
+    // Strip cost, duration, trigger-probability prefixes before extracting stat numbers
+    var clean = t
+      .replace(/Seed를?\s*[0-9,]+(?:\s*~\s*[0-9,]+)?\s*(?:차감|소모)[^,가-힣]*/gi, " ")
+      .replace(/장비\s*강화석을?\s*\d+개\s*소모[^가-힣]*/g, " ")
+      .replace(/\d+(?:\s*~\s*\d+)?\s*(?:초|분)마다/g, " ")
+      .replace(/\d+(?:\s*~\s*\d+)?\s*(?:초|분)간/g, " ")
+      .replace(/\d+(?:\s*~\s*\d+)?%\s*확률로/g, " ")
+      .replace(/\d+레벨\s*효과/g, " ")
+      .replace(/\([^)]*\)/g, " ");
+
+    // Handle multiplier syntax like "1.5배 증가"
+    var multMatch = clean.match(/([0-9]+(?:\.[0-9]+)?)\s*배\s*증가/);
+    var lo = 0, hi = 0, unit = "";
+    if (multMatch) {
+      var multPct = Math.round((Number(multMatch[1]) - 1) * 100);
+      lo = multPct; hi = multPct; unit = "%";
+    } else {
+      var m = clean.match(/([0-9,]+(?:\.[0-9]+)?)\s*(?:~\s*([0-9,]+(?:\.[0-9]+)?))?\s*(%?)/);
+      if (!m) return [];
+      lo = Number(m[1].replace(/,/g, ""));
+      hi = m[2] ? Number(m[2].replace(/,/g, "")) : lo;
+      unit = m[3] || "";
+    }
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || (lo === 0 && hi === 0)) return [];
+
+    var isDecrease = /감소/.test(clean) && !/증가/.test(clean);
+    var out = [];
+    function pushEff(stat, sign, u) {
+      out.push({ stat: stat, min: lo, max: hi, sign: sign, unit: u !== undefined ? u : unit });
+    }
+
+    if (/모든\s*능력치/.test(clean)) {
+      pushEff("allStats", isDecrease ? -1 : 1);
+    } else if (/찌르기\/베기\/마법\s*공격력/.test(clean)) {
+      pushEff("primaryStat", isDecrease ? -1 : 1);
+    } else if (/치명타\s*피해/.test(clean)) {
+      pushEff("critDmgPct", isDecrease ? -1 : 1, "%");
+    } else if (/최종\s*대미지/.test(clean)) {
+      pushEff("finalPct", isDecrease ? -1 : 1, "%");
+    } else if (/추가\s*피해/.test(clean)) {
+      pushEff("addPct", isDecrease ? -1 : 1, "%");
+    } else if (/공격\s*시\s*주는\s*피해량|공격\s*피해량/.test(clean)) {
+      pushEff("dmgPct", isDecrease ? -1 : 1, "%");
+    } else if (/피해\s*저항/.test(clean)) {
+      // "피해 저항이 20~25% 감소" is a penalty (-1); "피해 저항이 10~15% 증가" is a buff (+1)
+      pushEff("dmgResPct", isDecrease ? -1 : 1, "%");
+    } else if (/받는\s*(?:모든\s*)?피해량?/.test(clean)) {
+      // "받는 피해량이 5~10% 감소" is positive damage resistance (+1)
+      pushEff("dmgResPct", isDecrease ? 1 : -1, "%");
+    } else if (/상태\s*이상/.test(clean)) {
+      pushEff("statusResPct", 1, "%");
+    } else if (/회피율과\s*명중률|명중률과\s*회피율|명중\/회피/.test(clean)) {
+      pushEff("eva", isDecrease ? -1 : 1);
+      pushEff("acc", isDecrease ? -1 : 1);
+    } else if (/명중\/크리티컬/.test(clean)) {
+      pushEff("acc", isDecrease ? -1 : 1);
+      pushEff("crit", isDecrease ? -1 : 1);
+    } else if (/물리\/마법\s*방어력|방어력\/마법\s*방어력/.test(clean)) {
+      pushEff("def", isDecrease ? -1 : 1);
+      pushEff("mr", isDecrease ? -1 : 1);
+    } else if (/찌르기\s*공격력/.test(clean)) {
+      pushEff("stab", isDecrease ? -1 : 1);
+    } else if (/베기\s*공격력/.test(clean)) {
+      pushEff("hack", isDecrease ? -1 : 1);
+    } else if (/물리\s*복합|물리\s*공격력/.test(clean)) {
+      pushEff("primaryStat", isDecrease ? -1 : 1);
+    } else if (/마법\s*공격력/.test(clean)) {
+      pushEff("matk", isDecrease ? -1 : 1);
+    } else if (/마법\s*방어력/.test(clean)) {
+      pushEff("mr", isDecrease ? -1 : 1);
+    } else if (/물리\s*방어력/.test(clean)) {
+      pushEff("def", isDecrease ? -1 : 1);
+    } else if (/방어력을?\s*.*무시|방어\s*무시/.test(clean)) {
+      pushEff("defIgnPct", 1, "%");
+    } else if (/최대\s*HP|HP가/.test(clean)) {
+      pushEff("hp", isDecrease ? -1 : 1);
+    } else if (/속성\s*수치|모든\s*속성/.test(clean)) {
+      pushEff("element", isDecrease ? -1 : 1);
+    } else if (/명중/.test(clean)) {
+      pushEff("acc", isDecrease ? -1 : 1);
+    } else if (/크리티컬/.test(clean)) {
+      pushEff("crit", isDecrease ? -1 : 1);
+    } else if (/회피/.test(clean)) {
+      pushEff("eva", isDecrease ? -1 : 1);
+    } else if (/이동\s*속도/.test(clean)) {
+      pushEff("speed", isDecrease ? -1 : 1);
+    } else if (/공격\s*속도/.test(clean)) {
+      pushEff("atkSpeedPct", isDecrease ? -1 : 1, "%");
+    } else if (/민첩/.test(clean)) {
+      pushEff("agi", isDecrease ? -1 : 1);
+    } else if (/경험치/.test(clean)) {
+      pushEff("expPct", isDecrease ? -1 : 1, "%");
+    } else if (/레어/.test(clean)) {
+      pushEff("rarePct", isDecrease ? -1 : 1, "%");
+    }
+    return out;
+  }
+
   function parseOptionMeta(opt) {
-    if (!opt || !opt.text) return { stats: [], min: 0, max: 0, unit: "" };
-    var t = String(opt.text);
-    var m = t.match(/([0-9,]+)\s*(?:~\s*([0-9,]+))?\s*(%?)/);
-    var lo = m ? Number(m[1].replace(/,/g, "")) : 0;
-    var hi = m && m[2] ? Number(m[2].replace(/,/g, "")) : lo;
-    var unit = m && m[3] ? m[3] : "";
-    var stats = [];
-    if (t.indexOf("모든 능력치") >= 0) stats.push("allStats");
-    else if (t.indexOf("찌르기/베기/마법 공격력") >= 0) stats.push("primaryStat");
-    else if (t.indexOf("치명타 피해량") >= 0) stats.push("critDmgPct");
-    else if (t.indexOf("최종 대미지") >= 0) stats.push("finalPct");
-    else if (t.indexOf("공격 시 주는 피해량") >= 0 || t.indexOf("공격 피해량") >= 0) stats.push("dmgPct");
-    else if (t.indexOf("받는 모든 피해량") >= 0 || t.indexOf("받는 피해량") >= 0) stats.push("dmgResPct");
-    else if (t.indexOf("최대 HP") >= 0) stats.push("hp");
-    else if (t.indexOf("속성 수치") >= 0) stats.push("element");
-    else if (t.indexOf("명중/크리티컬") >= 0) { stats.push("acc"); stats.push("crit"); }
-    else if (t.indexOf("명중") >= 0) stats.push("acc");
-    else if (t.indexOf("크리티컬") >= 0) stats.push("crit");
-    else if (t.indexOf("회피") >= 0) stats.push("eva");
-    else if (t.indexOf("물리/마법 방어력") >= 0 || t.indexOf("방어력/마법방어력") >= 0) { stats.push("def"); stats.push("mr"); }
-    else if (t.indexOf("마법방어력") >= 0) stats.push("mr");
-    else if (t.indexOf("이동속도") >= 0) stats.push("speed");
-    else if (t.indexOf("민첩성") >= 0) stats.push("agi");
-    else if (t.indexOf("경험치") >= 0) stats.push("expPct");
-    else if (t.indexOf("레어 아이템") >= 0) stats.push("rarePct");
-    else if (t.indexOf("방어력을") >= 0) stats.push("defIgnPct");
-    else if (t.indexOf("공격 속도") >= 0) stats.push("atkSpeedPct");
-    else if (t.indexOf("상태이상") >= 0) stats.push("statusResPct");
-    return { stats: stats, min: lo, max: hi, unit: unit };
+    if (!opt || !opt.text) return { stats: [], effects: [], min: 0, max: 0, unit: "" };
+    var clauses = String(opt.text).split(/,|하고|하며|및/);
+    var effects = [];
+    var groupIdx = 0;
+    for (var i = 0; i < clauses.length; i++) {
+      var parsed = parseOptionClause(clauses[i]);
+      if (parsed.length > 0) {
+        for (var j = 0; j < parsed.length; j++) {
+          parsed[j].effGroup = groupIdx;
+          effects.push(parsed[j]);
+        }
+        groupIdx++;
+      }
+    }
+    var stats = effects.map(function (e) { return e.stat; });
+    var first = effects[0] || { min: 0, max: 0, unit: "" };
+    return { stats: stats, effects: effects, min: first.min, max: first.max, unit: first.unit };
   }
 
   function applyStatDelta(acc, stat, val) {
@@ -413,6 +607,7 @@
   function getTypeStatKeys(calcTypeId) {
     if (calcTypeId === "HACK") return { pKey: "hack", sKey: "stab", pChar: "HACK", sChar: "STAB" };
     if (calcTypeId === "PHYSICAL_HYBRID") return { pKey: "stab", sKey: "hack", pChar: "STAB", sChar: "HACK" };
+    if (calcTypeId === "MBLADE") return { pKey: "hack", sKey: "matk", pChar: "HACK", sChar: "INT" };
     if (calcTypeId === "MATK") return { pKey: "matk", sKey: "mr", pChar: "INT", sChar: "MR" };
     if (calcTypeId === "MR") return { pKey: "mr", sKey: "matk", pChar: "MR", sChar: "INT" };
     return { pKey: "stab", sKey: "hack", pChar: "STAB", sChar: "HACK" };
@@ -420,6 +615,12 @@
 
   function applyItemToBuildSlot(slotObj, item, typeCfg, mode) {
     if (!slotObj || !item || !typeCfg) return;
+    var isNewItem = slotObj.itemId !== item.id;
+    /* auto_apply_defaultEnchantMode */
+    if (isNewItem && item.defaultEnchantMode) {
+      mode = item.defaultEnchantMode;
+    }
+    if (item.fixedSpec) mode = "none";
     var resolvedMode = ENCHANT_PRESET_KEYS.indexOf(mode) >= 0
       ? mode
       : (ENCHANT_PRESET_KEYS.indexOf(slotObj.enchantMode) >= 0 ? slotObj.enchantMode : "primary_max");
@@ -444,6 +645,29 @@
     var bEva = readBase("회피"), mEva = readMax("회피");
 
     slotObj.itemId = item.id;
+    if (Number(item.defaultEnhance) > 0) {
+      slotObj.enhanceLevel = Math.min(15, Math.max(0, Math.round(Number(item.defaultEnhance))));
+    } else if (!Number.isFinite(Number(slotObj.enhanceLevel))) {
+      slotObj.enhanceLevel = 0;
+    }
+    if (Array.isArray(item.defaultAbilities) && item.defaultAbilities.length && Array.isArray(slotObj.abilities)) {
+      var defAbId = item.defaultAbilities[0];
+      var hasAlready = slotObj.abilities.some(function (a) { return a && a.id === defAbId; });
+      if (!hasAlready) {
+        var defAbObj = _abilities.find(function (a) { return a.id === defAbId; });
+        if (defAbObj) {
+          var b0 = defAbObj.parsedBase && defAbObj.parsedBase[0] ? defAbObj.parsedBase[0].max : 0;
+          var a0 = defAbObj.parsedAdd && defAbObj.parsedAdd[0] ? defAbObj.parsedAdd[0].max : 0;
+          var newAbEntry = { id: defAbObj.id, baseVal: b0, addIdx: (defAbObj.parsedAdd && defAbObj.parsedAdd.length ? 0 : -1), addVal: a0 };
+          if (!slotObj.abilities[0] || !slotObj.abilities[0].id) {
+            slotObj.abilities[0] = newAbEntry;
+          } else if (isNewItem && (!slotObj.abilities[1] || !slotObj.abilities[1].id)) {
+            slotObj.abilities[1] = slotObj.abilities[0];
+            slotObj.abilities[0] = newAbEntry;
+          }
+        }
+      }
+    }
     slotObj.enchantMode = resolvedMode;
     slotObj.baseP = b1;
     slotObj.baseS = b2;
@@ -490,6 +714,13 @@
       slotObj.baseMr = mMr;
       slotObj.baseEva = mEva;
     }
+
+    // Keep baseMr display consistent with enchanted MR when MR is primary or secondary
+    if (typeCfg.primaryKey === "마법방어") {
+      slotObj.baseMr = Math.max(slotObj.baseMr, b1 + slotObj.enchP);
+    } else if (typeCfg.secondaryKey === "마법방어") {
+      slotObj.baseMr = Math.max(slotObj.baseMr, b2 + slotObj.enchS);
+    }
   }
 
   function getItemLimitHint(item, typeCfg) {
@@ -525,7 +756,48 @@
    * Core 7-Stat + Battle Buff Limit Unified Evaluation Engine
    * ========================================================================== */
 
+  
+  /* repairStaleEventSlots */
+  function repairStaleEventSlots(preset) {
+    if (!preset || !preset.slots) return false;
+    var statMap = {
+      STAB: ['찌르기'], HACK: ['베기'], PHYSICAL_HYBRID: ['찌르기', '베기'],
+      MBLADE: ['베기', '마법공격'], MATK: ['마법공격'], MR: ['마법방어']
+    };
+    var keys = statMap[preset.calcType] || [];
+    var changed = false;
+    Object.keys(preset.slots).forEach(function (sk) {
+      var s = preset.slots[sk];
+      if (!s || !s.itemId) return;
+      var it = getItemById(s.itemId);
+      if (!it) return;
+      if (it.defaultEnchantMode && s.enchantMode === 'none' && Number(s.enchP) === 0 && it.baseStats && it.maxStats) {
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          var bVal = Number(it.baseStats[k]) || 0;
+          var mVal = Number(it.maxStats[k]) || 0;
+          if (mVal > bVal && Number(s.baseP) === mVal) {
+            s.enchantMode = it.defaultEnchantMode;
+            s.baseP = bVal;
+            s.enchP = mVal - bVal;
+            changed = true;
+            break;
+          }
+        }
+      }
+      if (preset.calcType === "MR" && s.enchantMode !== "custom") {
+        var mrTarget = (Number(s.baseP) || 0) + (Number(s.enchP) || 0);
+        if (mrTarget > 0 && Number(s.baseMr) < mrTarget) {
+          s.baseMr = mrTarget;
+          changed = true;
+        }
+      }
+    });
+    return changed;
+  }
+
   function evaluateBuild(preset) {
+    repairStaleEventSlots(preset);
     var d = getDmgData();
     var hd = getHitData();
     var f = d.formula || { polishBonusFlat: 10, elementBase: 80, elementScale: 0.005, comboBonusPct: 15, maxEnemyStatRedPct: 60, baseSeriesPct: 25 };
@@ -552,6 +824,7 @@
 
     var equipBaseP = 0, equipEnchP = 0, equipBaseS = 0, equipEnchS = 0;
     var equipAcc = 0, equipCrit = 0, equipDef = 0, equipMr = 0, equipEva = 0;
+    var equipDmgMitigation = 0, equipArtDmgRes = 0;
     var slotSienaPct = 0;
 
     var pSlots = p.slots || {};
@@ -570,32 +843,42 @@
         if (!abSlot || !abSlot.id) return;
         var ab = getAbilityById(abSlot.id);
         if (!ab) return;
+        var baseElemTypes = [];
         (ab.parsedBase || []).forEach(function (eff) {
           applyStatDelta(sAbil, eff.stat, eff.max);
+          if (eff.stat === "element" && eff.elementType) baseElemTypes.push(eff.elementType);
         });
         var addIdx = Number(abSlot.addIdx);
         var pAdd = ab.parsedAdd || [];
         if (addIdx >= 0 && addIdx < pAdd.length) {
           var ae = pAdd[addIdx];
           var val = Number(abSlot.addVal) > 0 ? Number(abSlot.addVal) : ae.max;
+          // Prevent summing two different element types into primary element
+          if (ae.stat === "element" && baseElemTypes.length > 0 && ae.elementType && baseElemTypes.indexOf(ae.elementType) < 0) {
+            return;
+          }
           applyStatDelta(sAbil, ae.stat, val);
         }
       });
 
       var sOpt = {};
-      if (s.optionId) {
-        var opt = getOptionById(s.optionId);
-        if (opt) {
-          var pm = parseOptionMeta(opt);
-          var ov = Number(s.optionVal) > 0 ? Number(s.optionVal) : pm.max;
-          pm.stats.forEach(function (st) {
-            applyStatDelta(sOpt, st, ov);
-          });
-        }
+      var slotOptArr = getSlotOptions(s);
+      for (var oi = 0; oi < slotOptArr.length; oi++) {
+        var optEntry = slotOptArr[oi];
+        if (!optEntry || !optEntry.id) continue;
+        var opt = getOptionById(optEntry.id);
+        if (!opt) continue;
+        var pm = parseOptionMeta(opt);
+        var userVal = Number(optEntry.val) > 0 ? Number(optEntry.val) : 0;
+        (pm.effects || []).forEach(function (eff, effIdx) {
+          var isPrimaryGroup = eff.effGroup !== undefined ? (eff.effGroup === 0) : (effIdx === 0);
+          var mag = (isPrimaryGroup && userVal > 0) ? userVal : eff.max;
+          applyStatDelta(sOpt, eff.stat, mag * (eff.sign || 1));
+        });
       }
 
-      var sP = bp + ep + (sAbil[keyMap.pKey] || 0) + (sOpt.primaryStat || 0);
-      var sS = bs + es + (sAbil[keyMap.sKey] || 0);
+      var sP = bp + ep + (sAbil[keyMap.pKey] || 0) + (sOpt.primaryStat || 0) + (sOpt[keyMap.pKey] || 0);
+      var sS = bs + es + (sAbil[keyMap.sKey] || 0) + (sOpt[keyMap.sKey] || 0);
       var sAcc = (Number(s.baseAcc) || 0) + (sAbil.acc || 0) + (sOpt.acc || 0);
       var sCrit = (Number(s.baseCrit) || 0) + (sAbil.crit || 0) + (sOpt.crit || 0);
       var sCoeff = sP * Number(typeCfg.equipW1) + sS * Number(typeCfg.equipW2);
@@ -608,20 +891,37 @@
         equipAcc += Number(s.baseAcc) || 0;
         equipCrit += Number(s.baseCrit) || 0;
         equipDef += Number(s.baseDef) || 0;
-        equipMr += Number(s.baseMr) || 0;
+        var slotMrEff = Number(s.baseMr) || 0;
+        if (typeCfg.primaryKey === "마법방어") slotMrEff = Math.max(slotMrEff, bp + ep);
+        else if (typeCfg.secondaryKey === "마법방어") slotMrEff = Math.max(slotMrEff, bs + es);
+        equipMr += slotMrEff;
         equipEva += Number(s.baseEva) || 0;
+        var sItemObj = s.itemId ? getItemById(s.itemId) : null;
+        if (sItemObj) {
+          if (Number(sItemObj.dmgMitigationPct) > 0) equipDmgMitigation += Number(sItemObj.dmgMitigationPct);
+          if (Number(sItemObj.artifactDmgResPct) > 0) equipArtDmgRes += Number(sItemObj.artifactDmgResPct);
+        }
         slotSienaPct += Number(s.sienaPct) || 0;
 
         Object.keys(sAbil).forEach(function (k) { applyStatDelta(abilTotals, k, sAbil[k]); });
         Object.keys(sOpt).forEach(function (k) { applyStatDelta(optTotals, k, sOpt[k]); });
       }
 
+      var sMrDisp = Number(s.baseMr) || 0;
+      if (typeCfg.primaryKey === "마법방어") sMrDisp = Math.max(sMrDisp, bp + ep);
+      else if (typeCfg.secondaryKey === "마법방어") sMrDisp = Math.max(sMrDisp, bs + es);
+      sMrDisp += (sAbil.mr || 0) + (sOpt.mr || 0);
+      var sDefDisp = (Number(s.baseDef) || 0) + (sAbil.def || 0) + (sOpt.def || 0);
+      var sEvaDisp = (Number(s.baseEva) || 0) + (sAbil.eva || 0) + (sOpt.eva || 0);
       slotBreakdown[sk] = {
         enabled: enabled,
         effP: sP,
         effS: sS,
         acc: sAcc,
         crit: sCrit,
+        mr: sMrDisp,
+        def: sDefDisp,
+        eva: sEvaDisp,
         coeff: sCoeff,
         abilStats: sAbil,
         optStats: sOpt
@@ -665,8 +965,8 @@
     var charSecondaryStat = effStats[keyMap.sChar] + (Number(sb.secondaryFlat) || 0);
     var statCoeff = charPrimaryStat * Number(typeCfg.statW1) + charSecondaryStat * Number(typeCfg.statW2);
 
-    var equipAbilP = (abilTotals[keyMap.pKey] || 0) + (optTotals.primaryStat || 0) + (petTotals.primaryStat || 0);
-    var equipAbilS = abilTotals[keyMap.sKey] || 0;
+    var equipAbilP = (abilTotals[keyMap.pKey] || 0) + (optTotals.primaryStat || 0) + (optTotals[keyMap.pKey] || 0) + (petTotals.primaryStat || 0);
+    var equipAbilS = (abilTotals[keyMap.sKey] || 0) + (optTotals[keyMap.sKey] || 0);
     var totalEquipP = equipBaseP + equipEnchP + equipAbilP;
     var totalEquipS = equipBaseS + equipEnchS + equipAbilS;
     var equipCoeff = totalEquipP * Number(typeCfg.equipW1) + totalEquipS * Number(typeCfg.equipW2);
@@ -676,18 +976,19 @@
     var titleObj = titles.find(function (t) { return t.id === inner.titleId; }) || { acc: 0, crit: 0 };
     var excBonus = inner.excavation ? 140 : 0;
     var innerAcc = (Number(inner.relicAcc) || 0) + (Number(inner.relicAbilAcc) || 0) + (Number(titleObj.acc) || 0) + (Number(inner.avatarAcc) || 0) + excBonus + (Number(inner.extraAcc) || 0);
-    var innerCrit = (Number(titleObj.crit) || 0) + (Number(inner.avatarCrit) || 0) + excBonus + (Number(inner.extraCrit) || 0);
+    var innerCrit = (Number(titleObj.crit) || 0) + (Number(inner.avatarCrit) || 0) + (Number(inner.extraCrit) || 0);
+    var innerFinalCrit = excBonus;
 
     var equipTotalAcc = equipAcc + (abilTotals.acc || 0) + (optTotals.acc || 0) + (petTotals.acc || 0);
     var equipTotalCrit = equipCrit + (abilTotals.crit || 0) + (optTotals.crit || 0) + (petTotals.crit || 0);
 
     var totalAcc = effStats.DEX + equipTotalAcc + innerAcc + (Number(sb.accFlat) || 0);
-    var totalCrit = (effStats.AGI * 2) + ((equipTotalCrit + innerCrit + (Number(sb.critFlat) || 0)) * 3);
+    var totalCrit = (effStats.AGI * 2) + ((equipTotalCrit + innerCrit + (Number(sb.critFlat) || 0)) * 3) + innerFinalCrit;
     var totalDef = effStats.DEF + equipDef + (abilTotals.def || 0) + (optTotals.def || 0);
     var totalMr = effStats.MR + equipMr + (abilTotals.mr || 0) + (optTotals.mr || 0);
     var totalEva = effStats.AGI + equipEva + (abilTotals.eva || 0) + (optTotals.eva || 0) + (petTotals.eva || 0);
     var totalHp = (abilTotals.hp || 0) + (optTotals.hp || 0) + (petTotals.hp || 0);
-    var rawDmgResPct = (abilTotals.dmgResPct || 0) + (optTotals.dmgResPct || 0) + (petTotals.dmgResPct || 0);
+    var rawDmgResPct = (abilTotals.dmgResPct || 0) + (optTotals.dmgResPct || 0) + (petTotals.dmgResPct || 0) + equipArtDmgRes;
     var totalSpeed = (abilTotals.speed || 0) + (optTotals.speed || 0) + (petTotals.speed || 0);
     var totalElement = Math.max(0, (Number(p.element) || 0) + (abilTotals.element || 0) + (optTotals.element || 0));
 
@@ -757,16 +1058,17 @@
     var limFinal = makeLimitEntry("final", "최종 대미지", rawFinalPct, BUFF_CAPS.final);
 
     var limDmgRes = makeLimitEntry("dmgRes", "피해 저항", rawDmgResPct, BUFF_CAPS.dmgRes);
+    var limDmgMit = makeLimitEntry("dmgMitigation", "피해 완화 (디펜시오)", equipDmgMitigation, BUFF_CAPS.dmgMitigation);
 
     var rawStatRed = Math.max(0, partyStatRed + (Number(ex.statRed) || 0));
     var limStatRed = makeLimitEntry("statRed", "적 능력치 감소", rawStatRed, Math.min(BUFF_CAPS.statRed, Number(f.maxEnemyStatRedPct) || 60));
 
-    var limitList = [limIsabel, limNormal, limBase, limSkill, limSpecial, limAtkGroup, limSeries, limFinal, limDmgRes, limStatRed];
+    var limitList = [limIsabel, limNormal, limBase, limSkill, limSpecial, limAtkGroup, limSeries, limFinal, limDmgRes, limDmgMit, limStatRed];
     var warnings = limitList.filter(function (x) { return x.isOver; });
 
     var atkPct = limAtkGroup.eff + Math.min(0, Number(ex.atk) || 0);
     var seriesPct = limSeries.eff;
-    var addPct = pAdd + (Number(ex.add) || 0);
+    var addPct = pAdd + (optTotals.addPct || 0) + (Number(ex.add) || 0);
     var sienaPct = slotSienaPct + (Number(ex.siena) || 0);
     var critBonusPct = pCrit + (optTotals.critDmgPct || 0) + (Number(ex.crit) || 0);
     var finalPct = limFinal.eff;
@@ -799,10 +1101,10 @@
     var flatDmgPerHit = abilTotals.flatDmg || 0;
 
     var baseOneHit = netCoeff * (skillPct / 100) * elementMult * comboMult;
+    // Post-cap addPct rule unified with #7 One-Kill and #10 calc-damage.js
     var multProduct =
       (1 + atkPct / 100) *
       (1 + seriesPct / 100) *
-      (1 + addPct / 100) *
       (1 + sienaPct / 100) *
       (1 + finalPct / 100) *
       (1 + takenPct / 100) *
@@ -811,9 +1113,12 @@
     var etaCap = getEtaCap(etaLevel);
     var cappedHit = Math.min(etaCap, rawCritHit);
     var isCapped = rawCritHit >= etaCap;
-    var weaponPart = Math.floor(weaponAdd * (1 + addPct / 100));
-    var totalSkillDmg = (cappedHit * hits) + weaponPart;
-    var rawTotalSkillDmg = (rawCritHit * hits) + weaponPart;
+    var baseSkillTotal = (cappedHit * hits) + weaponAdd;
+    var rawBaseSkillTotal = (rawCritHit * hits) + weaponAdd;
+    var addDmgPart = Math.floor(baseSkillTotal * (addPct / 100));
+    var weaponPart = weaponAdd;
+    var totalSkillDmg = baseSkillTotal + addDmgPart;
+    var rawTotalSkillDmg = rawBaseSkillTotal + Math.floor(rawBaseSkillTotal * (addPct / 100));
 
     var cutlineChecks = bossCutlines.map(function (c) {
       return {
@@ -853,11 +1158,17 @@
         hp: totalHp,
         dmgResPct: totalDmgResPct,
         rawDmgResPct: rawDmgResPct,
+        dmgMitigationPct: limDmgMit.eff,
         speed: totalSpeed,
         element: totalElement,
+        defIgnPct: optTotals.defIgnPct || 0,
         flatDmgPerHit: flatDmgPerHit,
         equipTotalAcc: equipTotalAcc,
         equipTotalCrit: equipTotalCrit,
+        equipOnlyMr: equipMr + (abilTotals.mr || 0) + (optTotals.mr || 0),
+        equipOnlyDef: equipDef + (abilTotals.def || 0) + (optTotals.def || 0),
+        equipOnlyAcc: equipTotalAcc + innerAcc + (Number(sb.accFlat) || 0),
+        equipOnlyEva: equipEva + (abilTotals.eva || 0) + (optTotals.eva || 0) + (petTotals.eva || 0),
         innerAcc: innerAcc,
         innerCrit: innerCrit
       },
@@ -984,8 +1295,15 @@
       ? preset.slots[slotKey].abilities[slotIdx]
       : { id: "", addIdx: -1, addVal: 0 };
 
+    var otherAbSlot = preset.slots && preset.slots[slotKey] && Array.isArray(preset.slots[slotKey].abilities)
+      ? preset.slots[slotKey].abilities[slotIdx === 0 ? 1 : 0]
+      : null;
+    var otherAbId = (otherAbSlot && otherAbSlot.id) || "";
+
     var candidates = _abilities.filter(function (ab) {
       if (!ab) return false;
+      if (!isAbilityAllowedForSlot(ab, slotKey)) return false;
+      if (otherAbId && ab.id === otherAbId) return false;
       if (groupFilter !== "전체" && ab.group !== groupFilter) return false;
       return true;
     });
@@ -1117,10 +1435,13 @@
     });
   }
 
-  function rankOptionsForSlot(preset, slotKey, sortBy) {
+  function rankOptionsForSlot(preset, slotKey, sortBy, optIdx) {
+    var oIdx = [0, 1, 2].indexOf(Number(optIdx)) >= 0 ? Number(optIdx) : 0;
     var baseEval = evaluateBuild(preset);
     var baseRaw = Math.max(1, baseEval.damage.rawTotalSkillDmg);
-    var curOptId = (preset.slots && preset.slots[slotKey] && preset.slots[slotKey].optionId) || "";
+    var curSlot = preset.slots && preset.slots[slotKey];
+    var curArr = getSlotOptions(curSlot);
+    var curOptId = (curArr[oIdx] && curArr[oIdx].id) || "";
     var candidates = getOptionsForSlot(slotKey);
 
     var rows = candidates.map(function (op) {
@@ -1128,8 +1449,10 @@
       var targetSlot = sim.slots[slotKey];
       targetSlot.enabled = true;
       var pm = parseOptionMeta(op);
-      targetSlot.optionId = op.id;
-      targetSlot.optionVal = pm.max;
+      var simOpts = getSlotOptions(targetSlot);
+      simOpts[oIdx] = { id: op.id, val: pm.max };
+      targetSlot.optionId = simOpts[0].id;
+      targetSlot.optionVal = simOpts[0].val;
       var ev = evaluateBuild(sim);
       var rawDelta = ev.damage.rawTotalSkillDmg - baseEval.damage.rawTotalSkillDmg;
       return {
@@ -1168,11 +1491,15 @@
 
     calc.calcType = CALC_TYPE_LABEL_BY_ID[p.calcType] || "찌르기";
     calc.dexMode = "direct";
+    var targetStatMode = calc.statMode || (calc.useMaxStats ? "practical" : "base");
+    calc.statMode = targetStatMode;
+    calc.useMaxStats = targetStatMode !== "base";
     calc.dopedDex = Math.max(0, Math.round(ev.effStats.DEX));
     calc.dopedAgi = Math.max(0, Math.round(ev.effStats.AGI));
     calc.baseDex = Math.max(0, Math.round(p.stats.DEX));
     calc.bonusAcc = Math.round((Number(p.statBuffs.accFlat) || 0) + (ev.petTotals.acc || 0));
     calc.bonusCrit = Math.round((Number(p.statBuffs.critFlat) || 0) + (ev.petTotals.crit || 0));
+    calc.bonusFinalCrit = 0;
     calc.bonuses = {
       excavation: Boolean(p.inner.excavation),
       avatarTitle: false,
@@ -1192,13 +1519,23 @@
     SLOTS.forEach(function (sk) {
       var s = p.slots[sk] || {};
       var sb = ev.slotBreakdown[sk] || {};
+      var itemObj = s.itemId ? getItemById(s.itemId) : null;
       equipped[sk] = s.itemId || null;
       slotEnabled[sk] = s.enabled !== false;
       var exAcc = Math.round((sb.abilStats && sb.abilStats.acc || 0) + (sb.optStats && sb.optStats.acc || 0));
       if (exAcc !== 0) slotExtras[sk] = { extraAcc: exAcc };
+      var slotAcc = Math.round(Number(s.baseAcc) || 0);
       var totalSlotCrit = Math.round((Number(s.baseCrit) || 0) + (sb.abilStats && sb.abilStats.crit || 0) + (sb.optStats && sb.optStats.crit || 0));
-      if (s.itemId || Number(s.baseAcc) > 0 || totalSlotCrit > 0) {
-        overrides[sk] = { acc: Math.round(Number(s.baseAcc) || 0), crit: totalSlotCrit };
+      var autoAcc = (global.TWCalc && typeof global.TWCalc.getSlotStatDisplay === "function")
+        ? Math.round(global.TWCalc.getSlotStatDisplay(itemObj, sk, "명중", targetStatMode))
+        : 0;
+      var autoCrit = (global.TWCalc && typeof global.TWCalc.getSlotStatDisplay === "function")
+        ? Math.round(global.TWCalc.getSlotStatDisplay(itemObj, sk, "크리티컬", targetStatMode))
+        : 0;
+      var accDiff = slotAcc !== autoAcc;
+      var critDiff = totalSlotCrit !== autoCrit;
+      if (accDiff || critDiff) {
+        overrides[sk] = { acc: accDiff ? slotAcc : null, crit: critDiff ? totalSlotCrit : null };
       }
     });
     calc.equipped = equipped;
@@ -1240,13 +1577,14 @@
     };
     dp.passives = clone(p.passives);
     dp.party = clone(p.party);
+    var pFinalOnly = Math.max(0, ev.buffLimits.final.raw - (Number(p.inner.coreFinalPct) || 0) - (ev.optTotals.finalPct || 0) - (Number(p.extra.final) || 0));
     dp.extra = {
       atk: Math.round((ev.mults.atkPct - (ev.buffLimits.passiveAndPartyAtk || 0)) * 100) / 100,
       series: Number(p.extra.series) || 0,
-      add: Number(p.extra.add) || 0,
+      add: Math.round(((Number(p.extra.add) || 0) + (ev.optTotals.addPct || 0)) * 100) / 100,
       siena: Number(p.extra.siena) || 0,
       crit: Math.round(((Number(p.extra.crit) || 0) + (ev.optTotals.critDmgPct || 0)) * 100) / 100,
-      final: Math.round(((Number(p.extra.final) || 0) + (Number(p.inner.coreFinalPct) || 0) + (ev.optTotals.finalPct || 0)) * 100) / 100,
+      final: Math.round((ev.mults.finalPct - pFinalOnly) * 100) / 100,
       taken: Number(p.extra.taken) || 0,
       statRed: Number(p.extra.statRed) || 0
     };
@@ -1262,10 +1600,15 @@
         enchP: Math.round(Number(s.enchP) || 0),
         baseS: Math.round(Number(s.baseS) || 0),
         enchS: Math.round(Number(s.enchS) || 0),
-        abilP: Math.round(((sb.abilStats && sb.abilStats[km.pKey]) || 0) + ((sb.optStats && sb.optStats.primaryStat) || 0)),
+        abilP: Math.round(((sb.abilStats && sb.abilStats[km.pKey]) || 0) + ((sb.optStats && sb.optStats.primaryStat) || 0) + ((sb.optStats && sb.optStats[km.pKey]) || 0)),
         sienaPct: Number(s.sienaPct) || 0
       };
     });
+    var petP = Math.round(ev.petTotals.primaryStat || 0);
+    if (petP !== 0) {
+      var hostSlot = dp.slots["효과"] && dp.slots["효과"].enabled ? "효과" : "아티팩트";
+      dp.slots[hostSlot].abilP = (dp.slots[hostSlot].abilP || 0) + petP;
+    }
 
     calc.damage.presets[key] = dp;
     global.TWState.saveCalcState(calc);
@@ -1361,7 +1704,7 @@
         '<div class="mb-kpi-card">' +
           '<div class="mb-kpi-label">생존 · 속성 · 유틸</div>' +
           '<div class="mb-kpi-value">HP +' + fmtNum(ev.totals.hp) + " · 피저 " + fmtNum(ev.totals.dmgResPct) + "%</div>" +
-          '<div class="mb-kpi-sub">물방 ' + fmtNum(ev.totals.def) + " · 마방 " + fmtNum(ev.totals.mr) + " · 회피 " + fmtNum(ev.totals.eva) + " · 속성 " + fmtNum(ev.totals.element) + "</div>" +
+          '<div class="mb-kpi-sub">물방 ' + fmtNum(ev.totals.def) + " · 마방 " + fmtNum(ev.totals.mr) + " · 회피 " + fmtNum(ev.totals.eva) + " · 속성 " + fmtNum(ev.totals.element) + (ev.totals.defIgnPct > 0 ? (" · 방무 " + ev.totals.defIgnPct + "%") : "") + "</div>" +
         "</div>" +
       "</div>"
     );
@@ -1417,12 +1760,21 @@
       return '<option value="' + esc(c.name) + '"' + (c.name === p.character ? " selected" : "") + ">" + esc(c.name) + "</option>";
     }).join("");
     var curSkills = Array.isArray(ev.charCfg.skills) ? ev.charCfg.skills : [];
-    var skillOpts = curSkills.length > 0
-      ? curSkills.map(function (skItem, idx) {
-          return '<option value="' + idx + '"' + (Number(p.skillIdx) === idx ? " selected" : "") + ">" + esc(skItem.name) + " (" + skItem.skillPct + "% / " + skItem.hits + "타)</option>";
+    var indexedSkills = curSkills.map(function (skItem, idx) { return { sk: skItem, idx: idx }; });
+    var typeSkills = indexedSkills.filter(function (x) { return !x.sk.calcType || x.sk.calcType === p.calcType; });
+    var shownSkills = typeSkills.length > 0 ? typeSkills : indexedSkills;
+    var skillOpts = shownSkills.length > 0
+      ? shownSkills.map(function (entry) {
+          var skItem = entry.sk;
+          var roleTag = skItem.role ? ("[" + skItem.role + "] ") : "";
+          return '<option value="' + entry.idx + '"' + (Number(p.skillIdx) === entry.idx ? " selected" : "") + ">" + esc(roleTag + skItem.name) + " (" + skItem.skillPct + "% / " + skItem.hits + "타)</option>";
         }).join("")
       : '<option value="0">기본 스킬</option>';
-    var typeOpts = types.map(function (t) {
+    var allowedStyleIds = (global.TWCharRules && typeof global.TWCharRules.getAllowedStyles === "function")
+      ? global.TWCharRules.getAllowedStyles(p.character)
+      : types.map(function (t) { return t.id; });
+    var visibleTypes = types.filter(function (t) { return allowedStyleIds.indexOf(t.id) >= 0 || t.id === p.calcType; });
+    var typeOpts = visibleTypes.map(function (t) {
       return '<option value="' + esc(t.id) + '"' + (t.id === p.calcType ? " selected" : "") + ">" + esc(t.label) + " (" + esc(t.stat1Label) + "/" + esc(t.stat2Label) + ")</option>";
     }).join("");
     var bossOpts = bosses.map(function (bs) {
@@ -1433,8 +1785,9 @@
     }).join("");
 
     // Job filter summary text
-    var charRule = CHAR_EQUIP_RULES[p.character];
-    var weaponHint = charRule ? charRule["무기"].filter(function (w) { return w !== "대검/스태프 계열"; }).join(" · ") : "전체";
+    var weaponHint = (global.TWCharRules && typeof global.TWCharRules.getWeaponsForStyle === "function")
+      ? (global.TWCharRules.getWeaponsForStyle(p.character, p.calcType).join(" · ") || "전체")
+      : (CHAR_EQUIP_RULES[p.character] ? CHAR_EQUIP_RULES[p.character]["무기"].filter(function (w) { return w !== "대검/스태프 계열"; }).join(" · ") : "전체");
 
     // 7 Stats Grid
     var statGridHtml = STAT_META.map(function (sm) {
@@ -1471,17 +1824,34 @@
         return '<option value="' + esc(it.id) + '"' + (it.id === s.itemId ? " selected" : "") + ">" + esc(it.name) + (it.tier ? " [" + esc(it.tier) + "]" : "") + esc(subLabel) + "</option>";
       }).join("");
 
+      var curEnhLv = Math.min(15, Math.max(0, Math.round(Number(s.enhanceLevel) || 0)));
+      var enhLvOpts = "";
+      for (var elv = 0; elv <= 15; elv++) {
+        enhLvOpts += '<option value="' + elv + '"' + (elv === curEnhLv ? " selected" : "") + ">+" + elv + "강</option>";
+      }
+      var showEnhSel = sk === "무기" || sk === "갑옷" || curEnhLv > 0;
       var curEnch = s.enchantMode || "primary_max";
       var enchOpts = ENCHANT_MODES.map(function (em) {
         return '<option value="' + esc(em.key) + '"' + (em.key === curEnch ? " selected" : "") + ">" + esc(em.label) + "</option>";
       }).join("");
       var limitHint = selItem ? getItemLimitHint(selItem, ev.typeCfg) : "";
 
+      var slotAllowedAbilities = _abilities.filter(function (a) { return isAbilityAllowedForSlot(a, sk); });
       var abilSelectHtml = [0, 1].map(function (idx) {
         var cur = (s.abilities && s.abilities[idx]) || { id: "", addIdx: -1, addVal: 0 };
+        var other = (s.abilities && s.abilities[idx === 0 ? 1 : 0]) || { id: "" };
+        var otherId = other.id || "";
         var curAb = getAbilityById(cur.id);
-        var abOpts = '<option value="">어빌리티 ' + (idx + 1) + " 없음</option>" + groups.slice(1).map(function (g) {
-          var gAbs = _abilities.filter(function (a) { return a && a.group === g; });
+        var emptyAbLabel = slotAllowedAbilities.length === 0
+          ? ("어빌리티 " + (idx + 1) + " (해당 부위 없음)")
+          : ("어빌리티 " + (idx + 1) + " 없음");
+        var abOpts = '<option value="">' + emptyAbLabel + "</option>" + groups.slice(1).map(function (g) {
+          var gAbs = slotAllowedAbilities.filter(function (a) {
+            if (a.group !== g) return false;
+            if (otherId && a.id === otherId && a.id !== cur.id) return false;
+            return true;
+          });
+          if (!gAbs.length) return "";
           return '<optgroup label="' + esc(g) + '">' + gAbs.map(function (a) {
             return '<option value="' + esc(a.id) + '"' + (a.id === cur.id ? " selected" : "") + ">" + esc(a.name) + "</option>";
           }).join("") + "</optgroup>";
@@ -1508,15 +1878,26 @@
       }).join("");
 
       var slotOptions = getOptionsForSlot(sk);
-      var optOpts = '<option value="">부가옵션 없음</option>' + slotOptions.map(function (op) {
-        return '<option value="' + esc(op.id) + '"' + (op.id === s.optionId ? " selected" : "") + ">[" + esc(op.grade) + "] " + esc(op.text) + "</option>";
+      var curOptArr = getSlotOptions(s);
+      var optRowsHtml = [0, 1, 2].map(function (oIdx) {
+        var curE = curOptArr[oIdx] || { id: "", val: 0 };
+        var optsHtml = '<option value="">부가옵션 ' + (oIdx + 1) + ' 없음</option>' + slotOptions.map(function (op) {
+          return '<option value="' + esc(op.id) + '"' + (op.id === curE.id ? " selected" : "") + ">[" + esc(op.grade) + "] " + esc(op.text) + "</option>";
+        }).join("");
+        var cOpt = getOptionById(curE.id);
+        var valInput = "";
+        if (cOpt) {
+          var pm3 = parseOptionMeta(cOpt);
+          valInput = '<input type="number" step="1" class="mb-mini-num" title="부가옵션 ' + (oIdx + 1) + ' 실제 수치" data-mb-slot="' + esc(sk) + '" data-mb-opt-idx="' + oIdx + '" data-mb-opt-field="val" value="' + esc(Number(curE.val) > 0 ? curE.val : pm3.max) + '" />';
+        }
+        return (
+          '<div class="mb-opt-row">' +
+            '<span class="mb-opt-idx">' + (oIdx + 1) + '</span>' +
+            '<select class="mb-select is-sm" data-mb-slot="' + esc(sk) + '" data-mb-opt-idx="' + oIdx + '" data-mb-opt-field="id">' + optsHtml + "</select>" +
+            valInput +
+          "</div>"
+        );
       }).join("");
-      var curOpt = getOptionById(s.optionId);
-      var optValHtml = "";
-      if (curOpt) {
-        var pm = parseOptionMeta(curOpt);
-        optValHtml = '<input type="number" step="1" class="mb-mini-num" title="부가옵션 실제 수치" data-mb-slot="' + esc(sk) + '" data-mb-slot-field="optionVal" value="' + esc(Number(s.optionVal) > 0 ? s.optionVal : pm.max) + '" />';
-      }
 
       return (
         '<div class="mb-slot-card' + (s.enabled === false ? " is-disabled" : "") + '">' +
@@ -1527,7 +1908,9 @@
             "</label>" +
             renderThumb(selItem && selItem.icon, sk.slice(0, 1)) +
             '<select class="mb-select mb-item-select" data-mb-slot="' + esc(sk) + '" data-mb-slot-field="itemId">' + itemOpts + "</select>" +
+            (showEnhSel ? ('<select class="mb-select is-sm mb-enh-lv-select" title="장비 강화 단계 (+0~+15)" data-mb-slot="' + esc(sk) + '" data-mb-slot-field="enhanceLevel">' + enhLvOpts + "</select>") : "") +
             '<select class="mb-select is-sm mb-ench-select" title="작 단계 선택" data-mb-slot="' + esc(sk) + '" data-mb-slot-field="enchantMode">' + enchOpts + "</select>" +
+            (selItem && selItem.specialEffect ? ('<span class="mb-pill is-ok">' + esc(selItem.specialEffect) + "</span>") : "") +
             '<label class="mb-polish-toggle"><input type="checkbox" data-mb-slot="' + esc(sk) + '" data-mb-slot-field="polished"' + (s.polished ? " checked" : "") + " />연마/광택(+10)</label>" +
             (limitHint ? '<span class="mb-limit-hint">' + esc(limitHint) + "</span>" : "") +
             '<span class="mb-slot-sum">계수 ' + fmtNum(sb.coeff) + " · 명중 " + fmtNum(sb.acc) + " · 크리 " + fmtNum(sb.crit) + "</span>" +
@@ -1546,14 +1929,46 @@
           "</div>" +
           '<div class="mb-slot-ext">' +
             '<div class="mb-abil-col">' + abilSelectHtml + "</div>" +
-            '<div class="mb-opt-col">' +
-              '<select class="mb-select" data-mb-slot="' + esc(sk) + '" data-mb-slot-field="optionId">' + optOpts + "</select>" +
-              optValHtml +
-            "</div>" +
+            '<div class="mb-opt-col">' + optRowsHtml + "</div>" +
           "</div>" +
         "</div>"
       );
     }).join("");
+
+    var ig = p.ingameCheck || { open: false, mr: 0, def: 0, acc: 0, eva: 0 };
+    var diagMetrics = [
+      { key: "mr", label: "마법 방어 (장착)", ingame: Number(ig.mr) || 0, tool: Math.round(ev.totals.equipOnlyMr || 0), breakdown: SLOTS.map(function (sk) { var b0 = ev.slotBreakdown[sk]; return b0 && b0.enabled && b0.mr > 0 ? (sk + " " + Math.round(b0.mr)) : ""; }).filter(Boolean).join(" · ") },
+      { key: "def", label: "물리 방어 (장착)", ingame: Number(ig.def) || 0, tool: Math.round(ev.totals.equipOnlyDef || 0), breakdown: SLOTS.map(function (sk) { var b0 = ev.slotBreakdown[sk]; return b0 && b0.enabled && b0.def > 0 ? (sk + " " + Math.round(b0.def)) : ""; }).filter(Boolean).join(" · ") },
+      { key: "acc", label: "명중 보정 (장착+내실)", ingame: Number(ig.acc) || 0, tool: Math.round(ev.totals.equipOnlyAcc || 0), breakdown: "장비/어빌/펫 " + fmtNum(ev.totals.equipTotalAcc) + " + 내실 " + fmtNum(ev.totals.innerAcc) + (Number(p.statBuffs.accFlat) ? (" + 추가 " + fmtNum(p.statBuffs.accFlat)) : "") },
+      { key: "eva", label: "회피 보정 (장착)", ingame: Number(ig.eva) || 0, tool: Math.round(ev.totals.equipOnlyEva || 0), breakdown: SLOTS.map(function (sk) { var b0 = ev.slotBreakdown[sk]; return b0 && b0.enabled && b0.eva > 0 ? (sk + " " + Math.round(b0.eva)) : ""; }).filter(Boolean).join(" · ") }
+    ];
+    var diagAccDiff = (Number(ig.acc) || 0) > 0 ? ((Number(ig.acc) || 0) - Math.round(ev.totals.equipOnlyAcc || 0)) : 0;
+    var diagBodyHtml = ig.open
+      ? (
+          '<div class="mb-diag-inputs">' +
+            '<label><span>인게임 마방(장착)</span><input type="number" min="0" data-mb-diag="mr" value="' + esc(ig.mr || 0) + '" placeholder="예: 1568" /></label>' +
+            '<label><span>인게임 물방(장착)</span><input type="number" min="0" data-mb-diag="def" value="' + esc(ig.def || 0) + '" placeholder="예: 701" /></label>' +
+            '<label><span>인게임 명중 보정</span><input type="number" min="0" data-mb-diag="acc" value="' + esc(ig.acc || 0) + '" placeholder="예: 634" /></label>' +
+            '<label><span>인게임 회피 보정</span><input type="number" min="0" data-mb-diag="eva" value="' + esc(ig.eva || 0) + '" placeholder="예: 563" /></label>' +
+            (diagAccDiff !== 0 ? '<button type="button" class="btn btn-sm btn-soft" data-mb-action="apply-acc-diff" data-diff="' + diagAccDiff + '">명중 오차(' + fmtSigned(diagAccDiff) + ') 기타 명중에 반영</button>' : "") +
+          "</div>" +
+          '<div class="mb-table-wrap"><table class="mb-table mb-diag-table"><thead><tr><th>항목</th><th>인게임 장착값</th><th>툴 합계</th><th>오차 (인게임-툴)</th><th>부위별 세부 합산 내역</th></tr></thead><tbody>' +
+            diagMetrics.map(function (dm) {
+              var diff = dm.ingame > 0 ? (dm.ingame - dm.tool) : null;
+              var diffTxt = diff === null ? '<span class="meta-hint">미입력</span>' : (diff === 0 ? '<span class="mb-pill is-ok">일치 (0)</span>' : '<strong class="' + (diff > 0 ? "is-pos" : "is-neg") + '">' + fmtSigned(diff) + "</strong>");
+              return "<tr><td><strong>" + dm.label + "</strong></td><td>" + (dm.ingame > 0 ? fmtNum(dm.ingame) : "-") + "</td><td>" + fmtNum(dm.tool) + "</td><td>" + diffTxt + '</td><td class="mb-diag-bd">' + esc(dm.breakdown || "-") + "</td></tr>";
+            }).join("") +
+          "</tbody></table></div>"
+        )
+      : "";
+    var diagPanelHtml =
+      '<div class="mb-diag-box">' +
+        '<div class="mb-diag-head">' +
+          '<div><strong>인게임 장착 능력치 1:1 오차 진단</strong> <span class="meta-hint">캐릭터 정보창(장착 능력치) 4개 숫자를 넣으면 어느 부위가 얼마나 다른지 자동 대조합니다.</span></div>' +
+          '<button type="button" class="btn btn-sm" data-mb-action="toggle-ingame-diag">' + (ig.open ? "접기 ▲" : "오차 진단 열기 ▼") + "</button>" +
+        "</div>" +
+        diagBodyHtml +
+      "</div>";
 
     // Pet Presets & Skills
     var petPresetBtns = PET_PRESETS.map(function (pp) {
@@ -1664,7 +2079,7 @@
       "</div>" +
       '<div class="mb-section-card">' +
         '<div class="mb-section-head">' +
-          '<h3>2. 10부위 장비 · 한계작 · 어빌리티(71종) · 부가옵션(36종)</h3>' +
+          '<h3>2. 10부위 장비 · 한계작 · 어빌리티(' + _abilities.length + '종) · 부가옵션(' + _options.length + '종)</h3>' +
           '<div class="mb-job-filter-bar">' +
             '<label class="mb-chip-toggle' + (b.filterByJob ? " active" : "") + '"><input type="checkbox" data-mb-rank-bool="filterByJob"' + (b.filterByJob ? " checked" : "") + " /><strong>직업·계열 맞춤 필터</strong></label>" +
             '<span class="mb-pill is-cur">' + esc(p.character) + " · " + esc(weaponHint) + "</span>" +
@@ -1677,6 +2092,7 @@
             return '<button type="button" class="btn btn-sm" data-mb-action="apply-all-enchant" data-ench-mode="' + esc(mk) + '">전체 ' + esc(em.shortLabel) + "</button>";
           }).join("") +
         "</div>" +
+        diagPanelHtml +
         '<div class="mb-slot-list">' + slotRowsHtml + "</div>" +
       "</div>" +
       '<div class="mb-section-card">' +
@@ -1804,7 +2220,8 @@
     }
 
     if (b.compareMode === "option") {
-      var opRank = rankOptionsForSlot(p, b.rankSlot, b.rankSort);
+      var curOptIdx = [0, 1, 2].indexOf(Number(b.rankOptIdx)) >= 0 ? Number(b.rankOptIdx) : 0;
+      var opRank = rankOptionsForSlot(p, b.rankSlot, b.rankSort, curOptIdx);
       var opRows = opRank.rows.map(function (r, idx) {
         var dmgCls = r.dmgPctDelta > 0.005 ? "is-pos" : (r.dmgPctDelta < -0.005 ? "is-neg" : "");
         var cutHtml = r.cutChanges.map(function (ct) {
@@ -1825,9 +2242,14 @@
       }).join("");
 
       return (
-        '<div class="mb-section-head"><h3>부가옵션 교체 효율 순위표 (' + esc(b.rankSlot) + " · " + opRank.rows.length + '종)</h3><span class="meta-hint">각 부가옵션의 최대 수치 기준으로 현재 스펙 대비 상승률을 계산합니다.</span></div>' +
+        '<div class="mb-section-head"><h3>부가옵션 교체 효율 순위표 (' + esc(b.rankSlot) + " · " + (curOptIdx + 1) + "번 줄 · " + opRank.rows.length + '종)</h3><span class="meta-hint">각 부가옵션의 최대 수치 기준으로 현재 스펙 대비 상승률을 계산합니다.</span></div>' +
         '<div class="mb-filter-bar">' +
           '<label><span>대상 부위</span><select class="mb-select" data-mb-rank="rankSlot">' + slotOpts + "</select></label>" +
+          '<label><span>부가옵션 줄</span><select class="mb-select" data-mb-rank="rankOptIdx">' +
+            '<option value="0"' + (curOptIdx === 0 ? " selected" : "") + ">1번 줄</option>" +
+            '<option value="1"' + (curOptIdx === 1 ? " selected" : "") + ">2번 줄</option>" +
+            '<option value="2"' + (curOptIdx === 2 ? " selected" : "") + ">3번 줄</option>" +
+          "</select></label>" +
           sortSelect +
         "</div>" +
         '<div class="mb-table-wrap"><table class="mb-table"><thead><tr><th>#</th><th>부가옵션</th><th>실효 딜 변화</th><th>계수</th><th>명중 / 크리</th><th>생존 · 유틸</th><th>보스 컷 변화</th><th>적용</th></tr></thead><tbody>' +
@@ -1969,6 +2391,12 @@
     if (_bound || !$("buildWorkspace")) return;
     _bound = true;
 
+    $("buildWorkspace").addEventListener("error", function (e) {
+      if (e.target && e.target.tagName === "IMG" && e.target.parentElement) {
+        e.target.parentElement.classList.add("is-fb");
+      }
+    }, true);
+
     $("buildWorkspace").addEventListener("click", function (e) {
       var btn = e.target.closest("[data-mb-action]");
       if (!btn) return;
@@ -2081,15 +2509,32 @@
         saveBuildState(b);
         render();
         _callbacks.onToast(b.rankSlot + "에 '" + itObj.name + "' 장착 완료", "success");
+      } else if (action === "toggle-ingame-diag") {
+        if (!p.ingameCheck || typeof p.ingameCheck !== "object") p.ingameCheck = { open: false, mr: 0, def: 0, acc: 0, eva: 0 };
+        p.ingameCheck.open = !p.ingameCheck.open;
+        saveBuildState(b);
+        render();
+      } else if (action === "apply-acc-diff") {
+        var dAcc = Math.round(Number(btn.dataset.diff) || 0);
+        if (dAcc !== 0) {
+          p.inner.extraAcc = (Number(p.inner.extraAcc) || 0) + dAcc;
+          saveBuildState(b);
+          render();
+          _callbacks.onToast("기타 명중에 " + fmtSigned(dAcc) + " 반영 완료 (인게임 명중 보정과 일치)", "success");
+        }
       } else if (action === "apply-option") {
         var opObj = getOptionById(btn.dataset.optionId);
         if (!opObj) return;
-        p.slots[b.rankSlot].enabled = true;
-        p.slots[b.rankSlot].optionId = opObj.id;
-        p.slots[b.rankSlot].optionVal = Number(btn.dataset.optionVal) || parseOptionMeta(opObj).max;
+        var tgtOptIdx = [0, 1, 2].indexOf(Number(b.rankOptIdx)) >= 0 ? Number(b.rankOptIdx) : 0;
+        var tgtSlot = p.slots[b.rankSlot];
+        tgtSlot.enabled = true;
+        var tgtArr = getSlotOptions(tgtSlot);
+        tgtArr[tgtOptIdx] = { id: opObj.id, val: Number(btn.dataset.optionVal) || parseOptionMeta(opObj).max };
+        tgtSlot.optionId = tgtArr[0].id;
+        tgtSlot.optionVal = tgtArr[0].val;
         saveBuildState(b);
         render();
-        _callbacks.onToast(b.rankSlot + " 부가옵션 교체 완료", "success");
+        _callbacks.onToast(b.rankSlot + " 부가옵션 " + (tgtOptIdx + 1) + "번 줄 교체 완료", "success");
       }
     });
 
@@ -2107,7 +2552,7 @@
         changed = true;
       } else if (el.dataset.mbRank) {
         var rk = el.dataset.mbRank;
-        if (rk === "rankSlotIdx" || rk === "compareA" || rk === "compareB") b[rk] = Number(el.value);
+        if (rk === "rankSlotIdx" || rk === "rankOptIdx" || rk === "compareA" || rk === "compareB") b[rk] = Number(el.value);
         else b[rk] = el.value;
         changed = true;
       } else if (el.dataset.mbBb) {
@@ -2127,8 +2572,11 @@
               p.critPct = Number(ch.skills[0].critPct) || p.critPct;
               p.hits = Number(ch.skills[0].hits) || p.hits;
             }
-            if (ch.defaultType && ch.defaultType !== p.calcType) {
-              p.calcType = ch.defaultType;
+            var nextDefStyle = (global.TWCharRules && global.TWCharRules.getDefaultStyle)
+              ? global.TWCharRules.getDefaultStyle(el.value)
+              : ch.defaultType;
+            if (nextDefStyle && nextDefStyle !== p.calcType) {
+              p.calcType = nextDefStyle;
               var newTypeCfg = types.find(function (t) { return t.id === p.calcType; }) || typeCfg;
               SLOTS.forEach(function (skR) {
                 var sR = p.slots[skR];
@@ -2138,6 +2586,10 @@
                 }
               });
             }
+          }
+          if (global.TWState && global.TWState.getActiveProfile) {
+            var actP1 = global.TWState.getActiveProfile();
+            if (actP1) actP1.calcType = p.calcType;
           }
         } else if (fk === "skillIdx") {
           var sIdxNew = Math.max(0, Number(el.value) || 0);
@@ -2151,6 +2603,22 @@
         } else if (fk === "calcType") {
           p.calcType = el.value;
           var nextTypeCfg = types.find(function (t) { return t.id === p.calcType; }) || typeCfg;
+          var chForType = (d.characters || []).find(function (c) { return c.name === p.character; });
+          if (chForType && Array.isArray(chForType.skills)) {
+            var matchIdx = -1;
+            for (var si = 0; si < chForType.skills.length; si++) {
+              if (!chForType.skills[si].calcType || chForType.skills[si].calcType === p.calcType) {
+                matchIdx = si; break;
+              }
+            }
+            if (matchIdx >= 0) {
+              var mSk = chForType.skills[matchIdx];
+              p.skillIdx = matchIdx;
+              p.skillPct = Number(mSk.skillPct) || p.skillPct;
+              p.critPct = Number(mSk.critPct) || p.critPct;
+              p.hits = Number(mSk.hits) || p.hits;
+            }
+          }
           SLOTS.forEach(function (skR2) {
             var sR2 = p.slots[skR2];
             if (sR2 && sR2.itemId && sR2.enchantMode !== "custom") {
@@ -2158,6 +2626,10 @@
               if (itR2) applyItemToBuildSlot(sR2, itR2, nextTypeCfg, sR2.enchantMode);
             }
           });
+          if (global.TWState && global.TWState.getActiveProfile) {
+            var actP2 = global.TWState.getActiveProfile();
+            if (actP2) actP2.calcType = p.calcType;
+          }
         } else if (fk === "name" || fk === "bossId") {
           p[fk] = el.value;
         } else {
@@ -2195,6 +2667,25 @@
         if (el.checked) p.party[el.dataset.mbParty] = true;
         else delete p.party[el.dataset.mbParty];
         changed = true;
+      } else if (el.dataset.mbDiag) {
+        if (!p.ingameCheck || typeof p.ingameCheck !== "object") p.ingameCheck = { open: true, mr: 0, def: 0, acc: 0, eva: 0 };
+        p.ingameCheck[el.dataset.mbDiag] = Math.max(0, Math.round(Number(el.value) || 0));
+        changed = true;
+      } else if (el.dataset.mbSlot && el.dataset.mbOptField) {
+        var osk = el.dataset.mbSlot;
+        var oIdx2 = [0, 1, 2].indexOf(Number(el.dataset.mbOptIdx)) >= 0 ? Number(el.dataset.mbOptIdx) : 0;
+        var ofield = el.dataset.mbOptField;
+        var sOptSlot = p.slots[osk];
+        var arr3 = getSlotOptions(sOptSlot);
+        if (ofield === "id") {
+          var chosenOp = getOptionById(el.value);
+          arr3[oIdx2] = { id: el.value, val: chosenOp ? parseOptionMeta(chosenOp).max : 0 };
+        } else if (ofield === "val") {
+          arr3[oIdx2].val = Math.max(0, Number(el.value) || 0);
+        }
+        sOptSlot.optionId = arr3[0].id;
+        sOptSlot.optionVal = arr3[0].val;
+        changed = true;
       } else if (el.dataset.mbExtra) {
         p.extra[el.dataset.mbExtra] = Number(el.value) || 0;
         changed = true;
@@ -2204,7 +2695,13 @@
         var af = el.dataset.mbAbilField;
         if (!Array.isArray(p.slots[ask].abilities)) p.slots[ask].abilities = [{ id: "", addIdx: -1, addVal: 0 }, { id: "", addIdx: -1, addVal: 0 }];
         var targetAb = p.slots[ask].abilities[aIdx];
+        var otherAb = p.slots[ask].abilities[aIdx === 0 ? 1 : 0];
         if (af === "id") {
+          if (el.value && otherAb && otherAb.id === el.value) {
+            _callbacks.onToast("같은 부위에 동일한 어빌리티를 중복 장착할 수 없습니다.", "warn");
+            render();
+            return;
+          }
           targetAb.id = el.value;
           targetAb.addIdx = -1;
           targetAb.addVal = 0;
@@ -2236,12 +2733,28 @@
             var itEnch = getItemById(sObj.itemId);
             if (itEnch) applyItemToBuildSlot(sObj, itEnch, typeCfg, el.value);
           }
+        } else if (sf === "enhanceLevel") {
+          sObj.enhanceLevel = Math.min(15, Math.max(0, Math.round(Number(el.value) || 0)));
+          if (sk2 === "무기" && global.TWCalcPhaseA && global.TWCalcPhaseA.calculateWeapon) {
+            var wP = (Number(sObj.baseP) || 0) + (Number(sObj.enchP) || 0);
+            var wS = (Number(sObj.baseS) || 0) + (Number(sObj.enchS) || 0);
+            var grpMap = { STAB: "stab", HACK: "hack", PHYSICAL_HYBRID: "phys_hybrid", MBLADE: "magic_hack", MATK: "matk", MR: "mr" };
+            var estRes = global.TWCalcPhaseA.calculateWeapon({
+              weapon: { groupKey: grpMap[p.calcType] || "stab", level: sObj.enhanceLevel, stat1: wP, stat2: wS, myDamage: "" }
+            });
+            if (estRes && (estRes.expectedDamage || estRes.fixedDamage) > 0) {
+              p.weaponAdd = Math.round(estRes.expectedDamage || estRes.fixedDamage);
+            }
+          }
         } else if (sf === "optionId") {
           sObj.optionId = el.value;
           var optObj = getOptionById(el.value);
           sObj.optionVal = optObj ? parseOptionMeta(optObj).max : 0;
         } else {
           sObj[sf] = Number(el.value) || 0;
+          if (typeCfg.primaryKey === "마법방어" && (sf === "baseP" || sf === "enchP")) {
+            sObj.baseMr = (Number(sObj.baseP) || 0) + (Number(sObj.enchP) || 0);
+          }
           if (sf !== "sienaPct" && sf !== "optionVal") {
             sObj.enchantMode = "custom";
           }
@@ -2289,6 +2802,7 @@
     getActiveSubTab: getActiveSubTab,
     setActiveSubTab: setActiveSubTab,
     getItemsForSlot: getItemsForSlot,
+    getIncompatibleSlots: getIncompatibleSlots,
     applyItemToBuildSlot: applyItemToBuildSlot,
     compareEnchantStagesForSlot: compareEnchantStagesForSlot,
     evaluateBuild: evaluateBuild,
@@ -2297,6 +2811,7 @@
     rankOptionsForSlot: rankOptionsForSlot,
     pushToHitCalc: pushToHitCalc,
     pushToDamageCalc: pushToDamageCalc,
+    isAbilityAllowedForSlot: isAbilityAllowedForSlot,
     parseOptionMeta: parseOptionMeta
   };
 })(window);

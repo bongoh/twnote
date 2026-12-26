@@ -1,46 +1,5622 @@
 [
-  { "id": "opt_wep_1", "slot": "무기", "grade": "Special", "level": "275~310", "text": "공격 시 주는 피해량이 10~15% 증가합니다.", "tags": ["피해량", "딜"] },
-  { "id": "opt_wep_2", "slot": "무기", "grade": "Special", "level": "275~310", "text": "적의 방어력을 5~8% 무시하고 피해를 줍니다.", "tags": ["방무", "보스"] },
-  { "id": "opt_wep_3", "slot": "무기", "grade": "Rare", "level": "275~310", "text": "속성 수치가 5~10 증가합니다.", "tags": ["속성"] },
-  { "id": "opt_wep_4", "slot": "무기", "grade": "Magic", "level": "250~310", "text": "찌르기/베기/마법 공격력이 15~30 증가합니다.", "tags": ["주스탯"] },
-
-  { "id": "opt_arm_1", "slot": "갑옷", "grade": "Special", "level": "275~310", "text": "받는 모든 피해량이 5~10% 감소합니다.", "tags": ["피감", "생존"] },
-  { "id": "opt_arm_2", "slot": "갑옷", "grade": "Rare", "level": "275~310", "text": "최대 HP가 15,000~30,000 증가합니다.", "tags": ["HP", "생존"] },
-  { "id": "opt_arm_3", "slot": "갑옷", "grade": "Magic", "level": "250~310", "text": "회피율 보정이 5~12 증가합니다.", "tags": ["회피"] },
-  { "id": "opt_arm_4", "slot": "갑옷", "grade": "Normal", "level": "200~310", "text": "물리/마법 방어력이 12~25 증가합니다.", "tags": ["방어"] },
-
-  { "id": "opt_wri_1", "slot": "손목", "grade": "Special", "level": "275~310", "text": "고정 회피율이 3~5 증가합니다. (밴드 전용)", "tags": ["회피", "밴드"], "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다." },
-  { "id": "opt_wri_2", "slot": "손목", "grade": "Special", "level": "275~310", "text": "고정 크리티컬이 2~4 증가합니다.", "tags": ["크리티컬"], "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다." },
-  { "id": "opt_wri_3", "slot": "손목", "grade": "Rare", "level": "275~310", "text": "명중률 보정이 6~12 증가합니다.", "tags": ["명중"], "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다." },
-  { "id": "opt_wri_4", "slot": "손목", "grade": "Magic", "level": "250~310", "text": "방어력/마법방어력이 15~30 증가합니다.", "tags": ["방어"], "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다." },
-
-  { "id": "opt_hlm_1", "slot": "투구", "grade": "Special", "level": "275~310", "text": "경험치 획득량이 50~100% 증가합니다.", "tags": ["경험치", "사냥"] },
-  { "id": "opt_hlm_2", "slot": "투구", "grade": "Special", "level": "275~310", "text": "레어 아이템 획득 확률이 50% 증가합니다.", "tags": ["레어", "파밍"] },
-  { "id": "opt_hlm_3", "slot": "투구", "grade": "Rare", "level": "275~310", "text": "최종 대미지가 2~4% 증가합니다.", "tags": ["피해량", "딜"] },
-  { "id": "opt_hlm_4", "slot": "투구", "grade": "Magic", "level": "250~310", "text": "상태이상 저항 확률이 10~20% 증가합니다.", "tags": ["저항", "생존"] },
-
-  { "id": "opt_hed_1", "slot": "머리", "grade": "Special", "level": "275~310", "text": "크리티컬 확률 보정이 6~10 증가합니다.", "tags": ["크리티컬"] },
-  { "id": "opt_hed_2", "slot": "머리", "grade": "Rare", "level": "275~310", "text": "최종 대미지가 2~3% 증가합니다.", "tags": ["피해량"] },
-  { "id": "opt_hed_3", "slot": "머리", "grade": "Magic", "level": "250~310", "text": "이동속도가 1~2 증가합니다.", "tags": ["이속"] },
-  { "id": "opt_hed_4", "slot": "머리", "grade": "Normal", "level": "200~310", "text": "명중률이 4~8 증가합니다.", "tags": ["명중"] },
-
-  { "id": "opt_bdy_1", "slot": "몸", "grade": "Special", "level": "275~310", "text": "치명타 피해량이 8~14% 증가합니다.", "tags": ["치피", "딜"] },
-  { "id": "opt_bdy_2", "slot": "몸", "grade": "Rare", "level": "275~310", "text": "이동속도가 2~4 증가합니다.", "tags": ["이속"] },
-  { "id": "opt_bdy_3", "slot": "몸", "grade": "Magic", "level": "250~310", "text": "공격 피해량이 3~6% 증가합니다.", "tags": ["피해량"] },
-  { "id": "opt_bdy_4", "slot": "몸", "grade": "Normal", "level": "200~310", "text": "회피율이 4~8 증가합니다.", "tags": ["회피"] },
-
-  { "id": "opt_hnd_1", "slot": "손", "grade": "Special", "level": "275~310", "text": "고정 명중률이 3~5 증가합니다.", "tags": ["명중"] },
-  { "id": "opt_hnd_2", "slot": "손", "grade": "Rare", "level": "275~310", "text": "공격 속도가 5~10% 증가합니다.", "tags": ["공속"] },
-  { "id": "opt_hnd_3", "slot": "손", "grade": "Magic", "level": "250~310", "text": "명중률 보정이 6~12 증가합니다.", "tags": ["명중"] },
-  { "id": "opt_hnd_4", "slot": "손", "grade": "Normal", "level": "200~310", "text": "크리티컬이 4~7 증가합니다.", "tags": ["크리티컬"] },
-
-  { "id": "opt_leg_1", "slot": "다리", "grade": "Special", "level": "275~310", "text": "이동속도가 3~5 증가합니다.", "tags": ["이속"] },
-  { "id": "opt_leg_2", "slot": "다리", "grade": "Rare", "level": "275~310", "text": "민첩성이 10~18 증가합니다.", "tags": ["민첩"] },
-  { "id": "opt_leg_3", "slot": "다리", "grade": "Magic", "level": "250~310", "text": "회피율 보정이 6~10 증가합니다.", "tags": ["회피"] },
-  { "id": "opt_leg_4", "slot": "다리", "grade": "Normal", "level": "200~310", "text": "받는 피해량이 1~3% 감소합니다.", "tags": ["피감"] },
-
-  { "id": "opt_art_1", "slot": "아티팩트", "grade": "Special", "level": "275~310", "text": "모든 능력치가 10~20 증가합니다.", "tags": ["올스탯"] },
-  { "id": "opt_art_2", "slot": "아티팩트", "grade": "Special", "level": "275~310", "text": "공격 피해량이 6~10% 증가합니다.", "tags": ["피해량"] },
-  { "id": "opt_art_3", "slot": "아티팩트", "grade": "Rare", "level": "275~310", "text": "마법방어력이 20~35 증가합니다.", "tags": ["마방", "신성"] },
-  { "id": "opt_art_4", "slot": "아티팩트", "grade": "Magic", "level": "250~310", "text": "명중/크리티컬이 5~10 증가합니다.", "tags": ["명중", "크리티컬"] }
+  {
+    "id": "opt_com_001",
+    "slot": "공통",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "HP가 50~100 증가합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_com_002",
+    "slot": "공통",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "MP가 50~100 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_com_003",
+    "slot": "공통",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "SP가 50~100 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_com_004",
+    "slot": "공통",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "HP 회복 속도가 1~2 증가합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_com_005",
+    "slot": "공통",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "MP 회복 속도가 1~2 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_com_006",
+    "slot": "공통",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "SP 회복 속도가 1~2 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_hlm_001",
+    "slot": "투구",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "캐릭터에서 빛이 납니다.",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_002",
+    "slot": "투구",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "부가 옵션 효과로 헛소리를 하면 1~2% 확률로 헛소리를 합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_003",
+    "slot": "투구",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 2,
+    "text": "피버 게이지가 증가하면 0.5~1% 확률로 피버 게이지가 5% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_hlm_004",
+    "slot": "투구",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 2,
+    "text": "피격시 최대 HP의 50~60% 이상 피해를 입으면 피버 게이지가 10~15% 증가합니다",
+    "tags": [
+      "HP",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_hlm_005",
+    "slot": "투구",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "몬스터 퇴치 시 룬 경험치를 5~10 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_006",
+    "slot": "투구",
+    "grade": "Normal",
+    "level": "275~310",
+    "category": 6,
+    "text": "프라바 전초기지 사냥 경험치를 37000~38000 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_007",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 0,
+    "text": "부가 옵션 효과로 헛소리를 하면 2~3% 확률로 헛소리를 합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_008",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 2,
+    "text": "피버 게이지가 증가하면 1~1.5% 확률로 피버 게이지가 5% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_hlm_009",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 2,
+    "text": "피격시 최대 HP의 45~50% 이상 피해를 입으면 피버 게이지가 15~20% 증가합니다",
+    "tags": [
+      "HP",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_hlm_010",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "룬 레벨이 2이하이면 사냥 경험치를 100 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_011",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "룬 레벨이 3~4이하이면 사냥 경험치를 300~500 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_012",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "룬 레벨이 5~7이하이면 사냥 경험치를 500~1000 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_013",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 6,
+    "text": "데린세히르 던전 사냥 경험치를 100~200 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_014",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "250~310",
+    "category": 6,
+    "text": "시오칸하임 던전 사냥 경험치를 400~500 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_015",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "265~310",
+    "category": 6,
+    "text": "정령의 신전 사냥 경험치를 1800~1900 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_016",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "250~310",
+    "category": 6,
+    "text": "새벽탑 사냥 경험치를 1100~1200 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_017",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "엘라리움 던전 사냥 경험치를 50~80 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_018",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 6,
+    "text": "몬스터 퇴치 시 룬 경험치를 20~40 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_019",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "275~310",
+    "category": 6,
+    "text": "프라바 전초기지 사냥 경험치를 38000~40000 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_020",
+    "slot": "투구",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 6,
+    "text": "몬스터 퇴치 시 HP가 35~40% 이하이면 사냥 경험치를 2000~2100 추가 획득합니다",
+    "tags": [
+      "경험치",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hlm_021",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 0,
+    "text": "부가 옵션 효과로 헛소리를 하면 3~4% 확률로 헛소리를 합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_022",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 2,
+    "text": "1분마다 STAB 능력치가 20~30초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_023",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 2,
+    "text": "1분마다 HACK 능력치가 20~30초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_024",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 2,
+    "text": "1분마다 INT 능력치가 20~30초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_025",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 2,
+    "text": "1분마다 DEF 능력치가 20~30초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_026",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 2,
+    "text": "1분마다 MR 능력치가 20~30초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_027",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 2,
+    "text": "1분마다 DEX 능력치가 20~30초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_028",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 2,
+    "text": "1분마다 AGI 능력치가 20~30초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_029",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 2,
+    "text": "피버 게이지가 증가하면 1~1.5% 확률로 피버 게이지가 10% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_hlm_030",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 2,
+    "text": "피격시 최대 HP의 40~45% 이상 피해를 입으면 피버 게이지가 20~25% 증가합니다",
+    "tags": [
+      "HP",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_hlm_031",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 6,
+    "text": "데린세히르 던전 사냥 경험치를 300~400 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_032",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 6,
+    "text": "시오칸하임 던전 사냥 경험치를 600~700 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_033",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "265~310",
+    "category": 6,
+    "text": "정령의 신전 사냥 경험치를 2000~2100 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_034",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 6,
+    "text": "새벽탑 사냥 경험치를 1300~1400 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_035",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 6,
+    "text": "엘라리움 던전 사냥 경험치를 100~150 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_036",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 6,
+    "text": "몬스터 퇴치 시 룬 경험치를 50~100 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_037",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "275~310",
+    "category": 6,
+    "text": "프라바 전초기지 사냥 경험치를 40000~43000 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_038",
+    "slot": "투구",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 6,
+    "text": "몬스터 퇴치 시 HP가 40~45% 이하이면 사냥 경험치를 2300~2500 추가 획득합니다",
+    "tags": [
+      "경험치",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hlm_039",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "1~310",
+    "category": 0,
+    "text": "1분마다 각 확률에 따라 한 가지 속성이 30초간 20 상승합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_040",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 0,
+    "text": "부가 옵션 효과로 헛소리를 하면 4~5% 확률로 헛소리를 합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_041",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 2,
+    "text": "1분마다 STAB 능력치가 35~45초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_042",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 2,
+    "text": "1분마다 HACK 능력치가 35~45초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_043",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 2,
+    "text": "1분마다 INT 능력치가 35~45초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_044",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 2,
+    "text": "1분마다 DEF 능력치가 35~45초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_045",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 2,
+    "text": "1분마다 MR 능력치가 35~45초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_046",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 2,
+    "text": "1분마다 DEX 능력치가 35~45초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_047",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 2,
+    "text": "1분마다 AGI 능력치가 35~45초간 일정량 증가합니다",
+    "tags": [
+      "투구"
+    ]
+  },
+  {
+    "id": "opt_hlm_048",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 2,
+    "text": "피버 게이지가 증가하면 1.5~2% 확률로 피버 게이지가 10% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_hlm_049",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 2,
+    "text": "피격시 최대 HP의 35~40% 이상 피해를 입으면 피버 게이지가 25~30% 증가합니다",
+    "tags": [
+      "HP",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_hlm_050",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "1~310",
+    "category": 6,
+    "text": "경험치 획득량이 1.5배 증가합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_051",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "1~310",
+    "category": 6,
+    "text": "레어 및 스페셜 등급의 아이템 획득 확률이 50% 증가합니다",
+    "tags": [
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hlm_052",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 6,
+    "text": "몬스터 퇴치 시 룬 경험치를 300~500 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_053",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 6,
+    "text": "프라바 전초기지 사냥 경험치를 43000~48000 추가 획득합니다",
+    "tags": [
+      "경험치"
+    ]
+  },
+  {
+    "id": "opt_hlm_054",
+    "slot": "투구",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 6,
+    "text": "몬스터 퇴치 시 HP가 45~50% 이하이면 사냥 경험치를 2700~3000 추가 획득합니다",
+    "tags": [
+      "경험치",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_wep_001",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "대상을 뒤에서 공격하면 1~3% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_002",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "대상을 뒤에서 공격하면 1~2% 확률로 2~3% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_003",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "단일 대상 공격 스킬 사용 시 5~10% 확률로 1레벨의 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_004",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "자신의 HP가 30% 미만이면 대상에게 1~3% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_wep_005",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "콤보 20회 달성 시 내 주변에 1레벨 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_006",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "강타 효과 발동 시 2~3% 확률로 2~3% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_007",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "대인 공격 시 1~2% 확률로 1000 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_008",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "10번째 타격마다 대상에게 1% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_009",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "마법 공격 적중 시 2~3% 확률로 대상에게 10~11% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_010",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "인접한 대상을 공격시 대상에게 5~6% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_011",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "공격 시 현재 시간의 초가 20~30에서 31~40이면 5~8% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_012",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "공격 시 피버 상태이면 1~2% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_wep_013",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 1,
+    "text": "물리 공격 적중 시 2~3% 확률로 대상에게 10~11% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_014",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 7,
+    "text": "공격 시 1% 확률로 대상을 2~3초간 스턴 상태로 만듭니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_015",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 7,
+    "text": "공격 시 1% 확률로 대상에게 1레벨의 약화 효과를 3~5초간 지속시킵니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_016",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 7,
+    "text": "공격 시 1% 확률로 대상에게 1레벨 이동 속도 감소를 3~5초간 지속시킵니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_wep_017",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 12,
+    "text": "공격 시 2~5% 확률로 까마귀 소리가 들립니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_018",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 12,
+    "text": "공격 시 2~5% 확률로 닭 울음 소리가 들립니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_019",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 12,
+    "text": "공격 시 2~5% 확률로 고양이 울음 소리가 들립니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_020",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 15,
+    "text": "물리 공격 적중 시 1% 확률로 대상의 물리 피해 증폭이 5초간 10% 증가합니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_021",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 15,
+    "text": "마법 공격 적중 시 1% 확률로 대상의 마법 피해 증폭이 5초간 10% 증가합니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_022",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 15,
+    "text": "공격 시 1~1.5% 확률로 피버 게이지가 8% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_wep_023",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 16,
+    "text": "공격 시 1000 Seed를 차감하는 대신 대상에게 2~4% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "Seed"
+    ]
+  },
+  {
+    "id": "opt_wep_024",
+    "slot": "무기",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 16,
+    "text": "피격 시 0.5~1% 확률로 내 주변에 1레벨 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_025",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "대상을 뒤에서 공격하면 4~5% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_026",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "대상을 뒤에서 공격하면 3~8% 확률로 4~5% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_027",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "단일 대상 공격 스킬 사용 시 11~15% 확률로 2레벨의 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_028",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "자신의 HP가 30% 미만이면 대상에게 4~5% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_wep_029",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "콤보 20회 달성 시 내 주변에 2레벨 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_030",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "강타 효과 발동 시 4~5% 확률로 4~5% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_031",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "대인 공격 시 3~4% 확률로 1500 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_032",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "250~310",
+    "category": 1,
+    "text": "08시부터 20시까지 공격 대상에게 1~2% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_033",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "일반 보스 몬스터 공격 시 2~3% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "보스"
+    ]
+  },
+  {
+    "id": "opt_wep_034",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "250~310",
+    "category": 1,
+    "text": "레이드 보스 몬스터 공격 시 2~3% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "보스"
+    ]
+  },
+  {
+    "id": "opt_wep_035",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "10번째 타격마다 대상에게 2% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_036",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "마법 공격 적중 시 3~4% 확률로 대상에게 12~13% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_037",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "인접한 대상을 공격시 대상에게 7~8% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_038",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "공격 시 현재 시간의 초가 18~28에서 33~42이면 6~9% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_039",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "공격 시 피버 상태이면 3~4% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_wep_040",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 1,
+    "text": "물리 공격 적중 시 3~4% 확률로 대상에게 12~13% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_041",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 7,
+    "text": "공격 시 1~2% 확률로 대상을 4~6초간 스턴 상태로 만듭니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_042",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 7,
+    "text": "공격 시 2% 확률로 대상에게 2레벨의 약화 효과를 7~10초간 지속시킵니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_043",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 7,
+    "text": "공격 시 2% 확률로 대상에게 2레벨 이동 속도 감소를 7~10초간 지속시킵니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_wep_044",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 15,
+    "text": "물리 공격 적중 시 2% 확률로 대상의 물리 피해 증폭이 8초간 10% 증가합니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_045",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 15,
+    "text": "마법 공격 적중 시 2% 확률로 대상의 마법 피해 증폭이 8초간 10% 증가합니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_046",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 15,
+    "text": "공격 시 1.2~1.7% 확률로 피버 게이지가 9% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_wep_047",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 16,
+    "text": "공격 시 5000 Seed를 차감하는 대신 대상에게 5~8% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "Seed"
+    ]
+  },
+  {
+    "id": "opt_wep_048",
+    "slot": "무기",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 16,
+    "text": "피격 시 0.6~1.1% 확률로 내 주변에 2레벨 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_049",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "대상을 뒤에서 공격하면 6~8% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_050",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "대상을 뒤에서 공격하면 9~15% 확률로 6~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_051",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "단일 대상 공격 스킬 사용 시 20~25% 확률로 2레벨의 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_052",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "자신의 HP가 20% 미만이면 대상에게 6~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_wep_053",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "콤보 20회 달성 시 내 주변에 3레벨 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_054",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~250",
+    "category": 1,
+    "text": "데린세히르 던전 몬스터 공격 시 5~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_055",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "250~265",
+    "category": 1,
+    "text": "시오칸하임 던전 몬스터 공격 시 5~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_056",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "265~310",
+    "category": 1,
+    "text": "정령의 신전 몬스터 공격 시 5~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_057",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 1,
+    "text": "새벽탑 몬스터 공격 시 5~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_058",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "1~200",
+    "category": 1,
+    "text": "엘라리움 던전 몬스터 공격 시 5~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_059",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 1,
+    "text": "이공간 몬스터 공격 시 5~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_060",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 1,
+    "text": "봉인된 궁전 몬스터 공격 시 5~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_061",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "285~310",
+    "category": 1,
+    "text": "티르칼라그 몬스터 공격 시 5~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_062",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "285~310",
+    "category": 1,
+    "text": "아카드라트 몬스터 공격 시 5~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_063",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "강타 효과 발동 시 6~10% 확률로 6~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_064",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "대인 공격 시 5~7% 확률로 3000 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_065",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "275~310",
+    "category": 1,
+    "text": "08시부터 20시까지 공격 대상에게 3~5% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_066",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 1,
+    "text": "2월 2일에는 공격 시 200% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_067",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "일반 보스 몬스터 공격 시 5~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "보스"
+    ]
+  },
+  {
+    "id": "opt_wep_068",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 1,
+    "text": "레이드 보스 몬스터 공격 시 5~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "보스"
+    ]
+  },
+  {
+    "id": "opt_wep_069",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "20번째 타격마다 대상에게 5~7% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_070",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "마법 공격 적중 시 4~5% 확률로 대상에게 13~14% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_071",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "인접한 대상을 공격시 대상에게 9~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_072",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "공격 시 현재 시간의 초가 16~26에서 35~44이면 7~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_073",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 1,
+    "text": "공격 시 피버 상태이면 5~7% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_wep_074",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 1,
+    "text": "물리 공격 적중 시 4~5% 확률로 대상에게 13~14% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_075",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 7,
+    "text": "공격 시 3~4% 확률로 대상을 8~10초간 스턴 상태로 만듭니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_076",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 7,
+    "text": "공격 시 4% 확률로 대상에게 3레벨의 약화 효과를 10~15초간 지속시킵니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_077",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 7,
+    "text": "공격 시 3~4% 확률로 대상에게 3레벨 이동 속도 감소를 10~15초간 지속시킵니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_wep_078",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 15,
+    "text": "물리 공격 적중 시 3% 확률로 대상의 물리 피해 증폭이 15초간 10% 증가합니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_079",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 15,
+    "text": "마법 공격 적중 시 3% 확률로 대상의 마법 피해 증폭이 15초간 10% 증가합니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_080",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 15,
+    "text": "공격 시 1.3~1.9% 확률로 피버 게이지가 10% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_wep_081",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 16,
+    "text": "공격 시 10000 Seed를 차감하는 대신 대상에게 10~15% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "Seed"
+    ]
+  },
+  {
+    "id": "opt_wep_082",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 16,
+    "text": "공격 시 장비 강화석을 1개 소모하는 대신 대상에게 18~25% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "강화석"
+    ]
+  },
+  {
+    "id": "opt_wep_083",
+    "slot": "무기",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 16,
+    "text": "피격 시 0.8~1.2% 확률로 내 주변에 3레벨 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_084",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "대상을 뒤에서 공격하면 9~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_085",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "대상을 뒤에서 공격하면 16~20% 확률로 15~20% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_086",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "단일 대상 공격 스킬 사용 시 30~40% 확률로 2레벨의 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_087",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "자신의 HP가 15% 미만이면 대상에게 11~15% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_wep_088",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "콤보 20회 달성 시 내 주변에 4레벨 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_089",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "285~310",
+    "category": 1,
+    "text": "티르칼라그 몬스터 공격 시 20~25% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_090",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "285~310",
+    "category": 1,
+    "text": "아카드라트 몬스터 공격 시 20~25% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_091",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "강타 효과 발동 시 15~20% 확률로 15~20% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_092",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "대인 공격 시 8~10% 확률로 5000 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_093",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "일반 보스 몬스터 공격 시 15~18% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "보스"
+    ]
+  },
+  {
+    "id": "opt_wep_094",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "레이드 보스 몬스터 공격 시 15~18% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "보스"
+    ]
+  },
+  {
+    "id": "opt_wep_095",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "20번째 타격마다 대상에게 8~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_096",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "마법 공격 적중 시 5~6% 확률로 대상에게 14~15% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_097",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "인접한 대상을 공격시 대상에게 11~12% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_098",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "공격 시 현재 시간의 초가 10~24에서 38~50이면 8~11% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_099",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "공격 시 피버 상태이면 8~10% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_wep_100",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 1,
+    "text": "물리 공격 적중 시 5~6% 확률로 대상에게 14~15% 추가 피해를 줍니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_101",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 7,
+    "text": "공격 시 4~5% 확률로 대상을 11~15초간 스턴 상태로 만듭니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_102",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 7,
+    "text": "공격 시 4~5% 확률로 대상에게 4레벨의 약화 효과를 15~20초간 지속시킵니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_103",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 7,
+    "text": "공격 시 4~5% 확률로 대상에게 4레벨 이동 속도 감소를 15~20초간 지속시킵니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_wep_104",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 15,
+    "text": "물리 공격 적중 시 5% 확률로 대상의 물리 피해 증폭이 20초간 10% 증가합니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_105",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 15,
+    "text": "마법 공격 적중 시 5% 확률로 대상의 마법 피해 증폭이 20초간 10% 증가합니다",
+    "tags": [
+      "피해량"
+    ]
+  },
+  {
+    "id": "opt_wep_106",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 15,
+    "text": "공격 시 1.5~2% 확률로 피버 게이지가 11% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_wep_107",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 16,
+    "text": "공격 시 50000~100000 Seed를 차감하는 대신 대상에게 18~25% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "Seed"
+    ]
+  },
+  {
+    "id": "opt_wep_108",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 16,
+    "text": "공격 시 장비 강화석을 1개 소모하는 대신 대상에게 30~45% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "강화석"
+    ]
+  },
+  {
+    "id": "opt_wep_109",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 16,
+    "text": "피격 시 1.2~1.5% 확률로 내 주변에 4레벨 추가 광역 피해를 줍니다",
+    "tags": [
+      "무기"
+    ]
+  },
+  {
+    "id": "opt_wep_110",
+    "slot": "무기",
+    "grade": "Special",
+    "level": "300~300",
+    "category": 16,
+    "text": "공격 시 200000~300000 Seed를 차감하는 대신 대상에게 28~35% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "Seed"
+    ]
+  },
+  {
+    "id": "opt_arm_001",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 3,
+    "text": "HP가 30% 미만이면 피격 시 1레벨 방어력 증가 효과가 10~15초간 지속됩니다",
+    "tags": [
+      "방무",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_002",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 3,
+    "text": "피격 시 1% 확률로 1레벨 방어력 증가 효과가 3~5초간 지속됩니다",
+    "tags": [
+      "방무"
+    ]
+  },
+  {
+    "id": "opt_arm_003",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 3,
+    "text": "콤보 40회 이상 달성 시 1레벨 방어력 증가 효과가 10초간 지속됩니다",
+    "tags": [
+      "방무"
+    ]
+  },
+  {
+    "id": "opt_arm_004",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 3,
+    "text": "매 30번째 피격 시 1레벨 피해 저항 증가 효과가 5~10초간 지속됩니다",
+    "tags": [
+      "피저"
+    ]
+  },
+  {
+    "id": "opt_arm_005",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 3,
+    "text": "피해 저항이 1~2% 증가합니다",
+    "tags": [
+      "피저"
+    ]
+  },
+  {
+    "id": "opt_arm_006",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 3,
+    "text": "부가 옵션 효과로 헛소리를 하면 10~11% 확률로 1레벨 회피율 상승 효과가 5~10초간 지속됩니다",
+    "tags": [
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_arm_007",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 5,
+    "text": "HP가 300~500 증가합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_008",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 5,
+    "text": "MP가 300~500 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_arm_009",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 5,
+    "text": "SP가 300~500 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_arm_010",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 7,
+    "text": "피격 시 1% 확률로 공격자가 3초간 석화 상태가 됩니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_011",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 7,
+    "text": "피격 시 1~2% 확률로 공격자가 3~5초간 중독 상태가 됩니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_012",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 7,
+    "text": "HP가 30% 미만이면 피격 시 1~3% 확률로 피해량을 반사하는 방어막이 5초간 유지됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_013",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 7,
+    "text": "피격 시 1~2% 확률로 피버 게이지가 8~10% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_014",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 7,
+    "text": "회피 시 1% 확률로 피버 게이지가 8~10% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_015",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 7,
+    "text": "피격시 최대 HP의 70~75% 이상 피해를 입으면 2~3% 확률로 피버 게이지가 최대가 됩니다",
+    "tags": [
+      "HP",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_016",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 8,
+    "text": "피격 시 1~2% 확률로 HP를 100 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_017",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 8,
+    "text": "피격시 최대 HP의 50~60% 이상 피해를 입으면 받은 피해의 15~20% 만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_018",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 8,
+    "text": "인접한 대상에게 피격시 10~15% 확률로 받은 피해의 5~10% 만큼 회복합니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_019",
+    "slot": "갑옷",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 10,
+    "text": "HP가 30% 미만이면 피격 시 1레벨 회피율 상승 효과가 10~15초간 지속됩니다",
+    "tags": [
+      "회피",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_020",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 3,
+    "text": "HP가 30% 미만이면 피격 시 2레벨 방어력 증가 효과가 10~15초간 지속됩니다",
+    "tags": [
+      "방무",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_021",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 3,
+    "text": "피격 시 2% 확률로 1레벨 방어력 증가 효과가 4~5초간 지속됩니다",
+    "tags": [
+      "방무"
+    ]
+  },
+  {
+    "id": "opt_arm_022",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 3,
+    "text": "콤보 40회 이상 달성 시 2레벨 방어력 증가 효과가 10초간 지속됩니다",
+    "tags": [
+      "방무"
+    ]
+  },
+  {
+    "id": "opt_arm_023",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 3,
+    "text": "매 30번째 피격 시 2레벨 피해 저항 증가 효과가 10초간 지속됩니다.",
+    "tags": [
+      "피저"
+    ]
+  },
+  {
+    "id": "opt_arm_024",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 3,
+    "text": "피해 저항이 3~4% 증가합니다",
+    "tags": [
+      "피저"
+    ]
+  },
+  {
+    "id": "opt_arm_025",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 3,
+    "text": "부가 옵션 효과로 헛소리를 하면 12~14% 확률로 2레벨 회피율 상승 효과가 5~10초간 지속됩니다",
+    "tags": [
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_arm_026",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 5,
+    "text": "HP가 1000~3000 증가합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_027",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 5,
+    "text": "MP가 800~1000 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_arm_028",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 5,
+    "text": "SP가 800~1000 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_arm_029",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 7,
+    "text": "피격 시 1~2% 확률로 공격자가 4~8초간 석화 상태가 됩니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_030",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 7,
+    "text": "피격 시 1~2% 확률로 공격자가 6~10초간 중독 상태가 됩니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_031",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 7,
+    "text": "나를 기절 시킨 공격자에게 5% 확률로 벼락 스킬이 발동합니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_032",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 7,
+    "text": "나를 기절 시킨 공격자에게 5% 확률로 대폭발 스킬이 발동합니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_033",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 7,
+    "text": "HP가 30% 미만이면 피격 시 3~5% 확률로 피해량을 반사하는 방어막이 5초간 유지됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_034",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 7,
+    "text": "피격 시 2~3% 확률로 피버 게이지가 9~11% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_035",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 7,
+    "text": "회피 시 1.2~1.4% 확률로 피버 게이지가 8~10% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_036",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 7,
+    "text": "피격시 최대 HP의 65~70% 이상 피해를 입으면 3~4% 확률로 피버 게이지가 최대가 됩니다",
+    "tags": [
+      "HP",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_037",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 8,
+    "text": "피격 시 1~2% 확률로 HP를 150 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_038",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 8,
+    "text": "피격시 최대 HP의 45~50% 이상 피해를 입으면 받은 피해의 20~25% 만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_039",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 8,
+    "text": "인접한 대상에게 피격시 15~20% 확률로 받은 피해의 10~15% 만큼 회복합니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_040",
+    "slot": "갑옷",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 10,
+    "text": "HP가 30% 미만이면 피격 시 2레벨 회피율 상승 효과가 10~15초간 지속됩니다",
+    "tags": [
+      "회피",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_041",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 3,
+    "text": "HP가 20% 미만이면 피격 시 3레벨 방어력 증가 효과가 10~15초간 지속됩니다",
+    "tags": [
+      "방무",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_042",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 3,
+    "text": "피격 시 2~3% 확률로 1~2레벨 방어력 증가 효과가 5~7초간 지속됩니다",
+    "tags": [
+      "방무"
+    ]
+  },
+  {
+    "id": "opt_arm_043",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 3,
+    "text": "콤보 40회 이상 달성 시 3레벨 방어력 증가 효과가 10초간 지속됩니다",
+    "tags": [
+      "방무"
+    ]
+  },
+  {
+    "id": "opt_arm_044",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 3,
+    "text": "매 40번째 피격 시 3레벨 피해 저항 증가 효과가 10~15초간 지속됩니다",
+    "tags": [
+      "피저"
+    ]
+  },
+  {
+    "id": "opt_arm_045",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 3,
+    "text": "피해 저항이 5~7% 증가합니다",
+    "tags": [
+      "피저"
+    ]
+  },
+  {
+    "id": "opt_arm_046",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 3,
+    "text": "부가 옵션 효과로 헛소리를 하면 15~17% 확률로 3레벨 회피율 상승 효과가 5~10초간 지속됩니다",
+    "tags": [
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_arm_047",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 5,
+    "text": "HP가 5000~10000 증가합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_048",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 5,
+    "text": "MP가 2500~3000 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_arm_049",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 5,
+    "text": "SP가 2500~3000 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_arm_050",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 7,
+    "text": "피격 시 1~2% 확률로 공격자가 10~13초간 석화 상태가 됩니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_051",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 7,
+    "text": "피격 시 1~2% 확률로 공격자가 11~15초간 중독 상태가 됩니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_052",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 7,
+    "text": "나를 기절 시킨 공격자에게 10~15% 확률로 벼락 스킬이 발동합니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_053",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 7,
+    "text": "나를 기절 시킨 공격자에게 10~15% 확률로 대폭발 스킬이 발동합니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_054",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 7,
+    "text": "HP가 20% 미만이면 피격 시 5~8% 확률로 피해량을 반사하는 방어막이 10초간 유지됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_055",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 7,
+    "text": "피격 시 3~4% 확률로 피버 게이지가 9~11% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_056",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 7,
+    "text": "회피 시 1.4~1.6% 확률로 피버 게이지가 9~10% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_057",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 7,
+    "text": "피격시 최대 HP의 60~65% 이상 피해를 입으면 4% 확률로 피버 게이지가 최대가 됩니다",
+    "tags": [
+      "HP",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_058",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 8,
+    "text": "피격 시 1~3% 확률로 HP를 300~500 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_059",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 8,
+    "text": "피격시 최대 HP의 40~45% 이상 피해를 입으면 받은 피해의 25~30% 만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_060",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 8,
+    "text": "인접한 대상에게 피격시 20~25% 확률로 받은 피해의 15~20% 만큼 회복합니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_061",
+    "slot": "갑옷",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 10,
+    "text": "HP가 20% 미만이면 피격 시 3레벨 회피율 상승 효과가 10~15초간 지속됩니다",
+    "tags": [
+      "회피",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_062",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 0,
+    "text": "피격 시 1~3% 확률로 다음 1초 동안 공격을 완전히 회피합니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_063",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 0,
+    "text": "피격 시 최대 HP의 50~70% 이상 피해를 입으면 5~30% 확률로 다음 1초 동안 공격을 완전히 회피합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_064",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 3,
+    "text": "HP가 15% 미만이면 피격 시 4레벨 방어력 증가 효과가 10~15초간 지속됩니다",
+    "tags": [
+      "방무",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_065",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 3,
+    "text": "피격 시 2~3% 확률로 2~3레벨 방어력 증가 효과가 5~10초간 지속됩니다",
+    "tags": [
+      "방무"
+    ]
+  },
+  {
+    "id": "opt_arm_066",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 3,
+    "text": "콤보 40회 이상 달성 시 4레벨 방어력 증가 효과가 10초간 지속됩니다",
+    "tags": [
+      "방무"
+    ]
+  },
+  {
+    "id": "opt_arm_067",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 3,
+    "text": "매 40번째 피격 시 3레벨 피격 피해 저항 효과가 25~30초간 지속됩니다",
+    "tags": [
+      "피저"
+    ]
+  },
+  {
+    "id": "opt_arm_068",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 3,
+    "text": "피해 저항이 10~15% 증가합니다",
+    "tags": [
+      "피저"
+    ]
+  },
+  {
+    "id": "opt_arm_069",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 3,
+    "text": "경직 무시 상태가 됩니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_070",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 3,
+    "text": "부가 옵션 효과로 헛소리를 하면 18~20% 확률로 4레벨 회피율 상승 효과가 5~10초간 지속됩니다",
+    "tags": [
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_arm_071",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 3,
+    "text": "고정 회피율이 5~10 증가합니다. (슈츠 전용)",
+    "tags": [
+      "회피",
+      "슈츠"
+    ]
+  },
+  {
+    "id": "opt_arm_072",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 5,
+    "text": "HP가 15000~20000 증가합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_073",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 5,
+    "text": "MP가 8000~10000 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_arm_074",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 5,
+    "text": "SP가 8000~10000 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_arm_075",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 7,
+    "text": "피격 시 1~2% 확률로 공격자가 15~20초간 석화 상태가 됩니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_076",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 7,
+    "text": "피격 시 1~2% 확률로 공격자가 16~20초간 중독 상태가 됩니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_077",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 7,
+    "text": "나를 기절 시킨 공격자에게 20~30% 확률로 벼락 스킬이 발동합니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_078",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 7,
+    "text": "나를 기절 시킨 공격자에게 20~30% 확률로 대폭발 스킬이 발동합니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_079",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 7,
+    "text": "HP가 15% 미만이면 피격 시 10~15% 확률로 피해량을 반사하는 방어막이 15초간 유지됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_080",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 7,
+    "text": "피격 시 4~5% 확률로 피버 게이지가 10~12% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_081",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 7,
+    "text": "회피 시 1.6~1.8% 확률로 피버 게이지가 10% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_082",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 7,
+    "text": "피격시 최대 HP의 50~60% 이상 피해를 입으면 4.5~5% 확률로 피버 게이지가 최대가 됩니다",
+    "tags": [
+      "HP",
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_arm_083",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 8,
+    "text": "피격 시 1~3% 확률로 HP를 800~1000 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_084",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 8,
+    "text": "피격시 최대 HP의 35~40% 이상 피해를 입으면 받은 피해의 35~40% 만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_arm_085",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 8,
+    "text": "인접한 대상에게 피격시 25~30% 확률로 받은 피해의 20~30% 만큼 회복합니다",
+    "tags": [
+      "갑옷"
+    ]
+  },
+  {
+    "id": "opt_arm_086",
+    "slot": "갑옷",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 10,
+    "text": "HP가 15% 미만이면 피격 시 4레벨 회피율 상승 효과가 10~15초간 지속됩니다",
+    "tags": [
+      "회피",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_wri_001",
+    "slot": "손목",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 8,
+    "text": "콤보 42회 달성 시 피버 게이지가 8~10% 증가합니다",
+    "tags": [
+      "피버"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_002",
+    "slot": "손목",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 8,
+    "text": "부가 옵션 효과로 % 추가 피해가 발생하면 0.5~1% 확률로 피버 게이지가 5% 증가합니다",
+    "tags": [
+      "피해량",
+      "피버"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_003",
+    "slot": "손목",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 15,
+    "text": "베기 공격력이 1~2 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_004",
+    "slot": "손목",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 15,
+    "text": "물리복합 공격력이 1~2 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_005",
+    "slot": "손목",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 15,
+    "text": "마법 공격력이 1~2 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_006",
+    "slot": "손목",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 15,
+    "text": "신성 공격력이 1~2 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_007",
+    "slot": "손목",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 15,
+    "text": "마법베기 공격력이 1~2 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_008",
+    "slot": "손목",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 8,
+    "text": "콤보 41회 달성 시 피버 게이지가 10~12% 증가합니다",
+    "tags": [
+      "피버"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_009",
+    "slot": "손목",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 8,
+    "text": "부가 옵션 효과로 % 추가 피해가 발생하면 1~1.5% 확률로 피버 게이지가 5% 증가합니다",
+    "tags": [
+      "피해량",
+      "피버"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_010",
+    "slot": "손목",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 15,
+    "text": "찌르기 공격력이 1~2 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_011",
+    "slot": "손목",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 15,
+    "text": "찌르기 공격력이 3~5 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_012",
+    "slot": "손목",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 15,
+    "text": "베기 공격력이 3~5 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_013",
+    "slot": "손목",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 15,
+    "text": "물리복합 공격력이 3~5 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_014",
+    "slot": "손목",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 15,
+    "text": "마법 공격력이 3~5 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_015",
+    "slot": "손목",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 15,
+    "text": "신성 공격력이 3~5 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_016",
+    "slot": "손목",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 15,
+    "text": "마법베기 공격력이 3~5 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_017",
+    "slot": "손목",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 15,
+    "text": "공격 피해량이 5~10% 증가 하고 피해 저항이 5~10% 감소 합니다.",
+    "tags": [
+      "피해량",
+      "피저"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_018",
+    "slot": "손목",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 8,
+    "text": "콤보 40회 달성 시 피버 게이지가 12~14% 증가합니다",
+    "tags": [
+      "피버"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_019",
+    "slot": "손목",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 8,
+    "text": "부가 옵션 효과로 % 추가 피해가 발생하면 1~1.5% 확률로 피버 게이지가 10% 증가합니다",
+    "tags": [
+      "피해량",
+      "피버"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_020",
+    "slot": "손목",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 15,
+    "text": "찌르기 공격력이 6~8 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_021",
+    "slot": "손목",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 15,
+    "text": "베기 공격력이 6~8 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_022",
+    "slot": "손목",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 15,
+    "text": "물리복합 공격력이 6~8 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_023",
+    "slot": "손목",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 15,
+    "text": "마법 공격력이 6~8 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_024",
+    "slot": "손목",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 15,
+    "text": "신성 공격력이 6~8 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_025",
+    "slot": "손목",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 15,
+    "text": "마법베기 공격력이 6~8 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_026",
+    "slot": "손목",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 15,
+    "text": "공격 피해량이 15~20% 증가 하고 피해 저항이 10~15% 감소 합니다.",
+    "tags": [
+      "피해량",
+      "피저"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_027",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 0,
+    "text": "스킬의 후 딜레이가 고정됩니다",
+    "tags": [
+      "손목"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_028",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "300~300",
+    "category": 0,
+    "text": "스킬의 후 딜레이가 고정됩니다",
+    "tags": [
+      "손목"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_029",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 8,
+    "text": "콤보가 40~45회 이상이면 콤보 1회마다 HP가 500~800 회복합니다",
+    "tags": [
+      "HP"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_030",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 8,
+    "text": "콤보 39회 달성 시 피버 게이지가 14~16% 증가합니다",
+    "tags": [
+      "피버"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_031",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 8,
+    "text": "부가 옵션 효과로 % 추가 피해가 발생하면 1.5~2% 확률로 피버 게이지가 10% 증가합니다",
+    "tags": [
+      "피해량",
+      "피버"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_032",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 8,
+    "text": "고정 회피율이 3~5 증가합니다. (밴드 전용)",
+    "tags": [
+      "회피",
+      "밴드"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_033",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 15,
+    "text": "찌르기 공격력이 10~25 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_034",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 15,
+    "text": "베기 공격력이 10~25 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_035",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 15,
+    "text": "물리복합 공격력이 10~25 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_036",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 15,
+    "text": "마법 공격력이 10~25 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_037",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 15,
+    "text": "신성 공격력이 10~25 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_038",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 15,
+    "text": "마법베기 공격력이 10~25 증가합니다",
+    "tags": [
+      "피해량"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_wri_039",
+    "slot": "손목",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 15,
+    "text": "공격 피해량이 25~30% 증가 하고 피해 저항이 20~25% 감소 합니다.",
+    "tags": [
+      "피해량",
+      "피저"
+    ],
+    "note": "이솔렛의 서브검은 손목 부위 부가옵션이 적용됩니다."
+  },
+  {
+    "id": "opt_hed_001",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "200~310",
+    "category": 0,
+    "text": "공격 시 1~3% 확률로 헛소리를 합니다",
+    "tags": [
+      "머리"
+    ]
+  },
+  {
+    "id": "opt_hed_002",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "레벨업 시 폭죽이 나타납니다",
+    "tags": [
+      "머리"
+    ]
+  },
+  {
+    "id": "opt_hed_003",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "200~310",
+    "category": 0,
+    "text": "피격 시 1~2% 확률로 헛소리를 합니다",
+    "tags": [
+      "머리"
+    ]
+  },
+  {
+    "id": "opt_hed_004",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "정각마다 시간을 알려줍니다",
+    "tags": [
+      "머리"
+    ]
+  },
+  {
+    "id": "opt_hed_005",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "루시안 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_006",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "보리스 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_007",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "막시민 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_008",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "시벨린 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_009",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "조슈아 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_010",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "란지에 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_011",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "이자크 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_012",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "밀라 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_013",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "티치엘 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_014",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "이스핀 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_015",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "나야트레이 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_016",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "아나이스 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_017",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "클로에 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_018",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "벤야 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_019",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "이솔렛 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_020",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "로아미니 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_021",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "녹턴 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_022",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "리체 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_023",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 6,
+    "text": "예프넨 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 1레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_024",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 9,
+    "text": "1분마다 HP가 5~10% 이하이면 HP 가 최대가 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_025",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 9,
+    "text": "1분마다 현재 HP가 1000~3000이 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_026",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 9,
+    "text": "1분마다 HP가 60~70% 이상이면 HP 가 10~50%가 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_027",
+    "slot": "머리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 9,
+    "text": "30초마다 20~25% 확률로 모든 팀원이 스스로의 최대 HP중 5~10%만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_028",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 0,
+    "text": "치유 효과가 5~10% 증가합니다",
+    "tags": [
+      "머리"
+    ]
+  },
+  {
+    "id": "opt_hed_029",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "루시안 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_030",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "보리스 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_031",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "막시민 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_032",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "시벨린 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_033",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "조슈아 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_034",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "란지에 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_035",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "이자크 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_036",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "밀라 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_037",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "티치엘 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_038",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "이스핀 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_039",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "나야트레이 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_040",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "아나이스 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_041",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "클로에 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_042",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "벤야 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_043",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "이솔렛 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_044",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "로아미니 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_045",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "녹턴 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_046",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "리체 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_047",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 6,
+    "text": "예프넨 생일에는 레어 및 스페셜 등급 획득 확률과 경험치 획득량이 2레벨 효과로 적용됩니다",
+    "tags": [
+      "경험치",
+      "레어"
+    ]
+  },
+  {
+    "id": "opt_hed_048",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 9,
+    "text": "1분마다 HP가 10~15% 이하이면 HP 가 최대가 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_049",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 9,
+    "text": "1분마다 현재 HP가 3000~5000이 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_050",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 9,
+    "text": "1분마다 HP가 60~70% 이상이면 HP 가 20~60%가 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_051",
+    "slot": "머리",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 9,
+    "text": "30초마다 25~30% 확률로 모든 팀원이 스스로의 최대 HP중 10~15%만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_052",
+    "slot": "머리",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 0,
+    "text": "6월 4일에는 시간마다 생일 케이크를 획득할 수 있습니다",
+    "tags": [
+      "머리"
+    ]
+  },
+  {
+    "id": "opt_hed_053",
+    "slot": "머리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 3,
+    "text": "상태 이상에 걸릴 확률이 10~20% 감소합니다",
+    "tags": [
+      "상태이상"
+    ]
+  },
+  {
+    "id": "opt_hed_054",
+    "slot": "머리",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 9,
+    "text": "1분마다 HP가 10~20% 이하이면 HP 가 최대가 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_055",
+    "slot": "머리",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 9,
+    "text": "1분마다 현재 HP가 5000~8000이 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_056",
+    "slot": "머리",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 9,
+    "text": "1분마다 HP가 60~70% 이상이면 HP 가 40~80%가 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_057",
+    "slot": "머리",
+    "grade": "Rare",
+    "level": "1~310",
+    "category": 9,
+    "text": "30초마다 30~35% 확률로 모든 팀원이 스스로의 최대 HP중 15~20%만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_058",
+    "slot": "머리",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 3,
+    "text": "상태 이상에 걸릴 확률이 30~50% 감소합니다",
+    "tags": [
+      "상태이상"
+    ]
+  },
+  {
+    "id": "opt_hed_059",
+    "slot": "머리",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 9,
+    "text": "1분마다 HP가 20~30% 이하이면 HP 가 최대가 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_060",
+    "slot": "머리",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 9,
+    "text": "1분마다 현재 HP가 8000~12000이 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_061",
+    "slot": "머리",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 9,
+    "text": "1분마다 HP가 60~70% 이상이면 HP 가 40~100%가 됩니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hed_062",
+    "slot": "머리",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 9,
+    "text": "30초마다 35~40% 확률로 모든 팀원이 스스로의 최대 HP중 20~30%만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_hnd_001",
+    "slot": "손",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "1분마다 5~10% 확률로 LP를 10만큼 회복합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_002",
+    "slot": "손",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 10,
+    "text": "회피율이 1~2 증가합니다",
+    "tags": [
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_hnd_003",
+    "slot": "손",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 10,
+    "text": "회피율과 명중률이 1 증가합니다",
+    "tags": [
+      "명중",
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_hnd_004",
+    "slot": "손",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 13,
+    "text": "사망 시 2~3% 확률로 부활합니다",
+    "tags": [
+      "부활"
+    ]
+  },
+  {
+    "id": "opt_hnd_005",
+    "slot": "손",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 0,
+    "text": "태양초 획득 시 1개 더 획득합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_006",
+    "slot": "손",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 0,
+    "text": "얼음 꽃 획득 시 1개 더 획득합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_007",
+    "slot": "손",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 0,
+    "text": "신선뿌리 획득 시 1개 더 획득합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_008",
+    "slot": "손",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 0,
+    "text": "황금 가시 획득 시 1개 더 획득합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_009",
+    "slot": "손",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 0,
+    "text": "몬스터 퇴치 시 P.P 포인트를 1 회복합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_010",
+    "slot": "손",
+    "grade": "Valuable",
+    "level": "1~310",
+    "category": 0,
+    "text": "몬스터 퇴치 시 1% 확률로 LP 10을 회복합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_011",
+    "slot": "손",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 0,
+    "text": "뜨끈뜨끈한 물고기를 획득 시 1개 더 획득합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_012",
+    "slot": "손",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 0,
+    "text": "1분마다 10~15% 확률로 LP를 10만큼 회복합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_013",
+    "slot": "손",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 10,
+    "text": "회피율이 3~4 증가합니다",
+    "tags": [
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_hnd_014",
+    "slot": "손",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 10,
+    "text": "회피율과 명중률이 2 증가합니다",
+    "tags": [
+      "명중",
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_hnd_015",
+    "slot": "손",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 13,
+    "text": "사망 시 4~5% 확률로 부활합니다",
+    "tags": [
+      "부활"
+    ]
+  },
+  {
+    "id": "opt_hnd_016",
+    "slot": "손",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 0,
+    "text": "몬스터 퇴치 시 2~3% 확률로 LP 10을 회복합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_017",
+    "slot": "손",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 0,
+    "text": "조합 성공률이 5~10% 증가합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_018",
+    "slot": "손",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 0,
+    "text": "물약 아이템 사용 시 3~5% 확률로 물약 아이템 재사용 대기 시간이 초기화됩니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_019",
+    "slot": "손",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 0,
+    "text": "1분마다 15~20% 확률로 LP를 10만큼 회복합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_020",
+    "slot": "손",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 10,
+    "text": "회피율이 5~7 증가합니다",
+    "tags": [
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_hnd_021",
+    "slot": "손",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 10,
+    "text": "회피율과 명중률이 3~4 증가합니다",
+    "tags": [
+      "명중",
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_hnd_022",
+    "slot": "손",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 13,
+    "text": "사망 시 6~8% 확률로 부활합니다",
+    "tags": [
+      "부활"
+    ]
+  },
+  {
+    "id": "opt_hnd_023",
+    "slot": "손",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 13,
+    "text": "부활 시 2~5% 확률로 공격력이 100% 증가하는 효과가 2~3초간 지속됩니다",
+    "tags": [
+      "피해량",
+      "부활"
+    ]
+  },
+  {
+    "id": "opt_hnd_024",
+    "slot": "손",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 0,
+    "text": "물약 아이템 사용 시 6~10% 확률로 물약 아이템 재사용 대기 시간이 초기화됩니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_025",
+    "slot": "손",
+    "grade": "Special",
+    "level": "200~310",
+    "category": 0,
+    "text": "조합 성공률이 15~30% 증가합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_026",
+    "slot": "손",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 0,
+    "text": "몬스터 퇴치 시 4~5% 확률로 LP 10을 회복합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_027",
+    "slot": "손",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 0,
+    "text": "1분마다 20~25% 확률로 LP를 10만큼 회복합니다",
+    "tags": [
+      "손"
+    ]
+  },
+  {
+    "id": "opt_hnd_028",
+    "slot": "손",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 10,
+    "text": "회피율이 10~15 증가합니다",
+    "tags": [
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_hnd_029",
+    "slot": "손",
+    "grade": "Special",
+    "level": "250~310",
+    "category": 10,
+    "text": "명중률이 10~15 증가합니다",
+    "tags": [
+      "명중"
+    ]
+  },
+  {
+    "id": "opt_hnd_030",
+    "slot": "손",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 10,
+    "text": "회피율과 명중률이 5~7 증가합니다",
+    "tags": [
+      "명중",
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_hnd_031",
+    "slot": "손",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 10,
+    "text": "최대 회피율이 1~3 증가합니다",
+    "tags": [
+      "회피"
+    ]
+  },
+  {
+    "id": "opt_hnd_032",
+    "slot": "손",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 13,
+    "text": "사망 시 9~12% 확률로 부활합니다",
+    "tags": [
+      "부활"
+    ]
+  },
+  {
+    "id": "opt_hnd_033",
+    "slot": "손",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 13,
+    "text": "부활 시 6~8% 확률로 공격력이 100% 증가하는 효과가 3~4초간 지속됩니다",
+    "tags": [
+      "피해량",
+      "부활"
+    ]
+  },
+  {
+    "id": "opt_bdy_001",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "100~310",
+    "category": 0,
+    "text": "부가 옵션 효과로 헛소리를 하면 10~12% 확률로 피버 게이지가 7~8% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_bdy_002",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "100~310",
+    "category": 8,
+    "text": "1분마다 HP를 1000~1500 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_bdy_003",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "200~310",
+    "category": 11,
+    "text": "공격 시 1~3% 확률로 10~30초간 젤리삐로 변신합니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_004",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "200~310",
+    "category": 11,
+    "text": "공격 시 1~3% 확률로 10~30초간 그람존으로 변신합니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_005",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "200~310",
+    "category": 11,
+    "text": "공격 시 1~3% 확률로 10~30초간 버서커 순록으로 변신합니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_006",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "200~310",
+    "category": 11,
+    "text": "피격 시 1~3% 확률로 10~30초간 미라꿀로 변신합니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_007",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "200~310",
+    "category": 11,
+    "text": "피격 시 1~3% 확률로 10~30초간 윙 크리스탈로 변신합니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_008",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "200~310",
+    "category": 11,
+    "text": "피격 시 1~3% 확률로 10~30초간 진저 브래드맨으로 변신합니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_009",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "250~310",
+    "category": 11,
+    "text": "20시부터 00시까지 구미호로 변신합니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_010",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "250~310",
+    "category": 11,
+    "text": "20시부터 00시까지 스켈레톤 해적선장로 변신합니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_011",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "250~310",
+    "category": 11,
+    "text": "20시부터 00시까지 리자드 맨로 변신합니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_012",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "200~310",
+    "category": 11,
+    "text": "피격 시 1~3% 확률로 10~30초간 그라델의 환영으로 변신합니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_013",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "100~310",
+    "category": 11,
+    "text": "공격 시 1~2% 확률로 피버 게이지가 최대가 됩니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_bdy_014",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "100~310",
+    "category": 18,
+    "text": "피격 시 1~3% 확률로 HP를 받은 데미지의 10~20% 만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_bdy_015",
+    "slot": "몸",
+    "grade": "Normal",
+    "level": "100~310",
+    "category": 18,
+    "text": "몬스터 변신중일 때 1분마다 HP, MP, SP를 1000~1500 회복합니다",
+    "tags": [
+      "HP",
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_016",
+    "slot": "몸",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 0,
+    "text": "부가 옵션 효과로 헛소리를 하면 12~15% 확률로 피버 게이지가 9~10% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_bdy_017",
+    "slot": "몸",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 8,
+    "text": "1분마다 HP를 3000~5000 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_bdy_018",
+    "slot": "몸",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 8,
+    "text": "1분마다 MP를 1000~1500 회복합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_019",
+    "slot": "몸",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 8,
+    "text": "1분마다 SP를 1000~1500 회복합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_020",
+    "slot": "몸",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 9,
+    "text": "HP 회복 속도가 5~10 증가합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_bdy_021",
+    "slot": "몸",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 9,
+    "text": "MP 회복 속도가 5~10 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_022",
+    "slot": "몸",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 9,
+    "text": "SP 회복 속도가 5~10 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_023",
+    "slot": "몸",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 11,
+    "text": "공격 시 1~3% 확률로 피버 게이지가 최대가 됩니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_bdy_024",
+    "slot": "몸",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 18,
+    "text": "피격 시 2~5% 확률로 HP를 받은 데미지의 20~30% 만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_bdy_025",
+    "slot": "몸",
+    "grade": "Valuable",
+    "level": "200~310",
+    "category": 18,
+    "text": "몬스터 변신중일 때 1분마다 HP, MP, SP를 3000~5000 회복합니다",
+    "tags": [
+      "HP",
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_026",
+    "slot": "몸",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 0,
+    "text": "부가 옵션 효과로 헛소리를 하면 15~18% 확률로 피버 게이지가 11~12% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_bdy_027",
+    "slot": "몸",
+    "grade": "Rare",
+    "level": "275~310",
+    "category": 8,
+    "text": "1분마다 HP를 7000~10000 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_bdy_028",
+    "slot": "몸",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 8,
+    "text": "1분마다 MP를 3000~5000 회복합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_029",
+    "slot": "몸",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 8,
+    "text": "1분마다 SP를 3000~5000 회복합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_030",
+    "slot": "몸",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 9,
+    "text": "HP 회복 속도가 11~15 증가합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_bdy_031",
+    "slot": "몸",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 9,
+    "text": "MP 회복 속도가 11~15 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_032",
+    "slot": "몸",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 9,
+    "text": "SP 회복 속도가 11~15 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_033",
+    "slot": "몸",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 11,
+    "text": "게임 시간이 밤이면 좀비로 변신하고 공격 시 3~5% 확률로 중독시킵니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_034",
+    "slot": "몸",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 11,
+    "text": "공격 시 1~4% 확률로 피버 게이지가 최대가 됩니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_bdy_035",
+    "slot": "몸",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 18,
+    "text": "피격 시 3~7% 확률로 HP를 받은 데미지의 30~40% 만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_bdy_036",
+    "slot": "몸",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 18,
+    "text": "몬스터 변신중일 때 1분마다 HP, MP, SP를 7000~10000 회복합니다",
+    "tags": [
+      "HP",
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_037",
+    "slot": "몸",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 0,
+    "text": "부가 옵션 효과로 헛소리를 하면 18~20% 확률로 피버 게이지가 13~14% 증가합니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_bdy_038",
+    "slot": "몸",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 8,
+    "text": "1분마다 MP를 7000~10000 회복합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_039",
+    "slot": "몸",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 8,
+    "text": "1분마다 SP를 7000~10000 회복합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_040",
+    "slot": "몸",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 9,
+    "text": "HP 회복 속도가 16~20 증가합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_bdy_041",
+    "slot": "몸",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 9,
+    "text": "MP 회복 속도가 16~20 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_042",
+    "slot": "몸",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 9,
+    "text": "SP 회복 속도가 16~20 증가합니다",
+    "tags": [
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_043",
+    "slot": "몸",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 9,
+    "text": "HP, MP, SP 회복 속도가 5~12 증가합니다",
+    "tags": [
+      "HP",
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_bdy_044",
+    "slot": "몸",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 11,
+    "text": "게임 시간이 밤이면 좀비로 변신하고 공격 시 10~15% 확률로 중독시킵니다",
+    "tags": [
+      "몸"
+    ]
+  },
+  {
+    "id": "opt_bdy_045",
+    "slot": "몸",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 11,
+    "text": "공격 시 1~5% 확률로 피버 게이지가 최대가 됩니다",
+    "tags": [
+      "피버"
+    ]
+  },
+  {
+    "id": "opt_bdy_046",
+    "slot": "몸",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 18,
+    "text": "피격 시 5~10% 확률로 HP를 받은 데미지의 40~50% 만큼 회복합니다",
+    "tags": [
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_bdy_047",
+    "slot": "몸",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 18,
+    "text": "몬스터 변신중일 때 1분마다 HP, MP, SP를 10000~15000 회복합니다",
+    "tags": [
+      "HP",
+      "MP/SP"
+    ]
+  },
+  {
+    "id": "opt_leg_001",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "200~310",
+    "category": 0,
+    "text": "이동 시 3~5% 확률로 지나간 자리에 불이 나타납니다",
+    "tags": [
+      "다리"
+    ]
+  },
+  {
+    "id": "opt_leg_002",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 0,
+    "text": "부가 옵션 중 1~4레벨 이동 속도 증가 효과 종료 시 10~15% 확률로 1레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_003",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 4,
+    "text": "월드 이동 시 1레벨 이동 속도 증가 효과가 10초간 지속됩니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_004",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 4,
+    "text": "300초간 접속을 유지한 후 이동을 시작하면 1레벨 이동 속도 증가 효과를 20초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_005",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 4,
+    "text": "1분마다 이동 속도가 증가 또는 감소하는 효과가 3~5초간 지속됩니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_006",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 4,
+    "text": "이동 속도가 10~15 감소 하고 피해 저항이 1% 증가 합니다.",
+    "tags": [
+      "피저",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_007",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 4,
+    "text": "회피 시 1~1.2% 확률로 1레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_008",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 4,
+    "text": "피격시 최대 HP의 50~60% 이상 피해를 입으면 1레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_009",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 4,
+    "text": "1분마다 HP가 30~50% 이하이면 1레벨 이동 속도 증가 효과를 5초간 받습니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_010",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 4,
+    "text": "부가 옵션 효과로 헛소리를 하면 5~6% 확률로 1레벨 이동 속도 증가 효과를 5초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_011",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 17,
+    "text": "공격 시 이동 속도가 10~20 이하이면 대상에게 2~5% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_012",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 17,
+    "text": "피격 시 이동 속도가 10~20 이하이면 HP를 받은 데미지의 2~5% 만큼 회복합니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_013",
+    "slot": "다리",
+    "grade": "Normal",
+    "level": "1~310",
+    "category": 17,
+    "text": "공격 시 1~1.5% 확률로 대상에게 3% 추가 피해를 주고 5~6초간 자신에게 10레벨 이동 속도 감소가 지속됩니다",
+    "tags": [
+      "피해량",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_014",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 0,
+    "text": "부가 옵션 중 1~4레벨 이동 속도 증가 효과 종료 시 10~15% 확률로 2레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_015",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 4,
+    "text": "월드 이동 시 2레벨 이동 속도 증가 효과가 10초간 지속됩니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_016",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 4,
+    "text": "600초간 접속을 유지한 후 이동을 시작하면 2레벨 이동 속도 증가 효과를 20초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_017",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 4,
+    "text": "1분마다 이동 속도가 증가 또는 감소하는 효과가 5~10초간 지속됩니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_018",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 4,
+    "text": "몬스터 퇴치 시 1레벨 이동 속도 증가 효과를 5초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_019",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 4,
+    "text": "이동 속도가 5~10 증가 하고 피해 저항이 10~15% 감소 합니다.",
+    "tags": [
+      "피저",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_020",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 4,
+    "text": "피격 시 1레벨 이동 속도 증가 효과를 3초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_021",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 4,
+    "text": "이동 속도가 10~15 감소 하고 피해 저항이 1~2% 증가 합니다.",
+    "tags": [
+      "피저",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_022",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 4,
+    "text": "회피 시 1.2~1.4% 확률로 2레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_023",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 4,
+    "text": "피격시 최대 HP의 45~50% 이상 피해를 입으면 2레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_024",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 4,
+    "text": "1분마다 HP가 50~60% 이하이면 2레벨 이동 속도 증가 효과를 5초간 받습니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_025",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 4,
+    "text": "부가 옵션 효과로 헛소리를 하면 6~7% 확률로 2레벨 이동 속도 증가 효과를 5초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_026",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 17,
+    "text": "공격 시 이동 속도가 11~21 이하이면 대상에게 3~7% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_027",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 17,
+    "text": "피격 시 이동 속도가 11~21 이하이면 HP를 받은 데미지의 3~7% 만큼 회복합니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_028",
+    "slot": "다리",
+    "grade": "Valuable",
+    "level": "100~310",
+    "category": 17,
+    "text": "공격 시 2~2.5% 확률로 대상에게 2% 추가 피해를 주고 4~5초간 자신에게 11~12레벨 이동 속도 감소가 지속됩니다",
+    "tags": [
+      "피해량",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_029",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 0,
+    "text": "부가 옵션 중 1~4레벨 이동 속도 증가 효과 종료 시 15~20% 확률로 2레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_030",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 4,
+    "text": "월드 이동 시 3레벨 이동 속도 증가 효과가 10초간 지속됩니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_031",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 4,
+    "text": "1200초간 접속을 유지한 후 이동을 시작하면 3레벨 이동 속도 증가 효과를 20초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_032",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 4,
+    "text": "1분마다 이동 속도가 증가 또는 감소하는 효과가 15~20초간 지속됩니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_033",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "250~310",
+    "category": 4,
+    "text": "이동 속도가 3~7 증가합니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_034",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 4,
+    "text": "몬스터 퇴치 시 2레벨 이동 속도 증가 효과를 5초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_035",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 4,
+    "text": "이동 속도가 5~10 증가 하고 피해 저항이 7~12% 감소 합니다.",
+    "tags": [
+      "피저",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_036",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 4,
+    "text": "피격 시 2레벨 이동 속도 증가 효과를 3초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_037",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 4,
+    "text": "이동 속도가 10~15 감소 하고 피해 저항이 3~4% 증가 합니다.",
+    "tags": [
+      "피저",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_038",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 4,
+    "text": "회피 시 1.4~1.6% 확률로 3레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_039",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 4,
+    "text": "피격시 최대 HP의 40~45% 이상 피해를 입으면 3레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_040",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 4,
+    "text": "1분마다 HP가 60~70% 이하이면 3레벨 이동 속도 증가 효과를 5초간 받습니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_041",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 4,
+    "text": "부가 옵션 효과로 헛소리를 하면 7~8% 확률로 3레벨 이동 속도 증가 효과를 5초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_042",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 17,
+    "text": "공격 시 이동 속도가 12~22 이하이면 대상에게 5~9% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_043",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 17,
+    "text": "피격 시 이동 속도가 12~22 이하이면 HP를 받은 데미지의 5~9% 만큼 회복합니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_044",
+    "slot": "다리",
+    "grade": "Rare",
+    "level": "200~310",
+    "category": 17,
+    "text": "공격 시 2.5~3% 확률로 대상에게 2% 추가 피해를 주고 3~4초간 자신에게 13~14레벨 이동 속도 감소가 지속됩니다",
+    "tags": [
+      "피해량",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_045",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 0,
+    "text": "부가 옵션 중 1~4레벨 이동 속도 증가 효과 종료 시 15~20% 확률로 3~4레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_046",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 4,
+    "text": "월드 이동 시 4레벨 이동 속도 증가 효과가 10초간 지속됩니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_047",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 4,
+    "text": "1800초간 접속을 유지한 후 이동을 시작하면 4레벨 이동 속도 증가 효과를 20초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_048",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 4,
+    "text": "1분마다 이동 속도가 증가 또는 감소하는 효과가 20~25초간 지속됩니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_049",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 4,
+    "text": "몬스터 퇴치 시 3레벨 이동 속도 증가 효과를 5초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_050",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 4,
+    "text": "이동 속도가 10~15 증가 하고 피해 저항이 5~10% 감소 합니다.",
+    "tags": [
+      "피저",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_051",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 4,
+    "text": "피격 시 3레벨 이동 속도 증가 효과를 3초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_052",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 4,
+    "text": "이동 속도가 10~15 감소 하고 피해 저항이 5~7% 증가 합니다.",
+    "tags": [
+      "피저",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_053",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 4,
+    "text": "회피 시 1.6~2% 확률로 4레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_054",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 4,
+    "text": "피격시 최대 HP의 35~40% 이상 피해를 입으면 4레벨 이동 속도 증가 효과를 10초간 받습니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_055",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 4,
+    "text": "1분마다 HP가 70~90% 이하이면 4레벨 이동 속도 증가 효과를 5초간 받습니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_056",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 4,
+    "text": "부가 옵션 효과로 헛소리를 하면 8~10% 확률로 4레벨 이동 속도 증가 효과를 5초간 받습니다",
+    "tags": [
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_057",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 17,
+    "text": "공격 시 이동 속도가 13~23 이하이면 대상에게 7~12% 추가 피해를 줍니다",
+    "tags": [
+      "피해량",
+      "이속"
+    ]
+  },
+  {
+    "id": "opt_leg_058",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 17,
+    "text": "피격 시 이동 속도가 13~23 이하이면 HP를 받은 데미지의 7~12% 만큼 회복합니다",
+    "tags": [
+      "이속",
+      "HP"
+    ]
+  },
+  {
+    "id": "opt_leg_059",
+    "slot": "다리",
+    "grade": "Special",
+    "level": "275~310",
+    "category": 17,
+    "text": "공격 시 1~1.5% 확률로 대상에게 1% 추가 피해를 주고 1~2초간 자신에게 15~18레벨 이동 속도 감소가 지속됩니다",
+    "tags": [
+      "피해량",
+      "이속"
+    ]
+  }
 ]

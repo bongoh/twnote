@@ -1,0 +1,37 @@
+name: Update Eta Ranking Snapshots
+
+on:
+  schedule:
+    # Daily at 09:00 KST (00:00 UTC) after Nexon's ~08:14 KST ranking refresh
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-eta:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch official Eta rankings & rebuild data
+        run: python3 scripts/sync_eta_ranking.py --fetch-nexon --run-sync
+
+      - name: Commit & push updated snapshots if changed
+        run: |
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/eta data/eta-hub.json data/eta-hub.data.js
+            git commit -m "chore(eta): update daily Eta ranking snapshots"
+            git push
+          else
+            echo "No Eta ranking changes detected."
+          fi

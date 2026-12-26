@@ -1,0 +1,559 @@
+{
+  "version": "2026.12",
+  "popularQueries": [
+    "아일단",
+    "경험의 정수",
+    "오방헬",
+    "비스무트",
+    "백사자 훈장",
+    "괴",
+    "신어",
+    "이클립스",
+    "감정 격리실",
+    "직작"
+  ],
+  "glossary": [
+    {
+      "id": "gl_aildan",
+      "term": "아일단",
+      "aliases": ["아일던", "아르카디아 일반 던전", "아페일반", "아페 일반"],
+      "category": "숙제·던전",
+      "summary": "아페테리아(일반) / 상위 주간 진입 던전의 통칭으로 쓰이는 약어입니다.",
+      "detail": "명중 2,150 · 크리 4,000 · 에타 Lv.5 이상 권장. 클팟/쩔로 입장 시 입장 컷만 맞추면 참여 가능한 경우도 있습니다.",
+      "action": { "type": "boss", "target": "apeteria_normal", "label": "아페테리아 공략" }
+    },
+    {
+      "id": "gl_obanghell",
+      "term": "오방헬",
+      "aliases": ["오를리 방어전 헬", "오방", "오를리방어전"],
+      "category": "숙제·던전",
+      "summary": "오를리 방어전(헬) 난이도 줄임말입니다.",
+      "detail": "경험의 정수 7개 · 시드 2.1억 · 잔류사념(베스티지) 수급을 위해 자주 도는 주간/일일 루틴입니다.",
+      "action": { "type": "boss", "target": "orly_hell", "label": "오방헬 공략" }
+    },
+    {
+      "id": "gl_shineo",
+      "term": "신어",
+      "aliases": ["신조의 둥지 어려움", "신조어려움", "신조 둥지"],
+      "category": "숙제·던전",
+      "summary": "신조의 둥지 (어려움) 던전의 줄임말입니다.",
+      "detail": "명중 1,350 수준 입문 숙제로 약 2.52억 시드와 신조의 기운을 파밍할 수 있습니다.",
+      "action": { "type": "boss", "target": "shinjo_nest", "label": "신조의 둥지 공략" }
+    },
+    {
+      "id": "gl_eocomoco",
+      "term": "어코머코이클코",
+      "aliases": ["어코머코", "코어마스터", "머큐코어", "어비스코어", "이클코어"],
+      "category": "숙제·던전",
+      "summary": "어비스 · 머큐리얼 · 이클립스 코어 마스터 3종을 묶어 부르는 말입니다.",
+      "detail": "머큐 6 + 어비스 7 + 이클 8(총 21회) 완주 시 주 최대 약 21억 시드 수익을 낼 수 있는 핵심 주간 숙제입니다.",
+      "action": { "type": "boss", "target": "core_master", "label": "코어 마스터 공략" }
+    },
+    {
+      "id": "gl_eclipse6",
+      "term": "이클 6보스",
+      "aliases": ["이클립스 6보스", "이클보스", "6보스"],
+      "category": "숙제·던전",
+      "summary": "이클립스 지역의 일일 보스 6종 순회를 뜻합니다.",
+      "detail": "명중 1,650 / 크리 3,150 권장. 매일 2억+ 시드와 경험의 정수, 코어를 수급하는 중상위 핵심 일퀘입니다.",
+      "action": { "type": "boss", "target": "eclipse_6", "label": "이클 6보스 공략" }
+    },
+    {
+      "id": "gl_emotion",
+      "term": "감정 격리실",
+      "aliases": ["감격", "1인보스", "감정의 코어"],
+      "category": "숙제·던전",
+      "summary": "2026.11 추가된 최상위 1인 전용 주간 보스 콘텐츠입니다.",
+      "detail": "에타 Lv.65 · 명중 2,300 · 크리 4,300 권장. 클팟/쩔이 불가능하므로 자력 스펙을 맞춰야 합니다.",
+      "action": { "type": "boss", "target": "emotion_chamber", "label": "감정 격리실 공략" }
+    },
+    {
+      "id": "gl_abandon",
+      "term": "어밴던로드",
+      "aliases": ["어밴던", "마정석", "금화작"],
+      "category": "숙제·던전",
+      "summary": "마정석을 캐서 금화(개당 50만 시드)로 환전하는 파밍 던전입니다.",
+      "detail": "3지역 × 10회(주 30회)까지가 효율 구간이며 11회 이상은 효율이 급감합니다.",
+      "action": { "type": "boss", "target": "abandon_road", "label": "어밴던로드 공략" }
+    },
+    {
+      "id": "gl_praba",
+      "term": "프라바 / 1인 프라바",
+      "aliases": ["프라바 방어전", "백사자", "프라바1인"],
+      "category": "숙제·던전",
+      "summary": "백사자 훈장(환상초 교환)을 얻는 방어전 콘텐츠입니다.",
+      "detail": "주 5회 1인 모드로 간편하게 백사자 훈장 1,250개를 확보할 수 있습니다.",
+      "action": { "type": "quest", "target": "praba_daily", "label": "프라바 퀘스트 보기" }
+    },
+    {
+      "id": "gl_mercurial",
+      "term": "머큐 / 머큐리얼",
+      "aliases": ["머큐리얼 케이브", "머큐일퀘"],
+      "category": "숙제·던전",
+      "summary": "비스무트와 시드, ELSO를 수급하는 입문~중급 일일 던전입니다.",
+      "detail": "명중 1,000 / 크리 2,000 수준으로 진입 가능하며 주 5.35억 안팎 시드 수익이 나옵니다.",
+      "action": { "type": "quest", "target": "mercurial", "label": "머큐리얼 선행 보기" }
+    },
+    {
+      "id": "gl_alecto",
+      "term": "알렉토",
+      "aliases": ["분노의 알렉토", "루비코나 일퀘"],
+      "category": "숙제·던전",
+      "summary": "루비코나 지역에서 하모닉 틴트와 +12 강화 주문서를 얻는 일퀘입니다.",
+      "detail": "루비코나 주간 시드 한도(28억)가 일반 지역(66억)과 분리되어 계산됩니다.",
+      "action": { "type": "quest", "target": "alecto", "label": "알렉토 퀘스트 보기" }
+    },
+    {
+      "id": "gl_excavation",
+      "term": "발굴지",
+      "aliases": ["발굴", "비석조각", "적중검", "커프"],
+      "category": "숙제·던전",
+      "summary": "비석 조각·커프·적중검 내실 재료를 모으는 일일/주간 숙제입니다.",
+      "detail": "내실 완료 전까지 매일 꾸준히 챙겨야 하는 필수 성장 루틴입니다.",
+      "action": { "type": "quest", "target": "excavation", "label": "발굴지 퀘스트 보기" }
+    },
+    {
+      "id": "gl_luminacorridor",
+      "term": "루미나의 회랑",
+      "aliases": ["회랑", "루미나"],
+      "category": "숙제·던전",
+      "summary": "에타 · 최종 피해 관련 내실/보스 콘텐츠입니다.",
+      "detail": "에타 진입 이후 꾸준히 도는 핵심 콘텐츠로 공략 탭에서 패턴을 확인할 수 있습니다.",
+      "action": { "type": "boss", "target": "lumina_corridor", "label": "루미나 회랑 공략" }
+    },
+    {
+      "id": "gl_siokahn",
+      "term": "시오칸 / 오딘",
+      "aliases": ["시오칸하임", "고반논", "오딘토벌전", "태극신단", "프로즌"],
+      "category": "숙제·던전",
+      "summary": "시오칸하임 형제의 대장간 · 오딘 토벌전과 훈장 파밍 루틴입니다.",
+      "detail": "경험의 정수와 ELSO(시간당 15만 수준), 태극신단/프로즌 훈장을 수급합니다.",
+      "action": { "type": "boss", "target": "siokahn_odin", "label": "시오칸·오딘 공략" }
+    },
+    {
+      "id": "gl_true_infernal",
+      "term": "진인퍼",
+      "aliases": ["진 인퍼널", "진인퍼널"],
+      "category": "장비·스펙",
+      "summary": "아퀼루스 이전 단계의 버닝·입문용 장비 티어입니다.",
+      "detail": "버닝·도약 지원 이후 아퀼루스·어비스·이클립스 순으로 장비를 교체합니다.",
+      "action": { "type": "route", "target": "db-equipment", "label": "장비 DB 열기" }
+    },
+    {
+      "id": "gl_aquilus",
+      "term": "아퀼",
+      "aliases": ["아퀼루스", "아퀼장비"],
+      "category": "장비·스펙",
+      "summary": "진 인퍼널 다음 중급 국민 장비 티어입니다.",
+      "detail": "대부분 완제품 구매가 직작보다 저렴하므로 시세표에서 먼저 비교하세요.",
+      "action": { "type": "route", "target": "guide-eclipse-craft", "label": "제작 가이드" }
+    },
+    {
+      "id": "gl_abyss",
+      "term": "어비스",
+      "aliases": ["어비", "어비스 장비"],
+      "category": "장비·스펙",
+      "summary": "아퀼루스와 이클립스 사이의 중상위 장비 티어입니다.",
+      "detail": "어비스 풀작에서 이클립스로 상속서 승계하는 루트를 많이 씁니다.",
+      "action": { "type": "market", "target": "gear_ab_wpn", "label": "어비스 시세 보기" }
+    },
+    {
+      "id": "gl_eclipse",
+      "term": "이클 / 이클립스",
+      "aliases": ["이클립스 장비", "이클무기", "이클갑옷"],
+      "category": "장비·스펙",
+      "summary": "현재 주력 상위 장비 티어이자 핵심 파밍 목표 구간입니다.",
+      "detail": "노작 제작 vs 완제품 구매 비용 차이가 크니 거래·시세 탭에서 손익을 꼭 비교하세요.",
+      "action": { "type": "market", "target": "gear_ec_wpn", "label": "이클립스 시세" }
+    },
+    {
+      "id": "gl_secris",
+      "term": "세크리스",
+      "aliases": ["세크", "최상위 장비"],
+      "category": "장비·스펙",
+      "summary": "이클립스 이후의 최상위 엔드 장비 티어입니다.",
+      "detail": "아페테리아 및 최상위 콘텐츠 재료가 필요합니다.",
+      "action": { "type": "market", "target": "gear_sc_wpn", "label": "세크리스 시세" }
+    },
+    {
+      "id": "gl_hangyejak",
+      "term": "한계작",
+      "aliases": ["풀한계작", "주스탯 한계작", "복합 한계작", "명크작"],
+      "category": "장비·스펙",
+      "summary": "인크립트 등으로 장비 스탯을 최대치(한계)까지 끌어올린 강화 작업입니다.",
+      "detail": "주스탯/복합/명중·크리/풀 한계작으로 나뉘며 장비 DB와 내 캐릭터에서 효율 비교가 가능합니다.",
+      "action": { "type": "route", "target": "calc-encrypt", "label": "인크립트 최적화" }
+    },
+    {
+      "id": "gl_nojak_wanjak",
+      "term": "노작 / 완작",
+      "aliases": ["노작", "완작", "풀작", "직작"],
+      "category": "거래·재화",
+      "summary": "노작은 강화/작이 안 된 순정 장비, 완작은 한계작·어빌 등이 끝난 완제품입니다.",
+      "detail": "직작(직접 제작·강화)은 확률 리스크가 크므로 급처 완작 매물과 기댓값을 꼭 비교하세요.",
+      "action": { "type": "route", "target": "market-prices", "label": "직작 vs 구매 비교" }
+    },
+    {
+      "id": "gl_goe",
+      "term": "괴 (금괴)",
+      "aliases": ["금괴", "순금괴", "억"],
+      "category": "거래·재화",
+      "summary": "고액 거래 시 1괴 = 1억 시드로 환산해 부르는 화폐 단위입니다.",
+      "detail": "거래글의 '120억'과 '120괴'는 동일하게 120억 시드로 취급합니다.",
+      "action": { "type": "market", "target": "curr_goe", "label": "재화·시세 보기" }
+    },
+    {
+      "id": "gl_jijak",
+      "term": "직작 / 구매 손익",
+      "aliases": ["직작", "정가", "적정가", "꿀매", "바가지"],
+      "category": "거래·재화",
+      "summary": "재료를 직접 모아 만드는 비용과 경매장·거래소 완제품 가격을 비교하는 개념입니다.",
+      "detail": "거래·시세 탭의 [장비 적정가] 계산기에서 감가율을 적용해 꿀매 여부를 바로 판정할 수 있습니다.",
+      "action": { "type": "route", "target": "market-appraise", "label": "장비 적정가 계산기" }
+    },
+    {
+      "id": "gl_carry",
+      "term": "클팟 / 쩔",
+      "aliases": ["클리어팟", "버스", "입장컷"],
+      "category": "거래·재화",
+      "summary": "스펙이 높은 파티/기사에게 보스 클리어를 도움받는 방식입니다.",
+      "detail": "명중/크리 전투 컷이 부족해도 입장 컷(Lv·에타)만 충족하면 참여할 수 있습니다. (1인 전용 제외)",
+      "action": { "type": "route", "target": "home", "label": "홈 숙제 트래커" }
+    },
+    {
+      "id": "gl_seed_cap",
+      "term": "주간 시드 한도 (66억 / 28억)",
+      "aliases": ["시드 한도", "일반 66억", "루비코나 28억"],
+      "category": "거래·재화",
+      "summary": "일반 지역 주 66억, 루비코나 지역 주 28억의 시드 획득 상한선입니다.",
+      "detail": "매주 월요일 KST 00:00에 초기화되며 홈 트래커와 정보 탭에서 누적 현황을 확인할 수 있습니다.",
+      "action": { "type": "route", "target": "info-seed", "label": "주간 시드 한도 정보" }
+    },
+    {
+      "id": "gl_elso_nopass",
+      "term": "노패스 엘소 / 필드 엘소",
+      "aliases": ["엘소 상한", "노패스", "콘텐츠 엘소", "스크롤 엘소"],
+      "category": "거래·재화",
+      "summary": "필드 엘소는 패스 미보유 시 주 28만 상한이 있으며, 콘텐츠·스크롤 엘소는 무제한입니다.",
+      "detail": "팔색조의 꿈(주 30)·프시키의 허상은 필드 엘소, 카타콤/머루/혼대는 콘텐츠 엘소로 분류됩니다.",
+      "action": { "type": "route", "target": "home", "label": "엘소 구분 보기" }
+    },
+    {
+      "id": "gl_eta",
+      "term": "에타 (Eta)",
+      "aliases": ["에타 레벨", "에타시스템", "라피스"],
+      "category": "내실·시스템",
+      "summary": "Lv.310 만렙 이후의 확장 성장 레벨 및 시스템입니다.",
+      "detail": "에타 레벨에 따라 최대 대미지 캡과 아페테리아·감정 격리실 등 상위 던전 입장 조건이 해금됩니다.",
+      "action": { "type": "route", "target": "info-eta", "label": "에타 정보 보기" }
+    },
+    {
+      "id": "gl_rune",
+      "term": "룬 / 룬의 아이들 V",
+      "aliases": ["룬렙", "룬40", "룬아V", "8캐릭 만렙"],
+      "category": "내실·시스템",
+      "summary": "계정 공유 룬 레벨과 만렙(310) 8캐릭 달성 시 얻는 핵심 칭호 내실입니다.",
+      "detail": "아그네스 웨이브(룬 40) 등으로 룬 경험치를 올리며, 탐험 부캐 8캐릭 육성이 레어/스펙에 유리합니다.",
+      "action": { "type": "route", "target": "calc-inner", "label": "내실 계산기" }
+    },
+    {
+      "id": "gl_soullink",
+      "term": "소울 링크",
+      "aliases": ["소울링크", "탐험포인트", "신뢰작"],
+      "category": "내실·시스템",
+      "summary": "캐릭터 간 링크·탐험·신뢰작으로 올스탯 및 버프를 확보하는 계정 내실입니다.",
+      "detail": "전캐릭 네냐플 강의 친밀도 Lv.10 달성 시 改-신뢰의 물약(올스탯 +34) 제작이 가능합니다.",
+      "action": { "type": "route", "target": "info-soul", "label": "소울 링크 정보" }
+    },
+    {
+      "id": "gl_crown",
+      "term": "크라운 (Alt+W)",
+      "aliases": ["주간명성", "크라운 명성"],
+      "category": "내실·시스템",
+      "summary": "경험치·아이템·콘텐츠 점수로 주간 보상을 받는 명성 시스템입니다.",
+      "detail": "경험치 100억 · 아이템 1만 · 콘텐츠 3만+ 주간 기준을 챙기면 좋습니다.",
+      "action": { "type": "route", "target": "info-crown", "label": "크라운 정보" }
+    },
+    {
+      "id": "gl_moncard",
+      "term": "조합냥이 / 11랭 금카",
+      "aliases": ["몬카", "몬스터카드", "재뽑", "금카"],
+      "category": "내실·시스템",
+      "summary": "뉴비용 조합냥이 제작 후 11랭크 금카 3특성·레어·이속 카드로 업그레이드하는 과정입니다.",
+      "detail": "가이드의 몬스터카드 탭에서 19캐릭터별 추천 옵션과 재뽑 확률을 계산할 수 있습니다.",
+      "action": { "type": "route", "target": "guide-moncard", "label": "몬스터카드 가이드" }
+    },
+    {
+      "id": "gl_siena",
+      "term": "시에나 (기운 / 증폭)",
+      "aliases": ["시에나기운", "시에나증폭"],
+      "category": "장비·스펙",
+      "summary": "장비에 추가 공격 효율(%)을 부여하는 상위 강화 시스템입니다.",
+      "detail": "시뮬레이터 탭에서 기운/증폭 확률과 기대 비용을 미리 체험할 수 있습니다.",
+      "action": { "type": "route", "target": "sim-siena-aura", "label": "시에나 시뮬레이터" }
+    },
+    {
+      "id": "gl_polish",
+      "term": "연마 / 광택",
+      "aliases": ["연마", "광택", "3연마"],
+      "category": "장비·스펙",
+      "summary": "무기·갑옷(연마)과 보조/방어구 부위(광택)에 스탯을 추가하는 강화입니다.",
+      "detail": "장비 적정가 계산기에서 단계별(0~3) 가치를 합산해 매물 가격을 비교할 수 있습니다.",
+      "action": { "type": "route", "target": "market-appraise", "label": "적정가 계산기" }
+    },
+    {
+      "id": "gl_burning",
+      "term": "버닝 / 도약",
+      "aliases": ["버닝러쉬", "도약육성", "뉴비육성"],
+      "category": "내실·시스템",
+      "summary": "고속 레벨업과 기본 장비를 지원하는 뉴비·복귀 캐릭터 육성 트랙입니다.",
+      "detail": "0→310 뉴비 육성 가이드에서 버닝+도약 트랙과 주의해야 할 함정 3가지를 확인할 수 있습니다.",
+      "action": { "type": "route", "target": "guide-newbie", "label": "0→310 뉴비 가이드" }
+    },
+    {
+      "id": "gl_hybrid_mdef",
+      "term": "물복 / 마검 / 마공 / 마방",
+      "aliases": ["물리복합", "마법방어", "마법공격", "찌르기", "베기"],
+      "category": "장비·스펙",
+      "summary": "캐릭터 스킬 계수를 결정하는 공격 계열 구분입니다.",
+      "detail": "찌르기(STAB), 베기(HACK), 물리복합(S+H), 마공(INT), 마방(MR)에 따라 추천 장비·아티팩트가 달라집니다.",
+      "action": { "type": "route", "target": "build-loadout", "label": "내 캐릭터 스펙" }
+    },
+    {
+      "id": "gl_acc_crit_cut",
+      "term": "명중컷 / 크리컷",
+      "aliases": ["명컷", "크컷", "명중 2150", "명중 1650"],
+      "category": "장비·스펙",
+      "summary": "보스·사냥터에서 빗나감 없이 최대 딜을 넣기 위한 최소 명중/크리티컬 수치입니다.",
+      "detail": "신조 1,350 / 이클 6보스 1,650 / 아페 일반 2,150 / 토벌 2,450을 대표 기준으로 봅니다.",
+      "action": { "type": "route", "target": "calc-acc", "label": "명중·크리 계산기" }
+    }
+  ],
+  "dropSources": [
+    {
+      "id": "dr_exp_essence",
+      "itemName": "경험의 정수",
+      "aliases": ["경정", "정수", "경험정수"],
+      "category": "핵심 성장",
+      "sources": ["이클립스 6보스 (일퀘)", "시오칸하임 · 오딘 토벌전", "군대 훈련소 (5구역)", "오방헬 · 베스티지"],
+      "weeklyTip": "에타 성장과 장비 승급에 상시 부족하므로 일일·주간 숙제로 꾸준히 모으세요.",
+      "action": { "type": "market", "target": "mat_exp_essence", "label": "시세 보기" }
+    },
+    {
+      "id": "dr_bismuth",
+      "itemName": "비스무트",
+      "aliases": ["비스"],
+      "category": "제작 재료",
+      "sources": ["머큐리얼 케이브 (일일/주간)", "코어 마스터 (머큐리얼)"],
+      "weeklyTip": "입문 스펙(명중 1,000)부터 파밍 가능하며 주간 시드와 함께 챙기면 효율적입니다.",
+      "action": { "type": "quest", "target": "mercurial", "label": "머큐리얼 보기" }
+    },
+    {
+      "id": "dr_white_lion",
+      "itemName": "백사자 훈장",
+      "aliases": ["백사자", "환상초", "프라바 훈장"],
+      "category": "훈장 · 교환",
+      "sources": ["프라바 방어전 (1인 모드 · 주 5회)", "힘의 근원 & 프라바 일퀘"],
+      "weeklyTip": "1인 모드 5회 완주로 주 1,250개를 확보해 환상초 등으로 교환합니다.",
+      "action": { "type": "quest", "target": "praba_daily", "label": "프라바 퀘스트" }
+    },
+    {
+      "id": "dr_gold_coin",
+      "itemName": "금화 / 마정석",
+      "aliases": ["금화", "마정석", "어밴던"],
+      "category": "시드 환전",
+      "sources": ["어밴던로드 4~5단계 (3지역×10회)"],
+      "weeklyTip": "마정석을 금화(개당 50만 시드)로 환전하며, 11회 이상 반복은 비효율입니다.",
+      "action": { "type": "boss", "target": "abandon_road", "label": "어밴던로드 공략" }
+    },
+    {
+      "id": "dr_shinjo_aura",
+      "itemName": "신조의 기운",
+      "aliases": ["신조", "신어"],
+      "category": "렐릭 · 제작",
+      "sources": ["신조의 둥지 (어려움 · 주 7회)"],
+      "weeklyTip": "명중 1,350 구간 입문 필수 숙제로 약 2.52억 시드 수익도 기대할 수 있습니다.",
+      "action": { "type": "boss", "target": "shinjo_nest", "label": "신조의 둥지 공략" }
+    },
+    {
+      "id": "dr_shinjo_relic",
+      "itemName": "고대 렐릭 강화 재료",
+      "aliases": ["신조 렐릭", "렐릭재료", "성소"],
+      "category": "렐릭 · 제작",
+      "sources": ["고대 렐릭의 성소 (주 7회)"],
+      "weeklyTip": "태양 렐릭 다음 단계 신조 렐릭 강화에 필수입니다.",
+      "action": { "type": "boss", "target": "ancient_relic_sanctuary", "label": "성소 공략" }
+    },
+    {
+      "id": "dr_bio_energy",
+      "itemName": "응축된 생체 에너지",
+      "aliases": ["생체에너지", "디르웬", "태양렐릭"],
+      "category": "내실 재료",
+      "sources": ["디르웬 렐릭 일퀘 (림보 100마리)"],
+      "weeklyTip": "태양 렐릭 풀강을 위한 뉴비 필수 일일 숙제입니다.",
+      "action": { "type": "route", "target": "guide-newbie", "label": "뉴비 가이드" }
+    },
+    {
+      "id": "dr_emotion_core",
+      "itemName": "감정의 코어 조각",
+      "aliases": ["감정코어", "감정조각", "감정 격리실"],
+      "category": "최상위 재료",
+      "sources": ["감정 격리실 (1인 전용 · 주 3회)"],
+      "weeklyTip": "주 15개 수급 가능. 클팟/쩔이 불가능하므로 에타 65 · 명중 2,300을 준비하세요.",
+      "action": { "type": "boss", "target": "emotion_chamber", "label": "감정 격리실 공략" }
+    },
+    {
+      "id": "dr_harmonic_tint",
+      "itemName": "하모닉 틴트",
+      "aliases": ["틴트", "알렉토", "하모닉"],
+      "category": "강화 · 루비",
+      "sources": ["분노의 알렉토 (루비코나 일퀘)"],
+      "weeklyTip": "+12 강화 주문서와 함께 수급되며 루비코나 시드 한도(28억)에 포함됩니다.",
+      "action": { "type": "quest", "target": "alecto", "label": "알렉토 보기" }
+    },
+    {
+      "id": "dr_plus12",
+      "itemName": "+12 강화 주문서",
+      "aliases": ["12강", "12강주문서"],
+      "category": "강화권",
+      "sources": ["분노의 알렉토", "이벤트/거래소 구매"],
+      "weeklyTip": "직작 비용 계산 시 거래·시세 탭에서 현재 시세로 갱신해 보세요.",
+      "action": { "type": "market", "target": "enh_plus12_scroll", "label": "시세 보기" }
+    },
+    {
+      "id": "dr_eclipse_core",
+      "itemName": "이클립스 코어 · 제작 재료",
+      "aliases": ["이클코어", "이클립스재료", "어둠의인장"],
+      "category": "상위 제작",
+      "sources": ["이클립스 6보스 (일퀘)", "이클립스 보급품 탈환 / 별동대", "코어 마스터 (이클립스)"],
+      "weeklyTip": "이클립스 무기·갑옷 직작 전 완제품 매물과 반드시 비교하세요.",
+      "action": { "type": "route", "target": "guide-eclipse-craft", "label": "이클립스 제작법" }
+    },
+    {
+      "id": "dr_abyss_mat",
+      "itemName": "어비스 재료 · 코어",
+      "aliases": ["어비스재료", "어비코", "심연의 보물창고"],
+      "category": "중상위 제작",
+      "sources": ["어비스 보스 & 심연의 보물창고", "코어 마스터 (어비스)"],
+      "weeklyTip": "주 최대 21회 코어 마스터 연계로 시드와 함께 대량 수급 가능합니다.",
+      "action": { "type": "quest", "target": "abyss_treasure", "label": "어비스 선행 보기" }
+    },
+    {
+      "id": "dr_lapis",
+      "itemName": "라피스",
+      "aliases": ["에타라피스", "라피스일퀘"],
+      "category": "에타 성장",
+      "sources": ["에타 시스템 & 라피스 일퀘"],
+      "weeklyTip": "매일 5분 내외로 끝나는 에타 필수 루틴입니다.",
+      "action": { "type": "quest", "target": "eta_system", "label": "에타 일퀘 보기" }
+    },
+    {
+      "id": "dr_remnant",
+      "itemName": "잔류사념",
+      "aliases": ["사념", "베스티지", "오방헬"],
+      "category": "내실 · 강화",
+      "sources": ["오방헬 · 베스티지 (주 7회)"],
+      "weeklyTip": "경험의 정수 7개와 2.1억 시드도 함께 확보됩니다.",
+      "action": { "type": "boss", "target": "orly_hell", "label": "오방헬 공략" }
+    },
+    {
+      "id": "dr_gold_crown_medal",
+      "itemName": "금관장식 훈장",
+      "aliases": ["카타콤", "망각의 카타콤", "금관"],
+      "category": "훈장 · 교환",
+      "sources": ["망각의 카타콤 (주 5회 · 2026.10 교환 추가)"],
+      "weeklyTip": "주 5천만 시드 + 금관장식 훈장을 함께 챙깁니다.",
+      "action": { "type": "quest", "target": "catacomb", "label": "카타콤 퀘스트" }
+    },
+    {
+      "id": "dr_stone_frag",
+      "itemName": "비석 조각 · 커프 · 적중검",
+      "aliases": ["비석", "발굴지", "커프", "적중검"],
+      "category": "내실 재료",
+      "sources": ["발굴지 일일/주간 퀘스트 (96/116 → 99/119/136)"],
+      "weeklyTip": "명중과 스펙 내실을 위해 초반부터 꾸준히 누적하세요.",
+      "action": { "type": "quest", "target": "excavation", "label": "발굴지 퀘스트" }
+    },
+    {
+      "id": "dr_taegeuk",
+      "itemName": "태극신단 · 프로즌 훈장",
+      "aliases": ["태극신단", "프로즌", "고반논"],
+      "category": "훈장 · 교환",
+      "sources": ["시오칸하임 (고반논 10 + 오딘)"],
+      "weeklyTip": "태극신단 1,000~1,500만 · 프로즌 900만 수준의 안정적인 수익원입니다.",
+      "action": { "type": "route", "target": "guide-newbie", "label": "뉴비 루틴 보기" }
+    },
+    {
+      "id": "dr_enkira",
+      "itemName": "아브리 엔키라 훈장",
+      "aliases": ["엔키라", "티르칼라그", "티르SS"],
+      "category": "훈장 · 교환",
+      "sources": ["티르칼라그 SS 아브리 엔키라 (일 1회)"],
+      "weeklyTip": "1회당 훈장 3,000개를 지급하여 엔키라 부위 교환에 사용합니다.",
+      "action": { "type": "boss", "target": "tir_kalag_ss", "label": "티르칼라그 공략" }
+    },
+    {
+      "id": "dr_elso_field",
+      "itemName": "ELSO (필드 / 콘텐츠)",
+      "aliases": ["엘소", "팔색조", "프시키", "혼대"],
+      "category": "핵심 재화",
+      "sources": ["팔색조의 꿈 (필드 · 주 30회)", "프시키의 허상 (필드 · 일 2h)", "카타콤 지옥 · 머루 · 혼대 (콘텐츠 무제한)", "시오칸 · 오딘 (시간당 15만)"],
+      "weeklyTip": "노패스 필드 엘소 주 28만 상한과 무제한 콘텐츠 엘소를 구분해 파밍하세요.",
+      "action": { "type": "route", "target": "home", "label": "숙제 트래커" }
+    },
+    {
+      "id": "dr_trust_potion",
+      "itemName": "改-신뢰의 물약 (올스탯 +34)",
+      "aliases": ["신뢰작", "신뢰물약", "네냐플 강의"],
+      "category": "내실 도핑",
+      "sources": ["네냐플 강의 (LP · 전캐릭 친밀도 Lv.10)"],
+      "weeklyTip": "계정 내 모든 캐릭터의 친밀도를 천천히 Lv.10으로 맞춰 두세요.",
+      "action": { "type": "route", "target": "guide-newbie", "label": "뉴비 육성 가이드" }
+    },
+    {
+      "id": "dr_rune_exp",
+      "itemName": "룬 경험치 · 코어 상자",
+      "aliases": ["아그네스", "테시스", "룬40"],
+      "category": "내실 성장",
+      "sources": ["아그네스 웨이브 (룬 40) & 테시스 코어"],
+      "weeklyTip": "주간 숙제로 꾸준히 룬 레벨을 올려 계정 공통 스펙을 확장합니다.",
+      "action": { "type": "quest", "target": "rune_agnes", "label": "아그네스 보기" }
+    },
+    {
+      "id": "dr_secris_mat",
+      "itemName": "세크리스 진입 재료",
+      "aliases": ["세크리스", "아페테리아 보상"],
+      "category": "최상위 제작",
+      "sources": ["아페테리아 (일반 / 어려움 · 주 7회)"],
+      "weeklyTip": "명중 2,150 · 에타 Lv.5 이상(또는 클팟/쩔)부터 도전 가능합니다.",
+      "action": { "type": "boss", "target": "apeteria_normal", "label": "아페테리아 공략" }
+    },
+    {
+      "id": "dr_siena_mat",
+      "itemName": "시에나 기운 / 증폭제",
+      "aliases": ["시에나", "증폭제"],
+      "category": "상위 강화",
+      "sources": ["상위 콘텐츠 드랍", "거래소 구매"],
+      "weeklyTip": "실제 강화 전 시뮬레이터에서 기대 시도 횟수와 비용을 확인하세요.",
+      "action": { "type": "route", "target": "sim-siena-aura", "label": "시에나 시뮬레이터" }
+    },
+    {
+      "id": "dr_inherit_book",
+      "itemName": "상속서",
+      "aliases": ["계승서", "티어승계"],
+      "category": "상위 강화",
+      "sources": ["거래소 구매", "특정 이벤트 / 패키지"],
+      "weeklyTip": "어비스→이클립스 등 승계 전에 상속서 계산기로 손익을 먼저 확인하세요.",
+      "action": { "type": "route", "target": "calc-inherit", "label": "상속서 계산기" }
+    },
+    {
+      "id": "dr_crown_score",
+      "itemName": "크라운 주간 명성 보상",
+      "aliases": ["크라운", "Alt+W", "주간명성"],
+      "category": "내실 보상",
+      "sources": ["경험치 100억", "아이템 분해/획득 1만", "콘텐츠 3만+ (Alt+W 확인)"],
+      "weeklyTip": "매주 초기화 전 3가지 게이지를 확인해 놓치는 보상이 없도록 챙기세요.",
+      "action": { "type": "route", "target": "info-crown", "label": "크라운 정보" }
+    }
+  ]
+}

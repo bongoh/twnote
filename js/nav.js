@@ -47,10 +47,14 @@
       label: "가이드",
       icon: "guide",
       items: [
+        { id: "guide-newbie", label: "0→310 쌩뉴비 육성", view: "guide", subTab: "newbie", status: "ready" },
+        { id: "guide-inner", label: "6대 내실 가이드", view: "inner-guide", status: "ready" },
         { id: "guide-specup", label: "빠른 성장 · 진입 루트", view: "guide", subTab: "specup", status: "ready" },
         { id: "guide-boss", label: "보스 · 던전 실전 공략", view: "guide", subTab: "boss", status: "ready" },
-        { id: "guide-eclipse-craft", label: "이클립스 장비 제작", view: "guide", subTab: "eclipse_craft", status: "ready" },
-        { id: "guide-moncard", label: "몬스터카드 제작", view: "guide", subTab: "moncard", status: "ready" }
+        { id: "guide-eclipse-craft", label: "이클립스 · 아퀼 제작", view: "guide", subTab: "eclipse_craft", status: "ready" },
+        { id: "guide-moncard", label: "몬스터카드 제작", view: "guide", subTab: "moncard", status: "ready" },
+        { id: "guide-medals-cash", label: "훈장 도감 · 추천 캐시", view: "guide", subTab: "medals_cash", status: "ready" },
+        { id: "guide-farming", label: "파밍 · 주화단 · 방구차", view: "guide", subTab: "farming_guide", status: "ready" }
       ]
     },
     {
@@ -58,6 +62,8 @@
       label: "정보",
       icon: "info",
       items: [
+        { id: "market-prices", label: "거래 · 시세", view: "market", subTab: "prices", status: "ready" },
+        { id: "eta-ranking", label: "에타 순위 · 통계", view: "eta", subTab: "ranking", status: "ready" },
         { id: "info-updates", label: "업데이트 현황", view: "info", subTab: "updates", status: "ready" },
         { id: "info-events", label: "이벤트 달력", view: "info", subTab: "events", status: "ready" },
         { id: "info-skill", label: "스킬 정보", view: "info", subTab: "skill", status: "ready" },
@@ -99,7 +105,9 @@
         { id: "calc-equipment", label: "장비 재료", view: "calc", subTab: "equipment", status: "ready" },
         { id: "calc-encrypt", label: "인크립트 최적화", view: "calc", subTab: "encrypt", status: "ready" },
         { id: "calc-damage", label: "계수 · 대미지", view: "calc", subTab: "damage", status: "ready" },
-        { id: "calc-inner", label: "내실", view: "calc", subTab: "inner", status: "ready" }
+        { id: "calc-inner", label: "내실", view: "calc", subTab: "inner", status: "ready" },
+        { id: "calc-farming", label: "파밍 · 어밴던 · ELSO · 주화단", view: "calc", subTab: "farming", status: "ready" },
+        { id: "market-appraise", label: "장비 적정가 · 직작", view: "market", subTab: "appraise", status: "ready" }
       ]
     },
     {

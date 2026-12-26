@@ -229,8 +229,8 @@ def main() -> int:
 
         # Validate calc-damage.json
         calc_damage = load_json_object(DATA_DIR / "calc-damage.json")
-        if len(calc_damage.get("calcTypes", [])) != 5:
-            raise ValueError("calc-damage.json calcTypes must have length 5")
+        if len(calc_damage.get("calcTypes", [])) != 6:
+            raise ValueError("calc-damage.json calcTypes must have length 6")
         if len(calc_damage.get("slots", [])) != 10:
             raise ValueError("calc-damage.json slots must have length 10")
         dmg_chars = calc_damage.get("characters", [])
@@ -438,8 +438,8 @@ def main() -> int:
             for im in (img_list or []):
                 src = im.get("src", "")
                 assert_local_asset(src, ctx)
-                if not src.startswith("guides/") or not src.endswith(".webp"):
-                    raise ValueError(f"Guide image must be local guides/*.webp in {ctx}: {src}")
+                if not (src.startswith("guides/") or src.startswith("newbie/")) or not src.endswith(".webp"):
+                    raise ValueError(f"Guide image must be local guides/*.webp or newbie/*.webp in {ctx}: {src}")
                 if not (ROOT_DIR / "assets" / "images" / src).exists():
                     raise ValueError(f"Missing guide image file: assets/images/{src} ({ctx})")
 
@@ -458,6 +458,76 @@ def main() -> int:
 
         ec = guide_data["eclipseCraft"]
         verify_guide_images(ec.get("images"), "guide-data.eclipseCraft")
+        verify_guide_images((ec.get("gatheringBrewingFull") or {}).get("images"), "guide-data.eclipseCraft.gatheringBrewingFull")
+        verify_guide_images((ec.get("aquilusPitaGuide") or {}).get("images"), "guide-data.eclipseCraft.aquilusPitaGuide")
+
+        # Validate newbie-guide.json
+        newbie_guide = load_json_object(DATA_DIR / "newbie-guide.json")
+        nb_chars = newbie_guide.get("charLevelingTable") or []
+        if len(nb_chars) != 19:
+            raise ValueError(f"newbie-guide.json charLevelingTable must have 19 chars, got {len(nb_chars)}")
+        if len({c.get("job") for c in nb_chars}) != 19:
+            raise ValueError("Duplicate jobs in newbie-guide.json charLevelingTable")
+        check_unique_ids(newbie_guide.get("levelingSteps") or [], "newbie-guide.levelingSteps")
+        check_unique_ids(newbie_guide.get("maxLevelSteps") or [], "newbie-guide.maxLevelSteps")
+        check_unique_ids(newbie_guide.get("refinementChecklist") or [], "newbie-guide.refinementChecklist")
+        check_unique_ids(newbie_guide.get("moneyMakers") or [], "newbie-guide.moneyMakers")
+        for st in (newbie_guide.get("levelingSteps") or []):
+            verify_guide_images(st.get("images"), f"newbie.leveling.{st.get('id')}")
+        for st in (newbie_guide.get("maxLevelSteps") or []):
+            verify_guide_images(st.get("images"), f"newbie.maxLevel.{st.get('id')}")
+        for mm in (newbie_guide.get("moneyMakers") or []):
+            verify_guide_images(mm.get("images"), f"newbie.money.{mm.get('id')}")
+
+        # Validate market-data.json
+        market_data = load_json_object(DATA_DIR / "market-data.json")
+        mk_items = market_data.get("items") or []
+        mk_item_ids = check_unique_ids(mk_items, "market-data.json.items")
+        mk_recipes = market_data.get("craftRecipes") or []
+        if not isinstance(mk_recipes, list) or len(mk_recipes) == 0:
+            raise ValueError("market-data.json craftRecipes must be a non-empty array")
+        check_unique_ids(mk_recipes, "market-data.json.craftRecipes")
+        for rcp in mk_recipes:
+            for mat in (rcp.get("materials") or []):
+                if mat.get("itemId") not in mk_item_ids:
+                    raise ValueError(f"Recipe '{rcp.get('id')}' references missing market item '{mat.get('itemId')}'")
+
+        # Validate glossary-drops.json
+        glossary_drops = load_json_object(DATA_DIR / "glossary-drops.json")
+        gl_list = glossary_drops.get("glossary") or []
+        dr_list = glossary_drops.get("dropSources") or []
+        check_unique_ids(gl_list, "glossary-drops.json.glossary")
+        check_unique_ids(dr_list, "glossary-drops.json.dropSources")
+
+        # Validate eta-hub.json
+        eta_hub = load_json_object(DATA_DIR / "eta-hub.json")
+        eta_chars = eta_hub.get("characters") or []
+        if len(eta_chars) != 19:
+            raise ValueError(f"eta-hub.json characters must have length 19 (got {len(eta_chars)})")
+        eta_servers = eta_hub.get("servers") or []
+        eta_dates = eta_hub.get("dates") or []
+        if not eta_servers or not eta_dates:
+            raise ValueError("eta-hub.json requires non-empty servers and dates")
+        for req_key in ("population", "movements", "breakthroughs", "rankings", "totals", "lapisDaily"):
+            if not isinstance(eta_hub.get(req_key), dict):
+                raise ValueError(f"eta-hub.json missing dict key '{req_key}'")
+        for ch in eta_chars:
+            ic = ch.get("icon") or ""
+            if ic and not (ROOT_DIR / "assets" / "images" / ic).exists():
+                raise ValueError(f"eta-hub.json character icon missing: assets/images/{ic}")
+
+        # Validate calc-farming.json
+        calc_farming = load_json_object(DATA_DIR / "calc-farming.json")
+        for fk in ("abandonRoad", "elsoCaps", "coinSquad"):
+            if fk not in calc_farming:
+                raise ValueError(f"calc-farming.json missing '{fk}'")
+
+        # Validate advisor-targets.json
+        advisor_targets = load_json_object(DATA_DIR / "advisor-targets.json")
+        adv_list = advisor_targets.get("targets") or []
+        if len(adv_list) < 20:
+            raise ValueError(f"advisor-targets.json targets must have >=20 bosses, got {len(adv_list)}")
+        check_unique_ids(adv_list, "advisor-targets.json.targets")
 
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
@@ -550,6 +620,13 @@ def main() -> int:
     )
     (DATA_DIR / "guide-data.data.js").write_text(guide_data_js, encoding="utf-8")
 
+    newbie_guide_js = (
+        "// Auto-generated from data/newbie-guide.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.newbieGuide = {json.dumps(newbie_guide, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "newbie-guide.data.js").write_text(newbie_guide_js, encoding="utf-8")
+
     calc_inner_js = (
         "// Auto-generated from data/calc-inner.json by scripts/sync_data_js.py for file:// fallback\n"
         "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
@@ -585,6 +662,41 @@ def main() -> int:
     )
     (DATA_DIR / "moncard-guide.data.js").write_text(moncard_js, encoding="utf-8")
 
+    market_js = (
+        "// Auto-generated from data/market-data.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.marketData = {json.dumps(market_data, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "market-data.data.js").write_text(market_js, encoding="utf-8")
+
+    glossary_js = (
+        "// Auto-generated from data/glossary-drops.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.glossaryDrops = {json.dumps(glossary_drops, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "glossary-drops.data.js").write_text(glossary_js, encoding="utf-8")
+
+    eta_hub_js = (
+        "// Auto-generated from data/eta-hub.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.etaHub = {json.dumps(eta_hub, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "eta-hub.data.js").write_text(eta_hub_js, encoding="utf-8")
+
+    calc_farming_js = (
+        "// Auto-generated from data/calc-farming.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.calcFarming = {json.dumps(calc_farming, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "calc-farming.data.js").write_text(calc_farming_js, encoding="utf-8")
+
+    advisor_targets_js = (
+        "// Auto-generated from data/advisor-targets.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.advisorTargets = {json.dumps(advisor_targets, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "advisor-targets.data.js").write_text(advisor_targets_js, encoding="utf-8")
+
     print(
         f"OK: {len(quests)} quests (0 broken requires), "
         f"{len(items)} items, {len(abilities)} abilities, {len(options)} options, "
@@ -601,6 +713,10 @@ def main() -> int:
         f"avatar-sim ({len(avatar_sim_manifest['characters'])} chars, {len(avatar_sim_manifest['slots'])} slots), "
         f"moncard ({len(moncard_guide['stages'])} stages, {len(all_mc_recipes)} recipes), "
         f"sim (9 tabs), guide ({len(guide_data['bosses'])} bosses), "
+        f"newbie ({len(nb_chars)} chars, {len(newbie_guide['levelingSteps'])} lv, {len(newbie_guide['maxLevelSteps'])} max), "
+        f"market ({len(mk_items)} items, {len(mk_recipes)} recipes), "
+        f"glossary ({len(gl_list)} terms, {len(dr_list)} drops), "
+        f"eta-hub ({len(eta_chars)} chars, {len(eta_dates)} dates), "
         f"0 broken cross-references -> all *.data.js updated"
     )
     return 0

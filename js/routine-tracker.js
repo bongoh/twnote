@@ -21,13 +21,13 @@
     mercurial: {
       trackType: "daily", weeklyMax: 7, zone: "general",
       seedPerRunMan: 7650, elsoPerRun: 30000, rewardTag: "시드 · 비스무트 · ELSO (주 5.35억)",
-      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1000, minCrit: 2000, soloOnly: false,
+      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1000, minCrit: 1800, soloOnly: false,
       bossGuideId: "core_master"
     },
     alecto: {
       trackType: "daily", weeklyMax: 7, zone: "rubicona",
       seedPerRunMan: 2500, elsoPerRun: 0, rewardTag: "하모닉 틴트 · +12 주문서",
-      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1200, minCrit: 2200, soloOnly: false
+      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1000, minCrit: 1800, soloOnly: false
     },
     eta_system: {
       trackType: "daily", weeklyMax: 7, zone: "general",
@@ -49,7 +49,7 @@
     catacomb: {
       trackType: "weekly_count", weeklyMax: 5, zone: "general",
       seedPerRunMan: 1000, elsoPerRun: 0, rewardTag: "주 5천만 시드 · 금관장식 훈장",
-      minLevel: 310, minEta: 0, minRune: 0, minAcc: 900, minCrit: 1800, soloOnly: false
+      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1050, minCrit: 1800, soloOnly: false
     },
     praba_daily: {
       trackType: "weekly_count", weeklyMax: 7, zone: "general",
@@ -59,13 +59,13 @@
     abyss_treasure: {
       trackType: "weekly_count", weeklyMax: 21, zone: "general",
       seedPerRunMan: 4300, elsoPerRun: 5000, rewardTag: "시드 · 어비스 재료 · 코어",
-      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1300, minCrit: 2400, soloOnly: false,
+      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1350, minCrit: 2400, soloOnly: false,
       bossGuideId: "core_master"
     },
     shiokan_odin: {
       trackType: "weekly_count", weeklyMax: 7, zone: "general",
       seedPerRunMan: 3000, elsoPerRun: 50000, rewardTag: "경험의 정수 · 시간당 15만 ELSO",
-      minLevel: 310, minEta: 5, minRune: 0, minAcc: 1850, minCrit: 3400, soloOnly: false,
+      minLevel: 310, minEta: 5, minRune: 0, minAcc: 1700, minCrit: 3300, soloOnly: false,
       bossGuideId: "siokahn_odin"
     },
     apeteria_normal: {
@@ -77,10 +77,50 @@
     emotion_chamber: {
       trackType: "weekly_count", weeklyMax: 3, zone: "rubicona",
       seedPerRunMan: 8000, elsoPerRun: 0, rewardTag: "감정의 코어 조각 (주 15개)",
-      minLevel: 310, minEta: 65, minRune: 0, minAcc: 2300, minCrit: 4300, soloOnly: true,
+      minLevel: 310, minEta: 65, minRune: 0, minAcc: 2950, minCrit: 4800, soloOnly: true,
       bossGuideId: "emotion_chamber"
     }
   };
+
+  var EXTENDED_ROUTINES = [
+    { id: "ext_shinjo_hard", name: "신조의 둥지 (어려움 · 신어)", weeklyMax: 7, minAcc: 1350, minEta: 0, rewardTag: "약 2.52억 · 신조의 기운", bossGuideId: "shinjo_nest" },
+    { id: "ext_relic_sanctuary", name: "고대 렐릭의 성소 (신조)", weeklyMax: 7, minAcc: 1350, minEta: 0, rewardTag: "신조의 렐릭 강화 재료", bossGuideId: "ancient_relic_sanctuary" },
+    { id: "ext_palsaek", name: "팔색조의 꿈 (필드 엘소)", weeklyMax: 30, minAcc: 1000, minEta: 0, rewardTag: "필드 엘소 (에타 구간별 주 14만~54.25만 상한 · 4각 28만)", guideTab: "specup" },
+    { id: "ext_abandon", name: "어밴던로드 4~5단계 (3지역×10)", weeklyMax: 30, minAcc: 1050, minEta: 0, rewardTag: "마정석 → 금화(50만/개) · 11회+ 비추", bossGuideId: "abandon_road" },
+    { id: "ext_praba_solo", name: "프라바 방어전 (1인 모드)", weeklyMax: 5, minAcc: 0, minEta: 0, rewardTag: "백사자 훈장 1,250개 (환상초)", guideTab: "newbie" },
+    { id: "ext_core_masters", name: "코어 마스터 3종 (머큐6·어비스7·이클8)", weeklyMax: 21, minAcc: 1500, minEta: 0, rewardTag: "주 최대 21억 시드!", bossGuideId: "core_master" },
+    { id: "ext_orly_vestige", name: "오방헬 · 베스티지", weeklyMax: 7, minAcc: 2150, minEta: 1, rewardTag: "정수 7개 · 2.1억 · 잔류사념", bossGuideId: "orly_hell" },
+    { id: "ext_training", name: "군대 훈련소 (5구역)", weeklyMax: 7, minAcc: 1700, minEta: 1, rewardTag: "정수 2+50억경+3,000만×7", bossGuideId: "army_training" },
+    { id: "ext_eclipse_raid", name: "이클립스 토벌전 (솔플)", weeklyMax: 7, minAcc: 2450, minEta: 10, rewardTag: "최상위 이클립스 토벌 보상", bossGuideId: "eclipse_rokagos" },
+    { id: "ext_crown", name: "크라운 주간 명성 (Alt+W)", weeklyMax: 3, minAcc: 0, minEta: 0, rewardTag: "경험치100억·아이템1만·콘텐츠3만+", guideTab: "specup" }
+  ];
+
+  var NEWBIE_ROUTINES = [
+    {
+      id: "newbie_lecture",
+      name: "네냐플 강의 (LP · 신뢰작 친밀도 Lv.10)",
+      rewardTag: "전캐릭 Lv.10 → 改-신뢰의 물약 올스탯 +34",
+      guideTab: "newbie"
+    },
+    {
+      id: "newbie_dirwen",
+      name: "디르웬 렐릭 일퀘 (림보 100마리)",
+      rewardTag: "응축된 생체 에너지 (태양 렐릭 풀강)",
+      guideTab: "newbie"
+    },
+    {
+      id: "newbie_siokan_frozen",
+      name: "시오칸하임 프로즌/태극신단 훈장 (고반논 10 + 오딘)",
+      rewardTag: "태극신단 1,000~1,500만 · 프로즌 900만",
+      guideTab: "newbie"
+    },
+    {
+      id: "newbie_tir_enkira",
+      name: "티르칼라그 SS 아브리 엔키라 (일 1회)",
+      rewardTag: "아브리 엔키라 훈장 3,000개 (엔키라 교환)",
+      bossGuideId: "tir_kalag_ss"
+    }
+  ];
 
   function esc(str) {
     if (global.TWGraph && global.TWGraph.escapeHtml) return global.TWGraph.escapeHtml(str);
@@ -107,21 +147,47 @@
 
   function getActiveSpec(profile) {
     var p = profile || (global.TWState && global.TWState.getActiveProfile ? global.TWState.getActiveProfile() : null);
-    if (p && p.build && p.build.presets && global.TWBuild && typeof global.TWBuild.evaluateBuild === "function") {
+    var level = 310, etaLevel = 1, runeLevel = 1;
+    var buildAcc = 0, buildCrit = 0, totalCoeff = 0;
+    if (p && p.build && p.build.presets) {
       var preset = p.build.presets[String(p.build.activePreset || 1)];
       if (preset) {
-        var ev = global.TWBuild.evaluateBuild(preset);
-        return {
-          level: Number(preset.level) || 310,
-          etaLevel: Number(preset.etaLevel) || 1,
-          runeLevel: Number(preset.runeLevel) || 1,
-          acc: Math.round(ev.totals.acc || 0),
-          crit: Math.round(ev.totals.crit || 0),
-          totalCoeff: Math.round(ev.totals.totalCoeff || 0)
-        };
+        level = Number(preset.level) || 310;
+        etaLevel = Number(preset.etaLevel) || 1;
+        runeLevel = Number(preset.runeLevel) || 1;
+        if (global.TWBuild && typeof global.TWBuild.evaluateBuild === "function") {
+          var ev = global.TWBuild.evaluateBuild(preset);
+          buildAcc = Math.round(ev.totals.acc || 0);
+          buildCrit = Math.round(ev.totals.crit || 0);
+          totalCoeff = Math.round(ev.totals.totalCoeff || 0);
+        }
       }
     }
-    return { level: 310, etaLevel: 1, runeLevel: 1, acc: 0, crit: 0, totalCoeff: 0 };
+    var qs = p && p.quickSpec && typeof p.quickSpec === "object" ? p.quickSpec : null;
+    if (qs && qs.useOverride) {
+      return {
+        level: level,
+        etaLevel: etaLevel,
+        runeLevel: runeLevel,
+        acc: Math.round(Number(qs.acc) || 0),
+        crit: Math.round(Number(qs.crit) || 0),
+        totalCoeff: totalCoeff,
+        specSource: "빠른 입력",
+        buildAcc: buildAcc,
+        buildCrit: buildCrit
+      };
+    }
+    return {
+      level: level,
+      etaLevel: etaLevel,
+      runeLevel: runeLevel,
+      acc: buildAcc,
+      crit: buildCrit,
+      totalCoeff: totalCoeff,
+      specSource: "내 캐릭터",
+      buildAcc: buildAcc,
+      buildCrit: buildCrit
+    };
   }
 
   function getMeta(questId) {
@@ -306,7 +372,8 @@
     };
   }
 
-  function renderTrackerHtml(questsDb, questsMap, profile) {
+  function renderTrackerHtml(questsDb, questsMap, profile, opts) {
+    var isCompact = Boolean(opts && opts.compactMode);
     var sum = summarizeRoutines(questsDb, questsMap, profile);
     var opt = sum.options;
     var spec = sum.spec;
@@ -380,20 +447,57 @@
         }).join("")
       : '<div class="in-empty-cell">현재 조건에 맞는 숙제가 없습니다. 필터를 조정해보세요.</div>';
 
-    return (
-      '<div class="rt-wrap">' +
+    var specBarHtml = isCompact
+      ? (
+        '<div class="rt-spec-bar is-compact">' +
+          '<div class="rt-spec-toggles">' +
+            '<label class="rt-toggle-chip' + (opt.allowCarry ? " active" : "") + '"><input type="checkbox" data-rt-opt="allowCarry"' + (opt.allowCarry ? " checked" : "") + " /><span>클팟 · 쩔 예외 (명중컷 무시)</span></label>" +
+            '<label class="rt-toggle-chip' + (opt.onlyPlayable ? " active" : "") + '"><input type="checkbox" data-rt-opt="onlyPlayable"' + (opt.onlyPlayable ? " checked" : "") + " /><span>갈 수 있는 숙제만 (" + sum.litCount + ")</span></label>" +
+            '<label class="rt-toggle-chip' + (opt.showExtendedRoutines ? " active" : "") + '"><input type="checkbox" data-rt-opt="showExtendedRoutines"' + (opt.showExtendedRoutines ? " checked" : "") + " /><span>확장 주간 숙제 (" + EXTENDED_ROUTINES.length + ")</span></label>" +
+            '<label class="rt-toggle-chip' + (opt.showNewbieRoutines ? " active" : "") + '"><input type="checkbox" data-rt-opt="showNewbieRoutines"' + (opt.showNewbieRoutines ? " checked" : "") + " /><span>뉴비 육성·내실 (" + NEWBIE_ROUTINES.length + ")</span></label>" +
+          "</div>" +
+        "</div>"
+      )
+      : (
         '<div class="rt-spec-bar">' +
           '<div class="rt-spec-info">' +
             '<strong>내 스펙 기준</strong>' +
+            (spec.specSource === "빠른 입력" ? '<span class="rt-source-tag">빠른 입력</span>' : "") +
             '<span>명중 <b>' + fmtNum(spec.acc) + "</b> · 크리 <b>" + fmtNum(spec.crit) + "</b> · 에타 <b>Lv." + spec.etaLevel + "</b> · 룬 <b>Lv." + spec.runeLevel + "</b></span>" +
-            '<button type="button" class="btn btn-sm btn-soft" data-home-route="build-loadout">스펙 입력</button>' +
+            '<button type="button" class="btn btn-sm btn-soft" data-home-quick-spec="1">스펙 빠른 수정</button>' +
+            '<button type="button" class="btn btn-sm" data-home-route="build-loadout">장비 세팅</button>' +
           "</div>" +
           '<div class="rt-spec-toggles">' +
             '<label class="rt-toggle-chip' + (opt.allowCarry ? " active" : "") + '"><input type="checkbox" data-rt-opt="allowCarry"' + (opt.allowCarry ? " checked" : "") + " /><span>클팟 · 쩔 예외 (명중컷 무시)</span></label>" +
             '<label class="rt-toggle-chip' + (opt.onlyPlayable ? " active" : "") + '"><input type="checkbox" data-rt-opt="onlyPlayable"' + (opt.onlyPlayable ? " checked" : "") + " /><span>갈 수 있는 숙제만 (" + sum.litCount + ")</span></label>" +
+            '<label class="rt-toggle-chip' + (opt.showExtendedRoutines ? " active" : "") + '"><input type="checkbox" data-rt-opt="showExtendedRoutines"' + (opt.showExtendedRoutines ? " checked" : "") + " /><span>확장 주간 숙제 (" + EXTENDED_ROUTINES.length + ")</span></label>" +
+            '<label class="rt-toggle-chip' + (opt.showNewbieRoutines ? " active" : "") + '"><input type="checkbox" data-rt-opt="showNewbieRoutines"' + (opt.showNewbieRoutines ? " checked" : "") + " /><span>뉴비 육성·내실 (" + NEWBIE_ROUTINES.length + ")</span></label>" +
           "</div>" +
-        "</div>" +
+        "</div>"
+      );
 
+    var revenueHtml = isCompact
+      ? (
+        '<div class="rt-cap-strip">' +
+          '<div class="rt-cap-bars">' +
+            '<div class="rt-cap-item"><div><span>일반 지역 시드 한도</span><b>' + fmtEok(sum.earnedGeneralMan) + " / 66억</b></div><div class=\"rt-cap-track\"><div class=\"rt-cap-fill\" style=\"width:" + sum.genPct + '%"></div></div></div>' +
+            '<div class="rt-cap-item"><div><span>루비코나 시드 한도</span><b>' + fmtEok(sum.earnedRubiconaMan) + " / 28억</b></div><div class=\"rt-cap-track\"><div class=\"rt-cap-fill is-rubi\" style=\"width:" + sum.rubiPct + '%"></div></div></div>' +
+          "</div>" +
+          '<div class="rt-cap-meta">' +
+            '<span class="rt-elso-sum">주간 획득 ELSO <b>' + fmtNum(sum.earnedElso) + "</b> / 최대 " + fmtNum(sum.potentialElso) + "</span>" +
+            '<span class="rt-elso-sum">자력 <b>' + sum.readyCount + "</b> · 클팟/쩔 <b>" + sum.carryCount + "</b></span>" +
+            '<details class="rt-elso-details">' +
+              '<summary>ELSO 구분 안내</summary>' +
+              '<div class="rt-elso-types">' +
+                '<span class="rt-elso-pill is-field"><b>필드 엘소</b> (에타 구간별 주 14만~54.25만 상한 · 4각 28만 / 에타1+ 42만~): 팔색조(주 30) · 프시키의 허상(일 2h)</span>' +
+                '<span class="rt-elso-pill is-content"><b>콘텐츠 엘소</b> (무제한): 카타콤 지옥 · 머루 · 혼대 · 색잃땅</span>' +
+                '<span class="rt-elso-pill is-scroll"><b>스크롤 엘소</b> (무제한): 보관 기한 없음</span>' +
+              "</div>" +
+            "</details>" +
+          "</div>" +
+        "</div>"
+      )
+      : (
         '<div class="rt-revenue-box">' +
           '<div class="rt-rev-kpis">' +
             '<div><span>이번 주 획득 시드</span><strong>' + fmtEok(sum.totalEarnedSeedMan) + "</strong><small>가능 숙제 완주 시 약 " + fmtEok(sum.potentialSeedMan) + "</small></div>" +
@@ -404,8 +508,23 @@
             '<div class="rt-cap-item"><div><span>일반 지역 시드 한도</span><b>' + fmtEok(sum.earnedGeneralMan) + " / 66억</b></div><div class=\"rt-cap-track\"><div class=\"rt-cap-fill\" style=\"width:" + sum.genPct + '%"></div></div></div>' +
             '<div class="rt-cap-item"><div><span>루비코나 시드 한도</span><b>' + fmtEok(sum.earnedRubiconaMan) + " / 28억</b></div><div class=\"rt-cap-track\"><div class=\"rt-cap-fill is-rubi\" style=\"width:" + sum.rubiPct + '%"></div></div></div>' +
           "</div>" +
-        "</div>" +
+        "</div>"
+      );
 
+    var elsoTypesHtml = isCompact
+      ? ""
+      : (
+        '<div class="rt-elso-types">' +
+          '<span class="rt-elso-pill is-field"><b>필드 엘소</b> (에타 구간별 주 14만~54.25만 상한 · 4각 28만 / 에타1+ 42만~): 팔색조(주 30) · 프시키의 허상(일 2h)</span>' +
+          '<span class="rt-elso-pill is-content"><b>콘텐츠 엘소</b> (무제한): 카타콤 지옥 · 머루 · 혼대 · 색잃땅</span>' +
+          '<span class="rt-elso-pill is-scroll"><b>스크롤 엘소</b> (무제한): 보관 기한 없음</span>' +
+        "</div>"
+      );
+
+    return (
+      '<div class="rt-wrap">' +
+        specBarHtml +
+        revenueHtml +
         '<div class="rt-filter-row">' +
           '<div class="rt-cycle-tabs">' +
             '<button type="button" class="btn btn-sm ' + (opt.cycleFilter === "all" ? "btn-primary" : "") + '" data-rt-cycle="all">전체</button>' +
@@ -418,8 +537,93 @@
             '<span><i class="rt-light-dot is-solo_short"></i>1인 부족</span>' +
           "</div>" +
         "</div>" +
-
+        elsoTypesHtml +
         '<div class="rt-list">' + rowsHtml + "</div>" +
+        (opt.showExtendedRoutines ? renderExtendedRoutinesHtml(opt, spec, opt.allowCarry !== false) : "") +
+        (opt.showNewbieRoutines ? renderNewbieRoutinesHtml(opt, sum.todayIdx) : "") +
+      "</div>"
+    );
+  }
+
+  function renderExtendedRoutinesHtml(rtState, spec, allowCarry) {
+    var wc = (rtState && rtState.weeklyCounts) || {};
+    var rows = EXTENDED_ROUTINES.map(function (er) {
+      var doneCount = Math.min(er.weeklyMax, Math.max(0, Number(wc[er.id]) || 0));
+      var elig = evaluateEligibility({ minLevel: 310, minEta: er.minEta, minRune: 0, minAcc: er.minAcc, minCrit: 0, soloOnly: false }, spec, allowCarry);
+      var rowCls = "rt-row is-extended";
+      if (elig.status === "ready") rowCls += " is-lit-ready";
+      else if (elig.status === "carry_ready") rowCls += " is-lit-carry";
+      else if (elig.status === "locked") rowCls += " is-dim";
+      if (doneCount >= er.weeklyMax) rowCls += " is-done";
+
+      var actionBtn = er.bossGuideId
+        ? '<button type="button" class="btn btn-sm btn-soft" data-home-guide-boss="' + esc(er.bossGuideId) + '">실전 공략</button>'
+        : '<button type="button" class="btn btn-sm btn-soft" data-home-guide-tab="' + esc(er.guideTab || "specup") + '">가이드</button>';
+
+      return (
+        '<div class="' + rowCls + '">' +
+          '<div class="rt-row-main">' +
+            '<div class="rt-row-top">' +
+              '<span class="rt-light-dot is-' + esc(elig.status) + '" aria-hidden="true"></span>' +
+              '<span class="cycle-badge cycle-weekly">확장</span>' +
+              '<strong class="rt-title">' + esc(er.name) + "</strong>" +
+              '<span class="rt-status-pill is-' + esc(elig.status) + '">' + esc(elig.badge) + "</span>" +
+            "</div>" +
+            '<div class="rt-row-meta"><span class="rt-rev-chip is-mat">' + esc(er.rewardTag) + "</span></div>" +
+          "</div>" +
+          '<div class="rt-row-right">' +
+            '<div class="rt-stepper">' +
+              '<button type="button" class="rt-step-btn" data-rt-step="' + esc(er.id) + '" data-delta="-1" data-max="' + er.weeklyMax + '" aria-label="횟수 감소">−</button>' +
+              '<span class="rt-step-val">' + doneCount + " / " + er.weeklyMax + "</span>" +
+              '<button type="button" class="rt-step-btn" data-rt-step="' + esc(er.id) + '" data-delta="1" data-max="' + er.weeklyMax + '" aria-label="횟수 증가">+</button>' +
+              '<button type="button" class="btn btn-sm" data-rt-max="' + esc(er.id) + '" data-max="' + er.weeklyMax + '">' + (doneCount >= er.weeklyMax ? "초기화" : "완료") + "</button>" +
+            "</div>" +
+            actionBtn +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+    return (
+      '<div class="rt-newbie-divider">' +
+        '<div class="rt-newbie-head"><strong>확장 주간 숙제 · 내실 체크 (ver.261105 · 10종)</strong><span class="muted-note">기존 12숙제 · 66억/28억 한도 집계와 분리 관리됩니다.</span></div>' +
+        '<div class="rt-list">' + rows + "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderNewbieRoutinesHtml(rtState, todayIdx) {
+    var dd = (rtState && rtState.dailyDays) || {};
+    var nbRows = NEWBIE_ROUTINES.map(function (nr) {
+      var days = Array.isArray(dd[nr.id]) ? dd[nr.id] : [];
+      var doneCount = days.length;
+      var dots = DAY_LABELS.map(function (dl, dIdx) {
+        var on = days.indexOf(dIdx) >= 0;
+        var isToday = dIdx === todayIdx;
+        return '<button type="button" class="rt-day-dot' + (on ? " is-on" : "") + (isToday ? " is-today" : "") + '" data-rt-day="' + esc(nr.id) + '" data-day-idx="' + dIdx + '" title="' + dl + '요일 ' + (on ? "완료 해제" : "완료 체크") + '">' + dl + "</button>";
+      }).join("");
+      var actionBtn = nr.bossGuideId
+        ? '<button type="button" class="btn btn-sm btn-soft" data-home-guide-boss="' + esc(nr.bossGuideId) + '">실전 공략</button>'
+        : '<button type="button" class="btn btn-sm btn-soft" data-home-guide-tab="' + esc(nr.guideTab || "newbie") + '">육성 가이드</button>';
+      return (
+        '<div class="rt-row is-newbie">' +
+          '<div class="rt-row-main">' +
+            '<div class="rt-row-top">' +
+              '<span class="cycle-badge cycle-daily">뉴비 일일</span>' +
+              '<strong class="rt-title">' + esc(nr.name) + "</strong>" +
+            "</div>" +
+            '<div class="rt-row-meta"><span class="rt-rev-chip is-mat">' + esc(nr.rewardTag) + "</span></div>" +
+          "</div>" +
+          '<div class="rt-row-right">' +
+            '<div class="rt-day-wrap"><div class="rt-day-dots">' + dots + '</div><span class="rt-count-badge">' + doneCount + "/7일</span></div>" +
+            actionBtn +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+    return (
+      '<div class="rt-newbie-divider">' +
+        '<div class="rt-newbie-head"><strong>뉴비 육성 · 내실 일일 루틴</strong><span class="muted-note">기존 주간 시드 한도 집계에는 영향을 주지 않습니다.</span></div>' +
+        '<div class="rt-list">' + nbRows + "</div>" +
       "</div>"
     );
   }
@@ -429,6 +633,8 @@
     GENERAL_CAP_MAN: GENERAL_CAP_MAN,
     RUBICONA_CAP_MAN: RUBICONA_CAP_MAN,
     ROUTINE_META: ROUTINE_META,
+    EXTENDED_ROUTINES: EXTENDED_ROUTINES,
+    NEWBIE_ROUTINES: NEWBIE_ROUTINES,
     getMeta: getMeta,
     getActiveSpec: getActiveSpec,
     evaluateEligibility: evaluateEligibility,
