@@ -9,7 +9,7 @@ window.TW_FALLBACK_DATA.calcPhaseB = {
         "name": "시오칸하임 대장간",
         "hp": 24500000,
         "isUndead": false,
-        "note": "형제의 대장간 일반 몬스터 기준 (HP 24,500,000)"
+        "note": "형제의 대장간 일반 몬스터 기준 (HP 24,500,000 · 에타 Lv.5~80+ · 랜덤 오딘 난입 · 시간당 ~15만 ELSO)"
       },
       {
         "id": "golgoda",
@@ -80,9 +80,15 @@ window.TW_FALLBACK_DATA.calcPhaseB = {
       },
       {
         "from": 81,
+        "to": 90,
+        "startDmg": 22350000,
+        "stepDmg": 350000
+      },
+      {
+        "from": 91,
         "to": 100,
-        "startDmg": 21900000,
-        "stepDmg": 400000
+        "startDmg": 26350000,
+        "stepDmg": 350000
       }
     ],
     "hitOptions": [
@@ -221,12 +227,12 @@ window.TW_FALLBACK_DATA.calcPhaseB = {
       "가공된 달의 광물(1)": {
         "priceMan": 100000,
         "haggleAllowed": true,
-        "note": "NPC 로울라 정가 10억 (흥정 시 9억)"
+        "note": "NPC 로울라 정가 10억 (호감도 흥정 10% 적용 시 9억 · 데스포이나 훈장 600개/인장 교환 연계)"
       },
       "룬의 원석(20)": {
         "priceMan": 600000,
         "haggleAllowed": true,
-        "note": "NPC 상점/조제 환산 60억 (흥정 시 54억)"
+        "note": "NPC 로울라 상점/조제 환산 60억 (호감도 흥정 10% 적용 시 54억)"
       }
     },
     "recipes": {

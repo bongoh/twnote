@@ -77,16 +77,22 @@
     } catch (_) {}
   }
 
+  function parseEtaLevel(v, fallback) {
+    if (v === "" || v === null || v === undefined) return fallback;
+    var n = Number(v);
+    return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : fallback;
+  }
+
   function getActiveProfileEta(profile) {
     var p = profile || (global.TWState && global.TWState.getActiveProfile ? global.TWState.getActiveProfile() : null);
-    if (!p || !p.build || !p.build.presets) return 1;
+    if (!p || !p.build || !p.build.presets) return 0;
     var ap = p.build.presets[String(p.build.activePreset || 1)];
-    return ap ? Math.max(1, Number(ap.etaLevel) || 1) : 1;
+    return ap ? parseEtaLevel(ap.etaLevel, 0) : 0;
   }
 
   function resolveBaseElsoCapForEta(etaLv) {
     var tiers = (getData().elsoCaps && getData().elsoCaps.tiers) || [];
-    var chosen = 420000;
+    var chosen = etaLv <= 0 ? 280000 : 420000;
     for (var i = 0; i < tiers.length; i++) {
       if (Number(tiers[i].etaMin) <= etaLv) {
         chosen = Number(tiers[i].cap) || chosen;
@@ -140,7 +146,7 @@
 
     var palMinutes = Math.ceil((remainingWeekly / 150000) * 30);
     var forgeHours = Math.round((remainingWeekly / 150000) * 10) / 10;
-    var palCycles30 = Math.round((remainingWeekly / 180000) * 10) / 10;
+    var palCycles30 = Math.round((remainingWeekly / 150000) * 10) / 10;
 
     var checklist = cfg.rareDopingChecklist || [];
     var checks = el.rareChecks || {};
@@ -225,10 +231,15 @@
   }
 
   function getFarmingSummary(profile) {
+    var ab = calcAbandon();
+    var el = calcElso(null, profile);
+    var cs = calcCoinSquad();
+    var abNetEok = Math.max(0, Math.round((ab.netMan / 10000) * 10) / 10);
     return {
-      abandon: calcAbandon(),
-      elso: calcElso(null, profile),
-      coinSquad: calcCoinSquad()
+      abandon: ab,
+      elso: el,
+      coinSquad: cs,
+      weeklySeedEok: abNetEok > 0 ? abNetEok : 15
     };
   }
 
@@ -300,7 +311,7 @@
       '<div class="in-calc-grid">' +
         '<div class="in-card">' +
           '<div class="in-card-head"><h4>에타별 ELSO 주간 한계량 설정</h4><span class="in-sum-tag">월 00:00 초기화 · 계정 공유</span></div>' +
-          '<label class="in-inline-check" style="margin-bottom:8px;"><input type="checkbox" data-fm-el-bool="useProfileEta"' + (_state.elso.useProfileEta ? " checked" : "") + " /><span>활성 캐릭터 에타 레벨 자동 연동 (현재 <b>에타 Lv." + el.profileEta + "</b>)</span></label>" +
+          '<label class="in-inline-check" style="margin-bottom:8px;"><input type="checkbox" data-fm-el-bool="useProfileEta"' + (_state.elso.useProfileEta ? " checked" : "") + " /><span>활성 캐릭터 에타 레벨 자동 연동 (현재 <b>에타 " + (el.profileEta > 0 ? ("Lv." + el.profileEta) : "Lv.0 (미개방)") + "</b>)</span></label>" +
           '<div class="pa-form-grid">' +
             '<label class="pa-field"><span>수동 성장 구간 선택</span><select class="select-input" data-fm-el-sel="tierCap"' + (_state.elso.useProfileEta ? " disabled" : "") + ">" + tierOpts + "</select></label>" +
             '<label class="pa-field"><span>이번 주 획득한 ELSO</span><input type="number" min="0" step="10000" class="text-input calc-num-input" data-fm-el="weeklyEarned" value="' + el.weeklyEarned + '" /></label>' +

@@ -13,7 +13,17 @@
   var _open = false;
   var _wide = false;
   var _showCosts = false;
+  var _showControls = true;
+  var _vvHandler = null;
   var _messages = [];
+
+  function isMobileViewport() {
+    try {
+      return Boolean(global.innerWidth && global.innerWidth <= 768);
+    } catch (_) {
+      return false;
+    }
+  }
   var _callbacks = {
     onPlanSaved: function () {},
     onJumpRoute: function () {},
@@ -91,16 +101,19 @@
   }
 
   function getDynamicChips(snap) {
-    var chips = ["내 다음 던전 플랜 짜줘", "내 세팅 구멍 부위 찾기"];
-    if (!snap || snap.acc < 1650) {
-      chips.push("이클6 진입 진단", "이클6 최소 버프", "이클6 예산 100억 스펙업");
+    var chips = [];
+    if (!snap || snap.job === "미지정" || snap.acc < 500) {
+      chips.push("무자본 직업 추천", "30분 숙제 루트", "경험의 정수 어디서 캐?");
+    } else if (snap.acc < 1650) {
+      chips.push("이클6 진입 진단", "내 직업 어빌·부옵 추천", "30분 숙제 루트");
     } else if (snap.acc < 2150) {
-      chips.push("오방베스 최소 버프", "아일 예산 150억 스펙업", "아일 진입 진단");
+      chips.push("오방베스 최소 버프", "내 직업 어빌·부옵 추천", "1시간 숙제 루트");
     } else if (snap.etaLv < 41) {
-      chips.push("아어 진입 진단", "아어 최소 버프", "주화단 진입 진단");
+      chips.push("아어 진입 진단", "주화단 진입 진단", "크라운 5만점 빠른 루트");
     } else {
-      chips.push("주화단 진입 진단", "격리실 진입 진단", "주화단 예산 300억 스펙업");
+      chips.push("주화단 진입 진단", "격리실 진입 진단", "크라운 5만점 빠른 루트");
     }
+    chips.push("내 세팅 구멍 부위 찾기", "내 다음 던전 플랜 짜줘");
     return chips;
   }
 
@@ -175,11 +188,11 @@
       rowsHtml = '<div class="adv-warn-strip">추천 가능한 미적용 버프가 없습니다. 장비 한계작·신조 렐릭·발굴지 내실 보완이 필요합니다.</div>';
     } else {
       rowsHtml =
-        '<table class="adv-mini-tbl"><thead><tr><th>추천 버프</th><th>명중</th><th>크리</th><th>비용</th></tr></thead><tbody>' +
+        '<div class="adv-tbl-scroll"><table class="adv-mini-tbl"><thead><tr><th>추천 버프</th><th>명중</th><th>크리</th><th>비용</th></tr></thead><tbody>' +
         buffRec.buffs.map(function (b) {
           return "<tr><td>" + esc(b.name) + "</td><td>+" + b.acc + "</td><td>+" + b.crit + "</td><td>" + esc(b.cost) + "</td></tr>";
         }).join("") +
-        "</tbody><tfoot><tr><td>합계</td><td><b>+" + buffRec.coverAcc + "</b></td><td><b>+" + buffRec.coverCrit + "</b></td><td></td></tr></tfoot></table>";
+        "</tbody><tfoot><tr><td>합계</td><td><b>+" + buffRec.coverAcc + "</b></td><td><b>+" + buffRec.coverCrit + "</b></td><td></td></tr></tfoot></table></div>";
     }
 
     var verdict = "";
@@ -316,6 +329,124 @@
     );
   }
 
+  function renderAbilityOptionCard(rec) {
+    var abilRows = (rec.abilities || []).map(function (a) {
+      return '<div class="adv-kv-row"><b>' + esc(a.slot) + "</b><span>" + esc((a.picks || []).join(" · ")) + "</span></div>";
+    }).join("");
+    var optRows = (rec.options || []).map(function (o) {
+      return '<div class="adv-kv-row"><b>' + esc(o.slot) + "</b><span>" + esc(o.detail) + "</span></div>";
+    }).join("");
+    return (
+      '<div class="adv-card">' +
+        '<div class="adv-card-head"><strong>어빌리티 · 부가옵션 추천</strong><span class="adv-pill">' + esc(rec.job) + " · " + esc(rec.styleLabel) + "</span></div>" +
+        '<div class="adv-phase-block"><div class="adv-phase-title">핵심 어빌리티</div><div class="adv-kv-list">' + abilRows + "</div></div>" +
+        '<div class="adv-phase-block"><div class="adv-phase-title">부가옵션 우선순위</div><div class="adv-kv-list">' + optRows + "</div></div>" +
+        '<div class="adv-audit-sub">' + esc(rec.moncard) + "</div>" +
+        '<div class="adv-msg-actions">' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="db-ability">어빌리티 DB</button>' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="db-options">부가옵션 DB</button>' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="build-loadout">내 장비 세팅</button>' +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderTimeRoutineCard(rec) {
+    var blocks = (rec.tiers || []).map(function (t) {
+      return (
+        '<div class="adv-phase-block">' +
+          '<div class="adv-phase-title">' + esc(t.title) + " (" + esc(t.est) + ")</div>" +
+          '<div class="adv-audit-sub" style="margin-bottom:4px;">' + esc(t.reward) + "</div>" +
+          (t.items || []).map(function (it) {
+            return '<div class="adv-step-line"><span>· ' + esc(it) + "</span></div>";
+          }).join("") +
+        "</div>"
+      );
+    }).join("");
+    return (
+      '<div class="adv-card">' +
+        '<div class="adv-card-head"><strong>시간별 추천 숙제 · 파밍 루트</strong><span class="adv-pill">명중 ' + fmt(rec.acc) + " · 에타 " + (rec.etaLv > 0 ? ("Lv." + rec.etaLv) : "Lv.0 (미개방)") + "</span></div>" +
+        blocks +
+        '<div class="adv-msg-actions">' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="home">홈 숙제 체크</button>' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="calc-farming">파밍 · ELSO 계산기</button>' +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderCrownCard(rec) {
+    var cr = rec.crown || { baseTotal: 0, done: false };
+    var rows = (rec.buckets || []).map(function (b) {
+      var pct = Math.min(100, Math.round((b.cur / Math.max(1, b.max)) * 100));
+      return (
+        '<div class="adv-phase-block">' +
+          renderGaugeRow(b.label, b.cur, b.max, pct) +
+          '<div class="adv-audit-sub">' + esc(b.tip) + "</div>" +
+        "</div>"
+      );
+    }).join("");
+    return (
+      '<div class="adv-card">' +
+        '<div class="adv-card-head"><strong>크라운 5만점 빠른 루트</strong><span class="adv-score-badge ' + (cr.done ? "is-ok" : "is-mid") + '">' + fmt(cr.baseTotal) + " / 50,000</span></div>" +
+        rows +
+        '<div class="adv-audit-sub">' + esc(rec.extras) + "</div>" +
+        '<div class="adv-msg-actions">' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="home">홈 크라운 입력</button>' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="info-crown">크라운 정보표</button>' +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderGlossaryDropCard(res) {
+    var body = (res.matches && res.matches.length)
+      ? res.matches.map(function (m) {
+          return (
+            '<div class="adv-audit-item">' +
+              '<div class="adv-audit-top"><span class="adv-sev-tag is-medium">' + esc(m.kind) + "</span><strong>" + esc(m.title) + "</strong></div>" +
+              '<div class="adv-audit-sub">' + esc(m.summary) + (m.note ? (" · " + esc(m.note)) : "") + "</div>" +
+            "</div>"
+          );
+        }).join("")
+      : '<div class="adv-audit-sub">일치하는 용어·수급처를 찾지 못했습니다. 통합 검색에서 다시 찾아보세요.</div>' +
+        '<div class="adv-tag-row">' + (res.popular || []).map(function (p) { return '<span class="adv-mini-tag">' + esc(p) + "</span>"; }).join("") + "</div>";
+    return (
+      '<div class="adv-card">' +
+        '<div class="adv-card-head"><strong>용어 · 수급처 빠른 조회</strong><span class="adv-pill">' + esc(res.query) + "</span></div>" +
+        '<div class="adv-audit-list">' + body + "</div>" +
+        '<div class="adv-msg-actions">' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="global-search">통합 검색 열기</button>' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="market-prices">거래 · 시세</button>' +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderJobGuideCard(rec) {
+    var blocks = (rec.groups || []).map(function (g) {
+      return (
+        '<div class="adv-phase-block">' +
+          '<div class="adv-phase-title">' + esc(g.role) + "</div>" +
+          '<div class="adv-tag-row">' + (g.picks || []).map(function (n) { return '<span class="adv-mini-tag">' + esc(n) + "</span>"; }).join("") + "</div>" +
+          '<div class="adv-audit-sub">' + esc(g.tip) + "</div>" +
+        "</div>"
+      );
+    }).join("");
+    return (
+      '<div class="adv-card">' +
+        '<div class="adv-card-head"><strong>캐릭터 · 직업 추천 가이드</strong><span class="adv-pill">19캐릭 기준</span></div>' +
+        blocks +
+        '<div class="adv-audit-sub">' + esc(rec.note) + "</div>" +
+        '<div class="adv-msg-actions">' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="info-char-compare">19캐릭 성능 비교</button>' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="guide-newbie">0→310 쌩뉴비 가이드</button>' +
+          '<button type="button" class="adv-link-btn" data-adv-jump="eta-ranking">에타 인구 통계</button>' +
+        "</div>" +
+      "</div>"
+    );
+  }
+
   function buildReplyForText(text, overrideOpts) {
     var engine = global.TWAdvisorEngine;
     if (!engine) return { html: "어드바이저 엔진이 아직 로드되지 않았습니다.", targetId: null };
@@ -327,6 +458,22 @@
     if (budget === null) budget = Number(ps.budgetEok) || 100;
     var burningMode = ov.burningMode || parseBurningMode(text, ps.burningMode);
     var spendStyle = ov.spendStyle || parseSpendStyle(text, ps.spendStyle);
+
+    if (intent === "crown" && engine.analyzeCrownFastRoute) {
+      return { intent: intent, html: renderCrownCard(engine.analyzeCrownFastRoute()), targetId: "" };
+    }
+    if (intent === "job_guide" && engine.recommendJobs) {
+      return { intent: intent, html: renderJobGuideCard(engine.recommendJobs(text)), targetId: "" };
+    }
+    if (intent === "ability_option" && engine.recommendAbilitiesAndOptions) {
+      return { intent: intent, html: renderAbilityOptionCard(engine.recommendAbilitiesAndOptions()), targetId: "" };
+    }
+    if (intent === "farming_time" && engine.recommendTimeRoutine) {
+      return { intent: intent, html: renderTimeRoutineCard(engine.recommendTimeRoutine(text)), targetId: "" };
+    }
+    if (intent === "glossary_drop" && engine.lookupGlossaryOrDrop) {
+      return { intent: intent, html: renderGlossaryDropCard(engine.lookupGlossaryOrDrop(text)), targetId: "" };
+    }
 
     if (intent === "weakest") {
       var audit = engine.diagnoseWeakestSlots();
@@ -424,8 +571,13 @@
     var labels = (engine && engine.DEFAULT_COST_LABELS) || {};
     var custom = ps.customCostsEok || {};
 
+    var effCosts = (engine && engine.getEffectiveCostsEok) ? engine.getEffectiveCostsEok(custom) : defs;
+    var marketSyncBadge = effCosts && effCosts._marketSynced
+      ? '<span class="adv-sync-badge">시세 연동됨</span>'
+      : (effCosts && effCosts._hasMarket ? '<span class="adv-sync-badge">시세 기본값</span>' : "");
+
     var rows = Object.keys(defs).map(function (k) {
-      var val = custom[k] != null ? custom[k] : defs[k];
+      var val = custom[k] != null ? custom[k] : (effCosts[k] != null ? effCosts[k] : defs[k]);
       return (
         '<label class="adv-cost-field"><span>' + esc(labels[k] || k) + '</span>' +
           '<input type="number" min="0" step="5" class="text-input adv-cost-inp" data-adv-cost-key="' + esc(k) + '" value="' + Number(val) + '" /><em>억</em>' +
@@ -434,7 +586,7 @@
     }).join("");
 
     box.innerHTML =
-      '<div class="adv-cost-head"><strong>⚙ 기준 시세 커스텀 (억 시드)</strong>' +
+      '<div class="adv-cost-head"><strong>기준 시세 커스텀 (억 시드)' + marketSyncBadge + '</strong>' +
         '<button type="button" class="btn btn-sm" id="advResetCostsBtn">기본값 복원</button></div>' +
       '<div class="adv-cost-grid">' + rows + "</div>";
   }
@@ -450,25 +602,37 @@
     fab.textContent = "💬 어드바이저";
     document.body.appendChild(fab);
 
+    var backdrop = document.createElement("div");
+    backdrop.id = "advisorBackdrop";
+    backdrop.className = "adv-backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+    document.body.appendChild(backdrop);
+
     var drawer = document.createElement("aside");
     drawer.id = "advisorDrawer";
     drawer.className = "adv-drawer";
     drawer.setAttribute("aria-label", "TW 로컬 스펙업 어드바이저");
     drawer.innerHTML =
+      '<div class="adv-sheet-handle" aria-hidden="true"><span></span></div>' +
       '<div class="adv-drawer-head">' +
         '<div class="adv-head-title">' +
           "<strong>💬 TW 로컬 스펙업 어드바이저</strong>" +
           '<div class="adv-drawer-sub" id="advContextBadge">25보스 · 오방베스 · 주화단</div>' +
         "</div>" +
         '<div class="adv-head-actions">' +
+          '<button type="button" class="btn btn-sm" id="advToggleCtrlBtn" title="진단 조건 접기/펼치기">조건</button>' +
           '<button type="button" class="btn btn-sm" id="advWideBtn" title="창 넓게 보기">↔</button>' +
-          '<button type="button" class="btn btn-sm" id="advCostBtn" title="기준 시세 설정">⚙</button>' +
+          '<button type="button" class="btn btn-sm" id="advCostBtn" title="기준 시세 설정">시세</button>' +
           '<button type="button" class="btn btn-sm" id="advClearBtn" title="대화 초기화">초기화</button>' +
           '<button type="button" class="btn btn-sm" id="advCloseBtn">닫기</button>' +
         "</div>" +
       "</div>" +
       '<div id="advSpecWarn" class="adv-spec-warn" hidden></div>' +
-      '<div class="adv-controls-wrap">' +
+      '<div class="adv-controls-summary" id="advControlsSummary">' +
+        '<span class="adv-summary-text" id="advSummaryText">자동 목표 · 100억 · 버닝 · 가성비</span>' +
+        '<button type="button" class="adv-summary-toggle" id="advSummaryToggleBtn" aria-expanded="false">조건 변경 ▾</button>' +
+      "</div>" +
+      '<div class="adv-controls-wrap" id="advControlsWrap">' +
         '<div class="adv-seg-row">' +
           '<div class="adv-seg" role="group" aria-label="버닝 여부">' +
             '<button type="button" class="adv-seg-btn" data-adv-burning="burning">버닝</button>' +
@@ -499,7 +663,7 @@
       '<div class="adv-chips" id="advChips"></div>' +
       '<div class="adv-messages" id="advMessages"></div>' +
       '<form class="adv-form" id="advForm">' +
-        '<input type="text" id="advInput" class="text-input" placeholder="예: 오방베스 최소 버프, 150억으로 아일 플랜 짜줘..." autocomplete="off" />' +
+        '<input type="text" id="advInput" class="text-input" placeholder="예: 오방베스 최소 버프, 어빌 추천, 30분 숙제, 크라운 5만점..." autocomplete="off" />' +
         '<button type="submit" class="btn btn-sm btn-primary">전송</button>' +
       "</form>";
     document.body.appendChild(drawer);
@@ -511,7 +675,14 @@
     var snap = engine && engine.getCharSnapshot ? engine.getCharSnapshot() : null;
 
     var drawer = $("advisorDrawer");
-    if (drawer) drawer.classList.toggle("is-wide", _wide);
+    var isMobile = isMobileViewport();
+    if (drawer) drawer.classList.toggle("is-wide", _wide && !isMobile);
+    var ctrlWrap = $("advControlsWrap");
+    if (ctrlWrap) {
+      ctrlWrap.classList.toggle("is-collapsed", isMobile ? !_showControls : !_showControls);
+    }
+    var ctrlBtn = $("advToggleCtrlBtn");
+    if (ctrlBtn) ctrlBtn.textContent = _showControls ? "조건 ▲" : "조건 ▼";
     var wideBtn = $("advWideBtn");
     if (wideBtn) wideBtn.textContent = _wide ? "축소" : "↔";
 
@@ -527,12 +698,29 @@
     var bInp = $("advBudgetInp");
     if (bInp && document.activeElement !== bInp) bInp.value = String(ps.budgetEok != null ? ps.budgetEok : 100);
 
+    var summaryTextEl = $("advSummaryText");
+    if (summaryTextEl) {
+      var targetLabel = "자동 목표";
+      if (tSel && tSel.selectedIndex >= 0 && tSel.value) {
+        var optTxt = tSel.options[tSel.selectedIndex].text || "";
+        targetLabel = optTxt.split(" (")[0] || "목표 던전";
+      }
+      var burnLbl = (ps.burningMode || "burning") === "burning" ? "버닝" : "노버닝";
+      var budVal = ps.budgetEok != null ? ps.budgetEok : 100;
+      summaryTextEl.textContent = targetLabel + " · " + fmt(budVal) + "억 · " + burnLbl + " · " + styleLabel(ps.spendStyle);
+    }
+    var sumToggleBtn = $("advSummaryToggleBtn");
+    if (sumToggleBtn) {
+      sumToggleBtn.textContent = _showControls ? "조건 접기 ▴" : "조건 변경 ▾";
+      sumToggleBtn.setAttribute("aria-expanded", String(Boolean(_showControls)));
+    }
+
     var badge = $("advContextBadge");
     if (badge && snap) {
       var profName = (snap.profile && snap.profile.name) || "본캐";
       badge.textContent =
         profName + " · " + snap.job + "(" + snap.style + ") | " +
-        "명중 " + fmt(snap.acc) + " · 크리 " + fmt(snap.crit) + " · 에타 Lv." + snap.etaLv +
+        "명중 " + fmt(snap.acc) + " · 크리 " + fmt(snap.crit) + " · 에타 " + (snap.etaLv > 0 ? ("Lv." + snap.etaLv) : "Lv.0 (미개방)") +
         (snap.totalCoeff > 0 ? (" · 계수 " + fmt(snap.totalCoeff)) : "");
     }
 
@@ -659,14 +847,21 @@
     _bound = true;
 
     var fab = $("advisorFabBtn");
+    var backdrop = $("advisorBackdrop");
     var drawer = $("advisorDrawer");
     var form = $("advForm");
 
     if (fab) fab.addEventListener("click", function () { open(); });
+    if (backdrop) backdrop.addEventListener("click", function () { close(); });
 
     if (drawer) {
       drawer.addEventListener("click", function (e) {
         if (e.target.closest("#advCloseBtn")) { close(); return; }
+        if (e.target.closest("#advToggleCtrlBtn") || e.target.closest("#advControlsSummary") || e.target.closest("#advSummaryToggleBtn")) {
+          _showControls = !_showControls;
+          syncControlsFromState();
+          return;
+        }
         if (e.target.closest("#advWideBtn")) { _wide = !_wide; syncControlsFromState(); return; }
         if (e.target.closest("#advCostBtn")) { _showCosts = !_showCosts; renderCostEditorHtml(); return; }
         if (e.target.closest("#advClearBtn")) { _messages = []; saveHistory(); renderMessages(); return; }
@@ -714,6 +909,7 @@
           savePlanStateSafe(psBud);
           var bi = $("advBudgetInp");
           if (bi) bi.value = String(v);
+          syncControlsFromState();
           _callbacks.onPlanSaved();
           return;
         }
@@ -725,6 +921,10 @@
           var bud = bInp ? Math.max(0, Number(bInp.value) || 0) : 100;
           var label = (tSel && tSel.selectedIndex >= 0 && tid) ? tSel.options[tSel.selectedIndex].text.split(" (")[0] : "다음 목표 던전";
           sendPrompt(label + " · 예산 " + bud + "억 플랜 진단", { targetId: tid || null, budgetEok: bud, intent: "plan" });
+          if (isMobileViewport()) {
+            _showControls = false;
+            syncControlsFromState();
+          }
           return;
         }
 
@@ -770,11 +970,13 @@
           var ps = getPlanStateSafe();
           ps.targetId = e.target.value;
           savePlanStateSafe(ps);
+          syncControlsFromState();
           _callbacks.onPlanSaved();
         } else if (e.target && e.target.id === "advBudgetInp") {
           var ps2 = getPlanStateSafe();
           ps2.budgetEok = Math.max(0, Number(e.target.value) || 0);
           savePlanStateSafe(ps2);
+          syncControlsFromState();
           _callbacks.onPlanSaved();
         } else if (e.target && e.target.dataset && e.target.dataset.advCostKey) {
           var ps3 = getPlanStateSafe();
@@ -798,22 +1000,79 @@
     }
   }
 
+  function unbindVisualViewport() {
+    var d = $("advisorDrawer");
+    if (d && d.style) {
+      d.style.height = "";
+      d.style.maxHeight = "";
+      d.style.bottom = "";
+    }
+    if (_vvHandler && global.visualViewport && typeof global.visualViewport.removeEventListener === "function") {
+      try {
+        global.visualViewport.removeEventListener("resize", _vvHandler);
+        global.visualViewport.removeEventListener("scroll", _vvHandler);
+      } catch (_) {}
+    }
+    _vvHandler = null;
+  }
+
+  function bindVisualViewport() {
+    unbindVisualViewport();
+    if (!_open || !isMobileViewport() || !global.visualViewport) return;
+    if (typeof global.visualViewport.addEventListener !== "function") return;
+    _vvHandler = function () {
+      if (!_open || !isMobileViewport()) return;
+      var d = $("advisorDrawer");
+      var vv = global.visualViewport;
+      if (!d || !vv || !d.style) return;
+      var kbOffset = Math.max(0, Math.round((global.innerHeight || 0) - vv.height - (vv.offsetTop || 0)));
+      var sheetH = Math.min(Math.round(vv.height * 0.94), Math.round(vv.height - 8));
+      if (sheetH > 180) {
+        d.style.height = sheetH + "px";
+        d.style.maxHeight = sheetH + "px";
+      }
+      d.style.bottom = kbOffset + "px";
+    };
+    try {
+      global.visualViewport.addEventListener("resize", _vvHandler);
+      global.visualViewport.addEventListener("scroll", _vvHandler);
+    } catch (_) {}
+  }
+
   function open() {
     ensureDom();
     bindEvents();
+    var isMobile = isMobileViewport();
+    if (isMobile) {
+      _showControls = false;
+    }
     syncControlsFromState();
     renderMessages();
     _open = true;
     var d = $("advisorDrawer");
+    var bd = $("advisorBackdrop");
     if (d) d.classList.add("open");
+    if (bd && isMobile) bd.classList.add("open");
+    if (document.body && document.body.classList) {
+      document.body.classList.add("adv-drawer-open");
+      if (isMobile) document.body.classList.add("adv-sheet-lock");
+    }
+    bindVisualViewport();
     var inp = $("advInput");
-    if (inp) inp.focus();
+    if (inp && !isMobile) inp.focus();
   }
 
   function close() {
     _open = false;
     var d = $("advisorDrawer");
+    var bd = $("advisorBackdrop");
     if (d) d.classList.remove("open");
+    if (bd) bd.classList.remove("open");
+    if (document.body && document.body.classList) {
+      document.body.classList.remove("adv-drawer-open");
+      document.body.classList.remove("adv-sheet-lock");
+    }
+    unbindVisualViewport();
   }
 
   function init(cfg) {
@@ -822,6 +1081,7 @@
     if (typeof c.onJumpRoute === "function") _callbacks.onJumpRoute = c.onJumpRoute;
     if (typeof c.onToast === "function") _callbacks.onToast = c.onToast;
     loadHistory();
+    _showControls = isMobileViewport() ? false : true;
     ensureDom();
     bindEvents();
     syncControlsFromState();

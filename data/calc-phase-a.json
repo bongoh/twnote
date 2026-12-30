@@ -51,7 +51,8 @@
       "강화 수치(+0~+15) 및 추가 대미지 옵션은 상속되지 않습니다.",
       "어빌리티, 공식 부가옵션, 시에나 인챈트, 외형/염색 정보는 이전되지 않습니다.",
       "추출 대상 장비의 스탯 합계가 0 이하인 경우 상속서를 사용할 수 없습니다.",
-      "이클립스 이상 장비로 상속할 때 합성 횟수가 MAX가 아니면 진행할 수 없습니다."
+      "이클립스 이상 장비로 상속할 때 합성 횟수가 MAX가 아니면 진행할 수 없습니다.",
+      "改-세크리드 장비 및 에테리얼 튜브(디펜시오)는 상속할 수 없으며, 전용 업그레이드(갤럭시 스톤·에테르 오브 등)만 가능합니다."
     ]
   },
   "eta": {
@@ -123,14 +124,14 @@
         "iconKey": "eta.설계자의_반지",
         "fallbackBadge": "반지",
         "timeGated": false,
-        "levelNote": "Lv 99→100 돌파"
+        "levelNote": "Lv 90→91 돌파"
       }
     ],
     "tiers": [
       {
         "from": 1,
         "to": 4,
-        "exp_essence": 50,
+        "exp_essence": 100,
         "ruina_lapis": 0,
         "ruina_gemma": 0,
         "genero_gemma": 0,
@@ -148,7 +149,7 @@
       {
         "from": 21,
         "to": 40,
-        "exp_essence": 150,
+        "exp_essence": 125,
         "ruina_lapis": 0,
         "ruina_gemma": 25,
         "genero_gemma": 0,
@@ -157,34 +158,34 @@
       {
         "from": 41,
         "to": 60,
-        "exp_essence": 250,
+        "exp_essence": 175,
         "ruina_lapis": 0,
         "ruina_gemma": 0,
-        "genero_gemma": 25,
+        "genero_gemma": 30,
         "withered_flower": 0
       },
       {
         "from": 61,
+        "to": 70,
+        "exp_essence": 250,
+        "ruina_lapis": 0,
+        "ruina_gemma": 0,
+        "genero_gemma": 30,
+        "withered_flower": 0
+      },
+      {
+        "from": 71,
         "to": 80,
         "exp_essence": 300,
         "ruina_lapis": 0,
         "ruina_gemma": 0,
-        "genero_gemma": 35,
+        "genero_gemma": 30,
         "withered_flower": 0
       },
       {
         "from": 81,
-        "to": 90,
-        "exp_essence": 360,
-        "ruina_lapis": 0,
-        "ruina_gemma": 0,
-        "genero_gemma": 40,
-        "withered_flower": 40
-      },
-      {
-        "from": 91,
         "to": 99,
-        "exp_essence": 400,
+        "exp_essence": 500,
         "ruina_lapis": 0,
         "ruina_gemma": 0,
         "genero_gemma": 40,
@@ -198,7 +199,7 @@
       },
       {
         "lv": 40,
-        "aeonis_lapis": 2
+        "aeonis_lapis": 3
       },
       {
         "lv": 60,
@@ -206,14 +207,11 @@
       },
       {
         "lv": 80,
-        "aeonis_lapis": 4
+        "aeonis_lapis": 3
       },
       {
         "lv": 90,
-        "aeonis_lapis": 5
-      },
-      {
-        "lv": 99,
+        "aeonis_lapis": 5,
         "architect_ring": 1
       }
     ],

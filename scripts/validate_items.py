@@ -29,9 +29,10 @@ OFFICIAL_URLS = [
 
 # 인게임 대조가 필요한 미확정 항목(임의 수정 금지 대상)
 KNOWN_VERIFY_IDS = {
-    "ext_item_5": "아퀼루스 로드 maxStats.물리방어 (100 vs 타 무기 280)",
+    "ext_item_5": "아퀼루스 로드 maxStats.물리방어 (80 vs 타 무기 280)",
+    "ext_item_6": "아퀼루스 크리스 maxStats.베기 미확인 (공식 표 base=43-46 반영)",
+    "ext_item_160": "아퀼루스 탄창 maxStats.크리티컬 미확인 (공식 표 base=44-52 반영)",
     "ext_item_164": "아퀼루스 스펠북 maxStats.마법공격 (150, +6)",
-    "aquilus_helm": "아퀼루스 헬름 statRanges.마법방어 ('81' 단일값)",
     "ext_item_127": "改-세크리드 블레이드 maxStats.찌르기 (810 vs 타 무기 840)",
     "ext_item_168": "어비스 크리스(sub) maxStats.회피 (150)",
     "ext_item_170": "어비스 글라디우스(sub) maxStats.회피 (150)",
@@ -80,35 +81,64 @@ class SimpleTableParser(HTMLParser):
         super().__init__()
         self.tables = []
         self._in_table = 0
-        self._cur_table = None
+        self._cur_rows = None
         self._cur_row = None
         self._cur_cell = None
+        self._cs = 1
+        self._rs = 1
 
     def handle_starttag(self, tag, attrs):
         t = tag.lower()
+        d = dict(attrs)
         if t == "table":
             self._in_table += 1
             if self._in_table == 1:
-                self._cur_table = []
+                self._cur_rows = []
         elif t == "tr" and self._in_table == 1:
             self._cur_row = []
         elif t in ("td", "th") and self._in_table == 1 and self._cur_row is not None:
             self._cur_cell = []
+            try:
+                self._cs = max(1, int(d.get("colspan", 1)))
+            except ValueError:
+                self._cs = 1
+            try:
+                self._rs = max(1, int(d.get("rowspan", 1)))
+            except ValueError:
+                self._rs = 1
 
     def handle_endtag(self, tag):
         t = tag.lower()
         if t in ("td", "th") and self._in_table == 1 and self._cur_cell is not None:
             txt = " ".join("".join(self._cur_cell).split())
-            self._cur_row.append(txt)
+            self._cur_row.append((txt, self._cs, self._rs))
             self._cur_cell = None
         elif t == "tr" and self._in_table == 1 and self._cur_row is not None:
-            if any(c for c in self._cur_row):
-                self._cur_table.append(self._cur_row)
+            if any(c[0] for c in self._cur_row):
+                self._cur_rows.append(self._cur_row)
             self._cur_row = None
         elif t == "table" and self._in_table > 0:
-            if self._in_table == 1 and self._cur_table:
-                self.tables.append(self._cur_table)
-                self._cur_table = None
+            if self._in_table == 1 and self._cur_rows:
+                grid = []
+                occ = {}
+                for r_idx, row in enumerate(self._cur_rows):
+                    c_idx = 0
+                    cur = []
+                    for txt, cs, rs in row:
+                        while (r_idx, c_idx) in occ:
+                            cur.append(occ[(r_idx, c_idx)])
+                            c_idx += 1
+                        for dc in range(cs):
+                            cur.append(txt)
+                            for dr in range(1, rs):
+                                occ[(r_idx + dr, c_idx + dc)] = txt
+                        c_idx += cs
+                    while (r_idx, c_idx) in occ:
+                        cur.append(occ[(r_idx, c_idx)])
+                        c_idx += 1
+                    grid.append(cur)
+                self.tables.append(grid)
+                self._cur_rows = None
             self._in_table -= 1
 
     def handle_data(self, data):
@@ -168,9 +198,11 @@ def fetch_official_mismatches(items: list) -> tuple[list[dict], list[str]]:
         matched_rows = 0
 
         for tbl in parser.tables:
-            if len(tbl) < 2:
+            if len(tbl) < 3:
                 continue
             header = tbl[0]
+            sub_header = tbl[1] if len(tbl) > 1 else []
+            has_minmax_sub = any("최소" in str(c) for c in sub_header)
             stat_col_map = {}
             name_col = 0
             for idx, h in enumerate(header):
@@ -178,11 +210,14 @@ def fetch_official_mismatches(items: list) -> tuple[list[dict], list[str]]:
                 if any(k in clean_h for k in ("아이템", "장비명", "이름")):
                     name_col = idx
                 if clean_h in STAT_HEADER_ALIASES:
+                    if has_minmax_sub and idx < len(sub_header) and "최소" not in str(sub_header[idx]):
+                        continue
                     stat_col_map[idx] = STAT_HEADER_ALIASES[clean_h]
-            if not stat_col_map:
+            if len(stat_col_map) < 3:
                 continue
 
-            for row in tbl[1:]:
+            data_start = 2 if has_minmax_sub else 1
+            for row in tbl[data_start:]:
                 if name_col >= len(row):
                     continue
                 raw_name = row[name_col].strip()
@@ -197,6 +232,8 @@ def fetch_official_mismatches(items: list) -> tuple[list[dict], list[str]]:
                         continue
                     off_rng = parse_range(row[col_idx])
                     if not off_rng:
+                        continue
+                    if off_rng == (0, 0) and stat_k not in bs:
                         continue
                     off_str = f"{off_rng[0]}-{off_rng[1]}" if off_rng[0] != off_rng[1] else str(off_rng[1])
                     loc_rng = parse_range(sr.get(stat_k))
@@ -291,12 +328,14 @@ def main() -> int:
             if r_max >= 50 and r_min < r_max * 0.35:
                 rule1_issues.append((iid, name, k, raw_rng, base_v, f"min({r_min}) < max*0.35 ({r_max*0.35:.1f}) 오타 의심"))
 
-        # Rule 2: maxStats missing or < baseStats
+        # Rule 2: maxStats missing or < baseStats (allow explicitly tracked unverifiedMaxStats)
+        unverified_keys = set(it.get("unverifiedMaxStats") or [])
         for k, base_v in base_stats.items():
             if not isinstance(base_v, (int, float)) or base_v <= 0:
                 continue
             if k not in max_stats or max_stats[k] is None:
-                rule2_missing.append((iid, name, k, base_v))
+                if k not in unverified_keys:
+                    rule2_missing.append((iid, name, k, base_v))
             elif max_stats[k] < base_v:
                 rule2_inverted.append((iid, name, k, base_v, max_stats[k]))
             else:

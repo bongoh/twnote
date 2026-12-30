@@ -1199,7 +1199,7 @@
       },
       {
         "locks": "4개",
-        "threshold": "3 이상",
+        "threshold": "4 이상 (+3 미존재)",
         "rolls": "6회",
         "cost": "14.7억",
         "cumulative": "36"

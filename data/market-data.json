@@ -23,7 +23,7 @@
     { "id": "mat_eclipse_stone", "name": "어둠의 인장 / 이클 제작석", "category": "material", "unit": "1개", "minEok": 1.2, "avgEok": 1.8, "maxEok": 2.6, "trend": "up", "aliases": ["이클재료", "어둠인장", "이클제작석"], "note": "이클립스 무기·방어구 핵심 상위 재료" },
     { "id": "mat_abyss_core", "name": "어비스 코어", "category": "material", "unit": "1개", "minEok": 0.15, "avgEok": 0.22, "maxEok": 0.32, "trend": "down", "aliases": ["어비코", "어비스재료"], "note": "어비스 티어 제작/승급용" },
     { "id": "mat_aquilus_mat", "name": "아퀼루스 제작 재료 묶음", "category": "material", "unit": "1세트", "minEok": 0.3, "avgEok": 0.45, "maxEok": 0.7, "trend": "down", "aliases": ["아퀼재료", "아퀼묶음"], "note": "진 인퍼널 → 아퀼루스 승급 구간" },
-    { "id": "mat_secris_mat", "name": "세크리스 진입 핵심 재료", "category": "material", "unit": "1개", "minEok": 3.5, "avgEok": 5.0, "maxEok": 7.5, "trend": "up", "aliases": ["세크리스재료", "세크재료"], "note": "아페테리아 · 최상위 파밍 재료" },
+    { "id": "mat_secris_mat", "name": "세크리드 진입 핵심 재료", "category": "material", "unit": "1개", "minEok": 3.5, "avgEok": 5.0, "maxEok": 7.5, "trend": "up", "aliases": ["세크리드재료", "세크재료"], "note": "아페테리아 · 최상위 파밍 재료" },
     { "id": "mat_shinjo_aura", "name": "신조의 기운", "category": "material", "unit": "1개", "minEok": 0.08, "avgEok": 0.12, "maxEok": 0.18, "trend": "flat", "aliases": ["신조기운", "신조"], "note": "신조의 둥지(어려움) 주요 보상" },
     { "id": "mat_shinjo_relic", "name": "고대 렐릭 강화석", "category": "material", "unit": "1개", "minEok": 0.2, "avgEok": 0.3, "maxEok": 0.45, "trend": "up", "aliases": ["렐릭강화석", "신조렐릭"], "note": "고대 렐릭의 성소 드랍" },
     { "id": "mat_emotion_frag", "name": "감정의 코어 조각", "category": "material", "unit": "1개", "minEok": 0.9, "avgEok": 1.4, "maxEok": 2.0, "trend": "up", "aliases": ["감정코어", "감정조각"], "note": "감정 격리실 1인 보스 주간 보상" },
@@ -36,7 +36,7 @@
     { "id": "enh_plus12_scroll", "name": "+12 강화 주문서", "category": "enhance", "unit": "1장", "minEok": 0.9, "avgEok": 1.3, "maxEok": 1.8, "trend": "flat", "aliases": ["12강", "12강주문서", "+12강"], "note": "알렉토 등 드랍 · 강화 기본권" },
     { "id": "enh_plus15_scroll", "name": "+15 강화 주문서", "category": "enhance", "unit": "1장", "minEok": 4.5, "avgEok": 6.5, "maxEok": 9.0, "trend": "up", "aliases": ["15강", "15강주문서", "+15강"], "note": "상위 장비 강화용" },
     { "id": "enh_enc_mid", "name": "상급 인크립트 스크롤 (가호/축복)", "category": "enhance", "unit": "1장", "minEok": 0.35, "avgEok": 0.55, "maxEok": 0.85, "trend": "flat", "aliases": ["상급인크", "인크립트", "인크"], "note": "한계작 기본 스크롤" },
-    { "id": "enh_enc_high", "name": "최상급 인크립트 (왕실/명인급)", "category": "enhance", "unit": "1장", "minEok": 1.8, "avgEok": 2.8, "maxEok": 4.0, "trend": "up", "aliases": ["최상급인크", "고급인크", "왕실인크"], "note": "이클·세크리스 직작 필수" },
+    { "id": "enh_enc_high", "name": "최상급 인크립트 (왕실/명인급)", "category": "enhance", "unit": "1장", "minEok": 1.8, "avgEok": 2.8, "maxEok": 4.0, "trend": "up", "aliases": ["최상급인크", "고급인크", "왕실인크"], "note": "이클·세크리드 직작 필수" },
     { "id": "enh_protect", "name": "장비 보호 스크롤 / 망치류", "category": "enhance", "unit": "1개", "minEok": 0.6, "avgEok": 0.95, "maxEok": 1.4, "trend": "flat", "aliases": ["보호스크롤", "에이라", "에이라의망치"], "note": "파괴 방지 · 복구용" },
     { "id": "enh_polish_1", "name": "연마 / 광택 재료 세트 (1단계)", "category": "enhance", "unit": "1세트", "minEok": 1.5, "avgEok": 2.2, "maxEok": 3.2, "trend": "flat", "aliases": ["연마", "광택", "1연마", "1광택"], "note": "무기/갑옷 연마 및 방어구 광택" },
     { "id": "enh_siena_aura", "name": "시에나의 기운 (강화 재료)", "category": "enhance", "unit": "1개", "minEok": 0.4, "avgEok": 0.65, "maxEok": 1.0, "trend": "up", "aliases": ["시에나기운", "시에나"], "note": "시에나 증폭/기운 세팅 재료" },
@@ -63,8 +63,8 @@
     { "id": "gear_ec_arm", "name": "이클립스 갑옷 (노작)", "category": "gear", "unit": "1벌", "minEok": 35.0, "avgEok": 48.0, "maxEok": 65.0, "trend": "flat", "aliases": ["이클갑옷", "이클립스 갑옷"], "note": "갑옷·슈츠·로브 계열" },
     { "id": "gear_ec_sub", "name": "이클립스 손목 / 보조무기 (노작)", "category": "gear", "unit": "1개", "minEok": 28.0, "avgEok": 38.0, "maxEok": 52.0, "trend": "flat", "aliases": ["이클손목", "이클보조", "이클수정구", "이클스펠북"], "note": "캐릭터별 수요 차이 존재" },
     { "id": "gear_ec_etc", "name": "이클립스 부위 방어구 (투구/머리/몸/손/다리)", "category": "gear", "unit": "1부위", "minEok": 20.0, "avgEok": 30.0, "maxEok": 45.0, "trend": "flat", "aliases": ["이클투구", "이클머리", "이클몸", "이클손", "이클다리", "이클방어구"], "note": "부위별 명중·크리 효율 차이" },
-    { "id": "gear_sc_wpn", "name": "세크리스 무기 (노작)", "category": "gear", "unit": "1자루", "minEok": 160.0, "avgEok": 220.0, "maxEok": 300.0, "trend": "up", "aliases": ["세크무기", "세크리스무기"], "note": "최상위 엔드 티어" },
-    { "id": "gear_sc_arm", "name": "세크리스 갑옷 (노작)", "category": "gear", "unit": "1벌", "minEok": 130.0, "avgEok": 180.0, "maxEok": 250.0, "trend": "up", "aliases": ["세크갑옷", "세크리스갑옷"], "note": "최상위 방어구" },
+    { "id": "gear_sc_wpn", "name": "세크리드 무기 (노작)", "category": "gear", "unit": "1자루", "minEok": 160.0, "avgEok": 220.0, "maxEok": 300.0, "trend": "up", "aliases": ["세크무기", "세크리드무기"], "note": "최상위 엔드 티어" },
+    { "id": "gear_sc_arm", "name": "세크리드 갑옷 (노작)", "category": "gear", "unit": "1벌", "minEok": 130.0, "avgEok": 180.0, "maxEok": 250.0, "trend": "up", "aliases": ["세크갑옷", "세크리드갑옷"], "note": "최상위 방어구" },
 
     { "id": "cos_avatar_set", "name": "인기 코디 아바타 세트", "category": "cosmetic", "unit": "1세트", "minEok": 3.0, "avgEok": 6.5, "maxEok": 15.0, "trend": "flat", "aliases": ["아바타", "코디세트"], "note": "한정/콜라보 시 프리미엄 형성" },
     { "id": "cos_ext_wpn", "name": "확장 무기 외형 (인기)", "category": "cosmetic", "unit": "1개", "minEok": 2.0, "avgEok": 5.0, "maxEok": 14.0, "trend": "flat", "aliases": ["확장무기", "확무"], "note": "직업·디자인 희소성 영향" },
@@ -144,13 +144,13 @@
     },
     {
       "id": "recipe_sc_wpn_base",
-      "name": "세크리스 무기 (노작 직작)",
-      "targetTier": "세크리스",
+      "name": "세크리드 무기 (노작 직작)",
+      "targetTier": "세크리드",
       "defaultFinishedEok": 220,
       "extraFeeEok": 25,
       "materials": [
         { "itemId": "gear_ec_wpn", "qty": 1, "label": "이클립스 무기 (노작 베이스)" },
-        { "itemId": "mat_secris_mat", "qty": 24, "label": "세크리스 진입 핵심 재료" },
+        { "itemId": "mat_secris_mat", "qty": 24, "label": "세크리드 진입 핵심 재료" },
         { "itemId": "enh_inherit_book", "qty": 1, "label": "상속서" }
       ],
       "note": "최상위 재료는 거래량 변동이 크므로 실제 최저가로 수정 후 계산하세요."
@@ -161,7 +161,7 @@
       { "id": "aquilus", "label": "아퀼루스", "slots": { "weapon": 6.5, "armor": 5.5, "sub": 4.0, "part": 3.0, "artifact": 4.0 } },
       { "id": "abyss", "label": "어비스", "slots": { "weapon": 18, "armor": 15, "sub": 11, "part": 8, "artifact": 12 } },
       { "id": "eclipse", "label": "이클립스", "slots": { "weapon": 60, "armor": 48, "sub": 38, "part": 30, "artifact": 35 } },
-      { "id": "secris", "label": "세크리스", "slots": { "weapon": 220, "armor": 180, "sub": 140, "part": 110, "artifact": 130 } }
+      { "id": "secris", "label": "세크리드", "slots": { "weapon": 220, "armor": 180, "sub": 140, "part": 110, "artifact": 130 } }
     ],
     "enchantAdds": [
       { "id": "none", "label": "노작 (순정)", "addEok": 0 },

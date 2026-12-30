@@ -55,7 +55,7 @@
     { id: "aquilus", label: "아퀼루스" },
     { id: "abyss", label: "어비스" },
     { id: "eclipse", label: "이클립스" },
-    { id: "secris", label: "세크리스" }
+    { id: "secris", label: "세크리드" }
   ];
   var TW_GEAR_TIER_IDS = ["", "burning", "true_infernal", "aquilus", "abyss", "eclipse", "secris"];
   var ALLOWED_BUILD_CALC_TYPES = ["STAB", "HACK", "PHYSICAL_HYBRID", "MBLADE", "MATK", "MR"];
@@ -136,6 +136,15 @@
     return Math.round(n * factor) / factor;
   }
 
+  function createDefaultStatsForType(calcType) {
+    if (calcType === "HACK") return { STAB: 200, HACK: 310, INT: 1, DEF: 200, MR: 100, DEX: 310, AGI: 310 };
+    if (calcType === "PHYSICAL_HYBRID") return { STAB: 310, HACK: 310, INT: 1, DEF: 200, MR: 100, DEX: 310, AGI: 310 };
+    if (calcType === "MBLADE") return { STAB: 1, HACK: 310, INT: 310, DEF: 200, MR: 100, DEX: 310, AGI: 310 };
+    if (calcType === "MATK") return { STAB: 1, HACK: 1, INT: 310, DEF: 200, MR: 200, DEX: 310, AGI: 310 };
+    if (calcType === "MR") return { STAB: 1, HACK: 1, INT: 200, DEF: 200, MR: 310, DEX: 310, AGI: 310 };
+    return { STAB: 310, HACK: 200, INT: 1, DEF: 200, MR: 100, DEX: 310, AGI: 310 };
+  }
+
   function createDefaultBuildPreset(label, job) {
     var slots = {};
     for (var i = 0; i < CALC_SLOTS.length; i++) {
@@ -169,13 +178,14 @@
       };
     }
     var charName = job && job !== "미지정" && TW_CHARACTERS.indexOf(job) >= 0 ? job : "나야트레이";
+    var defCalcType = getDefaultCalcTypeForJob(charName);
     return {
       name: label || "기본 세팅",
       character: charName,
       level: 310,
-      etaLevel: 10,
+      etaLevel: 0,
       runeLevel: 40,
-      calcType: getDefaultCalcTypeForJob(charName),
+      calcType: defCalcType,
       skillIdx: 0,
       skillPct: 560,
       critPct: 250,
@@ -185,15 +195,18 @@
       combo: false,
       sienaDelayPct: 0,
       bossId: "apeteria_normal",
-      stats: {
-        STAB: 310,
-        HACK: 200,
-        INT: 1,
-        DEF: 200,
-        MR: 100,
-        DEX: 310,
-        AGI: 310
+      groundId: "",
+      hudMode: "boss",
+      onekillGroundId: "siokahn",
+      doping: {
+        hitBuffs: {},
+        trustVal: 30,
+        expChecked: {},
+        expCustom: { helm_exp: 50, siokahn_core: 50, event_etc: 0 },
+        rareChecked: {},
+        rareCustom: { event_etc: 0 }
       },
+      stats: createDefaultStatsForType(defCalcType),
       statBuffs: {
         dexPct: 0,
         dexFlat: 0,
@@ -208,6 +221,8 @@
         relicAcc: 17,
         relicAbilAcc: 0,
         relicStat: 0,
+        shinjoStat: 0,
+        crownStat: 0,
         titleId: "none",
         avatarAcc: 15,
         avatarCrit: 0,
@@ -286,6 +301,20 @@
       var statKey = TW_BUILD_STATS[sIdx];
       stats[statKey] = Math.max(0, toFiniteNumber(stRaw[statKey], def.stats[statKey]));
     }
+    var rawResolvedCalc = allowedTypes.indexOf(p.calcType) >= 0 ? p.calcType : def.calcType;
+    var hasValidProfJob0 = Boolean(job && job !== "미지정" && TW_CHARACTERS.indexOf(job) >= 0);
+    var effStyle0 = (hasValidProfJob0 && global.TWCharRules && typeof global.TWCharRules.resolveStyle === "function")
+      ? global.TWCharRules.resolveStyle(job, rawResolvedCalc)
+      : rawResolvedCalc;
+    // Auto-repair legacy default stats (STAB=310, INT=1) on non-STAB profiles
+    if (stats.STAB === 310) {
+      var styleDefStats = createDefaultStatsForType(effStyle0);
+      if ((effStyle0 === "MATK" || effStyle0 === "MBLADE") && stats.INT <= 10) {
+        stats = styleDefStats;
+      } else if (effStyle0 === "MR" && stats.MR <= 100 && stats.INT <= 10) {
+        stats = styleDefStats;
+      }
+    }
 
     var petSkills = {};
     for (var kIdx = 0; kIdx < TW_PET_SKILL_KEYS.length; kIdx++) {
@@ -348,13 +377,21 @@
       };
     }
 
+    var hasValidProfileJob = Boolean(job && job !== "미지정" && TW_CHARACTERS.indexOf(job) >= 0);
+    var resolvedChar = hasValidProfileJob
+      ? job
+      : (typeof p.character === "string" && p.character.trim() ? p.character.trim() : def.character);
+    var rawCalcType = allowedTypes.indexOf(p.calcType) >= 0 ? p.calcType : def.calcType;
+    var resolvedCalcType = (hasValidProfileJob && global.TWCharRules && typeof global.TWCharRules.resolveStyle === "function")
+      ? global.TWCharRules.resolveStyle(job, rawCalcType)
+      : rawCalcType;
     return {
       name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 24) : def.name,
-      character: typeof p.character === "string" && p.character.trim() ? p.character.trim() : def.character,
+      character: resolvedChar,
       level: Math.min(310, Math.max(1, toFiniteNumber(p.level, def.level))),
-      etaLevel: Math.min(100, Math.max(1, toFiniteNumber(p.etaLevel, def.etaLevel))),
+      etaLevel: Math.min(100, Math.max(0, toFiniteNumber(p.etaLevel, def.etaLevel))),
       runeLevel: Math.min(100, Math.max(1, toFiniteNumber(p.runeLevel, def.runeLevel))),
-      calcType: allowedTypes.indexOf(p.calcType) >= 0 ? p.calcType : def.calcType,
+      calcType: resolvedCalcType,
       skillIdx: Math.max(0, toFiniteNumber(p.skillIdx, def.skillIdx)),
       skillPct: Math.max(0, toFiniteDec(p.skillPct !== undefined ? p.skillPct : def.skillPct, def.skillPct, 2)),
       critPct: Math.max(0, toFiniteDec(p.critPct !== undefined ? p.critPct : def.critPct, def.critPct, 2)),
@@ -364,6 +401,34 @@
       combo: Boolean(p.combo),
       sienaDelayPct: [0, 2, 6, 12, 16].indexOf(Number(p.sienaDelayPct)) >= 0 ? Number(p.sienaDelayPct) : 0,
       bossId: typeof p.bossId === "string" && p.bossId.trim() ? p.bossId.trim() : def.bossId,
+      groundId: typeof p.groundId === "string" ? p.groundId.trim() : "",
+      hudMode: (p.hudMode === "hunting" || p.hudMode === "hunt") ? "hunting" : "boss",
+      onekillGroundId: typeof p.onekillGroundId === "string" && p.onekillGroundId.trim() ? p.onekillGroundId.trim() : "siokahn",
+      doping: (function () {
+        var dp = p.doping && typeof p.doping === "object" ? p.doping : {};
+        var ec = dp.expCustom && typeof dp.expCustom === "object" ? dp.expCustom : {};
+        var rc = dp.rareCustom && typeof dp.rareCustom === "object" ? dp.rareCustom : {};
+        var tv = Number(dp.trustVal);
+        var hbNorm = normalizeBoolMap(dp.hitBuffs);
+        if (hbNorm.twSpirit) {
+          hbNorm.twAuraMult = true;
+          delete hbNorm.twSpirit;
+        }
+        return {
+          hitBuffs: hbNorm,
+          trustVal: Number.isFinite(tv) && tv > 0 ? Math.min(34, Math.max(6, Math.round(tv))) : 30,
+          expChecked: normalizeBoolMap(dp.expChecked),
+          expCustom: {
+            helm_exp: Math.max(0, toFiniteNumber(ec.helm_exp, 50)),
+            siokahn_core: Math.max(0, toFiniteNumber(ec.siokahn_core, 50)),
+            event_etc: Math.max(0, toFiniteNumber(ec.event_etc, 0))
+          },
+          rareChecked: normalizeBoolMap(dp.rareChecked),
+          rareCustom: {
+            event_etc: Math.max(0, toFiniteNumber(rc.event_etc, 0))
+          }
+        };
+      })(),
       stats: stats,
       statBuffs: {
         dexPct: toFiniteDec(sbRaw.dexPct, def.statBuffs.dexPct, 2),
@@ -379,6 +444,8 @@
         relicAcc: Math.max(0, toFiniteNumber(inRaw.relicAcc, def.inner.relicAcc)),
         relicAbilAcc: Math.max(0, toFiniteNumber(inRaw.relicAbilAcc, def.inner.relicAbilAcc)),
         relicStat: Math.max(0, toFiniteNumber(inRaw.relicStat, def.inner.relicStat)),
+        shinjoStat: Math.max(0, toFiniteNumber(inRaw.shinjoStat, 0)),
+        crownStat: Math.max(0, toFiniteNumber(inRaw.crownStat, 0)),
         titleId: typeof inRaw.titleId === "string" && inRaw.titleId.trim() ? inRaw.titleId.trim() : def.inner.titleId,
         avatarAcc: Math.max(0, toFiniteNumber(inRaw.avatarAcc, def.inner.avatarAcc)),
         avatarCrit: Math.max(0, toFiniteNumber(inRaw.avatarCrit, def.inner.avatarCrit)),
@@ -499,6 +566,7 @@
         baseS: 0,
         enchS: 0,
         abilP: 0,
+        abilS: 0,
         sienaPct: 0
       };
     }
@@ -510,8 +578,10 @@
       critPct: 250,
       hits: 10,
       weaponAdd: 0,
-      etaLevel: 1,
+      flatDmgPerHit: 0,
+      etaLevel: 0,
       element: 210,
+      innerCoeff: 0,
       combo: false,
       sienaDelayPct: 0,
       bossId: "apeteria_normal",
@@ -555,6 +625,7 @@
         baseS: Math.max(0, toFiniteNumber(s.baseS, 0)),
         enchS: Math.max(0, toFiniteNumber(s.enchS, 0)),
         abilP: Math.max(0, toFiniteNumber(s.abilP, 0)),
+        abilS: Math.max(0, toFiniteNumber(s.abilS, 0)),
         sienaPct: Number.isFinite(sp) ? Math.max(0, Math.round(sp * 100) / 100) : 0
       };
     }
@@ -570,8 +641,10 @@
       critPct: Math.max(0, numEx(p.critPct !== undefined ? p.critPct : def.critPct)),
       hits: Math.min(50, Math.max(1, toFiniteNumber(p.hits, def.hits))),
       weaponAdd: Math.max(0, toFiniteNumber(p.weaponAdd, def.weaponAdd)),
-      etaLevel: Math.min(100, Math.max(1, toFiniteNumber(p.etaLevel, def.etaLevel))),
+      flatDmgPerHit: Math.max(0, toFiniteNumber(p.flatDmgPerHit, 0)),
+      etaLevel: Math.min(100, Math.max(0, toFiniteNumber(p.etaLevel, def.etaLevel))),
       element: Math.max(0, toFiniteNumber(p.element, def.element)),
+      innerCoeff: Math.max(0, toFiniteNumber(p.innerCoeff, 0)),
       combo: Boolean(p.combo),
       sienaDelayPct: [0, 2, 6, 12, 16].indexOf(Number(p.sienaDelayPct)) >= 0 ? Number(p.sienaDelayPct) : 0,
       bossId: typeof p.bossId === "string" && p.bossId.trim() ? p.bossId.trim() : def.bossId,
@@ -622,6 +695,9 @@
       dopedDex: 650,
       dopedAgi: 550,
       baseDex: 310,
+      baseAgi: null,
+      shinjoStat: 0,
+      crownStat: 0,
       hitBuffs: {},
       bonusAcc: 0,
       bonusCrit: 0,
@@ -696,8 +772,8 @@
         groundId: "siokahn",
         customHp: 24500000,
         mode: "level",
-        etaLevel: 1,
-        manualDamage: 3160000,
+        etaLevel: 0,
+        manualDamage: 3000000,
         hits: 4,
         weaponAdd: 0,
         extras: {
@@ -827,7 +903,7 @@
       },
       soulLink: { items: slItems },
       eta: {
-        fromLv: Math.min(100, Math.max(1, toFiniteNumber(etaRaw.fromLv, def.eta.fromLv))),
+        fromLv: Math.min(100, Math.max(0, toFiniteNumber(etaRaw.fromLv, def.eta.fromLv))),
         toLv: Math.min(100, Math.max(1, toFiniteNumber(etaRaw.toLv, def.eta.toLv)))
       },
       excavation: {
@@ -926,7 +1002,9 @@
 
     var hitBuffs = {};
     Object.keys(hb).forEach(function (k) {
-      if (hb[k]) hitBuffs[k] = true;
+      if (!hb[k]) return;
+      if (k === "twSpirit") hitBuffs.twAuraMult = true;
+      else hitBuffs[k] = true;
     });
 
     var relicRaw = ar.relic && typeof ar.relic === "object" ? ar.relic : {};
@@ -1018,6 +1096,9 @@
       bonusAcc: toFiniteNumber(c.bonusAcc, def.bonusAcc),
       bonusCrit: toFiniteNumber(c.bonusCrit, def.bonusCrit),
       bonusFinalCrit: toFiniteNumber(c.bonusFinalCrit, def.bonusFinalCrit),
+      baseAgi: (c.baseAgi === null || c.baseAgi === "" || c.baseAgi === undefined) ? null : Math.max(0, toFiniteNumber(c.baseAgi, 0)),
+      shinjoStat: Math.max(0, toFiniteNumber(c.shinjoStat, 0)),
+      crownStat: Math.max(0, toFiniteNumber(c.crownStat, 0)),
       bonuses: {
         excavation: Boolean(bonuses.excavation),
         avatarTitle: Boolean(bonuses.avatarTitle),
@@ -1072,7 +1153,7 @@
         fusionMax: Boolean(inhRaw.fusionMax)
       },
       eta: {
-        fromLv: Math.min(100, Math.max(1, toFiniteNumber(etaRaw.fromLv, def.eta.fromLv))),
+        fromLv: Math.min(100, Math.max(0, toFiniteNumber(etaRaw.fromLv, def.eta.fromLv))),
         toLv: Math.min(100, Math.max(1, toFiniteNumber(etaRaw.toLv, def.eta.toLv))),
         sources: etaSources
       },
@@ -1089,7 +1170,7 @@
         groundId: typeof okRaw.groundId === "string" && okRaw.groundId.trim() ? okRaw.groundId.trim() : def.onekill.groundId,
         customHp: Math.max(1, toFiniteNumber(okRaw.customHp, def.onekill.customHp)),
         mode: okRaw.mode === "damage" ? "damage" : "level",
-        etaLevel: Math.min(100, Math.max(1, toFiniteNumber(okRaw.etaLevel, def.onekill.etaLevel))),
+        etaLevel: Math.min(100, Math.max(0, toFiniteNumber(okRaw.etaLevel, def.onekill.etaLevel))),
         manualDamage: Math.max(0, toFiniteNumber(okRaw.manualDamage, def.onekill.manualDamage)),
         hits: Math.min(20, Math.max(1, toFiniteNumber(okRaw.hits, def.onekill.hits))),
         weaponAdd: Math.max(0, toFiniteNumber(okRaw.weaponAdd, def.onekill.weaponAdd)),
@@ -1333,53 +1414,67 @@
     return map;
   }
 
+  function syncProfileStyle(profile, opts) {
+    if (!profile || typeof profile !== "object") return profile;
+    var o = opts && typeof opts === "object" ? opts : {};
+    if (o.job !== undefined) {
+      profile.job = TW_CHARACTERS.indexOf(o.job) >= 0 ? o.job : "미지정";
+    }
+    var safeJob = TW_CHARACTERS.indexOf(profile.job) >= 0 ? profile.job : "미지정";
+    var fallbackCalcType = getDefaultCalcTypeForJob(safeJob);
+    var reqStyle = o.attackStyle !== undefined ? o.attackStyle : (o.calcType !== undefined ? o.calcType : (profile.attackStyle || profile.calcType));
+    var reqSpecId = o.buildSpec !== undefined ? o.buildSpec : (o.jobChanged ? "" : profile.buildSpec);
+    var specObj = (global.TWCharRules && global.TWCharRules.resolveSpec && safeJob !== "미지정")
+      ? global.TWCharRules.resolveSpec(safeJob, reqSpecId, reqStyle || fallbackCalcType)
+      : null;
+    var safeBuildSpec = specObj ? specObj.id : "";
+    var safeAttackStyle = specObj ? specObj.calcType : resolveProfileStyle(safeJob, reqStyle, fallbackCalcType);
+    var safeCalcType = safeAttackStyle || (ALLOWED_BUILD_CALC_TYPES.indexOf(reqStyle) >= 0 ? reqStyle : fallbackCalcType);
+
+    profile.job = safeJob;
+    profile.buildSpec = safeBuildSpec;
+    profile.attackStyle = safeAttackStyle;
+    profile.calcType = safeCalcType;
+
+    if (profile.build && profile.build.presets) {
+      var activeKey = String(profile.build.activePreset || 1);
+      ["1", "2", "3"].forEach(function (pk) {
+        var pr = profile.build.presets[pk];
+        if (!pr) return;
+        if (safeJob !== "미지정") pr.character = safeJob;
+        if (pk === activeKey || o.jobChanged || o.syncAllPresets) {
+          pr.calcType = safeCalcType;
+        } else if (safeJob !== "미지정" && global.TWCharRules && typeof global.TWCharRules.resolveStyle === "function") {
+          pr.calcType = global.TWCharRules.resolveStyle(safeJob, pr.calcType);
+        } else if (pr.character === safeJob) {
+          pr.calcType = safeCalcType;
+        }
+      });
+    }
+    if (profile.calc && typeof profile.calc === "object") {
+      profile.calc.calcType = styleToHitCalcType(safeCalcType);
+    }
+    return profile;
+  }
+
   function createProfile(id, name, job, now, extra) {
     var safeJob = TW_CHARACTERS.indexOf(job) >= 0 ? job : "미지정";
     var ex = extra && typeof extra === "object" ? extra : {};
     var safeRole = TW_PROFILE_ROLE_IDS.indexOf(ex.role) >= 0 ? ex.role : (id === "main" ? "main" : "sub");
     var rawStyle = ex.attackStyle || ex.calcType;
-    var specObj = (global.TWCharRules && global.TWCharRules.resolveSpec && safeJob !== "미지정")
-      ? global.TWCharRules.resolveSpec(safeJob, ex.buildSpec, rawStyle)
-      : null;
-    var safeBuildSpec = specObj ? specObj.id : "";
-    var safeAttackStyle = specObj ? specObj.calcType : resolveProfileStyle(safeJob, rawStyle, getDefaultCalcTypeForJob(safeJob));
-    var safeCalcType = safeAttackStyle || (ALLOWED_BUILD_CALC_TYPES.indexOf(rawStyle) >= 0 ? rawStyle : getDefaultCalcTypeForJob(safeJob));
-    var fallbackEl = (global.TWCharRules && global.TWCharRules.getDefaultElement && safeJob !== "미지정")
-      ? global.TWCharRules.getDefaultElement(safeJob, safeBuildSpec, safeCalcType)
-      : "";
-    var safeElement = (typeof ex.element === "string" && ex.element && TW_PROFILE_ELEMENTS.indexOf(ex.element) >= 0)
-      ? ex.element
-      : (TW_PROFILE_ELEMENTS.indexOf(fallbackEl) >= 0 ? fallbackEl : "");
-    var safeGearTier = TW_GEAR_TIER_IDS.indexOf(ex.gearTier) >= 0 ? ex.gearTier : "";
     var build = createDefaultBuildState(safeJob);
-    ["1", "2", "3"].forEach(function (pk) {
-      if (!build.presets[pk]) return;
-      build.presets[pk].calcType = safeCalcType;
-      if (safeJob !== "미지정") build.presets[pk].character = safeJob;
-    });
-    var ap = build.presets["1"];
     var initCalc = createDefaultCalcState();
-    initCalc.calcType = styleToHitCalcType(safeCalcType);
-    if (ex.level !== undefined && ex.level !== "" && Number.isFinite(Number(ex.level))) {
-      ap.level = Math.min(310, Math.max(1, toFiniteNumber(ex.level, ap.level)));
-    }
-    if (ex.etaLevel !== undefined && ex.etaLevel !== "" && Number.isFinite(Number(ex.etaLevel))) {
-      ap.etaLevel = Math.min(100, Math.max(1, toFiniteNumber(ex.etaLevel, ap.etaLevel)));
-    }
-    if (ex.runeLevel !== undefined && ex.runeLevel !== "" && Number.isFinite(Number(ex.runeLevel))) {
-      ap.runeLevel = Math.min(100, Math.max(1, toFiniteNumber(ex.runeLevel, ap.runeLevel)));
-    }
-    return {
+    var prof = {
       id: id,
       name: (name || "본캐").trim().slice(0, 24) || "본캐",
       job: safeJob,
       role: safeRole,
       pinned: Boolean(ex.pinned),
-      calcType: safeCalcType,
-      attackStyle: safeAttackStyle,
-      buildSpec: safeBuildSpec,
-      element: safeElement,
-      gearTier: safeGearTier,
+      calcType: "",
+      attackStyle: "",
+      buildSpec: "",
+      element: "",
+      gearTier: TW_GEAR_TIER_IDS.indexOf(ex.gearTier) >= 0 ? ex.gearTier : "",
       memo: typeof ex.memo === "string" ? ex.memo.trim().slice(0, 120) : "",
       quickSpec: normalizeQuickSpec(ex.quickSpec),
       completedIds: [],
@@ -1394,6 +1489,55 @@
       routine: createDefaultRoutineState(),
       plan: createDefaultPlanState()
     };
+    syncProfileStyle(prof, { job: safeJob, buildSpec: ex.buildSpec, attackStyle: ex.attackStyle, calcType: rawStyle, syncAllPresets: true });
+    var fallbackEl = (global.TWCharRules && global.TWCharRules.getDefaultElement && safeJob !== "미지정")
+      ? global.TWCharRules.getDefaultElement(safeJob, prof.buildSpec, prof.calcType)
+      : "";
+    prof.element = (typeof ex.element === "string" && ex.element && TW_PROFILE_ELEMENTS.indexOf(ex.element) >= 0)
+      ? ex.element
+      : (TW_PROFILE_ELEMENTS.indexOf(fallbackEl) >= 0 ? fallbackEl : "");
+    var ap = build.presets["1"];
+    if (ex.level !== undefined && ex.level !== "" && Number.isFinite(Number(ex.level))) {
+      ap.level = Math.min(310, Math.max(1, toFiniteNumber(ex.level, ap.level)));
+    }
+    if (ex.etaLevel !== undefined && ex.etaLevel !== "" && Number.isFinite(Number(ex.etaLevel))) {
+      ap.etaLevel = Math.min(100, Math.max(0, toFiniteNumber(ex.etaLevel, ap.etaLevel)));
+    }
+    if (ex.runeLevel !== undefined && ex.runeLevel !== "" && Number.isFinite(Number(ex.runeLevel))) {
+      ap.runeLevel = Math.min(100, Math.max(1, toFiniteNumber(ex.runeLevel, ap.runeLevel)));
+    }
+    return prof;
+  }
+
+  function migrateLegacyQuestIds(list) {
+    var src = uniqueArray(list);
+    var out = [];
+    for (var i = 0; i < src.length; i++) {
+      var id = src[i];
+      if (id === "lost_island") {
+        if (out.indexOf("lost_island_p1") < 0) out.push("lost_island_p1");
+        if (out.indexOf("lost_island_p2") < 0) out.push("lost_island_p2");
+      } else if (out.indexOf(id) < 0) {
+        out.push(id);
+      }
+    }
+    return out;
+  }
+
+  function migrateLegacyStepKeys(list) {
+    var src = uniqueArray(list);
+    var out = [];
+    var prefix = "lost_island__step_";
+    for (var i = 0; i < src.length; i++) {
+      var key = src[i];
+      if (typeof key === "string" && key.indexOf(prefix) === 0) {
+        var mapped = "lost_island_p1__step_" + key.slice(prefix.length);
+        if (out.indexOf(mapped) < 0) out.push(mapped);
+      } else if (out.indexOf(key) < 0) {
+        out.push(key);
+      }
+    }
+    return out;
   }
 
   function normalizeProfile(raw, now) {
@@ -1408,32 +1552,26 @@
       : getDefaultCalcTypeForJob(safeJob);
     var safeRole = TW_PROFILE_ROLE_IDS.indexOf(p.role) >= 0 ? p.role : (safeId === "main" ? "main" : "sub");
     var rawNormStyle = p.attackStyle || p.calcType;
-    var normSpecObj = (global.TWCharRules && global.TWCharRules.resolveSpec && safeJob !== "미지정")
-      ? global.TWCharRules.resolveSpec(safeJob, p.buildSpec, rawNormStyle || fallbackCalcType)
-      : null;
-    var safeBuildSpec = normSpecObj ? normSpecObj.id : "";
-    var safeAttackStyle = normSpecObj ? normSpecObj.calcType : resolveProfileStyle(safeJob, rawNormStyle, fallbackCalcType);
-    var safeCalcType = safeAttackStyle || (ALLOWED_BUILD_CALC_TYPES.indexOf(p.calcType) >= 0 ? p.calcType : fallbackCalcType);
     var safeElement = TW_PROFILE_ELEMENTS.indexOf(p.element) >= 0 ? p.element : "";
     var safeGearTier = TW_GEAR_TIER_IDS.indexOf(p.gearTier) >= 0 ? p.gearTier : "";
-    return {
+    var prof = {
       id: safeId,
       name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 24) : "캐릭터",
       job: safeJob,
       role: safeRole,
       pinned: Boolean(p.pinned),
-      calcType: safeCalcType,
-      attackStyle: safeAttackStyle,
-      buildSpec: safeBuildSpec,
+      calcType: ALLOWED_BUILD_CALC_TYPES.indexOf(p.calcType) >= 0 ? p.calcType : fallbackCalcType,
+      attackStyle: rawNormStyle || fallbackCalcType,
+      buildSpec: typeof p.buildSpec === "string" ? p.buildSpec : "",
       element: safeElement,
       gearTier: safeGearTier,
       memo: typeof p.memo === "string" ? p.memo.trim().slice(0, 120) : "",
       quickSpec: normalizeQuickSpec(p.quickSpec),
-      completedIds: uniqueArray(p.completedIds),
-      achievedIds: uniqueArray(p.achievedIds),
+      completedIds: migrateLegacyQuestIds(p.completedIds),
+      achievedIds: migrateLegacyQuestIds(p.achievedIds),
       dailyDoneIds: uniqueArray(p.dailyDoneIds),
       weeklyDoneIds: uniqueArray(p.weeklyDoneIds),
-      completedSteps: uniqueArray(p.completedSteps),
+      completedSteps: migrateLegacyStepKeys(p.completedSteps),
       lastDailyKey: typeof p.lastDailyKey === "string" && p.lastDailyKey ? p.lastDailyKey : getKstDailyKey(now),
       lastWeeklyKey: typeof p.lastWeeklyKey === "string" && p.lastWeeklyKey ? p.lastWeeklyKey : getKstWeeklyKey(now),
       calc: normalizeCalcState(p.calc),
@@ -1441,6 +1579,13 @@
       routine: normalizeRoutineState(p.routine),
       plan: normalizePlanState(p.plan)
     };
+    syncProfileStyle(prof, {
+      job: safeJob,
+      buildSpec: prof.buildSpec,
+      attackStyle: rawNormStyle || fallbackCalcType,
+      calcType: prof.calcType
+    });
+    return prof;
   }
 
   function safeParseJson(str) {
@@ -1491,14 +1636,14 @@
         }
       }
 
-      profile.completedIds = completedIds;
-      profile.achievedIds = achievedIds;
+      profile.completedIds = migrateLegacyQuestIds(completedIds);
+      profile.achievedIds = migrateLegacyQuestIds(achievedIds);
       profile.dailyDoneIds = dailyDoneIds;
       profile.weeklyDoneIds = weeklyDoneIds;
     }
 
     if (Array.isArray(legacySteps)) {
-      profile.completedSteps = uniqueArray(legacySteps);
+      profile.completedSteps = migrateLegacyStepKeys(legacySteps);
     }
 
     return {
@@ -1987,42 +2132,22 @@
 
       var jobChanged = TW_CHARACTERS.indexOf(pt.job) >= 0 && pt.job !== prevJob;
       var reqStyle = pt.attackStyle !== undefined ? pt.attackStyle : pt.calcType;
-      if (TW_CHARACTERS.indexOf(pt.job) >= 0 && pt.job !== "미지정") {
-        if (ap) ap.character = pt.job;
-        ["1", "2", "3"].forEach(function (pk) {
-          if (pk === activeKey || !p.build.presets[pk]) return;
-          if (!p.build.presets[pk].character || p.build.presets[pk].character === prevJob) {
-            p.build.presets[pk].character = pt.job;
-          }
-        });
-      }
-      if (jobChanged || reqStyle !== undefined || pt.buildSpec !== undefined) {
-        var updSpec = (global.TWCharRules && global.TWCharRules.resolveSpec && p.job !== "미지정")
-          ? global.TWCharRules.resolveSpec(p.job, pt.buildSpec !== undefined ? pt.buildSpec : (jobChanged ? "" : p.buildSpec), reqStyle || p.calcType)
-          : null;
-        p.buildSpec = updSpec ? updSpec.id : "";
-        var resolvedStyle = updSpec ? updSpec.calcType : resolveProfileStyle(p.job, reqStyle || p.calcType, getDefaultCalcTypeForJob(p.job));
-        p.attackStyle = resolvedStyle;
-        if (resolvedStyle) {
-          p.calcType = resolvedStyle;
-        } else if (ALLOWED_BUILD_CALC_TYPES.indexOf(reqStyle) >= 0) {
-          p.calcType = reqStyle;
-        }
-        ["1", "2", "3"].forEach(function (pk) {
-          if (!p.build.presets[pk]) return;
-          if (pk === activeKey || jobChanged || p.build.presets[pk].character === p.job) {
-            p.build.presets[pk].calcType = p.calcType;
-          }
-        });
+      if (jobChanged || reqStyle !== undefined || pt.buildSpec !== undefined || (TW_CHARACTERS.indexOf(pt.job) >= 0 && pt.job !== "미지정")) {
         p.calc = normalizeCalcState(p.calc);
-        p.calc.calcType = styleToHitCalcType(p.calcType);
+        syncProfileStyle(p, {
+          job: TW_CHARACTERS.indexOf(pt.job) >= 0 ? pt.job : p.job,
+          buildSpec: pt.buildSpec !== undefined ? pt.buildSpec : (jobChanged ? "" : p.buildSpec),
+          attackStyle: reqStyle !== undefined ? reqStyle : p.attackStyle,
+          calcType: reqStyle !== undefined ? reqStyle : p.calcType,
+          jobChanged: jobChanged
+        });
       }
       if (ap) {
         if (pt.level !== undefined && pt.level !== "" && Number.isFinite(Number(pt.level))) {
           ap.level = Math.min(310, Math.max(1, toFiniteNumber(pt.level, ap.level)));
         }
         if (pt.etaLevel !== undefined && pt.etaLevel !== "" && Number.isFinite(Number(pt.etaLevel))) {
-          ap.etaLevel = Math.min(100, Math.max(1, toFiniteNumber(pt.etaLevel, ap.etaLevel)));
+          ap.etaLevel = Math.min(100, Math.max(0, toFiniteNumber(pt.etaLevel, ap.etaLevel)));
         }
         if (pt.runeLevel !== undefined && pt.runeLevel !== "" && Number.isFinite(Number(pt.runeLevel))) {
           ap.runeLevel = Math.min(100, Math.max(1, toFiniteNumber(pt.runeLevel, ap.runeLevel)));
@@ -2342,7 +2467,10 @@
 
   function canUseLocalBackupApi() {
     try {
-      return Boolean(global.fetch && global.location && /^https?:$/i.test(global.location.protocol));
+      if (!global.fetch || !global.location) return false;
+      if (!/^https?:$/i.test(global.location.protocol)) return false;
+      var host = String(global.location.hostname || "").toLowerCase();
+      return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
     } catch (_) {
       return false;
     }
@@ -2504,6 +2632,7 @@
     manualReset: manualReset,
     addProfile: addProfile,
     updateProfile: updateProfile,
+    syncProfileStyle: syncProfileStyle,
     duplicateProfile: duplicateProfile,
     moveProfile: moveProfile,
     togglePinProfile: togglePinProfile,

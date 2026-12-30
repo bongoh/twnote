@@ -70,15 +70,15 @@ window.TW_FALLBACK_DATA.items = [
     "labels": [],
     "icon": "equipment/아퀼루스_나이프.png",
     "baseStats": {
-      "찌르기": 177,
-      "베기": 180,
+      "찌르기": 180,
+      "베기": 177,
       "물리방어": 35,
       "마법공격": 48,
       "마법방어": 34,
       "명중": 38,
       "회피": 34,
       "민첩": 33,
-      "크리티컬": 32
+      "크리티컬": 30
     },
     "maxStats": {
       "찌르기": 300,
@@ -92,15 +92,15 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 37
     },
     "statRanges": {
-      "찌르기": "167-177",
-      "베기": "170-180",
+      "찌르기": "170-180",
+      "베기": "167-177",
       "물리방어": "33-35",
       "마법공격": "41-48",
       "마법방어": "32-34",
       "명중": "35-38",
       "회피": "32-34",
       "민첩": "31-33",
-      "크리티컬": "29-32"
+      "크리티컬": "28-30"
     },
     "recommendedOptions": [],
     "recommendedAbilities": [],
@@ -282,7 +282,8 @@ window.TW_FALLBACK_DATA.items = [
       "명중": 32,
       "회피": 21,
       "민첩": 17,
-      "크리티컬": 17
+      "크리티컬": 17,
+      "베기": 46
     },
     "maxStats": {
       "물리방어": 80,
@@ -300,12 +301,16 @@ window.TW_FALLBACK_DATA.items = [
       "명중": "30-32",
       "회피": "20-21",
       "민첩": "15-17",
-      "크리티컬": "15-17"
+      "크리티컬": "15-17",
+      "베기": "43-46"
     },
     "recommendedOptions": [],
     "recommendedAbilities": [],
     "sourceQuestIds": [],
-    "note": "Lv 300 / Mr 175"
+    "note": "Lv 300 / Mr 175",
+    "unverifiedMaxStats": [
+      "베기"
+    ]
   },
   {
     "id": "ext_item_7",
@@ -499,7 +504,7 @@ window.TW_FALLBACK_DATA.items = [
     },
     "statRanges": {
       "찌르기": "241-251",
-      "베기": "78-85",
+      "베기": "75-85",
       "물리방어": "39-41",
       "마법공격": "120-125",
       "마법방어": "32-34",
@@ -529,8 +534,8 @@ window.TW_FALLBACK_DATA.items = [
     "labels": [],
     "icon": "equipment/아퀼루스_스틱.png",
     "baseStats": {
-      "찌르기": 177,
-      "베기": 180,
+      "찌르기": 180,
+      "베기": 177,
       "물리방어": 35,
       "마법방어": 33,
       "명중": 35,
@@ -549,9 +554,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 37
     },
     "statRanges": {
-      "찌르기": "167-177",
-      "베기": "170-180",
-      "물리방어": "33-35",
+      "찌르기": "170-180",
+      "베기": "167-177",
+      "물리방어": "32-35",
       "마법방어": "31-33",
       "명중": "34-35",
       "회피": "28-30",
@@ -584,7 +589,7 @@ window.TW_FALLBACK_DATA.items = [
       "물리방어": 39,
       "마법방어": 43,
       "명중": 36,
-      "회피": 30,
+      "회피": 31,
       "민첩": 31,
       "크리티컬": 30
     },
@@ -604,7 +609,7 @@ window.TW_FALLBACK_DATA.items = [
       "물리방어": "34-39",
       "마법방어": "41-43",
       "명중": "34-36",
-      "회피": "27-30",
+      "회피": "30-31",
       "민첩": "28-31",
       "크리티컬": "27-30"
     },
@@ -786,7 +791,7 @@ window.TW_FALLBACK_DATA.items = [
     "icon": "equipment/아퀼루스_스몰소드.png",
     "baseStats": {
       "찌르기": 236,
-      "베기": 119,
+      "베기": 140,
       "물리방어": 44,
       "마법공격": 131,
       "마법방어": 40,
@@ -808,7 +813,7 @@ window.TW_FALLBACK_DATA.items = [
     },
     "statRanges": {
       "찌르기": "226-236",
-      "베기": "109-119",
+      "베기": "130-140",
       "물리방어": "38-44",
       "마법공격": "121-131",
       "마법방어": "34-40",
@@ -1196,9 +1201,9 @@ window.TW_FALLBACK_DATA.items = [
     "labels": [],
     "icon": "equipment/아퀼루스_클로.png",
     "baseStats": {
-      "찌르기": 242,
-      "베기": 119,
-      "물리방어": 44,
+      "찌르기": 244,
+      "베기": 107,
+      "물리방어": 35,
       "마법방어": 35,
       "명중": 29,
       "회피": 37,
@@ -1216,9 +1221,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 37
     },
     "statRanges": {
-      "찌르기": "232-242",
-      "베기": "109-119",
-      "물리방어": "38-44",
+      "찌르기": "234-244",
+      "베기": "97-107",
+      "물리방어": "31-35",
       "마법방어": "32-35",
       "명중": "27-29",
       "회피": "35-37",
@@ -1650,7 +1655,7 @@ window.TW_FALLBACK_DATA.items = [
       "명중": 38,
       "회피": 34,
       "민첩": 33,
-      "크리티컬": 32
+      "크리티컬": 30
     },
     "maxStats": {
       "찌르기": 400,
@@ -1670,7 +1675,7 @@ window.TW_FALLBACK_DATA.items = [
       "명중": "35-38",
       "회피": "32-34",
       "민첩": "31-33",
-      "크리티컬": "29-32"
+      "크리티컬": "28-30"
     },
     "recommendedOptions": [],
     "recommendedAbilities": [],
@@ -2109,7 +2114,7 @@ window.TW_FALLBACK_DATA.items = [
     "statRanges": {
       "찌르기": "215-235",
       "베기": "215-235",
-      "물리방어": "33-35",
+      "물리방어": "32-35",
       "마법방어": "31-33",
       "명중": "34-35",
       "회피": "28-30",
@@ -2296,9 +2301,9 @@ window.TW_FALLBACK_DATA.items = [
       "찌르기": 130,
       "베기": 330,
       "물리방어": 39,
-      "마법방어": 34,
+      "마법방어": 35,
       "명중": 37,
-      "회피": 30,
+      "회피": 31,
       "민첩": 31,
       "크리티컬": 31
     },
@@ -2315,10 +2320,10 @@ window.TW_FALLBACK_DATA.items = [
     "statRanges": {
       "찌르기": "115-130",
       "베기": "300-330",
-      "물리방어": "37-39",
-      "마법방어": "31-34",
+      "물리방어": "36-39",
+      "마법방어": "33-35",
       "명중": "35-37",
-      "회피": "28-30",
+      "회피": "30-31",
       "민첩": "30-31",
       "크리티컬": "30-31"
     },
@@ -2650,7 +2655,7 @@ window.TW_FALLBACK_DATA.items = [
     "baseStats": {
       "찌르기": 130,
       "베기": 330,
-      "물리방어": 38,
+      "물리방어": 34,
       "마법방어": 34,
       "명중": 37,
       "회피": 33,
@@ -2670,7 +2675,7 @@ window.TW_FALLBACK_DATA.items = [
     "statRanges": {
       "찌르기": "115-130",
       "베기": "300-330",
-      "물리방어": "34-38",
+      "물리방어": "31-34",
       "마법방어": "31-34",
       "명중": "35-37",
       "회피": "31-33",
@@ -2750,7 +2755,7 @@ window.TW_FALLBACK_DATA.items = [
     "baseStats": {
       "찌르기": 330,
       "베기": 130,
-      "물리방어": 44,
+      "물리방어": 35,
       "마법방어": 35,
       "명중": 29,
       "회피": 37,
@@ -2770,7 +2775,7 @@ window.TW_FALLBACK_DATA.items = [
     "statRanges": {
       "찌르기": "300-330",
       "베기": "115-130",
-      "물리방어": "38-44",
+      "물리방어": "31-35",
       "마법방어": "32-35",
       "명중": "27-29",
       "회피": "35-37",
@@ -3345,7 +3350,7 @@ window.TW_FALLBACK_DATA.items = [
     "labels": [],
     "icon": "equipment/이클립스_로드.png",
     "baseStats": {
-      "물리방어": 40,
+      "물리방어": 39,
       "마법공격": 160,
       "마법방어": 410,
       "명중": 37,
@@ -3363,7 +3368,7 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 120
     },
     "statRanges": {
-      "물리방어": "36-40",
+      "물리방어": "36-39",
       "마법공격": "130-160",
       "마법방어": "360-410",
       "명중": "35-37",
@@ -3848,7 +3853,7 @@ window.TW_FALLBACK_DATA.items = [
       "마법방어": 35,
       "명중": 37,
       "회피": 31,
-      "민첩": 30,
+      "민첩": 31,
       "크리티컬": 31
     },
     "maxStats": {
@@ -3868,7 +3873,7 @@ window.TW_FALLBACK_DATA.items = [
       "마법방어": "33-35",
       "명중": "35-37",
       "회피": "30-31",
-      "민첩": "28-30",
+      "민첩": "30-31",
       "크리티컬": "30-31"
     },
     "recommendedOptions": [],
@@ -4199,7 +4204,7 @@ window.TW_FALLBACK_DATA.items = [
     "baseStats": {
       "찌르기": 160,
       "베기": 430,
-      "물리방어": 38,
+      "물리방어": 34,
       "마법방어": 34,
       "명중": 37,
       "회피": 33,
@@ -4219,7 +4224,7 @@ window.TW_FALLBACK_DATA.items = [
     "statRanges": {
       "찌르기": "130-160",
       "베기": "380-430",
-      "물리방어": "34-38",
+      "물리방어": "31-34",
       "마법방어": "31-34",
       "명중": "35-37",
       "회피": "31-33",
@@ -4565,7 +4570,7 @@ window.TW_FALLBACK_DATA.items = [
     },
     "statRanges": {
       "물리방어": "88-90",
-      "마법방어": "410-430",
+      "마법방어": "400-430",
       "명중": "34-36",
       "민첩": "28-35",
       "크리티컬": "30-35"
@@ -5572,7 +5577,7 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [
       "apeteria_normal"
     ],
-    "note": "아페테리아 일반/어려움 기반 최상위 종결 무기 (세크리드/세크리스 표기 혼용)"
+    "note": "아페테리아 일반/어려움 기반 최상위 종결 무기 (세크리드)"
   },
   {
     "id": "ext_item_112",
@@ -7927,22 +7932,24 @@ window.TW_FALLBACK_DATA.items = [
     "baseStats": {
       "찌르기": 133,
       "물리방어": 88,
-      "크리티컬": 33
+      "크리티컬": 52
     },
     "maxStats": {
       "찌르기": 163,
-      "물리방어": 100,
-      "크리티컬": 37
+      "물리방어": 100
     },
     "statRanges": {
       "찌르기": "123-133",
       "물리방어": "78-88",
-      "크리티컬": "30-33"
+      "크리티컬": "44-52"
     },
     "recommendedOptions": [],
     "recommendedAbilities": [],
     "sourceQuestIds": [],
-    "note": "Lv 300"
+    "note": "Lv 300",
+    "unverifiedMaxStats": [
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_161",
@@ -8336,7 +8343,7 @@ window.TW_FALLBACK_DATA.items = [
     "baseStats": {
       "찌르기": 175,
       "물리방어": 100,
-      "크리티컬": 33
+      "크리티컬": 65
     },
     "maxStats": {
       "찌르기": 215,
@@ -8346,7 +8353,7 @@ window.TW_FALLBACK_DATA.items = [
     "statRanges": {
       "찌르기": "145-175",
       "물리방어": "80-100",
-      "크리티컬": "30-33"
+      "크리티컬": "45-65"
     },
     "recommendedOptions": [],
     "recommendedAbilities": [],
@@ -8759,7 +8766,7 @@ window.TW_FALLBACK_DATA.items = [
     "baseStats": {
       "찌르기": 275,
       "물리방어": 105,
-      "크리티컬": 33
+      "크리티컬": 70
     },
     "maxStats": {
       "찌르기": 415,
@@ -8769,7 +8776,7 @@ window.TW_FALLBACK_DATA.items = [
     "statRanges": {
       "찌르기": "225-275",
       "물리방어": "85-105",
-      "크리티컬": "30-33"
+      "크리티컬": "50-70"
     },
     "recommendedOptions": [],
     "recommendedAbilities": [],
@@ -10841,9 +10848,7 @@ window.TW_FALLBACK_DATA.items = [
     "maxStats": {
       "찌르기": 100,
       "물리방어": 210,
-      "마법방어": 222,
-      "명중": 84,
-      "회피": 87
+      "마법방어": 222
     },
     "statRanges": {
       "찌르기": "50",
@@ -10855,7 +10860,11 @@ window.TW_FALLBACK_DATA.items = [
     "recommendedOptions": [],
     "recommendedAbilities": [],
     "sourceQuestIds": [],
-    "note": "Lv 300 / MR 72"
+    "note": "Lv 300 / MR 72",
+    "unverifiedMaxStats": [
+      "명중",
+      "회피"
+    ]
   },
   {
     "id": "ext_item_238",
@@ -10964,9 +10973,7 @@ window.TW_FALLBACK_DATA.items = [
     "maxStats": {
       "베기": 100,
       "물리방어": 210,
-      "마법방어": 222,
-      "명중": 84,
-      "회피": 87
+      "마법방어": 222
     },
     "statRanges": {
       "베기": "50",
@@ -10978,7 +10985,11 @@ window.TW_FALLBACK_DATA.items = [
     "recommendedOptions": [],
     "recommendedAbilities": [],
     "sourceQuestIds": [],
-    "note": "Lv 300 / MR 72"
+    "note": "Lv 300 / MR 72",
+    "unverifiedMaxStats": [
+      "명중",
+      "회피"
+    ]
   },
   {
     "id": "ext_item_241",
@@ -11087,9 +11098,7 @@ window.TW_FALLBACK_DATA.items = [
     "maxStats": {
       "물리방어": 210,
       "마법공격": 100,
-      "마법방어": 222,
-      "명중": 84,
-      "회피": 87
+      "마법방어": 222
     },
     "statRanges": {
       "물리방어": "186",
@@ -11101,7 +11110,11 @@ window.TW_FALLBACK_DATA.items = [
     "recommendedOptions": [],
     "recommendedAbilities": [],
     "sourceQuestIds": [],
-    "note": "Lv 300 / MR 72"
+    "note": "Lv 300 / MR 72",
+    "unverifiedMaxStats": [
+      "명중",
+      "회피"
+    ]
   },
   {
     "id": "ext_item_244",
@@ -12217,7 +12230,7 @@ window.TW_FALLBACK_DATA.items = [
       "베기": 85,
       "물리방어": 81,
       "마법공격": 85,
-      "마법방어": 81,
+      "마법방어": 91,
       "명중": 57,
       "회피": 57,
       "민첩": 57,
@@ -12239,7 +12252,7 @@ window.TW_FALLBACK_DATA.items = [
       "베기": "75-85",
       "물리방어": "71-81",
       "마법공격": "75-85",
-      "마법방어": "81",
+      "마법방어": "81-91",
       "명중": "47-57",
       "회피": "47-57",
       "민첩": "47-57",
@@ -13080,7 +13093,7 @@ window.TW_FALLBACK_DATA.items = [
       "베기": "102-112",
       "물리방어": "170-220",
       "마법공격": "102-112",
-      "마법방어": "170-230",
+      "마법방어": "180-230",
       "명중": "92-102",
       "회피": "92-102",
       "민첩": "92-102",
@@ -13157,7 +13170,7 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [
       "apeteria_normal"
     ],
-    "note": "세크리스 5세트 머리 부위"
+    "note": "세크리드 5세트 머리 부위"
   },
   {
     "id": "secris_wing",
@@ -13217,7 +13230,7 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [
       "apeteria_normal"
     ],
-    "note": "세크리스 5세트 몸(날개) 부위"
+    "note": "세크리드 5세트 몸(날개) 부위"
   },
   {
     "id": "secris_leg",
@@ -13277,7 +13290,7 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [
       "apeteria_normal"
     ],
-    "note": "세크리스 5세트 다리(부츠) 부위"
+    "note": "세크리드 5세트 다리(부츠) 부위"
   },
   {
     "id": "secris_hand",
@@ -13337,7 +13350,7 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [
       "apeteria_normal"
     ],
-    "note": "세크리스 5세트 손 부위 (최상위 명중 보정)"
+    "note": "세크리드 5세트 손 부위 (최상위 명중 보정)"
   },
   {
     "id": "secris_helm",
@@ -13735,7 +13748,7 @@ window.TW_FALLBACK_DATA.items = [
     "baseStats": {
       "물리방어": 17,
       "마법공격": 66,
-      "마법방어": 17,
+      "마법방어": 19,
       "명중": 14,
       "회피": 25,
       "민첩": 14,
@@ -13753,7 +13766,7 @@ window.TW_FALLBACK_DATA.items = [
     "statRanges": {
       "물리방어": "14-17",
       "마법공격": "63-66",
-      "마법방어": "14-17",
+      "마법방어": "16-19",
       "명중": "13-14",
       "회피": "23-25",
       "민첩": "13-14",
@@ -14133,7 +14146,7 @@ window.TW_FALLBACK_DATA.items = [
     "baseStats": {
       "물리방어": 23,
       "마법공격": 72,
-      "마법방어": 23,
+      "마법방어": 25,
       "명중": 17,
       "회피": 28,
       "민첩": 17,
@@ -14151,7 +14164,7 @@ window.TW_FALLBACK_DATA.items = [
     "statRanges": {
       "물리방어": "20-23",
       "마법공격": "69-72",
-      "마법방어": "20-23",
+      "마법방어": "22-25",
       "명중": "16-17",
       "회피": "26-28",
       "민첩": "16-17",
@@ -14542,7 +14555,7 @@ window.TW_FALLBACK_DATA.items = [
     "baseStats": {
       "물리방어": 21,
       "마법공격": 120,
-      "마법방어": 21,
+      "마법방어": 23,
       "명중": 14,
       "회피": 25,
       "민첩": 14,
@@ -14560,7 +14573,7 @@ window.TW_FALLBACK_DATA.items = [
     "statRanges": {
       "물리방어": "18-21",
       "마법공격": "100-120",
-      "마법방어": "18-21",
+      "마법방어": "20-23",
       "명중": "13-14",
       "회피": "23-25",
       "민첩": "13-14",
@@ -14944,7 +14957,7 @@ window.TW_FALLBACK_DATA.items = [
     "baseStats": {
       "물리방어": 25,
       "마법공격": 130,
-      "마법방어": 25,
+      "마법방어": 27,
       "명중": 14,
       "회피": 25,
       "민첩": 14,
@@ -14962,7 +14975,7 @@ window.TW_FALLBACK_DATA.items = [
     "statRanges": {
       "물리방어": "22-25",
       "마법공격": "110-130",
-      "마법방어": "22-25",
+      "마법방어": "24-27",
       "명중": "13-14",
       "회피": "23-25",
       "민첩": "13-14",
@@ -15040,8 +15053,8 @@ window.TW_FALLBACK_DATA.items = [
     "labels": [],
     "icon": "equipment/아크론의_물리력_-_디펜시오.png",
     "baseStats": {
-      "찌르기": 110,
-      "베기": 110,
+      "찌르기": 100,
+      "베기": 100,
       "물리방어": 25,
       "마법방어": 25,
       "명중": 14,
@@ -15060,8 +15073,8 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 21
     },
     "statRanges": {
-      "찌르기": "90-110",
-      "베기": "90-110",
+      "찌르기": "80-100",
+      "베기": "80-100",
       "물리방어": "22-25",
       "마법방어": "22-25",
       "명중": "13-14",
@@ -15303,13 +15316,7 @@ window.TW_FALLBACK_DATA.items = [
     },
     "maxStats": {
       "베기": 180,
-      "마법공격": 180,
-      "물리방어": 30,
-      "마법방어": 30,
-      "명중": 30,
-      "회피": 30,
-      "민첩": 30,
-      "크리티컬": 30
+      "마법공격": 180
     },
     "statRanges": {
       "베기": "130-150",
@@ -15326,7 +15333,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 저항 +10%",
     "artifactDmgResPct": 10,
-    "specialEffect": "피해 저항 +10%"
+    "specialEffect": "피해 저항 +10%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법방어",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_330",
@@ -15353,13 +15368,7 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 30
     },
     "maxStats": {
-      "마법공격": 200,
-      "물리방어": 30,
-      "마법방어": 30,
-      "명중": 30,
-      "회피": 30,
-      "민첩": 30,
-      "크리티컬": 30
+      "마법공격": 200
     },
     "statRanges": {
       "물리방어": "20-30",
@@ -15375,7 +15384,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 저항 +10%",
     "artifactDmgResPct": 10,
-    "specialEffect": "피해 저항 +10%"
+    "specialEffect": "피해 저항 +10%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법방어",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_331",
@@ -15402,13 +15419,7 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 30
     },
     "maxStats": {
-      "마법방어": 200,
-      "물리방어": 30,
-      "마법공격": 30,
-      "명중": 30,
-      "회피": 30,
-      "민첩": 30,
-      "크리티컬": 30
+      "마법방어": 200
     },
     "statRanges": {
       "물리방어": "20-30",
@@ -15424,7 +15435,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 저항 +10%",
     "artifactDmgResPct": 10,
-    "specialEffect": "피해 저항 +10%"
+    "specialEffect": "피해 저항 +10%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법공격",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_332",
@@ -15453,13 +15472,7 @@ window.TW_FALLBACK_DATA.items = [
     },
     "maxStats": {
       "찌르기": 180,
-      "베기": 180,
-      "물리방어": 30,
-      "마법방어": 30,
-      "명중": 30,
-      "회피": 30,
-      "민첩": 30,
-      "크리티컬": 30
+      "베기": 180
     },
     "statRanges": {
       "찌르기": "130-150",
@@ -15476,7 +15489,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 저항 +10%",
     "artifactDmgResPct": 10,
-    "specialEffect": "피해 저항 +10%"
+    "specialEffect": "피해 저항 +10%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법방어",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_333",
@@ -15503,13 +15524,7 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 30
     },
     "maxStats": {
-      "베기": 200,
-      "물리방어": 30,
-      "마법방어": 30,
-      "명중": 30,
-      "회피": 30,
-      "민첩": 30,
-      "크리티컬": 30
+      "베기": 200
     },
     "statRanges": {
       "베기": "150-170",
@@ -15525,7 +15540,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 저항 +10%",
     "artifactDmgResPct": 10,
-    "specialEffect": "피해 저항 +10%"
+    "specialEffect": "피해 저항 +10%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법방어",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_334",
@@ -15552,13 +15575,7 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 30
     },
     "maxStats": {
-      "찌르기": 200,
-      "물리방어": 30,
-      "마법방어": 30,
-      "명중": 30,
-      "회피": 30,
-      "민첩": 30,
-      "크리티컬": 30
+      "찌르기": 200
     },
     "statRanges": {
       "찌르기": "150-170",
@@ -15574,7 +15591,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 저항 +10%",
     "artifactDmgResPct": 10,
-    "specialEffect": "피해 저항 +10%"
+    "specialEffect": "피해 저항 +10%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법방어",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_335",
@@ -15705,13 +15730,7 @@ window.TW_FALLBACK_DATA.items = [
     },
     "maxStats": {
       "베기": 200,
-      "마법공격": 200,
-      "물리방어": 35,
-      "마법방어": 35,
-      "명중": 35,
-      "회피": 35,
-      "민첩": 35,
-      "크리티컬": 35
+      "마법공격": 200
     },
     "statRanges": {
       "베기": "150-170",
@@ -15728,7 +15747,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 완화 +30% (디펜시오, 상한 40%)",
     "dmgMitigationPct": 30,
-    "specialEffect": "피해 완화 +30%"
+    "specialEffect": "피해 완화 +30%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법방어",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_338",
@@ -15755,13 +15782,7 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 35
     },
     "maxStats": {
-      "마법공격": 220,
-      "물리방어": 35,
-      "마법방어": 35,
-      "명중": 35,
-      "회피": 35,
-      "민첩": 35,
-      "크리티컬": 35
+      "마법공격": 220
     },
     "statRanges": {
       "물리방어": "25-35",
@@ -15777,7 +15798,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 완화 +30% (디펜시오, 상한 40%)",
     "dmgMitigationPct": 30,
-    "specialEffect": "피해 완화 +30%"
+    "specialEffect": "피해 완화 +30%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법방어",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_339",
@@ -15804,13 +15833,7 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 35
     },
     "maxStats": {
-      "마법방어": 220,
-      "물리방어": 35,
-      "마법공격": 35,
-      "명중": 35,
-      "회피": 35,
-      "민첩": 35,
-      "크리티컬": 35
+      "마법방어": 220
     },
     "statRanges": {
       "물리방어": "25-35",
@@ -15826,7 +15849,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 완화 +30% (디펜시오, 상한 40%)",
     "dmgMitigationPct": 30,
-    "specialEffect": "피해 완화 +30%"
+    "specialEffect": "피해 완화 +30%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법공격",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_340",
@@ -15855,13 +15886,7 @@ window.TW_FALLBACK_DATA.items = [
     },
     "maxStats": {
       "찌르기": 200,
-      "베기": 200,
-      "물리방어": 35,
-      "마법방어": 35,
-      "명중": 35,
-      "회피": 35,
-      "민첩": 35,
-      "크리티컬": 35
+      "베기": 200
     },
     "statRanges": {
       "찌르기": "150-170",
@@ -15878,7 +15903,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 완화 +30% (디펜시오, 상한 40%)",
     "dmgMitigationPct": 30,
-    "specialEffect": "피해 완화 +30%"
+    "specialEffect": "피해 완화 +30%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법방어",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_341",
@@ -15905,13 +15938,7 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 35
     },
     "maxStats": {
-      "베기": 220,
-      "물리방어": 35,
-      "마법방어": 35,
-      "명중": 35,
-      "회피": 35,
-      "민첩": 35,
-      "크리티컬": 35
+      "베기": 220
     },
     "statRanges": {
       "베기": "170-190",
@@ -15927,7 +15954,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 완화 +30% (디펜시오, 상한 40%)",
     "dmgMitigationPct": 30,
-    "specialEffect": "피해 완화 +30%"
+    "specialEffect": "피해 완화 +30%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법방어",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_342",
@@ -15954,13 +15989,7 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": 35
     },
     "maxStats": {
-      "찌르기": 220,
-      "물리방어": 35,
-      "마법방어": 35,
-      "명중": 35,
-      "회피": 35,
-      "민첩": 35,
-      "크리티컬": 35
+      "찌르기": 220
     },
     "statRanges": {
       "찌르기": "170-190",
@@ -15976,7 +16005,15 @@ window.TW_FALLBACK_DATA.items = [
     "sourceQuestIds": [],
     "note": "Lv 310 · 특수 효과: 피해 완화 +30% (디펜시오, 상한 40%)",
     "dmgMitigationPct": 30,
-    "specialEffect": "피해 완화 +30%"
+    "specialEffect": "피해 완화 +30%",
+    "unverifiedMaxStats": [
+      "물리방어",
+      "마법방어",
+      "명중",
+      "회피",
+      "민첩",
+      "크리티컬"
+    ]
   },
   {
     "id": "ext_item_343",
@@ -18918,7 +18955,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "33"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -18928,7 +18968,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_2",
@@ -18985,7 +19039,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "32"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -18995,7 +19052,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_3",
@@ -19052,7 +19123,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "32"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19062,7 +19136,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_4",
@@ -19119,7 +19207,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "29"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19129,7 +19220,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_5",
@@ -19180,7 +19285,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 백마법 증폭 (Lv 285)",
+      "(上)백마법 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19190,7 +19298,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_백마법_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_6",
@@ -19241,7 +19363,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "17"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 백마법 증폭 (Lv 285)",
+      "(上)백마법 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19251,7 +19376,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_백마법_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_7",
@@ -19305,7 +19444,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마력 증폭 (Lv 285)",
+      "(上)마력 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19315,7 +19457,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마력_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_8",
@@ -19372,7 +19528,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "33"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19382,7 +19541,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_9",
@@ -19436,7 +19609,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "24"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19446,7 +19622,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_10",
@@ -19503,7 +19693,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "29"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19513,7 +19706,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_11",
@@ -19567,7 +19774,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19577,7 +19787,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_12",
@@ -19631,7 +19855,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19641,7 +19868,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_13",
@@ -19698,7 +19939,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "33"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19708,7 +19952,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_14",
@@ -19765,7 +20023,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "32"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마력 증폭 (Lv 285)",
+      "(上)마력 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19775,7 +20036,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마력_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_15",
@@ -19829,7 +20104,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "31"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19839,7 +20117,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_16",
@@ -19896,7 +20188,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19906,7 +20201,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_17",
@@ -19957,7 +20266,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마력 증폭 (Lv 285)",
+      "(上)마력 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -19967,7 +20279,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마력_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_18",
@@ -20021,7 +20347,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "31"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20031,7 +20360,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_19",
@@ -20085,7 +20428,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "29"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마력 증폭 (Lv 285)",
+      "(上)마력 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20095,7 +20441,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마력_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_aquilus_weapon",
@@ -20152,7 +20512,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "32"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20162,7 +20525,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_21",
@@ -20216,7 +20593,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20226,7 +20606,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_22",
@@ -20280,7 +20674,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "29"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20290,7 +20687,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_23",
@@ -20344,7 +20755,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "31"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20354,7 +20768,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_24",
@@ -20408,7 +20836,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "32"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20418,7 +20849,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_25",
@@ -20475,7 +20920,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "32"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20485,7 +20933,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_26",
@@ -20536,7 +20998,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마력 증폭 (Lv 285)",
+      "(上)마력 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20546,7 +21011,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마력_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_27",
@@ -20603,7 +21082,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20613,7 +21095,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_28",
@@ -20667,7 +21163,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "32"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20677,7 +21176,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_29",
@@ -20725,7 +21238,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "35"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 백마법 증폭 (Lv 285)",
+      "(上)백마법 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20735,7 +21251,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_백마법_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_30",
@@ -20786,7 +21316,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20796,7 +21329,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_31",
@@ -20853,7 +21400,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "27"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 백마법 증폭 (Lv 285)",
+      "(上)백마법 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20863,7 +21413,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_백마법_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_aquilus_wrist",
@@ -20905,7 +21469,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "53"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 방어 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20915,7 +21481,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_방어_연마"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_033",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_157",
@@ -20969,7 +21549,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "17"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 백마법 증폭 (Lv 285)",
+      "(上)백마법 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -20979,7 +21562,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_백마법_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_037",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_158",
@@ -21018,7 +21615,9 @@ window.TW_FALLBACK_DATA.items = [
       "명중": "70"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 보호(손목) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21028,7 +21627,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_보호_손목"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_036",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_159",
@@ -21082,7 +21695,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "24"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21092,7 +21708,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_034",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_160",
@@ -21131,7 +21761,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "33"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 방어 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21141,7 +21773,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_방어_연마"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_033",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_161",
@@ -21177,7 +21823,9 @@ window.TW_FALLBACK_DATA.items = [
       "마법방어": "182(+30)"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 보호(손목) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21187,7 +21835,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_보호_손목"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_035",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_162",
@@ -21223,7 +21885,9 @@ window.TW_FALLBACK_DATA.items = [
       "민첩": "144"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 방어 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21233,7 +21897,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_방어_연마"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_034",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_163",
@@ -21269,7 +21947,9 @@ window.TW_FALLBACK_DATA.items = [
       "명중": "74"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 보호(손목) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21279,7 +21959,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_보호_손목"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_037",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_164",
@@ -21318,7 +22012,9 @@ window.TW_FALLBACK_DATA.items = [
       "민첩": "52"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 보호(손목) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21328,7 +22024,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_보호_손목"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_036",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_165",
@@ -21367,7 +22077,9 @@ window.TW_FALLBACK_DATA.items = [
       "명중": "71"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 보호(손목) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21377,7 +22089,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_보호_손목"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_036",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_166",
@@ -21419,7 +22145,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "53"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 방어 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21429,7 +22157,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_방어_연마"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_034",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_211",
@@ -21471,7 +22213,9 @@ window.TW_FALLBACK_DATA.items = [
       "회피": "91"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 갑옷 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21481,7 +22225,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_갑옷_연마"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): HP 증가(약 19,000) · 경직 무시 상태 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_arm_072",
+        "val": 19000
+      },
+      {
+        "id": "opt_arm_068",
+        "val": 15
+      },
+      {
+        "id": "opt_arm_069",
+        "val": 1
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_212",
@@ -21526,7 +22284,9 @@ window.TW_FALLBACK_DATA.items = [
       "명중": "94"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 갑옷 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21536,7 +22296,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_갑옷_연마"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): HP 증가(약 19,000) · 경직 무시 상태 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_arm_072",
+        "val": 19000
+      },
+      {
+        "id": "opt_arm_068",
+        "val": 15
+      },
+      {
+        "id": "opt_arm_069",
+        "val": 1
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_213",
@@ -21578,7 +22352,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "59"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 갑옷 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21588,7 +22364,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_갑옷_연마"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): HP 증가(약 19,000) · 경직 무시 상태 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_arm_072",
+        "val": 19000
+      },
+      {
+        "id": "opt_arm_068",
+        "val": 15
+      },
+      {
+        "id": "opt_arm_069",
+        "val": 1
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_ext_item_214",
@@ -21627,17 +22417,33 @@ window.TW_FALLBACK_DATA.items = [
       "민첩": "74"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 기민함(갑옷) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
     "note": "New 버닝 러시 · 改-도약 Ver.2 (기간제) · 무기&갑옷 +10강 기본 부여 · 추가 능력치 인챈트 없음(고유 기본 최대치) · 부가옵션 고정 · 합성3/인챈1 · 진화/매직리폼/상속/전이 불가",
     "dataIndex": 442,
     "defaultAbilities": [
-      "ab_초월_기민함"
+      "ab_초월_기민함_갑옷"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): HP 증가(약 19,000) · 경직 무시 상태 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_arm_072",
+        "val": 19000
+      },
+      {
+        "id": "opt_arm_068",
+        "val": 15
+      },
+      {
+        "id": "opt_arm_069",
+        "val": 1
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_aquilus_armor",
@@ -21676,7 +22482,9 @@ window.TW_FALLBACK_DATA.items = [
       "회피": "112"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 갑옷 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21686,7 +22494,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_갑옷_연마"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): HP 증가(약 19,000) · 경직 무시 상태 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_arm_072",
+        "val": 19000
+      },
+      {
+        "id": "opt_arm_068",
+        "val": 15
+      },
+      {
+        "id": "opt_arm_069",
+        "val": 1
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_aquilus_helm",
@@ -21743,7 +22565,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "51"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "전설의 스킬 공격력 증가"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21751,7 +22575,21 @@ window.TW_FALLBACK_DATA.items = [
     "dataIndex": 444,
     "defaultAbilities": [],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 경험치/레어/주기 스탯 증가 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_hlm_050",
+        "val": 50
+      },
+      {
+        "id": "opt_hlm_051",
+        "val": 50
+      },
+      {
+        "id": "opt_hlm_039",
+        "val": 20
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_aquilus_head",
@@ -21808,7 +22646,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "49"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "전설의 속성 룬석"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21816,7 +22656,17 @@ window.TW_FALLBACK_DATA.items = [
     "dataIndex": 445,
     "defaultAbilities": [],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_hed_058",
+        "val": 50
+      },
+      {
+        "id": "opt_hed_062",
+        "val": 30
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_aquilus_wing",
@@ -21881,7 +22731,21 @@ window.TW_FALLBACK_DATA.items = [
     "dataIndex": 446,
     "defaultAbilities": [],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_bdy_045",
+        "val": 5
+      },
+      {
+        "id": "opt_bdy_046",
+        "val": 50
+      },
+      {
+        "id": "opt_bdy_043",
+        "val": 12
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_aquilus_leg",
@@ -21938,7 +22802,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "54"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 민첩함 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -21948,7 +22814,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_민첩함"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 이동속도 증가 / 피해저항 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_leg_046",
+        "val": 4
+      },
+      {
+        "id": "opt_leg_049",
+        "val": 3
+      },
+      {
+        "id": "opt_leg_052",
+        "val": 7
+      }
+    ]
   },
   {
     "id": "ev_true_aquilus_aquilus_hand",
@@ -22005,7 +22885,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "54"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 적중검 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22015,7 +22897,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_적중검"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 명중률/회피율 증가 · 부활 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_hnd_029",
+        "val": 15
+      },
+      {
+        "id": "opt_hnd_030",
+        "val": 7
+      },
+      {
+        "id": "opt_hnd_032",
+        "val": 12
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_1",
@@ -22072,7 +22968,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22082,7 +22981,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_2",
@@ -22139,7 +23052,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "29"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22149,7 +23065,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_3",
@@ -22206,7 +23136,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "29"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22216,7 +23149,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_4",
@@ -22273,7 +23220,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "26"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22283,7 +23233,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_5",
@@ -22334,7 +23298,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "27"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 백마법 증폭 (Lv 285)",
+      "(上)백마법 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22344,7 +23311,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_백마법_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_6",
@@ -22395,7 +23376,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "15"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 백마법 증폭 (Lv 285)",
+      "(上)백마법 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22405,7 +23389,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_백마법_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_7",
@@ -22459,7 +23457,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "27"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마력 증폭 (Lv 285)",
+      "(上)마력 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22469,7 +23470,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마력_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_8",
@@ -22526,7 +23541,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22536,7 +23554,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_9",
@@ -22590,7 +23622,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "22"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22600,7 +23635,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_10",
@@ -22657,7 +23706,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "26"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22667,7 +23719,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_11",
@@ -22721,7 +23787,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "27"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22731,7 +23800,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_12",
@@ -22785,7 +23868,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "27"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22795,7 +23881,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_13",
@@ -22852,7 +23952,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22862,7 +23965,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_14",
@@ -22919,7 +24036,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "29"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마력 증폭 (Lv 285)",
+      "(上)마력 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22929,7 +24049,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마력_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_15",
@@ -22983,7 +24117,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "28"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -22993,7 +24130,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_16",
@@ -23050,7 +24201,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "27"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23060,7 +24214,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_17",
@@ -23111,7 +24279,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "27"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마력 증폭 (Lv 285)",
+      "(上)마력 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23121,7 +24292,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마력_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_18",
@@ -23175,7 +24360,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "28"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23185,7 +24373,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_19",
@@ -23239,7 +24441,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "26"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마력 증폭 (Lv 285)",
+      "(上)마력 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23249,7 +24454,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마력_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_aquilus_weapon",
@@ -23306,7 +24525,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "29"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23316,7 +24538,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_21",
@@ -23370,7 +24606,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "27"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23380,7 +24619,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_22",
@@ -23434,7 +24687,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "26"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23444,7 +24700,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_23",
@@ -23498,7 +24768,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "28"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23508,7 +24781,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_24",
@@ -23562,7 +24849,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "29"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23572,7 +24862,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_25",
@@ -23629,7 +24933,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "29"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23639,7 +24946,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_26",
@@ -23690,7 +25011,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "27"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마력 증폭 (Lv 285)",
+      "(上)마력 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23700,7 +25024,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마력_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_27",
@@ -23757,7 +25095,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "27"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23767,7 +25108,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_28",
@@ -23821,7 +25176,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "29"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23831,7 +25189,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_29",
@@ -23879,7 +25251,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "32"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 백마법 증폭 (Lv 285)",
+      "(上)백마법 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23889,7 +25264,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_백마법_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_30",
@@ -23940,7 +25329,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "27"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 매서운 칼날 (Lv 285)",
+      "(上)매서운 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -23950,7 +25342,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_매서운_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_104",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_31",
@@ -24007,7 +25413,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "24"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 백마법 증폭 (Lv 285)",
+      "(上)백마법 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24017,7 +25426,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_백마법_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wep_105",
+        "val": 10
+      },
+      {
+        "id": "opt_wep_093",
+        "val": 18
+      },
+      {
+        "id": "opt_wep_108",
+        "val": 45
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_aquilus_wrist",
@@ -24059,7 +25482,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "48"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 방어 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24069,7 +25494,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_방어_연마"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_033",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_157",
@@ -24123,7 +25562,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "15"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 백마법 증폭 (Lv 285)",
+      "(上)백마법 증폭 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24133,7 +25575,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_백마법_증폭"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_037",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_158",
@@ -24172,7 +25628,9 @@ window.TW_FALLBACK_DATA.items = [
       "명중": "63"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 보호(손목) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24182,7 +25640,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_보호_손목"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_036",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_159",
@@ -24236,7 +25708,10 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "22"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 예리한 칼날 (Lv 285)",
+      "(上)예리한 칼날 (Lv 100)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24246,7 +25721,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_예리한_칼날"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 적중 시 피해 증폭(10%) · 일반 보스 추가 피해(17% 등) · 장비 강화석 소모 추가 피해(45~46% 등)",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_034",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_160",
@@ -24285,7 +25774,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "30"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 방어 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24295,7 +25786,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_방어_연마"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_033",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_161",
@@ -24331,7 +25836,9 @@ window.TW_FALLBACK_DATA.items = [
       "마법방어": "155(+24)"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 보호(손목) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24341,7 +25848,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_보호_손목"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_035",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_162",
@@ -24377,7 +25898,9 @@ window.TW_FALLBACK_DATA.items = [
       "민첩": "130"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 방어 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24387,7 +25910,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_방어_연마"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_034",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_163",
@@ -24423,7 +25960,9 @@ window.TW_FALLBACK_DATA.items = [
       "명중": "67"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 보호(손목) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24433,7 +25972,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_보호_손목"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_037",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_164",
@@ -24472,7 +26025,9 @@ window.TW_FALLBACK_DATA.items = [
       "민첩": "47"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 보호(손목) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24482,7 +26037,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_보호_손목"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_036",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_165",
@@ -24521,7 +26090,9 @@ window.TW_FALLBACK_DATA.items = [
       "명중": "64"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 보호(손목) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24531,7 +26102,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_보호_손목"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_036",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_166",
@@ -24573,7 +26158,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "48"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 방어 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24583,7 +26170,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_방어_연마"
     ],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_wri_034",
+        "val": 25
+      },
+      {
+        "id": "opt_wri_027",
+        "val": 1
+      },
+      {
+        "id": "opt_wri_030",
+        "val": 16
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_211",
@@ -24625,7 +26226,9 @@ window.TW_FALLBACK_DATA.items = [
       "회피": "82"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 갑옷 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24635,7 +26238,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_갑옷_연마"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): HP 증가(약 19,000) · 경직 무시 상태 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_arm_072",
+        "val": 19000
+      },
+      {
+        "id": "opt_arm_068",
+        "val": 15
+      },
+      {
+        "id": "opt_arm_069",
+        "val": 1
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_212",
@@ -24680,7 +26297,9 @@ window.TW_FALLBACK_DATA.items = [
       "명중": "85"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 마법 갑옷 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24690,7 +26309,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_마법_갑옷_연마"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): HP 증가(약 19,000) · 경직 무시 상태 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_arm_072",
+        "val": 19000
+      },
+      {
+        "id": "opt_arm_068",
+        "val": 15
+      },
+      {
+        "id": "opt_arm_069",
+        "val": 1
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_213",
@@ -24732,7 +26365,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "53"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 갑옷 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24742,7 +26377,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_갑옷_연마"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): HP 증가(약 19,000) · 경직 무시 상태 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_arm_072",
+        "val": 19000
+      },
+      {
+        "id": "opt_arm_068",
+        "val": 15
+      },
+      {
+        "id": "opt_arm_069",
+        "val": 1
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_ext_item_214",
@@ -24781,17 +26430,33 @@ window.TW_FALLBACK_DATA.items = [
       "민첩": "67"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 기민함(갑옷) (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
     "note": "New 버닝 러시 · 改-도약 Ver.2 (영구) · 무기&갑옷 +10강 기본 부여 · 추가 능력치 인챈트 없음(고유 기본 최대치) · 부가옵션 고정 · 합성3/인챈1 · 진화/매직리폼/상속/전이 불가",
     "dataIndex": 494,
     "defaultAbilities": [
-      "ab_초월_기민함"
+      "ab_초월_기민함_갑옷"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): HP 증가(약 19,000) · 경직 무시 상태 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_arm_072",
+        "val": 19000
+      },
+      {
+        "id": "opt_arm_068",
+        "val": 15
+      },
+      {
+        "id": "opt_arm_069",
+        "val": 1
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_aquilus_armor",
@@ -24830,7 +26495,9 @@ window.TW_FALLBACK_DATA.items = [
       "회피": "101"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 갑옷 연마 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24840,7 +26507,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_갑옷_연마"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): HP 증가(약 19,000) · 경직 무시 상태 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_arm_072",
+        "val": 19000
+      },
+      {
+        "id": "opt_arm_068",
+        "val": 15
+      },
+      {
+        "id": "opt_arm_069",
+        "val": 1
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_aquilus_helm",
@@ -24897,7 +26578,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "46"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "전설의 스킬 공격력 증가"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24905,7 +26588,21 @@ window.TW_FALLBACK_DATA.items = [
     "dataIndex": 496,
     "defaultAbilities": [],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 경험치/레어/주기 스탯 증가 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_hlm_050",
+        "val": 50
+      },
+      {
+        "id": "opt_hlm_051",
+        "val": 50
+      },
+      {
+        "id": "opt_hlm_039",
+        "val": 20
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_aquilus_head",
@@ -24962,7 +26659,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "44"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "전설의 속성 룬석"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -24970,7 +26669,17 @@ window.TW_FALLBACK_DATA.items = [
     "dataIndex": 497,
     "defaultAbilities": [],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_hed_058",
+        "val": 50
+      },
+      {
+        "id": "opt_hed_062",
+        "val": 30
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_aquilus_wing",
@@ -25035,7 +26744,21 @@ window.TW_FALLBACK_DATA.items = [
     "dataIndex": 498,
     "defaultAbilities": [],
     "defaultOptionNote": "지급 시 최초 부가옵션(최대 3줄) 적용 · 전이 불가",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_bdy_045",
+        "val": 5
+      },
+      {
+        "id": "opt_bdy_046",
+        "val": 50
+      },
+      {
+        "id": "opt_bdy_043",
+        "val": 12
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_aquilus_leg",
@@ -25092,7 +26815,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "49"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 민첩함 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -25102,7 +26827,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_민첩함"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 이동속도 증가 / 피해저항 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_leg_046",
+        "val": 4
+      },
+      {
+        "id": "opt_leg_049",
+        "val": 3
+      },
+      {
+        "id": "opt_leg_052",
+        "val": 7
+      }
+    ]
   },
   {
     "id": "ev_true_infernal_aquilus_hand",
@@ -25159,7 +26898,9 @@ window.TW_FALLBACK_DATA.items = [
       "크리티컬": "49"
     },
     "recommendedOptions": [],
-    "recommendedAbilities": [],
+    "recommendedAbilities": [
+      "초월 적중검 (Lv 285)"
+    ],
     "sourceQuestIds": [
       "jellyppi_guide"
     ],
@@ -25169,7 +26910,21 @@ window.TW_FALLBACK_DATA.items = [
       "ab_초월_적중검"
     ],
     "defaultOptionNote": "지급 부가옵션(최대 3줄): 명중률/회피율 증가 · 부활 등",
-    "defaultEnchantMode": "primary_max"
+    "defaultEnchantMode": "primary_max",
+    "defaultOptions": [
+      {
+        "id": "opt_hnd_029",
+        "val": 15
+      },
+      {
+        "id": "opt_hnd_030",
+        "val": 7
+      },
+      {
+        "id": "opt_hnd_032",
+        "val": 12
+      }
+    ]
   }
 ];
 window.TW_FALLBACK_DATA.abilities = [
@@ -30371,6 +32126,27 @@ window.TW_FALLBACK_DATA.abilities = [
     "parsedAdd": [],
     "note": "머리(아뮬렛) 인벤토리 강화창 장착용 전설 속성 룬석",
     "baseProb": "고정"
+  },
+  {
+    "id": "ab_초월_기민함_갑옷",
+    "name": "초월 기민함(갑옷) (Lv 285)",
+    "group": "초월",
+    "slot": "갑옷",
+    "baseProb": "고정",
+    "baseEffects": [
+      "회피율 보정 +7"
+    ],
+    "addEffects": [],
+    "parsedBase": [
+      {
+        "stat": "eva",
+        "min": 7,
+        "max": 7,
+        "unit": ""
+      }
+    ],
+    "parsedAdd": [],
+    "note": "v7.80 기준 · [E] 眞-아퀼루스/인퍼널 슈츠(갑옷) 기본 부착"
   }
 ];
 window.TW_FALLBACK_DATA.options = [

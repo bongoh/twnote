@@ -5,7 +5,8 @@ window.TW_FALLBACK_DATA.calcDamage = {
   "formula": {
     "polishBonusFlat": 10,
     "elementBase": 80,
-    "elementScale": 0.005,
+    "elementScale": 0.00625,
+    "elementMaxDiff": 80,
     "comboBonusPct": 15,
     "maxEnemyStatRedPct": 60,
     "baseSeriesPct": 25
@@ -76,7 +77,7 @@ window.TW_FALLBACK_DATA.calcDamage = {
       "label": "마법 방어",
       "primaryKey": "마법방어",
       "secondaryKey": "마법공격",
-      "equipW1": 7.7,
+      "equipW1": 6.2,
       "equipW2": 0.7,
       "stat1Label": "MR",
       "stat2Label": "INT",
@@ -159,7 +160,8 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "role": "단일",
           "skillPct": 550,
           "critPct": 260,
-          "hits": 10
+          "hits": 10,
+          "midDelay": 1.0
         },
         {
           "name": "분신난격",
@@ -384,7 +386,9 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "skillPct": 585,
           "critPct": 278,
           "hits": 6,
-          "midDelay": 1.2
+          "midDelay": 1.2,
+          "isCooldown": true,
+          "cooldownSec": 5
         },
         {
           "name": "실피드 랜스",
@@ -491,7 +495,8 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "role": "범위",
           "skillPct": 469,
           "critPct": 330,
-          "hits": 4
+          "hits": 4,
+          "midDelay": 0.8
         }
       ]
     },
@@ -652,7 +657,8 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "role": "범위",
           "skillPct": 643,
           "critPct": 300,
-          "hits": 4
+          "hits": 4,
+          "midDelay": 0.8
         },
         {
           "name": "슬램 뱅",
@@ -913,7 +919,9 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "skillPct": 650,
           "critPct": 350,
           "hits": 11,
-          "midDelay": 1.0
+          "midDelay": 1.0,
+          "isCooldown": true,
+          "cooldownSec": 12
         },
         {
           "name": "저지먼트 스핀",
@@ -976,7 +984,9 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "skillPct": 400,
           "critPct": 370,
           "hits": 14,
-          "midDelay": 1.1
+          "midDelay": 1.1,
+          "isCooldown": true,
+          "cooldownSec": 10
         },
         {
           "name": "원형베기",
@@ -1093,7 +1103,9 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "skillPct": 1200,
           "critPct": 200,
           "hits": 6,
-          "midDelay": 0.8
+          "midDelay": 0.8,
+          "isCooldown": true,
+          "cooldownSec": 15
         }
       ]
     },
@@ -1138,7 +1150,9 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "skillPct": 686,
           "critPct": 250,
           "hits": 4,
-          "midDelay": 1.2
+          "midDelay": 1.2,
+          "isCooldown": true,
+          "cooldownSec": 5
         },
         {
           "name": "샤프 헬 파이어",
@@ -1264,7 +1278,9 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "skillPct": 450,
           "critPct": 350,
           "hits": 8,
-          "midDelay": 1.0
+          "midDelay": 1.0,
+          "isCooldown": true,
+          "cooldownSec": 12
         },
         {
           "name": "클러스터 로켓",
@@ -1273,7 +1289,9 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "skillPct": 400,
           "critPct": 370,
           "hits": 6,
-          "midDelay": 1.0
+          "midDelay": 1.0,
+          "isCooldown": true,
+          "cooldownSec": 6
         }
       ]
     },
@@ -1345,7 +1363,9 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "skillPct": 760,
           "critPct": 250,
           "hits": 4,
-          "midDelay": 0.8
+          "midDelay": 0.8,
+          "isCooldown": true,
+          "cooldownSec": 10
         }
       ]
     },
@@ -1390,7 +1410,9 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "skillPct": 850,
           "critPct": 300,
           "hits": 10,
-          "midDelay": 1.5
+          "midDelay": 1.5,
+          "isCooldown": true,
+          "cooldownSec": 8
         },
         {
           "name": "폭 ∙ 액스",
@@ -1417,7 +1439,9 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "skillPct": 675,
           "critPct": 300,
           "hits": 6,
-          "midDelay": 1.2
+          "midDelay": 1.2,
+          "isCooldown": true,
+          "cooldownSec": 6
         },
         {
           "name": "크래시 ∙ 파이크",
@@ -1426,7 +1450,9 @@ window.TW_FALLBACK_DATA.calcDamage = {
           "skillPct": 620,
           "critPct": 350,
           "hits": 4,
-          "midDelay": 1.0
+          "midDelay": 1.0,
+          "isCooldown": true,
+          "cooldownSec": 5
         }
       ]
     }
@@ -1587,22 +1613,238 @@ window.TW_FALLBACK_DATA.calcDamage = {
   ],
   "bosses": [
     {
+      "id": "mercurial",
+      "name": "머큐리얼 · 루미너스",
+      "group": "T1 · 입문 보스 (에타 미개방)",
+      "tier": "T1",
+      "advisorTargetId": "mercurial",
+      "acc": 1000,
+      "crit": 1800,
+      "etaMin": 0,
+      "defCoeff": 6500,
+      "pierceCut": 8000,
+      "dmgRedPct": 10
+    },
+    {
+      "id": "alecto",
+      "name": "분노의 알렉토",
+      "group": "T1 · 입문 보스 (에타 미개방)",
+      "tier": "T1",
+      "advisorTargetId": "alecto",
+      "acc": 1000,
+      "crit": 1800,
+      "etaMin": 0,
+      "defCoeff": 6500,
+      "pierceCut": 8000,
+      "dmgRedPct": 10
+    },
+    {
+      "id": "catacomb_hell",
+      "name": "망각의 카타콤 (지옥)",
+      "group": "T1 · 입문 보스 (에타 미개방)",
+      "tier": "T1",
+      "advisorTargetId": "catacomb_hell",
+      "acc": 1050,
+      "crit": 1800,
+      "etaMin": 0,
+      "defCoeff": 7000,
+      "pierceCut": 8500,
+      "dmgRedPct": 10
+    },
+    {
+      "id": "abyss_normal",
+      "name": "어비스 (일반)",
+      "group": "T1 · 입문 보스 (에타 미개방)",
+      "tier": "T1",
+      "advisorTargetId": "abyss_normal",
+      "acc": 1100,
+      "crit": 2000,
+      "etaMin": 0,
+      "defCoeff": 7500,
+      "pierceCut": 9000,
+      "dmgRedPct": 12
+    },
+    {
+      "id": "shinjo_normal",
+      "name": "신조의 둥지 (일반)",
+      "group": "T2 · 어비스 · 신조 (4각~5각 준비)",
+      "tier": "T2",
+      "advisorTargetId": "shinjo_normal",
+      "acc": 1200,
+      "crit": 2200,
+      "etaMin": 0,
+      "defCoeff": 8000,
+      "pierceCut": 9800,
+      "dmgRedPct": 14
+    },
+    {
+      "id": "abyss_hard",
+      "name": "어비스 (어려움)",
+      "group": "T2 · 어비스 · 신조 (4각~5각 준비)",
+      "tier": "T2",
+      "advisorTargetId": "abyss_hard",
+      "acc": 1250,
+      "crit": 2200,
+      "etaMin": 0,
+      "defCoeff": 8500,
+      "pierceCut": 10200,
+      "dmgRedPct": 15
+    },
+    {
+      "id": "abyss_hell",
+      "name": "어비스 (지옥)",
+      "group": "T2 · 어비스 · 신조 (4각~5각 준비)",
+      "tier": "T2",
+      "advisorTargetId": "abyss_hell",
+      "acc": 1350,
+      "crit": 2400,
+      "etaMin": 0,
+      "defCoeff": 9000,
+      "pierceCut": 11000,
+      "dmgRedPct": 16
+    },
+    {
+      "id": "shinjo_hard",
+      "name": "신조의 둥지 (어려움)",
+      "group": "T2 · 어비스 · 신조 (4각~5각 준비)",
+      "tier": "T2",
+      "advisorTargetId": "shinjo_hard",
+      "acc": 1350,
+      "crit": 2400,
+      "etaMin": 0,
+      "defCoeff": 9000,
+      "pierceCut": 11000,
+      "dmgRedPct": 16
+    },
+    {
       "id": "eclipse_6",
       "name": "이클립스 6보스",
+      "group": "T3 · 이클립스 · 시오칸 · 오방베스",
+      "tier": "T3",
+      "advisorTargetId": "eclipse_6",
+      "acc": 1650,
+      "crit": 3150,
+      "etaMin": 1,
+      "defCoeff": 11500,
+      "pierceCut": 14500,
+      "dmgRedPct": 20,
+      "benchmark": true
+    },
+    {
+      "id": "eclipse_supply",
+      "name": "빼앗긴 보급품 탈환",
+      "group": "T3 · 이클립스 · 시오칸 · 오방베스",
+      "tier": "T3",
+      "advisorTargetId": "eclipse_supply",
+      "acc": 1650,
+      "crit": 3150,
+      "etaMin": 1,
       "defCoeff": 11500,
       "pierceCut": 14500,
       "dmgRedPct": 20
     },
     {
+      "id": "eclipse_commando",
+      "name": "별동대 토벌",
+      "group": "T3 · 이클립스 · 시오칸 · 오방베스",
+      "tier": "T3",
+      "advisorTargetId": "eclipse_commando",
+      "acc": 1700,
+      "crit": 3200,
+      "etaMin": 1,
+      "defCoeff": 11500,
+      "pierceCut": 14500,
+      "dmgRedPct": 20
+    },
+    {
+      "id": "siokahn_boss",
+      "name": "시오칸하임 보스",
+      "group": "T3 · 이클립스 · 시오칸 · 오방베스",
+      "tier": "T3",
+      "advisorTargetId": "siokahn_boss",
+      "acc": 1680,
+      "crit": 3200,
+      "etaMin": 5,
+      "defCoeff": 12000,
+      "pierceCut": 15000,
+      "dmgRedPct": 22
+    },
+    {
+      "id": "army_training",
+      "name": "달의 여왕 군대 훈련소",
+      "group": "T3 · 이클립스 · 시오칸 · 오방베스",
+      "tier": "T3",
+      "advisorTargetId": "army_training",
+      "acc": 1700,
+      "crit": 3200,
+      "etaMin": 10,
+      "defCoeff": 12000,
+      "pierceCut": 15000,
+      "dmgRedPct": 22
+    },
+    {
       "id": "siokahn_odin",
       "name": "시오칸하임 오딘",
+      "group": "T3 · 이클립스 · 시오칸 · 오방베스",
+      "tier": "T3",
+      "advisorTargetId": "siokahn_odin",
+      "acc": 1700,
+      "crit": 3300,
+      "etaMin": 10,
       "defCoeff": 12500,
       "pierceCut": 15500,
-      "dmgRedPct": 25
+      "dmgRedPct": 25,
+      "benchmark": true
+    },
+    {
+      "id": "vestige",
+      "name": "베스티지 (성난 빅테디)",
+      "group": "T3 · 이클립스 · 시오칸 · 오방베스",
+      "tier": "T3",
+      "advisorTargetId": "vestige",
+      "acc": 1800,
+      "crit": 3500,
+      "etaMin": 5,
+      "defCoeff": 13200,
+      "pierceCut": 16500,
+      "dmgRedPct": 28
+    },
+    {
+      "id": "orly_hell",
+      "name": "오를리 방어전 (지옥)",
+      "group": "T3 · 이클립스 · 시오칸 · 오방베스",
+      "tier": "T3",
+      "advisorTargetId": "orly_hell",
+      "acc": 2150,
+      "crit": 4000,
+      "etaMin": 5,
+      "defCoeff": 14500,
+      "pierceCut": 18000,
+      "dmgRedPct": 32
     },
     {
       "id": "apeteria_normal",
       "name": "아페테리아 (일반)",
+      "group": "T4 · 아페테리아 · 토벌전",
+      "tier": "T4",
+      "advisorTargetId": "apeteria_normal",
+      "acc": 2150,
+      "crit": 4000,
+      "etaMin": 5,
+      "defCoeff": 15500,
+      "pierceCut": 19000,
+      "dmgRedPct": 35,
+      "benchmark": true
+    },
+    {
+      "id": "architect_mine",
+      "name": "설계자의 채굴장",
+      "group": "T4 · 아페테리아 · 토벌전",
+      "tier": "T4",
+      "advisorTargetId": "architect_mine",
+      "acc": 2150,
+      "crit": 4000,
+      "etaMin": 10,
       "defCoeff": 15500,
       "pierceCut": 19000,
       "dmgRedPct": 35
@@ -1610,27 +1852,94 @@ window.TW_FALLBACK_DATA.calcDamage = {
     {
       "id": "eclipse_raid",
       "name": "이클립스 토벌전",
+      "group": "T4 · 아페테리아 · 토벌전",
+      "tier": "T4",
+      "advisorTargetId": "eclipse_raid",
+      "acc": 2450,
+      "crit": 4300,
+      "etaMin": 21,
       "defCoeff": 17000,
       "pierceCut": 21000,
-      "dmgRedPct": 40
+      "dmgRedPct": 40,
+      "benchmark": true
     },
     {
       "id": "apeteria_hard",
       "name": "아페테리아 (어려움)",
+      "group": "T4 · 아페테리아 · 토벌전",
+      "tier": "T4",
+      "advisorTargetId": "apeteria_hard",
+      "acc": 2450,
+      "crit": 4300,
+      "etaMin": 21,
       "defCoeff": 18500,
       "pierceCut": 23000,
-      "dmgRedPct": 45
+      "dmgRedPct": 45,
+      "benchmark": true
+    },
+    {
+      "id": "final_battle",
+      "name": "최후의 결전",
+      "group": "T5 · 루비코나 엔드 · 감정 격리실",
+      "tier": "T5",
+      "advisorTargetId": "final_battle",
+      "acc": 2450,
+      "crit": 4500,
+      "etaMin": 30,
+      "defCoeff": 19500,
+      "pierceCut": 24000,
+      "dmgRedPct": 48
+    },
+    {
+      "id": "void_realm",
+      "name": "공허의 영역",
+      "group": "T5 · 루비코나 엔드 · 감정 격리실",
+      "tier": "T5",
+      "advisorTargetId": "void_realm",
+      "acc": 2500,
+      "crit": 4300,
+      "etaMin": 41,
+      "defCoeff": 19500,
+      "pierceCut": 24000,
+      "dmgRedPct": 48
     },
     {
       "id": "joy_normal",
       "name": "추종하는 환희 (일반)",
+      "group": "T5 · 루비코나 엔드 · 감정 격리실",
+      "tier": "T5",
+      "advisorTargetId": "coin_squad",
+      "acc": 2650,
+      "crit": 4300,
+      "etaMin": 41,
       "defCoeff": 21000,
       "pierceCut": 26000,
-      "dmgRedPct": 50
+      "dmgRedPct": 50,
+      "benchmark": true
     },
     {
       "id": "joy_hard",
       "name": "추종하는 환희 (어려움)",
+      "group": "T5 · 루비코나 엔드 · 감정 격리실",
+      "tier": "T5",
+      "advisorTargetId": "joy_sorrow_hard",
+      "acc": 2950,
+      "crit": 4600,
+      "etaMin": 50,
+      "defCoeff": 24500,
+      "pierceCut": 30000,
+      "dmgRedPct": 55,
+      "benchmark": true
+    },
+    {
+      "id": "emotion_chamber",
+      "name": "감정 격리실 (2026.11 최상위 1인)",
+      "group": "T5 · 루비코나 엔드 · 감정 격리실",
+      "tier": "T5",
+      "advisorTargetId": "emotion_chamber",
+      "acc": 2950,
+      "crit": 4800,
+      "etaMin": 65,
       "defCoeff": 24500,
       "pierceCut": 30000,
       "dmgRedPct": 55

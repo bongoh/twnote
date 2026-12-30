@@ -506,7 +506,7 @@
         "상태이상 해제(비호/티치엘)"
       ],
       "quickPattern": "제2사도 반사 메시지 시 즉시 딜중지(초록 버프 확인) · 제5사도 방어막은 맵 끝으로 유도",
-      "questId": "mercurial",
+      "questId": "core_master",
       "calcBossId": "eclipse_6",
       "mechanics": [
         "머큐리얼 코어 마스터 던전(루미너스 + 4보스)은 일반 보스와 난이도가 동일하지만 시드 보상과 높은 레어 확률 때문에 주기적으로 꼭 도는 것이 좋습니다.",
@@ -557,6 +557,49 @@
           "src": "guides/g1_56.webp",
           "caption": "맵 끝쪽으로 이동해 방어막을 외곽에 유도"
         }
+      ],
+      "advisorTargetId": "",
+      "beginnerMustKnow": [
+        "제2사도 반사 메시지 확인 시 즉시 공격 중지(초록 버프 종료 대기).",
+        "제5사도 방어막 패턴은 맵 끝으로 유도해 파티 전멸을 방지하세요.",
+        "머큐·어비스·이클 코어 마스터 3종 합산으로 주 최대 21억 시드 확보 가능!"
+      ],
+      "valuableDrops": [
+        {
+          "name": "어비스 코어",
+          "grade": "steady",
+          "action": "거래소 판매",
+          "marketId": "mat_abyss_core",
+          "note": "어비스 코마 핵심 시드원"
+        },
+        {
+          "name": "이클립스 코어 조각",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_eclipse_core",
+          "note": "이클립스 코어 강화·최후의 결전 300 목표"
+        },
+        {
+          "name": "상급 코어 강화석",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "enh_core_up",
+          "note": "코어 마스터 레벨링 필수 재료"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "wORR44myvQk",
+          "startSec": 0,
+          "title": "내실의 끝 코어마스터 가이드 (스트리머 정빠)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "Kqcq4OeZqd4",
+          "startSec": 0,
+          "title": "어비스 코어 마스터 실전 플레이 (조블)",
+          "label": "처음부터 재생"
+        }
       ]
     },
     {
@@ -579,7 +622,7 @@
         "기본 도핑 세트"
       ],
       "quickPattern": "1~10단계 완료 후 '풍요로운 발굴지원' 대신 '이클립스 코어 상자' 최우선 교환",
-      "questId": "eta_system",
+      "questId": "lumina_corridor",
       "calcBossId": "eclipse_6",
       "mechanics": [
         "화면 우측 하단의 '루미나의 회랑' 아이콘을 눌러 먼저 룬 계정 등록을 완료합니다.",
@@ -604,6 +647,42 @@
           "src": "guides/g2_44.webp",
           "caption": "이클립스 코어 상자 최우선 교환 (발굴지원 선투자 금지)"
         }
+      ],
+      "advisorTargetId": "",
+      "beginnerMustKnow": [
+        "1~10단계 완료 후 '풍요로운 발굴지원' 대신 '이클립스 코어 상자' 최우선 교환!",
+        "에타 Lv.1+ · 룬 Lv.40 달성 후 주간 숙제로 꾸준히 챙기세요.",
+        "최종 대미지 내실(회랑 최대 +5%)까지 함께 챙기는 핵심 성장처입니다."
+      ],
+      "valuableDrops": [
+        {
+          "name": "이클립스 코어 조각",
+          "grade": "steady",
+          "action": "NPC 교환 후 판매",
+          "marketId": "mat_eclipse_core",
+          "note": "회랑 포인트 최우선 교환 1순위"
+        },
+        {
+          "name": "상급 코어 강화석",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "enh_core_up",
+          "note": "초반 코어 구간 단축"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "0CQzqbMk-YM",
+          "startSec": 0,
+          "title": "루미나의 회랑 공략 가이드 (말짧)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "iMriu15wBFM",
+          "startSec": 0,
+          "title": "루미나의 회랑 지옥 실전 (잿빛나날)",
+          "label": "처음부터 재생"
+        }
       ]
     },
     {
@@ -611,11 +690,11 @@
       "name": "이클립스 — 빼앗긴 보급품 탈환",
       "tierTag": "입문 엔드",
       "accBracket": "1500",
-      "minAcc": 1600,
+      "minAcc": 1650,
       "minEta": 1,
       "cutline": {
-        "acc": "1,600+",
-        "crit": "3,000+",
+        "acc": "1,650",
+        "crit": "3,150",
         "coeff": "입문",
         "etaLv": "Lv.1+"
       },
@@ -626,18 +705,18 @@
         "구원의 비약",
         "기본 도핑"
       ],
-      "quickPattern": "경보장치 4종 해제(1열쇠 / 2색상발판 / 3스킬처치 / 4QTE 노랑) → 앞쪽 몹 정리 → 1분 방어",
+      "quickPattern": "경보장치 4종(1열쇠 / 2색상발판 하얀→파란→노란 / 3스킬처치 / 4QTE 노랑) → 앞쪽 정리 → 1분 방어",
       "questId": "eclipse_boss",
       "calcBossId": "eclipse_6",
       "mechanics": [
         "등장하는 몬스터를 처치해 경보 장치 위치를 확인하거나 직접 4개의 경보 장치를 찾아 해제합니다.",
         "1번 경보 장치: 주변 몬스터를 잡아 '경보 장치 열쇠'를 줍고 더블클릭 후 장치에 사용합니다.",
-        "2번 경보 장치: 장치를 눌러 암호를 확인한 뒤 암호가 암시하는 색상 발판을 순서대로 밟습니다. (실수 시 '발판을 리셋 시킨다' 선택)",
+        "2번 경보 장치: 장치를 눌러 암호를 확인한 뒤 암호가 암시하는 색상 발판을 순서대로 밟습니다. (실수 시 '발판을 리셋 시킨다' 선택) (기본 암호 순서 참고: 하얀 → 파란 → 노란 발판)",
         "3번 경보 장치: 별도 기믹 없이 스킬로 직접 파괴하면 됩니다.",
         "4번 경보 장치: QTE 맞추기 — 노란색 구역에 정확히 맞춰 클릭하세요.",
         "4개를 모두 파괴하면 위쪽 포탈 앞 몬스터가 생성되며, 정리 후 포탈에 들어가 1분간 보급품을 지키면 클리어!"
       ],
-      "tips": "5차 각성 이후에 클리어해야 3,000만 시드 보상을 정상 지급받습니다.",
+      "tips": "[상실의 섬 Part.2] 가짜 피넛 교수 처치 선행 필수! 5차 각성 이후에 클리어해야 3,000만 시드 보상을 정상 지급받습니다.",
       "images": [
         {
           "src": "guides/g2_29.webp",
@@ -687,22 +766,65 @@
           "src": "guides/g2_40.webp",
           "caption": "1분간 보급품 방어 완료 (정수 1 + 3,000만 시드)"
         }
+      ],
+      "advisorTargetId": "eclipse_supply",
+      "beginnerMustKnow": [
+        "경보장치 4종 해제: ①열쇠 ②색상발판(하얀→파란→노란) ③스킬처치 ④QTE 노랑.",
+        "4개 해제 후 위쪽 포탈 앞 잡몹을 정리하고 1분간 보급품을 지키면 클리어!",
+        "[상실의 섬 Part.2] 피넛 처치 및 5차 각성 완료 후에만 3,000만 시드 정상 지급."
+      ],
+      "valuableDrops": [
+        {
+          "name": "경험의 정수",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_exp_essence",
+          "note": "회당 1개 확정 · 에타 성장 상시 필수"
+        },
+        {
+          "name": "이클립스 코어 조각",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_eclipse_core",
+          "note": "꾸준한 코어 레벨링"
+        },
+        {
+          "name": "주간 시드 (3,000만)",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "5각 완료 후 주 7회 = 2.1억"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "pdyPMJ16lQc",
+          "startSec": 0,
+          "title": "이클립스 보급품 / 별동대 풀영상 (아레띠)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "dlaVhBduj_o",
+          "startSec": 0,
+          "title": "이클립스 6보스 + 보급품 + 별동대 루틴 (말짧)",
+          "label": "처음부터 재생"
+        }
       ]
     },
     {
       "id": "eclipse_rokagos",
-      "name": "이클립스 1/6 — 로카고스",
+      "name": "이클립스 1/6 — 로카로스",
       "tierTag": "이클립스 6보스",
       "accBracket": "eclipse6",
-      "minAcc": 1600,
+      "minAcc": 1650,
       "minEta": 1,
       "cutline": {
-        "acc": "1,600~1,650",
+        "acc": "1,650",
         "crit": "3,150",
         "coeff": "14,500",
         "etaLv": "Lv.1+"
       },
-      "warpPath": "Ctrl + T → 이클립스 보스전 → 로카고스 더블클릭",
+      "warpPath": "Ctrl + T → 이클립스 보스전 → 로카로스 더블클릭",
       "weeklyReward": "이클립스 주간 시드 · 코어 파편",
       "prepItems": [
         "구원의 비약",
@@ -716,13 +838,13 @@
         "상단 메시지를 확인하세요: A 알파(핑크색), B 베타(파란색), C 찰리(초록색), D 구역.",
         "'제외하고 공격 지원을 바란다'는 메시지가 뜨면 해당 지원 구역으로 즉시 이동하세요.",
         "화면 중단에 QTE가 등장하면 마우스 왼쪽 클릭으로 파란색 또는 노란색 구역에 정확히 맞춥니다.",
-        "로카고스가 창을 들고 주변에 파란 원을 표시하면 내려찍기 공격이므로 원 밖으로 피하세요(매우 아픔)."
+        "로카로스가 창을 들고 주변에 파란 원을 표시하면 내려찍기 공격이므로 원 밖으로 피하세요(매우 아픔)."
       ],
-      "tips": "파란 원 내려찍기만 피해도 구원의 비약 소모를 크게 줄일 수 있습니다.",
+      "tips": "[상실의 섬 Part.2] 가짜 피넛 교수 처치 선행 필수! 권장 HP 60만+ · 장비 주스탯 1,500~1,700+. 파란 원 내려찍기만 피해도 구원의 비약 소모를 크게 줄일 수 있습니다.",
       "images": [
         {
           "src": "guides/g2_05.webp",
-          "caption": "Ctrl + T → 이클립스 보스전 → 로카고스 이동"
+          "caption": "Ctrl + T → 이클립스 보스전 → 로카로스 이동"
         },
         {
           "src": "guides/g2_06.webp",
@@ -736,6 +858,49 @@
           "src": "guides/g2_08.webp",
           "caption": "창 내려찍기 파란 원 예고 — 즉시 범위 밖으로 회피"
         }
+      ],
+      "advisorTargetId": "eclipse_6",
+      "beginnerMustKnow": [
+        "상단 A핑크/B파랑/C초록/D 메시지 확인 후 지원 구역으로 즉시 이동!",
+        "화면 중앙 QTE는 파란/노란 구역에 맞춰 클릭하세요.",
+        "로카로스가 창을 들고 파란 원을 그리면 내려찍기(매우 아픔) → 무조건 원 밖 회피."
+      ],
+      "valuableDrops": [
+        {
+          "name": "어둠의 인장 / 이클 제작석",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "mat_eclipse_stone",
+          "note": "이클립스 장비 제작 대박 재료"
+        },
+        {
+          "name": "이클립스 코어 조각",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_eclipse_core",
+          "note": "일일 시드 + 코어 파편"
+        },
+        {
+          "name": "경험의 정수",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_exp_essence",
+          "note": "에타 육성 필수 재화"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "0tZGdlA8jyc",
+          "startSec": 19,
+          "title": "이클립스 로카로스 패턴 가이드 (춘식이)",
+          "label": "00:19부터 바로 재생"
+        },
+        {
+          "videoId": "dlaVhBduj_o",
+          "startSec": 0,
+          "title": "이클립스 6보스 실전 클리어 풀영상 (말짧)",
+          "label": "처음부터 재생"
+        }
       ]
     },
     {
@@ -743,10 +908,10 @@
       "name": "이클립스 2/6 — 에토스",
       "tierTag": "이클립스 6보스",
       "accBracket": "eclipse6",
-      "minAcc": 1600,
+      "minAcc": 1650,
       "minEta": 1,
       "cutline": {
-        "acc": "1,600~1,650",
+        "acc": "1,650",
         "crit": "3,150",
         "coeff": "14,500",
         "etaLv": "Lv.1+"
@@ -789,6 +954,43 @@
           "src": "guides/g2_13.webp",
           "caption": "독구름 장판 회피 (중독 디버프 중첩 주의)"
         }
+      ],
+      "advisorTargetId": "eclipse_6",
+      "beginnerMustKnow": [
+        "12(번개) · 3(갈고리) · 6(갈퀴) · 9시 시계 방향만 외우면 쉽습니다!",
+        "HP 30% 구간 우측 횃불 점화 후 독구름을 피하세요.",
+        "명중 1,650 / 크리 3,150+ · 피넛(Part.2) 선행 필수."
+      ],
+      "valuableDrops": [
+        {
+          "name": "어둠의 인장 / 이클 제작석",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "mat_eclipse_stone",
+          "note": "거래소 고가 인기 재료"
+        },
+        {
+          "name": "이클립스 코어 조각",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_eclipse_core",
+          "note": "주간 코어 파밍"
+        },
+        {
+          "name": "경험의 정수",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_exp_essence",
+          "note": "에타 성장 필수"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "0tZGdlA8jyc",
+          "startSec": 175,
+          "title": "이클립스 에토스 패턴 가이드 (춘식이)",
+          "label": "02:55부터 바로 재생"
+        }
       ]
     },
     {
@@ -796,10 +998,10 @@
       "name": "이클립스 3/6 — 체리아",
       "tierTag": "이클립스 6보스",
       "accBracket": "eclipse6",
-      "minAcc": 1600,
+      "minAcc": 1650,
       "minEta": 1,
       "cutline": {
-        "acc": "1,600~1,650",
+        "acc": "1,650",
         "crit": "3,150",
         "coeff": "14,500",
         "etaLv": "Lv.1+"
@@ -836,6 +1038,43 @@
           "src": "guides/g2_17.webp",
           "caption": "HP 30% 광폭화 독장판 — 매우 아프니 필수 회피"
         }
+      ],
+      "advisorTargetId": "eclipse_6",
+      "beginnerMustKnow": [
+        "시작 1타만 치고 7시 방향 끝으로 유인하면 6보스 중 가장 쉽습니다!",
+        "파란 구역과 HP 30% 광폭화 독장판만 피하며 프리딜하세요.",
+        "HP 60만+ · 명중 1,650 / 크리 3,150+ 기준."
+      ],
+      "valuableDrops": [
+        {
+          "name": "어둠의 인장 / 이클 제작석",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "mat_eclipse_stone",
+          "note": "고점 제작 재료 대박"
+        },
+        {
+          "name": "이클립스 코어 조각",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_eclipse_core",
+          "note": "일일 고정 수급"
+        },
+        {
+          "name": "최상급 어빌리티",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "abil_highest",
+          "note": "주력 옵션 득템 시 고가 판매"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "0tZGdlA8jyc",
+          "startSec": 348,
+          "title": "이클립스 체리아 패턴 가이드 (춘식이)",
+          "label": "05:48부터 바로 재생"
+        }
       ]
     },
     {
@@ -843,10 +1082,10 @@
       "name": "이클립스 4/6 — 마티아",
       "tierTag": "이클립스 6보스",
       "accBracket": "eclipse6",
-      "minAcc": 1600,
+      "minAcc": 1650,
       "minEta": 1,
       "cutline": {
-        "acc": "1,600~1,650",
+        "acc": "1,650",
         "crit": "3,150",
         "coeff": "14,500",
         "etaLv": "Lv.1+"
@@ -888,6 +1127,43 @@
           "src": "guides/g2_22.webp",
           "caption": "화염 장판 회피"
         }
+      ],
+      "advisorTargetId": "eclipse_6",
+      "beginnerMustKnow": [
+        "보라색 진짜/가짜 배리어를 구분해 HP 30% 전에 파괴 유도하세요.",
+        "시계/반시계로 퍼지는 폭탄 구름은 맵 끝으로 크게 회피!",
+        "Ctrl+T 이동 시 '에토스'가 아닌 '마티아' 선택을 확인하세요."
+      ],
+      "valuableDrops": [
+        {
+          "name": "어둠의 인장 / 이클 제작석",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "mat_eclipse_stone",
+          "note": "이클립스 장비 제작 재료"
+        },
+        {
+          "name": "이클립스 코어 조각",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_eclipse_core",
+          "note": "코어 레벨링 필수"
+        },
+        {
+          "name": "상급 인크립트 스크롤",
+          "grade": "steady",
+          "action": "거래소 판매",
+          "marketId": "enh_enc_mid",
+          "note": "강화/인크립트용 꾸준한 수요"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "0tZGdlA8jyc",
+          "startSec": 461,
+          "title": "이클립스 마티아 패턴 가이드 (춘식이)",
+          "label": "07:41부터 바로 재생"
+        }
       ]
     },
     {
@@ -895,10 +1171,10 @@
       "name": "이클립스 5/6 — 티로로스",
       "tierTag": "이클립스 6보스",
       "accBracket": "eclipse6",
-      "minAcc": 1600,
+      "minAcc": 1650,
       "minEta": 1,
       "cutline": {
-        "acc": "1,600~1,650",
+        "acc": "1,650",
         "crit": "3,150",
         "coeff": "14,500",
         "etaLv": "Lv.1+"
@@ -931,6 +1207,43 @@
           "src": "guides/g2_25.webp",
           "caption": "석상 파괴 후 파란 워프로 복귀해 보스 처치"
         }
+      ],
+      "advisorTargetId": "eclipse_6",
+      "beginnerMustKnow": [
+        "6개 파란 구역 중 2번(회오리 석상: 보스 공격력 -50%)을 우선 파괴!",
+        "피해가 크게 줄어 입문자도 안정적으로 클리어할 수 있습니다.",
+        "명중 1,650 / 크리 3,150+ 도핑 확인 후 입장하세요."
+      ],
+      "valuableDrops": [
+        {
+          "name": "어둠의 인장 / 이클 제작석",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "mat_eclipse_stone",
+          "note": "이클 장비 핵심 제작 재료"
+        },
+        {
+          "name": "이클립스 코어 조각",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_eclipse_core",
+          "note": "꾸준한 코어 수급"
+        },
+        {
+          "name": "경험의 정수",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_exp_essence",
+          "note": "에타 육성 필수"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "0tZGdlA8jyc",
+          "startSec": 590,
+          "title": "이클립스 티로로스 패턴 가이드 (춘식이)",
+          "label": "09:50부터 바로 재생"
+        }
       ]
     },
     {
@@ -938,10 +1251,10 @@
       "name": "이클립스 6/6 — 라이코스",
       "tierTag": "이클립스 6보스",
       "accBracket": "eclipse6",
-      "minAcc": 1600,
+      "minAcc": 1650,
       "minEta": 1,
       "cutline": {
-        "acc": "1,600~1,650",
+        "acc": "1,650",
         "crit": "3,150",
         "coeff": "14,500",
         "etaLv": "Lv.1+"
@@ -973,6 +1286,43 @@
         {
           "src": "guides/g2_28.webp",
           "caption": "뼈에 박힌 뒤 고정 상태 — 빨간 장판 피하며 프리딜"
+        }
+      ],
+      "advisorTargetId": "eclipse_6",
+      "beginnerMustKnow": [
+        "시작 1타 후 10~11시 튀어나온 뼈 쪽으로 유인하세요.",
+        "'맹렬히 짖는다' 박치기로 뼈에 고정되면 빨간 장판만 피하며 프리딜!",
+        "5차 각성 완료 후 클리어해야 시드 보상이 지급됩니다."
+      ],
+      "valuableDrops": [
+        {
+          "name": "어둠의 인장 / 이클 제작석",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "mat_eclipse_stone",
+          "note": "이클립스 제작 대박 득템"
+        },
+        {
+          "name": "이클립스 코어 조각",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_eclipse_core",
+          "note": "일일 고정 수급"
+        },
+        {
+          "name": "이클립스 손목 / 보조무기",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "gear_ec_sub",
+          "note": "완제품/부위 득템 시 초대박"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "0tZGdlA8jyc",
+          "startSec": 250,
+          "title": "이클립스 라이코스 패턴 가이드 (춘식이)",
+          "label": "04:10부터 바로 재생"
         }
       ]
     },
@@ -1058,6 +1408,42 @@
           "src": "guides/g1_30.webp",
           "caption": "ESC → 옵션에서 자동 기본 공격 단축키 설정"
         }
+      ],
+      "advisorTargetId": "eclipse_commando",
+      "beginnerMustKnow": [
+        "스킬 사용 불가(평타 전용)! 노작 피타 무기 반드시 +1강화 후 사용(파괴 방지).",
+        "거래소 '회피의 쿠키'(절대 회피 +30%) 복용 + 자동 기본 공격 단축키 지정!",
+        "바닥 HP 주머니 클릭으로 회복하고 좌하단 전용 스킬은 쿨마다 쓰세요."
+      ],
+      "valuableDrops": [
+        {
+          "name": "주간 시드 (회당 4,000만)",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "주 7회 완주 시 2억 8,000만 시드"
+        },
+        {
+          "name": "이클립스 코어 조각",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_eclipse_core",
+          "note": "코어 강화 꾸준한 수급"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "pdyPMJ16lQc",
+          "startSec": 0,
+          "title": "이클립스 보급품 / 별동대 풀영상 (아레띠)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "dlaVhBduj_o",
+          "startSec": 0,
+          "title": "이클립스 6보스 + 보급품 + 별동대 (말짧)",
+          "label": "처음부터 재생"
+        }
       ]
     },
     {
@@ -1066,12 +1452,12 @@
       "tierTag": "중급 핵심",
       "accBracket": "1700",
       "minAcc": 1700,
-      "minEta": 1,
+      "minEta": 10,
       "cutline": {
-        "acc": "1,700+",
-        "crit": "3,200+",
+        "acc": "1,700~1,750",
+        "crit": "3,200",
         "coeff": "입문~중급",
-        "etaLv": "Lv.1+"
+        "etaLv": "Lv.10+"
       },
       "warpPath": "이클립스/전초기지 진입 (주 7회)",
       "weeklyReward": "주 7회 · 1회당 경험의 정수 2개 + 경험치 50억 + 3,000만 시드",
@@ -1081,7 +1467,7 @@
         "기본 도핑"
       ],
       "quickPattern": "9·12시 잡몹 소환 → 3시 결계 → 6시 군대 장교 → 중앙 헥토르 처치",
-      "questId": "eclipse_boss",
+      "questId": "army_training",
       "calcBossId": "eclipse_6",
       "mechanics": [
         "맵에 표시된 5개 구역의 NPC를 눌러 각각 몬스터를 소환해 처치합니다.",
@@ -1091,7 +1477,7 @@
         "중앙: 최종 보스 헥토르 처치 — 몬스터 공격력이 꽤 아프므로 피해 감소 세팅을 챙기면 안전합니다.",
         "빠른 2묶음 몰이: 12시 몹 열어 9시로 몰아 동시 처치 · 6시+중앙 몹 열어 3시에서 한 번에 처치!"
       ],
-      "tips": "주 7회 돌면 경험의 정수 14개 + 2억 1,000만 시드 + 경험치 350억을 챙기는 핵심 숙제입니다.",
+      "tips": "[상실의 섬 Part.2] 선행 및 에타 Lv.10+ 권장. 주 7회 완주 시 경험의 정수 14개 + 2억 1,000만 시드 + 경험치 350억을 챙깁니다.",
       "images": [
         {
           "src": "guides/g1_38.webp",
@@ -1117,6 +1503,36 @@
           "src": "guides/g1_43.webp",
           "caption": "중앙 헥토르 처치 (피해 감소 세팅 권장)"
         }
+      ],
+      "advisorTargetId": "army_training",
+      "beginnerMustKnow": [
+        "9시·12시 잡몹 → 3시 결계 → 6시 군대 장교 → 중앙 헥토르 5구역 클리어!",
+        "빠른 진행: 12시→9시 몰이 / 6시+중앙→3시 동시 처치.",
+        "중앙 헥토르는 공격력이 매우 아프니 피해 감소 세팅을 챙기세요."
+      ],
+      "valuableDrops": [
+        {
+          "name": "경험의 정수",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_exp_essence",
+          "note": "회당 2개 (주 14개 확정!)"
+        },
+        {
+          "name": "주간 시드 (3,000만)",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "주 7회 완주 시 2.1억 + 경험치 350억"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "KR_obncburI",
+          "startSec": 0,
+          "title": "달여왕 군대 훈련소 실전 클리어 (블루아리아tv)",
+          "label": "처음부터 재생"
+        }
       ]
     },
     {
@@ -1125,12 +1541,12 @@
       "tierTag": "주간 레이드",
       "accBracket": "1700",
       "minAcc": 1700,
-      "minEta": 5,
+      "minEta": 10,
       "cutline": {
-        "acc": "1,700~1,750+",
-        "crit": "3,300+",
+        "acc": "1,700",
+        "crit": "3,300",
         "coeff": "15,500",
-        "etaLv": "Lv.5+"
+        "etaLv": "Lv.10+"
       },
       "warpPath": "시오칸하임 오딘 전면전 진입 (주 7회)",
       "weeklyReward": "주 7회 · 1회 클리어 시 경험의 정수 1개",
@@ -1144,9 +1560,10 @@
       "mechanics": [
         "입장 후 앞의 고서를 클릭해 '이 기록대로 진행한다 (전투시작)'을 선택합니다.",
         "장비 마법방어력 2,200 기준 약 150만 대미지가 들어가며, 어려운 즉사기보다는 높은 내구성이 특징입니다.",
-        "바닥에 빨간 원으로 예고되는 낙뢰 패턴(약 2초)만 피해주면서 꾸준히 딜링하세요."
+        "바닥에 빨간 원으로 예고되는 낙뢰 패턴(약 2초)만 피해주면서 꾸준히 딜링하세요.",
+        "형제의 대장간(사냥터): 에타 Lv.5~80+ 핵심 사냥 구간이며 잡몹 HP 24,500,000(원킬/투킬 스펙은 사냥터 1킬 계산기 참조) 기준 랜덤 오딘 난입 및 시간당 약 15만 ELSO 파밍이 가능합니다."
       ],
-      "tips": "시오칸하임 형제의 대장간(일일 1,500마리)과 병행하면 에타 성장 효율이 극대화됩니다.",
+      "tips": "[외전 2] 시오칸하임 진입 완료 후 입장 가능. 대장간은 에타 Lv.1+~80+ 사냥터이며, 오딘 전면전은 에타 Lv.10+ 권장입니다. 형제의 대장간은 에타 Lv.5~80+ 원킬/투킬 사냥터(시간당 ~15만 ELSO, 랜덤 오딘 난입)이며, 오딘 전면전은 에타 Lv.10+ 주 7회 레이드입니다.",
       "images": [
         {
           "src": "guides/g1_44.webp",
@@ -1160,6 +1577,42 @@
           "src": "guides/g1_46.webp",
           "caption": "빨간 원 낙뢰 패턴 회피 (마방 2,200 기준 ~150만 딜)"
         }
+      ],
+      "advisorTargetId": "siokahn_odin",
+      "beginnerMustKnow": [
+        "입장 후 앞쪽 고서를 클릭해 '이 기록대로 진행한다'로 전투 시작.",
+        "바닥 빨간 원 낙뢰 예고(약 2초)만 피하면 즉사기 없는 무난한 보스입니다.",
+        "에타 Lv.10+ 권장 · 형제의 대장간(일일 사냥)과 병행하면 고속 레벨업!"
+      ],
+      "valuableDrops": [
+        {
+          "name": "경험의 정수",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_exp_essence",
+          "note": "주 7회 · 회당 1개 확정"
+        },
+        {
+          "name": "라피스 (에타 재료)",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "mat_lapis",
+          "note": "에타 돌파·성장 필수 재료"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "oXaRLrIYpW0",
+          "startSec": 0,
+          "title": "시오칸하임 오딘 전면전 공략 (블루아리아tv)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "FKvAY68qPNU",
+          "startSec": 0,
+          "title": "시오칸하임 형제의 대장간 후기 (블루아리아tv)",
+          "label": "처음부터 재생"
+        }
       ]
     },
     {
@@ -1171,9 +1624,9 @@
       "minEta": 5,
       "cutline": {
         "acc": "2,150",
-        "crit": "3,800+",
+        "crit": "4,000",
         "coeff": "18,000+",
-        "etaLv": "Lv.5+"
+        "etaLv": "Lv.5+ (입장 Lv.1+)"
       },
       "warpPath": "팀 게시판 → '오방헬' 또는 '오방베스' 파티 합류",
       "weeklyReward": "경험의 정수 7개 + 2.1억 시드 (보통 오방헬+베스티지 동시 진행)",
@@ -1182,7 +1635,7 @@
         "파티 합류"
       ],
       "quickPattern": "파티원 따라 중앙 결계 근처에서 잡몹·보스 처리하며 결계 방어",
-      "questId": "apeteria_normal",
+      "questId": "orly_hell_vestige",
       "calcBossId": "apeteria_normal",
       "mechanics": [
         "팀 게시판에서 '오방헬' 또는 '오방베스' 제목의 파티에 들어가 출발합니다.",
@@ -1190,7 +1643,7 @@
         "파티원을 따라 중앙에서 소환되는 잡몹과 보스를 모두 처치하면 완료됩니다.",
         "파장 팁: 퀵슬롯 위 소환 버튼에 마우스 올리고 '←' 방향키 꾹 누르면 고속 소환! 명중 부족 시 이자벨 묘약(비율→고정)/통찰의 비약."
       ],
-      "tips": "대부분의 파티가 오방 지옥 + 베스티지를 연속으로 진행하므로 두 공략을 함께 익혀두세요.",
+      "tips": "★ 가짜 피넛 교수(상실 Part.2) 없이 에타 Lv.1 + 오를리 방어전(일반) 1회 클리어로 직행 가능합니다! 대부분 오방 지옥 + 베스티지를 연속 진행합니다.",
       "images": [
         {
           "src": "guides/g1_09.webp",
@@ -1209,20 +1662,63 @@
           "caption": "파티원 따라 중앙 잡몹·보스 처리"
         }
       ],
-      "crit": "4,000"
+      "crit": "4,000",
+      "advisorTargetId": "orly_hell",
+      "beginnerMustKnow": [
+        "가짜 피넛(P2) 없이 에타 Lv.1 + 오방 일반 1회 클리어로 직행 가능!",
+        "중앙 결계를 지키며 파티원을 따라 소환 잡몹·보스를 처치하세요.",
+        "소환 버튼에 마우스 올리고 '←' 방향키 꾹 누르면 고속 입력됩니다."
+      ],
+      "valuableDrops": [
+        {
+          "name": "경험의 정수",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_exp_essence",
+          "note": "주 7회 · 정수 7개 확정"
+        },
+        {
+          "name": "주간 시드 (2.1억)",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "오방헬 주간 핵심 시드원"
+        },
+        {
+          "name": "잔류사념",
+          "grade": "steady",
+          "action": "NPC 교환 후 판매",
+          "marketId": "mat_remnant",
+          "note": "베스티지 병행 시 정수 2:1 교환"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "zfhOa4-F3FU",
+          "startSec": 0,
+          "title": "오를리 방어전(지옥) · 베스티지 보스 패턴 정리 (쭈돗)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "RT5ba8zT7hE",
+          "startSec": 0,
+          "title": "베스티지 & 오를리 방어전 지옥 체험기 (공취생)",
+          "label": "처음부터 재생"
+        }
+      ]
     },
     {
       "id": "vestige",
       "name": "베스티지 (성난 빅테디)",
       "tierTag": "상위 파티",
-      "accBracket": "2150",
-      "minAcc": 2150,
+      "accBracket": "1700",
+      "minAcc": 1800,
       "minEta": 5,
       "cutline": {
-        "acc": "2,150",
-        "crit": "3,800+",
-        "coeff": "18,000+",
-        "etaLv": "Lv.5+"
+        "acc": "1,800~1,850",
+        "crit": "3,500",
+        "coeff": "중급",
+        "etaLv": "Lv.5+ (입장 Lv.1+)"
       },
       "warpPath": "오방헬 종료 후 파티장 거울 클릭 진입",
       "weeklyReward": "성난 빅테디의 잔류사념(경험의 정수 2:1 교환) + 별사탕",
@@ -1231,7 +1727,7 @@
         "파티장 따라가기"
       ],
       "quickPattern": "시작 즉시 7시 구석 2분 대기(잡몹 무시) → 11시 성난 빅테디 처치",
-      "questId": "apeteria_normal",
+      "questId": "orly_hell_vestige",
       "calcBossId": "apeteria_normal",
       "mechanics": [
         "파티장이 거울을 클릭해 진입합니다.",
@@ -1239,7 +1735,7 @@
         "2분 대기 후 11시 방향으로 이동하면 성난 빅테디가 등장하며, 팀원과 함께 처치하면 끝!",
         "보상인 잔류사념은 더블클릭해 1개당 경험의 정수 2개로 교환 가능합니다."
       ],
-      "tips": "7시에서 잡몹 치지 말고 얌전히 2분 대기하는 것만 지켜도 매너 파티원으로 환영받습니다.",
+      "tips": "★ 오를리 방어전(일반) 선행 불필요 · 리모나드 거울 입장! 명중 1,800~1,850+로 오방헬(2,150+)보다 먼저 단독 진입 가능합니다. 7시에서 잡몹 치지 말고 2분 대기하세요.",
       "images": [
         {
           "src": "guides/g1_13.webp",
@@ -1267,7 +1763,44 @@
         }
       ],
       "acc": "1,800",
-      "crit": "3,500"
+      "crit": "3,500",
+      "etaLv": "Lv.1+",
+      "advisorTargetId": "vestige",
+      "beginnerMustKnow": [
+        "오방 일반 선행 불필요! 리모나드 거울 입장 · 명중 1,800+로 먼저 단독 진입 가능.",
+        "시작 즉시 7시 구석으로 이동해 2분간 잡몹을 치지 말고 대기하세요!",
+        "2분 후 11시 방향 성난 빅테디 처치 → 잔류사념 더블클릭으로 정수 2:1 교환."
+      ],
+      "valuableDrops": [
+        {
+          "name": "잔류사념",
+          "grade": "steady",
+          "action": "NPC 교환 후 판매",
+          "marketId": "mat_remnant",
+          "note": "더블클릭 → 경험의 정수 2개 교환!"
+        },
+        {
+          "name": "경험의 정수",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_exp_essence",
+          "note": "에타 성장 상시 부족 재화"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "RT5ba8zT7hE",
+          "startSec": 0,
+          "title": "베스티지 & 오를리 방어전 지옥 체험기 (공취생)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "zfhOa4-F3FU",
+          "startSec": 0,
+          "title": "오를리 방어전 · 베스티지 보스 패턴 정리 (쭈돗)",
+          "label": "처음부터 재생"
+        }
+      ]
     },
     {
       "id": "apeteria_normal",
@@ -1298,7 +1831,7 @@
         "셀리니아코스 처치 후 12시·9시·6시·3시 소환의 석상을 모두 파괴합니다(눈치껏 2/2/2/2 분산, 주변 잡몹 무시하고 석상만 타격).",
         "키시니크: 어려운 패턴은 없고, 보스 주변에 설치되는 방어막 안쪽으로 들어가 가만히 딜링하면 끝입니다."
       ],
-      "tips": "주 7회 완주 시 7억 3,500만 시드를 확보할 수 있습니다. 계수·대미지 계산기에서 관통 컷(19,000)도 점검하세요.",
+      "tips": "방어구 연마 5 / 체력 연마 10 권장 · 이클립스 6보스 미클리어도 에타 Lv.5+ 시 입장 가능합니다. 아페 어려움과 주간 시드 보상은 중복되지 않습니다.",
       "images": [
         {
           "src": "guides/g1_31.webp",
@@ -1328,6 +1861,43 @@
           "src": "guides/g1_37.webp",
           "caption": "키시니크 방어막 안쪽 진입 후 고정 딜링"
         }
+      ],
+      "advisorTargetId": "apeteria_normal",
+      "beginnerMustKnow": [
+        "초반 잡몹 무시하고 결계만 직진 공격! 셀리니아코스 HP 30% 광폭화 회피 필수.",
+        "4방위(12·9·6·3시) 소환의 석상은 2/2/2/2 분산해 석상만 타격하세요.",
+        "키시니크는 방어막 안쪽으로 들어가서 딜하면 끝! (어려움과 시드 중복 불가)"
+      ],
+      "valuableDrops": [
+        {
+          "name": "세크리드 진입 핵심 재료",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "mat_secris_mat",
+          "note": "최상위 종결 재료 고가!"
+        },
+        {
+          "name": "전설 어빌리티 (종결)",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "abil_legend_bis",
+          "note": "득템 시 초대박 시세"
+        },
+        {
+          "name": "주간 시드 (7.35억)",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "주 7회 완주 시 대량 시드"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "dbsJUDQbPrc",
+          "startSec": 0,
+          "title": "아페테리아 일반 실전 클리어 (얘디★)",
+          "label": "처음부터 재생"
+        }
       ]
     },
     {
@@ -1335,48 +1905,97 @@
       "name": "아페테리아 (어려움)",
       "tierTag": "최상위 레이드",
       "accBracket": "2150",
-      "minAcc": 2500,
+      "minAcc": 2450,
       "minEta": 21,
       "cutline": {
-        "acc": "2,500+",
-        "crit": "4,600+",
+        "acc": "2,400~2,450",
+        "crit": "4,300",
         "coeff": "23,000",
-        "etaLv": "Lv.21+"
+        "etaLv": "Lv.21+ (입장 Lv.10+)"
       },
       "warpPath": "팀 게시판 파티 진입 (아페 일반과 보상 공유)",
-      "weeklyReward": "상위 보상 · 주간 시드 (일반과 중복 불가)",
+      "weeklyReward": "세크리드 최상위 재료 · 크라운 별도 한도 +3,500 (일반과 시드 중복 불가)",
       "prepItems": [
         "명중 2,500+ / 관통 23,000",
         "파티 시너지(포이즌 노바·아리아 등)"
       ],
       "quickPattern": "피해 감소 -45% 대응 · 전멸기 오브젝트/쫄 역할 사전 분담 · 시너지 겹침 극딜",
-      "questId": "apeteria_normal",
+      "questId": "apeteria_hard",
       "calcBossId": "apeteria_hard",
       "mechanics": [
         "피해 감소 -45%, 일반 대비 높은 회피/방어 요구",
         "전멸기 전 오브젝트/쫄 처리 역할을 사전에 분담",
         "시너지 겹침(아리아·벼락치기·업라이징·포이즌 노바) 타이밍 맞추기"
       ],
-      "tips": "아페테리아 일반과 주간 시드 보상이 겹치므로 어려움 클리어 가능 시 어려움 우선 선택!",
-      "images": [],
+      "tips": "아페테리아 일반과 주간 시드 보상이 중복되지 않으므로 어려움 클리어 가능 시 어려움 우선 선택! 크라운 별도 한도 +3,500을 추가로 챙깁니다.",
+      "images": [
+        {
+          "src": "guides/g1_02.webp",
+          "caption": "참고: 아페 일반 올힛 2,150 기준 → 어려움은 명중 2,300+ 권장"
+        }
+      ],
       "acc": "2,450",
-      "crit": "4,300"
+      "crit": "4,300",
+      "etaLv": "Lv.10+",
+      "advisorTargetId": "apeteria_hard",
+      "beginnerMustKnow": [
+        "피해 감소 -45%! 일반과 주간 시드 보상이 겹치므로 어려움 가능 시 우선 선택.",
+        "전멸기 전 오브젝트/쫄 처리 역할을 파티원과 미리 분담하세요.",
+        "크라운 주간 별도 한도 +3,500을 추가로 챙길 수 있습니다."
+      ],
+      "valuableDrops": [
+        {
+          "name": "세크리드 진입 핵심 재료",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "mat_secris_mat",
+          "note": "세크리드 직작/고가 판매"
+        },
+        {
+          "name": "세크리드 무기 (노작)",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "gear_sc_wpn",
+          "note": "최상위 종결 초대박 득템"
+        },
+        {
+          "name": "전설 어빌리티 (종결)",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "abil_legend_bis",
+          "note": "1티어 옵션 초고가"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "8Du1Oij4V78",
+          "startSec": 0,
+          "title": "아페테리아 어려움 클리어 후기 & 공략 (말짧)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "TGI_0zFgoyQ",
+          "startSec": 0,
+          "title": "아페테리아 어려움 첫 도전 실전 (아레띠)",
+          "label": "처음부터 재생"
+        }
+      ]
     },
     {
       "id": "emotion_chamber",
       "name": "감정 격리실 (2026.11)",
       "tierTag": "최신 레이드",
       "accBracket": "2150",
-      "minAcc": 2500,
-      "minEta": 41,
+      "minAcc": 2950,
+      "minEta": 65,
       "cutline": {
-        "acc": "2,500+",
-        "crit": "4,600+",
-        "coeff": "23,000+",
-        "etaLv": "Lv.41+"
+        "acc": "2,950",
+        "crit": "4,800",
+        "coeff": "코어 210+ · 1인 전용",
+        "etaLv": "Lv.65+"
       },
       "warpPath": "루비코나 지역 최상위 1인 콘텐츠 (주 3회)",
-      "weeklyReward": "감정의 코어 조각(주 15개) · 시드",
+      "weeklyReward": "감정의 코어 조각(주 15개) · 루비코나 주간 시드 한도(28억) 공유",
       "prepItems": [
         "에타 Lv.65+ 권장(1인 콘텐츠)",
         "생존기 로테이션"
@@ -1389,44 +2008,117 @@
         "스택 임계 도달 전 정화 구역 이동으로 폭발 피해 방지",
         "후반 방에서는 방어 무시·최종 대미지 패시브(회랑/정의의 심판) 비중이 높음"
       ],
-      "tips": "2026.11 최신 엔드 콘텐츠. 생존기 쿨타임을 미리 맞춰 들어가면 안정적입니다.",
+      "tips": "★ 1인 전용 최상위 보스(클팟·쩔 불가)이며 루비코나 주간 SEED 한도(28억)를 공유합니다. 에타 Lv.65+ · 코어 합 210+ 권장.",
       "images": [],
       "acc": "2,950",
       "crit": "4,800",
-      "etaLv": "Lv.65+"
+      "etaLv": "Lv.65+",
+      "advisorTargetId": "emotion_chamber",
+      "beginnerMustKnow": [
+        "1인 전용 최상위 보스(클팟·쩔 불가)! 에타 Lv.65+ · 코어 210+ 권장.",
+        "5개 격리실 감정 디버프 스택이 임계에 도달하기 전 정화 구역으로 이동!",
+        "루비코나 주간 SEED 한도(28억)를 주화단·환희/슬픔과 공유합니다."
+      ],
+      "valuableDrops": [
+        {
+          "name": "감정의 코어 조각",
+          "grade": "jackpot",
+          "action": "직접 사용",
+          "marketId": "mat_emotion_frag",
+          "note": "주 15개 · 최상위 엔드 핵심 재료"
+        },
+        {
+          "name": "전설 어빌리티 (종결)",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "abil_legend_bis",
+          "note": "엔드 보스 대박 득템"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "iPKt6wzmE9M",
+          "startSec": 0,
+          "title": "신규 엔드 콘텐츠 감정 격리실 체험 공략 (말짧)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "SZxjaFTn1jM",
+          "startSec": 0,
+          "title": "마검 보리스 감정 격리실 실전 (잿빛나날)",
+          "label": "처음부터 재생"
+        }
+      ]
     },
     {
       "id": "joy_sorrow",
       "name": "추종하는 환희 · 응시하는 슬픔",
       "tierTag": "루비코나 엔드",
       "accBracket": "2150",
-      "minAcc": 2600,
-      "minEta": 61,
+      "minAcc": 2650,
+      "minEta": 41,
       "cutline": {
-        "acc": "2,600+",
-        "crit": "4,800+",
+        "acc": "2,650 / 2,950",
+        "crit": "4,300 / 4,600",
         "coeff": "26,000~30,000",
-        "etaLv": "Lv.61+"
+        "etaLv": "Lv.41+"
       },
       "warpPath": "루비코나 최상위 레이드",
-      "weeklyReward": "루비코나 주간 시드 한도 28억 (각 14억)",
+      "weeklyReward": "루비코나 주간 시드 한도 28억 (감정 격리실과 한도 공유)",
       "prepItems": [
         "파티 능력치 감소 60% 상한",
         "관통 26,000~30,000"
       ],
       "quickPattern": "피해 감소 -50%~-55% 구간 · 어려움 기준 클리어 권장",
-      "questId": "apeteria_normal",
+      "questId": "rubicona_end",
       "calcBossId": "joy_hard",
       "mechanics": [
         "루비코나 주간 시드 한도(28억 = 각 14억) 핵심 콘텐츠",
         "일반/어려움 선택 시 동일 보상 한도 공유 (어려움 기준 클리어 권장)",
         "피해 감소 -50%~-55%: 파티 능력치 감소 60% 상한 세팅이 사실상 필수"
       ],
-      "tips": "계수·대미지 계산기에서 '추종하는 환희 (어려움)'(관통 컷 30,000)을 목표로 장비·인크립트 우선순위를 세우세요.",
+      "tips": "★ 감정 격리실과 루비코나 주간 SEED 한도(28억)를 공유합니다! 단일/마방/복합 모두 마을 스탯 3,100+ 목표이며 공허(2,500+)·골고다·색을 잃은 땅·설계자 파밍과 연계하세요.",
       "images": [],
       "acc": "2,650 (일반) / 2,950 (어려움)",
-      "crit": "4,300 / 4,600",
-      "etaLv": "Lv.41+"
+      "crit": "4,300 (일반) / 4,600 (어려움)",
+      "etaLv": "Lv.41+",
+      "advisorTargetId": "coin_squad",
+      "beginnerMustKnow": [
+        "피해 감소 -50%~-55%! 파티 능력치 감소 60% 상한 조합이 사실상 필수.",
+        "감정 격리실과 루비코나 주간 SEED 한도(28억)를 공유합니다.",
+        "단일/마방/복합 모두 마을 스탯 3,100+ 목표 (일반 2,650 / 어려움 2,950)."
+      ],
+      "valuableDrops": [
+        {
+          "name": "세크리드 진입 핵심 재료",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "mat_secris_mat",
+          "note": "루비코나 최상위 보상"
+        },
+        {
+          "name": "최상급 인크립트 (왕실/명인급)",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "enh_enc_high",
+          "note": "엔드 직작 필수 인기템"
+        },
+        {
+          "name": "부가옵션 리롤/종결권",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "opt_book_high",
+          "note": "고가 거래 품목"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "AqHw9cFXl8s",
+          "startSec": 0,
+          "title": "추종하는 환희 (어려움) 실전 공략 (잿빛나날)",
+          "label": "처음부터 재생"
+        }
+      ]
     },
     {
       "id": "sealed_palace_hell",
@@ -1449,7 +2141,7 @@
         "하얀 외치기 뿔피리(구인)"
       ],
       "quickPattern": "특긴치로 빙결/석화/스턴 즉시 해제 · 3워프 각 1명 탑승 · 보스 상자 필수 클릭!",
-      "questId": "jellyppi_guide",
+      "questId": "gaiden_4",
       "calcBossId": "eclipse_6",
       "mechanics": [
         "녹턴/로아미니/벤야/리체는 반드시 프롤로그 퀘스트를 완료해야 입장할 수 있습니다.",
@@ -1490,6 +2182,42 @@
         {
           "src": "newbie/nb2_09.webp",
           "caption": "보물 상자 필수 클릭 (6.47억 경험치)"
+        }
+      ],
+      "advisorTargetId": "",
+      "beginnerMustKnow": [
+        "녹턴·로아미니·벤야·리체는 프롤로그 완료 필수! 3인 이상 파티 입장.",
+        "상태이상(빙결·석화·스턴)이 심하니 '특별한 긴급 치료제' 20개 꼭 지참.",
+        "보스 처치 후 바닥 보물 상자를 직접 클릭해야 6.47억 경험치를 받습니다!"
+      ],
+      "valuableDrops": [
+        {
+          "name": "보스 상자 (경험치 6.47억)",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "5판 완료 시 Lv.285 초고속 달성"
+        },
+        {
+          "name": "하얀색 뿔피리",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "룬 업적 보상으로 구인 외치기 활용"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "mnAfboW0coQ",
+          "startSec": 0,
+          "title": "지옥(헬) 난이도로 알아보는 봉인된 궁전 (심재도)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "I-CnMpbJU9k",
+          "startSec": 0,
+          "title": "봉인된 궁전 지옥 상세 패턴 설명 (코디유츠)",
+          "label": "처음부터 재생"
         }
       ]
     },
@@ -1536,6 +2264,43 @@
           "src": "newbie/nb3_85.webp",
           "caption": "신광물의 적중검 & 중딜 감소 3% 영롱한 보석"
         }
+      ],
+      "advisorTargetId": "",
+      "beginnerMustKnow": [
+        "광물 미니게임(민트/노랑) → 8워프+열쇠방 4곳 → 주스탯·명중·크리 140 선순위!",
+        "상급 조각 타이밍: 제한 해제 전 96/116 → 해제 후 99/119/136.",
+        "영롱한 보석(중딜 1~3%)은 레어도핑 ON, 광물은 OFF + 로글베글 권장."
+      ],
+      "valuableDrops": [
+        {
+          "name": "라이도 심볼릭 커프 조각",
+          "grade": "essential",
+          "action": "절대 버리지 마세요",
+          "marketId": "",
+          "note": "상한 140 달성 후 설계자의 채굴장 진입"
+        },
+        {
+          "name": "신광물의 적중검",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "발굴지 핵심 명중 내실 아이템"
+        },
+        {
+          "name": "시엔 크리스탈",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "커프·내실 강화용"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "v5xmJTlNPzs",
+          "startSec": 0,
+          "title": "발굴지 뉴비용 총정리 가이드 (준식이)",
+          "label": "처음부터 재생"
+        }
       ]
     },
     {
@@ -1558,7 +2323,7 @@
         "경험치/레어 도핑"
       ],
       "quickPattern": "5개 구역 소탕 → 중앙 검게 변한 보스 처치 → 아니타 'MAX' 층수 상승 → 255층 반복",
-      "questId": "jellyppi_guide",
+      "questId": "gaiden_5",
       "calcBossId": "eclipse_6",
       "mechanics": [
         "5개 구역 몬스터를 잡아 추종자 소환 게이지를 채우면 중앙에 검게 변한 보스가 등장합니다.",
@@ -1578,6 +2343,49 @@
         {
           "src": "newbie/nb2_17.webp",
           "caption": "구역별 왕복 사냥 동선"
+        }
+      ],
+      "advisorTargetId": "",
+      "beginnerMustKnow": [
+        "5구역 소탕 → 중앙 검게 변한 보스 처치 → 아니타 'MAX' 층수 상승!",
+        "목표는 255층 등반 반복으로 에리두 합금·아티팩트 수급.",
+        "오브 아카드 계열 아티팩트는 거래소에 4~5억+ 시세로 판매됩니다."
+      ],
+      "valuableDrops": [
+        {
+          "name": "오브 아카드 아티팩트",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "",
+          "note": "4~5억 시드 이상 고가 판매!"
+        },
+        {
+          "name": "에리두 합금",
+          "grade": "steady",
+          "action": "거래소 판매",
+          "marketId": "",
+          "note": "아카드라트 장비/진화 핵심 재료"
+        },
+        {
+          "name": "각성의 비약",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "초반 성장·각성 보조"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "Om9_lZuXVuE",
+          "startSec": 0,
+          "title": "아카드라트 255층 반복 실전 (박성현)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "67EpcKbbMWY",
+          "startSec": 0,
+          "title": "아카드라트 255층 솔로 공략 (명랑TV)",
+          "label": "처음부터 재생"
         }
       ]
     },
@@ -1626,6 +2434,29 @@
           "src": "newbie/nb1_40.webp",
           "caption": "네르갈 주요 패턴 회피"
         }
+      ],
+      "advisorTargetId": "",
+      "beginnerMustKnow": [
+        "양쪽 에너지원·개틀링 각 8개 → 아자그·이슈타르·우투 → 수정탑 → 네르갈!",
+        "정화의 물약을 퀵슬롯에 등록하고 바닥 화염·스턴 예고 구역을 피하세요.",
+        "일 1회 클리어로 아브리 엔키라 훈장 3,000개를 꾸준히 확보하세요."
+      ],
+      "valuableDrops": [
+        {
+          "name": "아브리 엔키라 훈장 (3,000개)",
+          "grade": "steady",
+          "action": "NPC 교환 후 판매",
+          "marketId": "",
+          "note": "엔키라 고지트 교환 → 에리두 합금 진화/판매"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "A4eX-4bfkIk",
+          "startSec": 0,
+          "title": "티르칼라그 SS랭크 공략 (수시예)",
+          "label": "처음부터 재생"
+        }
       ]
     },
     {
@@ -1657,18 +2488,47 @@
         "지정/직선 범위기 캐릭은 탐험 버프 '사거리 증가'를 켜고 최대 사거리에서 포탑을 공격하면 안전합니다."
       ],
       "tips": "어렵다면 프시키-디펜시오, 기본 효과, 펫 스킬, 룬 레벨링, 성물 강화 후 7+1 풀도핑으로 도전하세요.",
-      "images": []
+      "images": [],
+      "advisorTargetId": "",
+      "beginnerMustKnow": [
+        "사거리 증가 켜고 최대 사거리에서 포탑부터 파괴하세요!",
+        "QTE 2회(파랑 2번 or 노랑 1번) · 2회 실패 시 강제 퇴장 주의.",
+        "막히면 프시키-디펜시오·펫 스킬·룬·성물 강화 후 7+1 풀도핑 도전!"
+      ],
+      "valuableDrops": [
+        {
+          "name": "버닝 14단계 돌파 보상",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "다음 성장 구간 진입 필수 관문"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "D3cDkteE46A",
+          "startSec": 0,
+          "title": "버닝 14단계 지하 요새의 망령 쉽게 깨는 법 (스트리머 정빠)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "Y34RW-1lS1U",
+          "startSec": 0,
+          "title": "지하요새 망령 초보자 꿀팁 (말짧)",
+          "label": "처음부터 재생"
+        }
+      ]
     },
     {
       "id": "shinjo_nest",
-      "name": "신조의 둥지 (어려움 · 신어)",
+      "name": "신조의 둥지 (일반 · 어려움 / 신어)",
       "tierTag": "4각 핵심 파밍",
       "accBracket": "1500",
       "minAcc": 1350,
       "minEta": 0,
       "cutline": {
-        "acc": "1,350+",
-        "crit": "2,400+",
+        "acc": "1,200 (일반) / 1,350 (어려움)",
+        "crit": "2,200 / 2,400",
         "coeff": "입문",
         "etaLv": "제한 없음"
       },
@@ -1679,7 +2539,7 @@
         "수정석 우선 파괴"
       ],
       "quickPattern": "초반 잡몹 방 '수정석' 선파괴 → 2넴 꼬리 선처치 → 보스 전 둥지 방 중앙 몰이",
-      "questId": "shinjo_relic",
+      "questId": "shinjo_nest",
       "calcBossId": "eclipse_6",
       "mechanics": [
         "초반 라운드 잡몹 맵에서는 반드시 '수정석'을 먼저 부순 뒤 범위 딜을 넣으세요 (파티 민폐 주의!).",
@@ -1687,8 +2547,53 @@
         "보스방 전 둥지 맵에서는 나에게 어그로가 끌린 몹만 몰아 가운데로 이동해 잡습니다.",
         "딜 400~500만 이상이면 솔플이 빠르며, 파티/솔플 보상 차이는 없습니다."
       ],
-      "tips": "클리어 시 얻는 '신조의 기운'으로 Alt+A 신조의 성물(주스탯·DEX·AGI 50→100→투투 강화권 200)을 올리세요.",
-      "images": []
+      "tips": "일반(명중 1,200 / 크리 2,200) → 어려움(명중 1,350 / 크리 2,400). '신조의 기운'으로 Alt+A 신조의 성물을 강화하세요.",
+      "images": [
+        {
+          "src": "guides/g1_04.webp",
+          "caption": "신조 스탯 DEX 150+ 세팅 (투투 주당 2개 구매)"
+        },
+        {
+          "src": "newbie/nb3_77.webp",
+          "caption": "신조의 성물 강화권 (+10/~200 주간 2회)"
+        }
+      ],
+      "advisorTargetId": "shinjo_hard",
+      "beginnerMustKnow": [
+        "초반 잡몹 방 '수정석'부터 파괴하고 2넴은 꼬리를 선처치하세요.",
+        "보스 전 둥지 방은 중앙 몰이로 빠르게 정리!",
+        "일반(1,200/2,200) → 어려움(1,350/2,400) · 주 7회 약 2.52억 시드!"
+      ],
+      "valuableDrops": [
+        {
+          "name": "신조의 기운",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_shinjo_aura",
+          "note": "Alt+A 신조의 성물 50→100→200 필수"
+        },
+        {
+          "name": "주간 시드 (약 2.52억)",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "4각 초반 최고 효율 주간 시드원"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "Z78mbTf-cVk",
+          "startSec": 0,
+          "title": "신조의 둥지 5분 패턴 가이드 — 신일·신어 (춘식이)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "NCNjtWDH8c0",
+          "startSec": 0,
+          "title": "신조의 둥지 일반 솔플 공략 (블루아리아tv)",
+          "label": "처음부터 재생"
+        }
+      ]
     },
     {
       "id": "ancient_relic_sanctuary",
@@ -1709,7 +2614,7 @@
         "신조의 렐릭 장착",
         "TAB 키 타겟 확인"
       ],
-      "quickPattern": "12/3/6시 미션(딜 세면 3시만) · 3시 TAB '주시/피함' 판별 · 공중 돌진 시 3/6시 골목 대피",
+      "quickPattern": "3·12·6시 석상 미션(딜 세면 3시만) · 3시 TAB '주시/피함' 판별 · 공중 돌진 시 3/6시 골목 대피",
       "questId": "shinjo_relic",
       "calcBossId": "eclipse_6",
       "mechanics": [
@@ -1718,8 +2623,47 @@
         "딜이 약하면 12·3·6시 미션 전부, 강하면 3시만 수행합니다. 3시 '주시/피함'은 TAB 키로 몬스터 상태창을 보며 판별!",
         "신조가 공중에 떠서 돌진하면 3시·6시 골목 안으로 숨어 패턴 종료 후 나오세요."
       ],
-      "tips": "명중컷 참고: 7~10단계 1,700 / 11~13단계 2,400~2,450 / 14~20단계 2,450~2,500.",
-      "images": []
+      "tips": "1~10단(신조) 명중 1,700 / 11~20단(루나리아) 명중 2,400~2,500 · 최소 아페테리아 일반 클리어급 권장! ★ 치명 주의: 루나리아 진화 전 어빌리티·부가옵션은 계승되지 않습니다.",
+      "images": [
+        {
+          "src": "newbie/nb3_44.webp",
+          "caption": "산스루 센우크 신조의 렐릭 & 고대 성소"
+        },
+        {
+          "src": "newbie/nb3_41.webp",
+          "caption": "선행: 네냐플 디르웬 태양 렐릭 일일 성장"
+        }
+      ],
+      "advisorTargetId": "",
+      "beginnerMustKnow": [
+        "3·12·6시 석상 미션(딜 세면 3시만) · 3시 TAB '주시/피함' 판별!",
+        "공중 돌진 패턴 시 3/6시 골목으로 대피하세요.",
+        "★ 치명 주의: 루나리아(11~20단) 진화 전 어빌/부옵은 미계승!"
+      ],
+      "valuableDrops": [
+        {
+          "name": "고대 렐릭 강화석",
+          "grade": "essential",
+          "action": "절대 버리지 마세요",
+          "marketId": "mat_shinjo_relic",
+          "note": "신조·루나리아 렐릭 핵심 강화 재료"
+        },
+        {
+          "name": "루나리아 진화 재료 (11~20단)",
+          "grade": "jackpot",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "아페 일반 클리어급 이상 본격 파밍"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "wfAEzJup7vE",
+          "startSec": 0,
+          "title": "고대 렐릭의 성소 & 신조 렐릭 강화 체험 (스트리머 정빠)",
+          "label": "처음부터 재생"
+        }
+      ]
     },
     {
       "id": "abandon_road",
@@ -1741,7 +2685,7 @@
         "켈티카 왕성가 NPC 아크레아 난이도 상승"
       ],
       "quickPattern": "잡몹 3구간 → 보스 1구간 · 보스 전 '누' 20개 강탈 주의 · 도박은 스킬의 달인만!",
-      "questId": "catacomb",
+      "questId": "abandon_road",
       "calcBossId": "eclipse_6",
       "mechanics": [
         "필멸의 땅 / 카디프 / 오를란느 3개 지역을 4~5단계로 올려 각 10회씩 돕니다 (11회부터는 입장료가 더 커서 비추!).",
@@ -1750,7 +2694,763 @@
         "타이탄 보스: HP 70% 끌어당김+스턴 & 마법진 구슬 패턴을 회피하세요."
       ],
       "tips": "6단계는 효율 대비 요구 명중(1,600~1,650)이 높으므로 뉴비는 5단계 유지를 권장합니다.",
-      "images": []
+      "images": [
+        {
+          "src": "newbie/g6_26.webp",
+          "caption": "어밴던로드 4~5단계 업그레이드"
+        }
+      ],
+      "advisorTargetId": "",
+      "beginnerMustKnow": [
+        "잡몹 3구간 → 보스 1구간 · 보스 전 '누' 20개 강탈 주의!",
+        "주 10회 효율컷 × 3지역(총 30회)만 돌고 11회+는 비추천.",
+        "6단계는 요구 명중(1,600+)이 높으니 뉴비는 5단계(1,050) 유지를 권장."
+      ],
+      "valuableDrops": [
+        {
+          "name": "금화 (마정석 교환)",
+          "grade": "steady",
+          "action": "NPC 교환 후 판매",
+          "marketId": "mat_gold_coin",
+          "note": "개당 50만 시드 · 주간 핵심 파밍"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "hLPVBmkGehc",
+          "startSec": 0,
+          "title": "어밴던로드 실전 진행 영상",
+          "label": "처음부터 재생"
+        }
+      ]
+    },
+    {
+      "id": "lost_island_bosses",
+      "name": "상실의 섬 — 선봉대장 로카로스 (P1) · 가짜 피넛 교수 (P2)",
+      "tierTag": "필수 스토리 분기",
+      "accBracket": "1500",
+      "minAcc": 1350,
+      "minEta": 0,
+      "cutline": {
+        "acc": "입문~이클 초입",
+        "crit": "-",
+        "coeff": "스펙 벽 주의(P2)",
+        "etaLv": "제한 없음"
+      },
+      "warpPath": "원격 [상실의 섬] 네냐플 회동 → 달의 섬 · 기억의 숲 → 상실의 섬",
+      "weeklyReward": "1회성 · P1: 상실의 조각(에타 개방) / P2: 이클립스·훈련소·아페 해금",
+      "prepItems": [
+        "기본 버프·물약",
+        "명중·공격 도핑(P2 피넛용)"
+      ],
+      "quickPattern": "P1 로카로스 처치 → 상실의 조각(에타/오방헬) / P2 가짜 피넛 교수(갓 5각 벽) → 이클립스 해금",
+      "questId": "lost_island_p2",
+      "calcBossId": "eclipse_6",
+      "mechanics": [
+        "Part.1 ([상실의 섬] 적진으로!): 달의 섬·네냐플 우클릭 대화 → SOLO 전투존 → 선봉대장 로카로스 처치 → '상실의 조각' 획득.",
+        "상실의 조각 획득 시 5차 각성 + 2차 극한 + EP3 Ch.2 '조심스러운 허락' + 전용 아티팩트와 함께 에타 Lv.1 개방 가능.",
+        "Part.2 ([상실의 섬] 가짜 피넛 교수): 갓 5각 직후 가장 많이 막히는 스펙 벽 구간. 명중·공격 도핑 후 도전.",
+        "오방헬·베스티지는 피넛(P2) 없이도 에타 Lv.1 개방 + 오방 일반(오방헬만)으로 선행 진입 가능합니다."
+      ],
+      "tips": "P2 피넛이 너무 아프면 먼저 에타 Lv.1 개방 후 오방헬·베스티지·시오칸 대장간으로 스펙을 올리고 돌아오세요.",
+      "images": [
+        {
+          "src": "guides/g2_01.webp",
+          "caption": "명중 + DEX 1,600 이상 세팅 확인"
+        },
+        {
+          "src": "guides/g2_03.webp",
+          "caption": "입문 도핑 아이템 구성"
+        }
+      ],
+      "advisorTargetId": "",
+      "beginnerMustKnow": [
+        "P1 로카로스 처치 → '상실의 조각' 획득(에타 Lv.1 개방 & 오방헬 직행 가능).",
+        "P2 가짜 피넛 교수는 갓 5각 직후 가장 많이 막히는 스펙 벽 구간!",
+        "피넛이 너무 강하면 먼저 에타 개방 → 오방헬·시오칸으로 스펙업 후 재도전."
+      ],
+      "valuableDrops": [
+        {
+          "name": "상실의 조각",
+          "grade": "essential",
+          "action": "절대 버리지 마세요",
+          "marketId": "",
+          "note": "인벤토리 더블클릭 → 에타 Lv.1 개방!"
+        },
+        {
+          "name": "이클립스/아페 입장 권한",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "P2 피넛 처치 시 일괄 해금"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "5L-JgjdHr2U",
+          "startSec": 0,
+          "title": "상실의 섬 스토리 & 진입 구간 다시보기 (도비)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "0tZGdlA8jyc",
+          "startSec": 19,
+          "title": "로카로스 기본 패턴 참고 (춘식이)",
+          "label": "00:19부터 바로 재생"
+        }
+      ]
+    },
+    {
+      "id": "mercurial_cave",
+      "name": "머큐리얼 케이브 · 루미너스 (4보스 + 루미너스)",
+      "tierTag": "초반 일일 파밍",
+      "accBracket": "1500",
+      "minAcc": 1000,
+      "minEta": 0,
+      "cutline": {
+        "acc": "1,000+",
+        "crit": "1,800+",
+        "coeff": "입문",
+        "etaLv": "제한 없음"
+      },
+      "warpPath": "사과의 섬(EP4 Ch.1) → 머큐리얼 케이브 입구",
+      "weeklyReward": "일일 시드 · 아티팩트 재료 · 머큐리얼 코어 파편",
+      "prepItems": [
+        "EP4 Ch.1 사과의 섬 완료",
+        "기본 도핑"
+      ],
+      "quickPattern": "샐리온 · 샐레아나 · 실라이론 · 실반 4보스 + 루미너스 순차 토벌",
+      "questId": "mercurial",
+      "calcBossId": "eclipse_6",
+      "mechanics": [
+        "EP4 Ch.1(사과의 섬) 완료 후 입장 가능한 초반 핵심 일일 던전입니다.",
+        "4보스(샐리온·샐레아나·실라이론·실반)와 루미너스를 순차 공략하며 코어 파편과 아티팩트 재료를 모읍니다.",
+        "코어 레벨을 올리면 이후 머큐리얼 코어 마스터(주간 시드)로 이어집니다."
+      ],
+      "tips": "이터널 케이브·프시키의 허상과 함께 일일 루틴으로 묶어 돌면 초반 성장 속도가 빨라집니다.",
+      "images": [],
+      "advisorTargetId": "mercurial",
+      "beginnerMustKnow": [
+        "EP4 Ch.1(사과의 섬) 완료 후 입장 가능한 초반 핵심 일일 던전!",
+        "샐리온·샐레아나·실라이론·실반 4보스 + 루미너스 순차 공략.",
+        "명중 1,000+부터 입장 가능하며 코어 레벨업으로 주간 시드가 늘어납니다."
+      ],
+      "valuableDrops": [
+        {
+          "name": "비스무트",
+          "grade": "steady",
+          "action": "거래소 판매",
+          "marketId": "mat_bismuth",
+          "note": "초반 꾸준한 거래소 시드원"
+        },
+        {
+          "name": "엘소 스크롤",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "curr_elso_scroll",
+          "note": "일일 ELSO 파밍 병행"
+        },
+        {
+          "name": "프시키의 디펜시오 재료",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "초반 필수 아티팩트 업그레이드"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "RZ19AgDZtxI",
+          "startSec": 0,
+          "title": "무자본 찍먹 공략 4편 — 머큐리얼 케이브 (쭈돗)",
+          "label": "처음부터 재생"
+        }
+      ]
+    },
+    {
+      "id": "catacomb_hell",
+      "name": "망각의 카타콤 (지옥 · 금관장식 교환)",
+      "tierTag": "초반 주간 파밍",
+      "accBracket": "1500",
+      "minAcc": 1050,
+      "minEta": 0,
+      "cutline": {
+        "acc": "1,050+",
+        "crit": "1,800+",
+        "coeff": "입문",
+        "etaLv": "제한 없음"
+      },
+      "warpPath": "켈티카 광장 → 망각의 카타콤 (EP3 Ch.7 선행)",
+      "weeklyReward": "주간 시드 · 금관장식 교환 재화 (2026.10 업데이트)",
+      "prepItems": [
+        "EP3 Ch.7 완료",
+        "계승자의 토템(MR+200)"
+      ],
+      "quickPattern": "계승자의 토템 MR+200 버프 유지 · 독 장판(이속 저하) 회피",
+      "questId": "catacomb",
+      "calcBossId": "eclipse_6",
+      "mechanics": [
+        "EP3 Ch.7 완료 후 켈티카 광장에서 입장합니다.",
+        "실전 입장 시 '계승자의 토템'으로 MR+200 버프를 켜고 진행하면 안정적입니다.",
+        "바닥 독 장판은 이동속도를 저하시키므로 회피하며 보스를 처치합니다.",
+        "2026.10 패치로 금관장식 교환 보상이 추가되어 주간 고정 숙제 가치가 올라갔습니다."
+      ],
+      "tips": "EP3 Ch.7 진행 중 '영매와 열쇠' 좌측 포탈 조사 순서만 메모해두면 해금이 금방 끝납니다.",
+      "images": [],
+      "advisorTargetId": "catacomb_hell",
+      "beginnerMustKnow": [
+        "입장 즉시 '계승자의 토템'으로 MR+200 버프를 켜고 진행하세요!",
+        "바닥 독 장판(이속 저하)을 회피하며 보스를 처치합니다.",
+        "2026.10 금관장식 교환 추가! 주 5회 꾸준히 챙기세요."
+      ],
+      "valuableDrops": [
+        {
+          "name": "금관장식 (교환 재화)",
+          "grade": "essential",
+          "action": "NPC 교환 후 판매",
+          "marketId": "",
+          "note": "2026.10 신규 보상 교환처"
+        },
+        {
+          "name": "주간 시드 (주 5,000만)",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "입문 명중 1,050+ 안정적 시드"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "T2jvEk8rJbc",
+          "startSec": 0,
+          "title": "망각의 카타콤(어려움) 실전 패턴 공략 (조블)",
+          "label": "처음부터 재생"
+        }
+      ]
+    },
+    {
+      "id": "alecto_boss",
+      "name": "분노의 알렉토 (페어리 피타 파밍)",
+      "tierTag": "초반 일일 파밍",
+      "accBracket": "1500",
+      "minAcc": 1000,
+      "minEta": 0,
+      "cutline": {
+        "acc": "1,000+",
+        "crit": "1,800+",
+        "coeff": "입문",
+        "etaLv": "제한 없음"
+      },
+      "warpPath": "[외전 6] Part.1 카나크의 의뢰 완료 후 입장",
+      "weeklyReward": "일일 · 페어리 피타 장비/재료 파밍",
+      "prepItems": [
+        "[외전 6] Part.1 완료"
+      ],
+      "quickPattern": "일일 입장 · 보스 패턴 회피 후 페어리 피타 재료 수급",
+      "questId": "alecto",
+      "calcBossId": "eclipse_6",
+      "mechanics": [
+        "[외전 6] Part.1 카나크의 의뢰 완료 후 입장할 수 있습니다.",
+        "별동대 평타용 피타 무기 또는 초반 파밍 재료 수급처로 활용됩니다.",
+        "요구 스펙이 낮아 Lv.310 지원 장비만 있어도 무난히 공략 가능합니다."
+      ],
+      "tips": "별동대용 피타 무기 부여석 작업 전에 미리 들러 재료를 확보하세요.",
+      "images": [],
+      "advisorTargetId": "alecto",
+      "beginnerMustKnow": [
+        "[외전 6] Part.1 완료 후 입장 · 명중 1,000+로 매우 가볍습니다.",
+        "별동대 평타용 피타 무기/부여석 준비 전에 미리 들러두세요.",
+        "보스 패턴만 가볍게 피하면 Lv.310 지원 장비로 무난히 클리어됩니다."
+      ],
+      "valuableDrops": [
+        {
+          "name": "하모닉 틴트",
+          "grade": "steady",
+          "action": "거래소 판매",
+          "marketId": "mat_harmonic_tint",
+          "note": "꾸준한 거래소 수요 재료"
+        },
+        {
+          "name": "+12 강화 주문서",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "enh_plus12_scroll",
+          "note": "득템 시 1억+ 짭짤한 수익"
+        },
+        {
+          "name": "페어리 피타 무기/재료",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "별동대 평타 콘텐츠용"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "toRZkrm5RH8",
+          "startSec": 0,
+          "title": "번뜩이는 분노(분노의 알렉토) 뉴비 파밍 공략 (쭈돗)",
+          "label": "처음부터 재생"
+        }
+      ]
+    },
+    {
+      "id": "abyss_bosses",
+      "name": "어비스 보스 (일반/어려움/지옥 · 제2사도 반사)",
+      "tierTag": "4각 핵심 파밍",
+      "accBracket": "1500",
+      "minAcc": 1350,
+      "minEta": 0,
+      "cutline": {
+        "acc": "1,100 / 1,250 / 1,350",
+        "crit": "2,000~2,400",
+        "coeff": "입문~4각",
+        "etaLv": "제한 없음"
+      },
+      "warpPath": "아크론 요새 → 어비스 지하 던전 (2차 극한 선행)",
+      "weeklyReward": "일일/주간 시드 · 심연의 보물창고 · 5차 각성 증표",
+      "prepItems": [
+        "2차 극한 [아크론 요새] 지하 던전 진입 완료",
+        "명중 도핑(지옥)"
+      ],
+      "quickPattern": "제2사도 반사 메시지 즉시 딜중지(초록 버프) · 제5사도 방어막 맵 끝 유도",
+      "questId": "abyss_treasure",
+      "calcBossId": "eclipse_6",
+      "mechanics": [
+        "2차 극한 마지막 '[아크론 요새] 지하 던전 진입' 완료 후 입장 가능합니다.",
+        "난이도별 명중 참고: 일반 1,100 / 어려움 1,250 / 지옥 1,350+.",
+        "제2사도 반사 패턴 메시지가 뜨면 즉시 딜을 중지하고 초록 버프 종료를 확인하세요.",
+        "제5사도 방어막 패턴은 맵 끝으로 유도해 처리하면 파티 전멸을 방지할 수 있습니다."
+      ],
+      "tips": "5차 각성 2번 퀘스트(위대한 수호자의 증표) 파밍처이기도 하므로 4각 직후부터 꾸준히 도세요.",
+      "images": [
+        {
+          "src": "newbie/nb3_70.webp",
+          "caption": "어비스 코어 상자 100개 개봉"
+        },
+        {
+          "src": "newbie/nb3_74.webp",
+          "caption": "어비스 코어 2진화 4강화 (엘소 강화)"
+        }
+      ],
+      "advisorTargetId": "abyss_hell",
+      "beginnerMustKnow": [
+        "2차 극한 '[아크론 요새] 지하 던전 진입' 완료 후 입장 가능.",
+        "제2사도 반사 메시지 즉시 딜중지 · 제5사도 방어막 맵 끝 유도!",
+        "난이도별 명중: 일반 1,100 / 어려움 1,250 / 지옥 1,350+."
+      ],
+      "valuableDrops": [
+        {
+          "name": "어비스 코어",
+          "grade": "steady",
+          "action": "거래소 판매",
+          "marketId": "mat_abyss_core",
+          "note": "주간 고정 거래소 시드"
+        },
+        {
+          "name": "위대한 수호자의 증표",
+          "grade": "essential",
+          "action": "퇴장 전 조합 필수",
+          "marketId": "",
+          "note": "5차 각성 2번 퀘스트 핵심 재료"
+        },
+        {
+          "name": "어비스 무기 / 갑옷",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "gear_ab_wpn",
+          "note": "완제품 득템 시 15~18억+ 대박"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "ofdUwuK9t20",
+          "startSec": 0,
+          "title": "어비스 보스 패턴 공략 가이드 (플루토옹)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "hwSADWNhzqM",
+          "startSec": 0,
+          "title": "어비스 헬 실전 클리어 (얘디★)",
+          "label": "처음부터 재생"
+        }
+      ]
+    },
+    {
+      "id": "siokahn_bosses",
+      "name": "시오칸하임 보스 토벌전 (주의 보스 14종 기믹)",
+      "tierTag": "중급 주간 레이드",
+      "accBracket": "1700",
+      "minAcc": 1680,
+      "minEta": 5,
+      "cutline": {
+        "acc": "1,650~1,680",
+        "crit": "3,200",
+        "coeff": "15,500",
+        "etaLv": "Lv.5+ (입장 Lv.1+)"
+      },
+      "warpPath": "시오칸하임 ([외전 2] 선행) → 보스 토벌전",
+      "weeklyReward": "주간 시드 · 경험의 정수 · 토벌전 보상",
+      "prepItems": [
+        "[외전 2] 시오칸하임 진입 완료",
+        "에타 Lv.1+",
+        "명중 1,680+ 도핑"
+      ],
+      "quickPattern": "주의 보스 14종 기믹: 반사 딜중지 · 즉사 예고 장판 회피 · 소환 오브젝트 선파괴 · 무적/상태이상 해제",
+      "questId": "shiokan_odin",
+      "calcBossId": "siokahn_odin",
+      "mechanics": [
+        "주의 보스 14종은 크게 ① 반사형(메시지 확인 즉시 딜중지), ② 즉사/강타 장판형(원 밖 이탈), ③ 소환/오브젝트형(졸개·기믹 우선 파괴), ④ 무적/상태이상형(해제 포션·거리 유지) 4가지로 나뉩니다.",
+        "대장간 사냥(에타 Lv.1+~80+)과 병행하면 에타 경험치 수급 효율이 높습니다.",
+        "오딘 전면전(에타 Lv.10+ 권장)과 명중 컷(1,650~1,700)이 유사하므로 함께 준비하세요."
+      ],
+      "tips": "파티 시너지로 명중/피감을 맞추면 14종 주의 보스 기믹 사고를 크게 줄일 수 있습니다.",
+      "images": [
+        {
+          "src": "newbie/g6_01.webp",
+          "caption": "시오칸하임 전투개시 / 혹한의 지배자 열쇠"
+        },
+        {
+          "src": "newbie/nb1_72.webp",
+          "caption": "Ctrl+T 시오칸하임(어려움) 던전 입구"
+        },
+        {
+          "src": "newbie/nb1_73.webp",
+          "caption": "시오칸하임 추천 장비 세팅"
+        }
+      ],
+      "advisorTargetId": "siokahn_boss",
+      "beginnerMustKnow": [
+        "주의 보스 14종 4유형: 반사(딜중지) · 즉사 장판(이탈) · 소환물(선파괴) · 무적/상태이상.",
+        "[외전 2] 시오칸하임 진입 선행 · 명중 1,650~1,680+ 권장.",
+        "대장간(에타 1+~80+) · 오딘 전면전(에타 10+)과 함께 도세요."
+      ],
+      "valuableDrops": [
+        {
+          "name": "경험의 정수",
+          "grade": "steady",
+          "action": "직접 사용",
+          "marketId": "mat_exp_essence",
+          "note": "에타 육성 상시 부족"
+        },
+        {
+          "name": "라피스 (에타 재료)",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "mat_lapis",
+          "note": "에타 돌파 필수"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "XZK8rEJ7mh0",
+          "startSec": 0,
+          "title": "시오칸하임 보스 토벌전 실전 (베지타맥스)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "oXaRLrIYpW0",
+          "startSec": 0,
+          "title": "시오칸하임 오딘 전면전 참고 (블루아리아tv)",
+          "label": "처음부터 재생"
+        }
+      ]
+    },
+    {
+      "id": "architect_mine",
+      "name": "설계자의 채굴장 (커프 141~200 확장)",
+      "tierTag": "상위 일일 내실",
+      "accBracket": "2150",
+      "minAcc": 2150,
+      "minEta": 10,
+      "cutline": {
+        "acc": "2,150~2,200",
+        "crit": "4,000",
+        "coeff": "19,000",
+        "etaLv": "Lv.10+ (입장 Lv.1+)"
+      },
+      "warpPath": "Ctrl+T 콘텐츠 가이드 → 설계자의 채굴장",
+      "weeklyReward": "명의당 1일 1회 · 라이도 심볼릭 커프 141~200 확장 재료",
+      "prepItems": [
+        "라이도 심볼릭 커프 상한 140 달성",
+        "[외전 6] Part.1 완료",
+        "명중 2,150+"
+      ],
+      "quickPattern": "커프 140 달성 후 입장 · 명의당 1일 1회 클리어 → 상한 160→200 확장",
+      "questId": "architect_mine",
+      "calcBossId": "apeteria_normal",
+      "mechanics": [
+        "발굴지 라이도 심볼릭 커프 상한 140을 달성한 뒤 상한을 160→200까지 확장하는 던전입니다.",
+        "명의당 1일 1회 제한이 있으므로 본캐 중심으로 매일 빠짐없이 도는 것이 효율적입니다.",
+        "아페테리아 일반급 명중(2,150~2,200)을 요구합니다."
+      ],
+      "tips": "명중이 부족하다면 통찰의 비약(대)과 신조 버프를 맞춰 진입하세요.",
+      "images": [],
+      "advisorTargetId": "architect_mine",
+      "beginnerMustKnow": [
+        "라이도 심볼릭 커프 상한 140 달성 후 입장 · 상한을 160→200까지 확장!",
+        "명의당 1일 1회 제한이므로 본캐로 매일 꾸준히 도세요.",
+        "명중 2,150~2,200+ 요구(통찰의 비약·신조 버프 적극 활용)."
+      ],
+      "valuableDrops": [
+        {
+          "name": "커프 141~200 확장 재료",
+          "grade": "essential",
+          "action": "절대 버리지 마세요",
+          "marketId": "",
+          "note": "발굴지 상위 종결 내실 재료"
+        },
+        {
+          "name": "상급 어빌리티",
+          "grade": "steady",
+          "action": "거래소 판매",
+          "marketId": "abil_upper",
+          "note": "부가 시드 수급"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "ixvCq6amN6k",
+          "startSec": 0,
+          "title": "설계자의 채굴장(뉴굴지) 실전 플레이 (호잇)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "nbi5e-_jOS0",
+          "startSec": 0,
+          "title": "설계자의 채굴장 신규 콘텐츠 리뷰 (말짧)",
+          "label": "처음부터 재생"
+        }
+      ]
+    },
+    {
+      "id": "eclipse_raid",
+      "name": "이클립스 토벌전 (주간 레이드)",
+      "tierTag": "최상위 주간 레이드",
+      "accBracket": "2150",
+      "minAcc": 2450,
+      "minEta": 21,
+      "cutline": {
+        "acc": "2,450",
+        "crit": "4,300",
+        "coeff": "21,000",
+        "etaLv": "Lv.21+ (입장 Lv.10+)"
+      },
+      "warpPath": "Ctrl+T 콘텐츠 가이드 → 이클립스 토벌전",
+      "weeklyReward": "주간 최상위 이클립스 토벌 보상 · 상위 재료",
+      "prepItems": [
+        "[상실의 섬 Part.2] 완료",
+        "에타 Lv.10+",
+        "풀도핑"
+      ],
+      "quickPattern": "아페테리아 어려움 동급 난이도 · 패턴 회피 및 시너지 집중 극딜",
+      "questId": "eclipse_raid",
+      "calcBossId": "eclipse_raid",
+      "mechanics": [
+        "이클립스 6보스를 넘어선 최상위 주간 토벌전으로, 아페테리아 어려움 동급 요구치를 가집니다.",
+        "관통 계수 21,000 및 명중 2,300~2,450 / 크리 4,300+ 세팅을 권장합니다.",
+        "파티 시너지(능력치 감소 최대 60%)를 맞추면 체감 난이도가 크게 내려갑니다."
+      ],
+      "tips": "계수·대미지 계산기에서 '이클립스 토벌전' 보스를 선택해 관통 여부를 먼저 점검하세요.",
+      "images": [
+        {
+          "src": "newbie/nb3_18.webp",
+          "caption": "던전 선택: 이클립스 · 55%"
+        },
+        {
+          "src": "guides/g2_03.webp",
+          "caption": "이클립스 필수 도핑 구성"
+        },
+        {
+          "src": "guides/g2_04.webp",
+          "caption": "이클립스 코어 주스탯 강화 권장"
+        }
+      ],
+      "advisorTargetId": "eclipse_raid",
+      "beginnerMustKnow": [
+        "아페테리아 어려움 동급 최상위 주간 레이드(에타 Lv.10+).",
+        "관통 계수 21,000 · 명중 2,300~2,450 / 크리 4,300+ 권장.",
+        "파티 시너지(능감 최대 60%) 조합 시 체감 난이도가 크게 낮아집니다."
+      ],
+      "valuableDrops": [
+        {
+          "name": "이클립스 무기 (노작)",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "gear_ec_wpn",
+          "note": "완제품 득템 시 60억급 대박!"
+        },
+        {
+          "name": "어둠의 인장 / 이클 제작석",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "mat_eclipse_stone",
+          "note": "꾸준한 고가 재료"
+        },
+        {
+          "name": "최상급 어빌리티",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "abil_highest",
+          "note": "주력 옵션 고가 거래"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "yRc9WDSKm4A",
+          "startSec": 0,
+          "title": "이클립스 토벌전(늑대) 실전 (톱텐)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "QDZDuM39wrg",
+          "startSec": 0,
+          "title": "이클립스 토벌전 물복 보리스 시점 (스노우가드)",
+          "label": "처음부터 재생"
+        }
+      ]
+    },
+    {
+      "id": "final_battle",
+      "name": "최후의 결전 & 아페테리아 코어 마스터",
+      "tierTag": "최상위 엔드 도전",
+      "accBracket": "2150",
+      "minAcc": 2450,
+      "minEta": 30,
+      "cutline": {
+        "acc": "2,450~2,500",
+        "crit": "4,500",
+        "coeff": "코어 300 / 480",
+        "etaLv": "Lv.30+ (입장 Lv.10+)"
+      },
+      "warpPath": "Ctrl+T 콘텐츠 가이드 → 최후의 결전",
+      "weeklyReward": "주간 엔드 보상 · 크라운 별도 한도 +4,000",
+      "prepItems": [
+        "이클립스 코어 합 300+ (아페 코마는 480+)",
+        "명중 2,450+ 풀도핑"
+      ],
+      "quickPattern": "코어 300(최후의 결전, 크라운 +4,000) / 코어 480(아페테리아 코어 마스터)",
+      "questId": "final_battle",
+      "calcBossId": "apeteria_hard",
+      "mechanics": [
+        "이클립스 코어 합 300 달성 시 '최후의 결전' 도전 가능 (크라운 별도 한도 +4,000).",
+        "이클립스 코어 합 480 달성 시 '아페테리아 코어 마스터' 단계로 확장됩니다.",
+        "명중 2,450~2,500 / 크리 4,500+의 세크리드급 세팅이 요구됩니다."
+      ],
+      "tips": "크라운 주간 5만점과 별도로 +4,000을 추가 확보할 수 있는 상위 명성처입니다.",
+      "images": [],
+      "advisorTargetId": "final_battle",
+      "beginnerMustKnow": [
+        "이클립스 코어 300(최후의 결전) / 480(아페테리아 코어 마스터) 도전 구간.",
+        "크라운 주간 5만점과 별도로 +4,000 명성을 추가 확보합니다!",
+        "명중 2,450~2,500 / 크리 4,500+ 세크리드급 세팅 권장."
+      ],
+      "valuableDrops": [
+        {
+          "name": "세크리드 진입 핵심 재료",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "mat_secris_mat",
+          "note": "최상위 엔드 고가 재료"
+        },
+        {
+          "name": "크라운 별도 명성 +4,000",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "주간 5만점 외 추가 한도"
+        },
+        {
+          "name": "전설 어빌리티 (보급/종결)",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "abil_legend_low",
+          "note": "12억~42억급 초대박!"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "ty1zPSe1_EA",
+          "startSec": 0,
+          "title": "이클립스 최후의 결전 물복 보리스 시점 (스노우가드)",
+          "label": "처음부터 재생"
+        },
+        {
+          "videoId": "KBQKaPhyEHU",
+          "startSec": 0,
+          "title": "무딜 마검보리스 최후의 결전 & 보상 (잿빛나날)",
+          "label": "처음부터 재생"
+        }
+      ]
+    },
+    {
+      "id": "void_realm",
+      "name": "공허의 영역 (주화단 사냥터 · 에타 41+)",
+      "tierTag": "루비코나 엔드",
+      "accBracket": "2150",
+      "minAcc": 2500,
+      "minEta": 41,
+      "cutline": {
+        "acc": "2,500~2,550",
+        "crit": "4,300",
+        "coeff": "마을 스탯 3,100+",
+        "etaLv": "Lv.41+"
+      },
+      "warpPath": "Ctrl+T 콘텐츠 가이드 → 루비코나 공허의 영역",
+      "weeklyReward": "주화단 주간 보상 · 에타 41+ 고속 파밍 (골고다·색을 잃은 땅 연계)",
+      "prepItems": [
+        "에타 Lv.41+",
+        "[외전 6] Part.2 완료",
+        "마을 스탯 3,100+"
+      ],
+      "quickPattern": "골고다 협곡·색을 잃은 땅(2,400~2,450) → 공허의 영역(2,500+) → 환희·슬픔(2,650~2,950)",
+      "questId": "rubicona_end",
+      "calcBossId": "joy_normal",
+      "mechanics": [
+        "에타 Lv.41+ 주화단 진입 구간의 핵심 사냥터입니다.",
+        "사냥 전 골고다 협곡 방어전 · 색을 잃은 땅(명중 2,400~2,450)에서 세팅을 먼저 점검하세요.",
+        "감정 격리실 · 환희/슬픔과 함께 루비코나 주간 SEED 한도(28억)를 공유합니다."
+      ],
+      "tips": "사냥터 1킬 계산기와 캐릭터 비교 시뮬레이터에서 공허의 영역(HP 7,500만) 킬수를 미리 확인할 수 있습니다.",
+      "images": [],
+      "advisorTargetId": "void_realm",
+      "beginnerMustKnow": [
+        "에타 Lv.41+ 주화단 진입 구간! 마을 스탯 3,100+ 목표.",
+        "사전 준비: 골고다 협곡·색을 잃은 땅(명중 2,400~2,450) 연계 점검.",
+        "감정 격리실·환희/슬픔과 루비코나 주간 SEED 한도(28억) 공유!"
+      ],
+      "valuableDrops": [
+        {
+          "name": "최상급 인크립트 (왕실/명인급)",
+          "grade": "jackpot",
+          "action": "거래소 판매",
+          "marketId": "enh_enc_high",
+          "note": "엔드 직작 수요 매우 높음"
+        },
+        {
+          "name": "시에나의 기운 / 증폭제",
+          "grade": "steady",
+          "action": "거래소 판매",
+          "marketId": "enh_siena_aura",
+          "note": "상위 강화 꾸준한 거래"
+        },
+        {
+          "name": "주화단 주간 보상",
+          "grade": "essential",
+          "action": "직접 사용",
+          "marketId": "",
+          "note": "에타 41+ 고속 성장 재화"
+        }
+      ],
+      "videos": [
+        {
+          "videoId": "HXg34R4vxKY",
+          "startSec": 0,
+          "title": "공허의 영역 1시간 사냥 실전 (스노우가드)",
+          "label": "처음부터 재생"
+        }
+      ]
     }
   ],
   "fastRoute": {
@@ -1779,7 +3479,7 @@
         "badge": "명중 1,600+",
         "title": "이클립스 6보스 & 보급품 탈환",
         "contents": [
-          "이클립스 6보스(로카고스~라이코스)",
+          "이클립스 6보스(로카로스~라이코스)",
           "빼앗긴 보급품 탈환(경보장치 4개)"
         ],
         "weeklyReward": "보급품 주 7회(정수1 + 3,000만) · 이클립스 코어",
@@ -2097,42 +3797,42 @@
     "partFragments": [
       {
         "part": "무기",
-        "fragment": "가짜 달여왕 파편(무기)",
-        "note": "거래소 구매 / 훈장 교환"
+        "fragment": "가짜 달여왕 군단의 무기 파편",
+        "note": "거래소 구매 / 데스포이나 훈장 교환"
       },
       {
         "part": "갑옷",
-        "fragment": "가짜 달여왕 파편(갑옷)",
+        "fragment": "가짜 달여왕 군단의 갑옷 파편",
         "note": "어비스 진화 시 가성비 우수"
       },
       {
         "part": "투구",
-        "fragment": "가짜 달여왕 파편(투구)",
+        "fragment": "가짜 달여왕 군단의 투구 장식",
         "note": "마방 4신기 포함"
       },
       {
         "part": "손목",
-        "fragment": "가짜 달여왕 파편(손목)",
-        "note": "이솔렛 서브검은 손목 부가옵션 적용!"
+        "fragment": "가짜 달여왕 군단의 방패 조각",
+        "note": "이솔렛 서브검은 무기 파편 사용 · 손목 부가옵션 적용!"
       },
       {
-        "part": "날개",
-        "fragment": "가짜 달여왕 파편(날개)",
+        "part": "몸 · 날개",
+        "fragment": "가짜 달여왕 군단의 휘장 장식",
         "note": "일반 3신기 포함"
       },
       {
         "part": "머리",
-        "fragment": "가짜 달여왕 파편(머리)",
+        "fragment": "가짜 달여왕 군단의 펜던트 파편",
         "note": "필요 시 후순위 제작"
       },
       {
-        "part": "몸",
-        "fragment": "가짜 달여왕 파편(몸)",
+        "part": "손",
+        "fragment": "가짜 달여왕 군단의 건틀렛 파편",
         "note": "필요 시 후순위 제작"
       },
       {
         "part": "다리",
-        "fragment": "가짜 달여왕 파편(다리)",
+        "fragment": "가짜 달여왕 군단의 각갑 파편",
         "note": "필요 시 후순위 제작"
       }
     ],

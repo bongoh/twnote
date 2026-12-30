@@ -224,45 +224,46 @@
     return { currency: currency, expAttempts: expAttempts, expSeedMan: expSeedMan, expElso: expElso };
   }
 
-  function restatPointCost(val, thresholds) {
-    var idx = 0;
-    for (var i = 0; i < thresholds.length; i++) {
-      if (val >= thresholds[i]) idx = i + 1;
-      else break;
-    }
-    return idx + 1;
+  // Official TW stat-point cost formula: 1 + floor((stat * 5 + level) / 125)
+  function restatPointCost(val, targetLv) {
+    var lv = Math.max(1, Math.min(310, Math.round(Number(targetLv) || 310)));
+    var v = Math.max(0, Math.round(Number(val) || 0));
+    return 1 + Math.floor((v * 5 + lv) / 125);
   }
 
-  function nextRestatThreshold(val, thresholds) {
-    for (var i = 0; i < thresholds.length; i++) {
-      if (val < thresholds[i]) return thresholds[i];
-    }
-    return thresholds[thresholds.length - 1] || 310;
+  function nextRestatThreshold(val, targetLv) {
+    var lv = Math.max(1, Math.min(310, Math.round(Number(targetLv) || 310)));
+    var v = Math.max(0, Math.round(Number(val) || 0));
+    if (v >= 310) return 310;
+    var curCost = restatPointCost(v, lv);
+    var nextV = Math.ceil((curCost * 125 - lv) / 5);
+    return Math.min(310, Math.max(v + 1, nextV));
   }
 
   function calcRestatStatus(overrideState) {
-    var cfg = getData().restat || { stats: ["STAB", "HACK", "INT", "DEF", "MR", "DEX", "AGI"], thresholds: [25, 50, 100, 150, 200, 250, 310], basePoints: 10, pointsPerLevel: 5, characters: [] };
+    var cfg = getData().restat || { stats: ["STAB", "HACK", "INT", "DEF", "MR", "DEX", "AGI"], maxLevel: 310, basePoints: 10, pointsPerLevel: 5, characters: [] };
     var rs = overrideState || _state.restat;
     var ch = (cfg.characters || []).find(function (c) { return c.name === rs.charName; }) || (cfg.characters || [])[0] || { name: "루시안", base: {} };
-    var totalPoints = (Number(cfg.basePoints) || 10) + (Math.max(1, Math.min(Number(cfg.maxLevel) || 310, Number(rs.targetLv) || 1)) - 1) * (Number(cfg.pointsPerLevel) || 5);
+    var targetLv = Math.max(1, Math.min(Number(cfg.maxLevel) || 310, Number(rs.targetLv) || 1));
+    var totalPoints = (Number(cfg.basePoints) || 10) + (targetLv - 1) * (Number(cfg.pointsPerLevel) || 5);
     var usedPoints = 0;
     var rows = (cfg.stats || []).map(function (sk) {
       var baseV = Number((ch.base || {})[sk]) || 1;
       var curV = Math.max(baseV, Number((rs.stats || {})[sk]) || baseV);
       for (var v = baseV; v < curV; v++) {
-        usedPoints += restatPointCost(v, cfg.thresholds || [25, 50, 100, 150, 200, 250, 310]);
+        usedPoints += restatPointCost(v, targetLv);
       }
       return {
         stat: sk,
         base: baseV,
         current: curV,
-        costNext: restatPointCost(curV, cfg.thresholds || [25, 50, 100, 150, 200, 250, 310]),
-        nextThreshold: nextRestatThreshold(curV, cfg.thresholds || [25, 50, 100, 150, 200, 250, 310])
+        costNext: restatPointCost(curV, targetLv),
+        nextThreshold: nextRestatThreshold(curV, targetLv)
       };
     });
     return {
       charName: ch.name,
-      targetLv: Number(rs.targetLv) || 1,
+      targetLv: targetLv,
       totalPoints: totalPoints,
       usedPoints: usedPoints,
       remainingPoints: totalPoints - usedPoints,
@@ -524,7 +525,7 @@
     ws.innerHTML =
       '<div class="sim-shell" data-sim-mode="eira_hammer">' +
         '<section class="calc-top-bar buff-top-bar">' +
-          '<div class="calc-top-row"><div class="calc-top-title"><span class="calc-eyebrow">7단계 능력치 잠금 · 재설정 시뮬레이터 & 추천 잠금 기준표</span><h2>에이라의 망치 시뮬레이터</h2></div>' +
+          '<div class="calc-top-row"><div class="calc-top-title"><span class="calc-eyebrow">7단계 능력치 잠금 · 재설정 시뮬레이터 (공식 구간: 하 1~2 / 중 4~5 / 상 6~10)</span><h2>에이라의 망치 시뮬레이터</h2></div>' +
           '<div class="calc-top-controls"><button type="button" class="btn btn-sm btn-ghost" data-sim-action="hammer-reset">초기화</button></div></div>' +
           '<div class="sim-controls-row">' +
             '<label class="pa-field sim-inline-field"><span>능력치</span><select class="select-input" data-sim-select="hammer-stat">' + (cfg.statTypes || []).map(function (st) { return '<option value="' + esc(st) + '"' + (s.statType === st ? " selected" : "") + ">" + esc(st) + "</option>"; }).join("") + "</select></label>" +
@@ -569,7 +570,7 @@
     ws.innerHTML =
       '<div class="sim-shell" data-sim-mode="restat">' +
         '<section class="calc-top-bar buff-top-bar">' +
-          '<div class="calc-top-row"><div class="calc-top-title"><span class="calc-eyebrow">19캐릭터 초기 스탯 · 임계점 포인트 자동 계산</span><h2>재분배 시뮬레이터</h2></div>' +
+          '<div class="calc-top-row"><div class="calc-top-title"><span class="calc-eyebrow">19캐릭터 초기 스탯 · 공식 필포 = 1 + ⌊(스탯×5 + 레벨) ÷ 125⌋</span><h2>재분배 시뮬레이터</h2></div>' +
           '<div class="calc-top-controls"><button type="button" class="btn btn-sm btn-ghost" data-sim-action="restat-reset">스탯 초기화</button></div></div>' +
           '<div class="sim-controls-row">' +
             '<label class="pa-field sim-inline-field"><span>캐릭터</span><select class="select-input" data-sim-select="restat-char">' + (cfg.characters || []).map(function (c) { return '<option value="' + esc(c.name) + '"' + (rs.charName === c.name ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") + "</select></label>" +
@@ -881,9 +882,55 @@
     });
   }
 
+  var STYLE_TO_HAMMER_STAT = {
+    STAB: "찌르기 공격력",
+    HACK: "베기 공격력",
+    MATK: "마법 공격력",
+    MR: "마법 방어력",
+    MBLADE: "마법 베기 공격력",
+    PHYSICAL_HYBRID: "물리 복합 공격력"
+  };
+
+  function syncFromActiveProfile() {
+    if (!global.TWState || typeof global.TWState.getActiveProfile !== "function") return false;
+    var prof = global.TWState.getActiveProfile();
+    if (!prof) return false;
+    var job = prof.job || "";
+    var preset = (prof.build && prof.build.presets) ? prof.build.presets[String(prof.build.activePreset || 1)] : null;
+    var style = (preset && preset.calcType) || prof.attackStyle || prof.calcType || "STAB";
+    var data = getData();
+
+    // 1. Restat simulator: match active character name & base stats
+    if (job && job !== "미지정" && data.restat && Array.isArray(data.restat.characters)) {
+      var ch = data.restat.characters.find(function (c) { return c.name === job; });
+      if (ch && _state.restat.charName !== job) {
+        _state.restat.charName = job;
+        if (ch.base && typeof ch.base === "object") {
+          _state.restat.stats = Object.assign({}, _state.restat.stats, ch.base);
+        }
+      }
+    }
+
+    // 2. Eira's Hammer: match attack style before user starts rolling
+    if (_state.eiraHammer.rolls === 0 && STYLE_TO_HAMMER_STAT[style]) {
+      _state.eiraHammer.statType = STYLE_TO_HAMMER_STAT[style];
+    }
+
+    // 3. Weapon enhancement sim: match equipped weapon enhance level (12~14) before tries
+    if (_state.enhance.tries === 0 && preset && preset.slots && preset.slots["무기"]) {
+      var wLv = Math.round(Number(preset.slots["무기"].enhanceLevel) || 0);
+      if (wLv >= 12 && wLv <= 14) {
+        _state.enhance.fromLv = wLv;
+        _state.enhance.curLv = wLv;
+      }
+    }
+    return true;
+  }
+
   function setActiveSubTab(tabKey) {
     if (!SUB_TABS.some(function (t) { return t.key === tabKey; })) return false;
     _state.activeSubTab = tabKey;
+    syncFromActiveProfile();
     render();
     _callbacks.onSubTabChange(tabKey);
     return true;
@@ -896,6 +943,7 @@
     _data = cfg.data && typeof cfg.data === "object" ? cfg.data : null;
     if (typeof cfg.onSubTabChange === "function") _callbacks.onSubTabChange = cfg.onSubTabChange;
     if (typeof cfg.onToast === "function") _callbacks.onToast = cfg.onToast;
+    syncFromActiveProfile();
     bindEvents();
     render();
   }
@@ -904,6 +952,7 @@
     SUB_TABS: SUB_TABS,
     init: init,
     render: render,
+    syncFromActiveProfile: syncFromActiveProfile,
     setActiveSubTab: setActiveSubTab,
     getActiveSubTab: getActiveSubTab,
     calcCumulativeProb: calcCumulativeProb,

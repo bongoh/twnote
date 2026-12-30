@@ -103,7 +103,11 @@
   function getCharSnapshot(overrideProfile) {
     var prof = getActiveProfile(overrideProfile);
     var job = (prof && prof.job) || "미지정";
-    var style = (prof && (prof.attackStyle || prof.calcType)) || "STAB";
+    var rawStyle = (prof && (prof.attackStyle || prof.calcType)) || "STAB";
+    var specObj = (job !== "미지정" && global.TWCharRules && typeof global.TWCharRules.resolveSpec === "function")
+      ? global.TWCharRules.resolveSpec(job, prof && prof.buildSpec, rawStyle)
+      : null;
+    var style = specObj ? specObj.calcType : rawStyle;
     var preset = (prof && prof.build && prof.build.presets)
       ? prof.build.presets[String(prof.build.activePreset || 1)]
       : null;
@@ -163,7 +167,14 @@
 
     var completed = (prof && Array.isArray(prof.completedIds)) ? prof.completedIds : [];
     var achieved = (prof && Array.isArray(prof.achievedIds)) ? prof.achievedIds : [];
-    var doneQuests = completed.concat(achieved);
+    var doneQuests = [];
+    var doneSeen = {};
+    completed.concat(achieved).forEach(function (qid) {
+      if (qid && !doneSeen[qid]) {
+        doneSeen[qid] = true;
+        doneQuests.push(qid);
+      }
+    });
 
     var farming = (global.TWCalcFarming && typeof global.TWCalcFarming.getFarmingSummary === "function")
       ? global.TWCalcFarming.getFarmingSummary(prof)
@@ -200,9 +211,70 @@
     };
   }
 
+  function getMarketRatio(itemId) {
+    if (!global.TWMarket || typeof global.TWMarket.getEffectivePrice !== "function") return 1;
+    var fbItems = (global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.marketData && global.TW_FALLBACK_DATA.marketData.items) || [];
+    var baseItem = null;
+    for (var i = 0; i < fbItems.length; i++) {
+      if (fbItems[i].id === itemId) { baseItem = fbItems[i]; break; }
+    }
+    var baseAvg = baseItem ? Number(baseItem.avgEok) || 0 : 0;
+    if (baseAvg <= 0) return 1;
+    var cur = Number(global.TWMarket.getEffectivePrice(itemId));
+    if (!Number.isFinite(cur) || cur <= 0) return 1;
+    var ratio = cur / baseAvg;
+    if (ratio < 0.25) ratio = 0.25;
+    if (ratio > 4) ratio = 4;
+    return ratio;
+  }
+
+  function getEffectiveCostsEok(customCostsEok) {
+    var defs = getData().defaultCostsEok || {};
+    var out = {};
+    var synced = false;
+    var hasMarket = Boolean(global.TWMarket && typeof global.TWMarket.getEffectivePrice === "function");
+    var scaleMap = {
+      aquilus_5set: "mat_aquilus_mat",
+      shinjo_relic: "mat_shinjo_relic",
+      core_master: "enh_core_up",
+      eclipse_weapon: "mat_eclipse_stone"
+    };
+    Object.keys(defs).forEach(function (k) {
+      var baseVal = Number(defs[k]) || 0;
+      if (customCostsEok && customCostsEok[k] != null) {
+        out[k] = Math.max(0, Number(customCostsEok[k]) || 0);
+        return;
+      }
+      if (hasMarket && scaleMap[k]) {
+        var r = getMarketRatio(scaleMap[k]);
+        if (Math.abs(r - 1) > 0.001) {
+          out[k] = Math.max(1, Math.round(baseVal * r));
+          synced = true;
+          return;
+        }
+      } else if (hasMarket && k === "siena_set") {
+        var rS = (getMarketRatio("enh_siena_aura") + getMarketRatio("enh_siena_amp")) / 2;
+        if (Math.abs(rS - 1) > 0.001) {
+          out[k] = Math.max(1, Math.round(baseVal * rS));
+          synced = true;
+          return;
+        }
+      }
+      out[k] = baseVal;
+    });
+    out._marketSynced = synced;
+    out._hasMarket = hasMarket;
+    return out;
+  }
+
   function classifyIntent(text) {
     var t = String(text || "").trim();
     if (!t) return "plan";
+    if (/크라운|5만점|5만\s*채|주간\s*명성/.test(t)) return "crown";
+    if (/직업\s*추천|캐릭(?:터)?\s*추천|무자본\s*(?:직업|캐릭)|입문\s*(?:직업|캐릭)|부캐\s*추천|직업\s*티어/.test(t)) return "job_guide";
+    if (/어빌(?:리티)?|부가\s*옵션|부옵|옵션\s*추천|몬(?:스터)?카|칭호\s*추천/.test(t)) return "ability_option";
+    if (/30분|1시간|2시간|직장인|시간별|파밍\s*루트|숙제\s*추천|어디\s*돌|시드\s*벌|돈\s*벌|효율\s*루트/.test(t)) return "farming_time";
+    if (/어디서\s*(?:캐|얻|구하|나와|드랍)|수급처|드랍처|뭐야|무슨\s*뜻|약어|용어/.test(t)) return "glossary_drop";
     if (/구멍|약점|부족한\s*부위|점검|감사|문제점|어디부터/.test(t)) return "weakest";
     if (/버프|도핑|물약|비약|비석/.test(t)) return "buff";
     if (/(\d+(?:\.\d+)?)\s*억|예산|시드|가성비|스펙업|뭐\s*사|뭐부터\s*맞/.test(t)) return "budget";
@@ -410,7 +482,6 @@
 
     var emptyCore = [];
     var polishOff = [];
-    var lusterOff = [];
     var noEnchant = [];
     var emptyAbil = [];
     var emptyOpt = [];
@@ -433,14 +504,15 @@
       }
 
       if (it && snap.job !== "미지정" && global.TWCharRules && typeof global.TWCharRules.canEquipItem === "function") {
-        if (!global.TWCharRules.canEquipItem(it, snap.job, snap.style, { strictStyle: false, targetSlot: sk })) {
+        if (!global.TWCharRules.canEquipItem(it, snap.job, snap.style, { strictStyle: true, targetSlot: sk })) {
           wrongJob.push(sk + "(" + it.name + ")");
+        } else if ((sk === "갑옷" || sk === "손목") && typeof global.TWCharRules.isItemPreferredForStyle === "function" && !global.TWCharRules.isItemPreferredForStyle(it, snap.job, snap.style, sk)) {
+          wrongJob.push(sk + "(" + it.name + " · 비정석)");
         }
       }
 
       if (sk !== "아티팩트" && sk !== "효과") {
-        if (s.polish === false) polishOff.push(sk);
-        if (s.luster === false) lusterOff.push(sk);
+        if (!s.polished) polishOff.push(sk);
         if ((!it || !it.fixedSpec) && (!s.enchantMode || s.enchantMode === "none")) noEnchant.push(sk);
       }
 
@@ -478,16 +550,13 @@
       });
     }
 
-    if (polishOff.length || lusterOff.length) {
+    if (polishOff.length) {
       score -= 10;
-      var parts = [];
-      if (polishOff.length) parts.push("연마 OFF: " + polishOff.slice(0, 4).join(", "));
-      if (lusterOff.length) parts.push("광택 OFF: " + lusterOff.slice(0, 4).join(", "));
       issues.push({
         severity: "high",
-        slot: polishOff[0] || lusterOff[0],
+        slot: polishOff[0],
         title: "0원~저비용 보완: 연마/광택 미적용 부위 발견",
-        detail: parts.join(" / ") + " — 누락된 연마·광택만 켜도 즉시 계수가 상승합니다.",
+        detail: "연마/광택 OFF: " + polishOff.slice(0, 4).join(", ") + " — 누락된 연마·광택만 켜도 즉시 계수가 상승합니다.",
         route: "build-loadout"
       });
     }
@@ -638,7 +707,7 @@
 
     var snap = diag.snapshot;
     var audit = diagnoseWeakestSlots(options.profile);
-    var costs = Object.assign({}, getData().defaultCostsEok || {}, options.customCostsEok || {});
+    var costs = getEffectiveCostsEok(options.customCostsEok);
     var candidates = [];
 
     if (audit.polishOff && audit.polishOff.length) {
@@ -865,8 +934,7 @@
       CORE_SLOTS.forEach(function (sk) {
         var s = copy.slots[sk];
         if (!s || !s.itemId || sk === "아티팩트" || sk === "효과") return;
-        if (s.polish === false) { s.polish = true; polished++; }
-        if (s.luster === false) { s.luster = true; }
+        if (!s.polished) { s.polished = true; polished++; }
         if (!s.enchantMode || s.enchantMode === "none") {
           var it = getItemById(s.itemId);
           if (it && !it.fixedSpec) {
@@ -886,12 +954,12 @@
     if (polished > 0) appliedDesc.push("연마/광택 ON (" + polished + "부위)");
     if (maxed > 0) appliedDesc.push("주스탯 한계작 (" + maxed + "부위)");
 
-    // 2) If nothing was upgraded via polish/enchant, simulate bumping shinjo/core or target tag
+    // 2) If nothing was upgraded via polish/enchant, simulate bumping shinjo relic stats (real schema keys)
     if (!appliedDesc.length) {
       if (copy.inner) {
-        copy.inner.shinjoDex = Math.max(Number(copy.inner.shinjoDex) || 0, 150);
-        copy.inner.shinjoAgi = Math.max(Number(copy.inner.shinjoAgi) || 0, 150);
-        appliedDesc.push("신조 DEX/AGI 150 가상 적용");
+        copy.inner.relicStat = Math.max(Number(copy.inner.relicStat) || 0, 150);
+        copy.inner.relicAcc = Math.max(Number(copy.inner.relicAcc) || 0, 17);
+        appliedDesc.push("신조 렐릭 스탯 +150 / 기본 명중 +17 가상 적용");
       } else {
         appliedDesc.push("현재 세팅 복제 (" + (targetId || "비교용") + ")");
       }
@@ -899,8 +967,8 @@
 
     copy.name = (base.name || "내 세팅") + " → 가상(" + (targetId || "업글") + ")";
     b.presets["3"] = copy;
-    b.activePreset = 3;
-    b.compareA = 1;
+    b.compareA = Number(b.activePreset || 1);
+    if (b.compareA === 3) b.compareA = 1;
     b.compareB = 3;
     global.TWState.saveBuildState(b);
 
@@ -1030,6 +1098,180 @@
     return built;
   }
 
+  function recommendAbilitiesAndOptions(profile) {
+    var snap = getCharSnapshot(profile);
+    var style = snap.style || "STAB";
+    var styleMap = {
+      STAB: { label: "찌르기 (STAB)", primary: "STAB", wpnAbil: ["초월-예리한 칼날", "초월-날카로움"], optKey: "찌르기 공격력" },
+      HACK: { label: "베기 (HACK)", primary: "HACK", wpnAbil: ["초월-강인한 칼날", "초월-파괴"], optKey: "베기 공격력" },
+      PHYSICAL_HYBRID: { label: "물리 복합 (STAB+HACK)", primary: "STAB+HACK", wpnAbil: ["초월-예리·강인", "초월-균형"], optKey: "찌르기/베기 복합" },
+      MBLADE: { label: "마법 베기 (HACK+INT)", primary: "HACK+INT", wpnAbil: ["초월-마검의 힘", "초월-파괴"], optKey: "베기/마법공격력" },
+      MATK: { label: "마법 공격 (INT)", primary: "INT", wpnAbil: ["초월-마법의 힘", "초월-지혜"], optKey: "마법 공격력" },
+      MR: { label: "마법 방어 (MR)", primary: "MR", wpnAbil: ["초월-신성한 힘", "초월-수호"], optKey: "마법 방어력" }
+    };
+    var meta = styleMap[style] || styleMap.STAB;
+    return {
+      job: snap.job,
+      styleLabel: meta.label,
+      primaryStat: meta.primary,
+      abilities: [
+        { slot: "무기", picks: meta.wpnAbil.concat(["(上) 가성비 대체"]) },
+        { slot: "갑옷·투구", picks: ["초월-수호(생존)", "초월-정확(명중 보완)"] },
+        { slot: "아티팩트·손목", picks: ["초월-치명(크리티컬)", "전설 어빌리티(최종)"] }
+      ],
+      options: [
+        { slot: "무기 · 손목", detail: meta.optKey + " · 명중 · 크리티컬 우선" },
+        { slot: "투구 · 머리 · 손", detail: "주스탯(" + meta.primary + ") + 명중/크리 보정 (이솔렛은 서브무기 예외 적용)" },
+        { slot: "갑옷 · 몸 · 다리 · 효과", detail: "생존력(HP/방어) + 추가 대미지/스탯 유효 3줄" }
+      ],
+      moncard: "11랭 금카 기준: 3특정속성 · 3호기심 · 3약점포착 · 3최후의일격 · 2식탐 · 4이속 · 4전투준비 · 4레어"
+    };
+  }
+
+  function recommendTimeRoutine(text, profile) {
+    var snap = getCharSnapshot(profile);
+    var t = String(text || "");
+    var focus = "all";
+    if (/30분/.test(t)) focus = "30m";
+    else if (/1시간/.test(t)) focus = "1h";
+    else if (/2시간|풀숙제|풀\s*숙제|전체/.test(t)) focus = "full";
+
+    var tiers = [
+      {
+        key: "30m",
+        title: "30분 압축 루트 (직장인 · 평일)",
+        est: "약 25~30분",
+        reward: "핵심 시드 · 정수 · 내실 일퀘 최단 효율",
+        items: [
+          "에타 라피스 일퀘 (기억의 숲) + 보물창고",
+          snap.acc >= 1650 ? "이클립스 6보스 (일 2.2억+ · 정수)" : "머큐리얼 케이브 (일 7,650만 · ELSO)",
+          "보급품 탈환 / 별동대 토벌 (빠른 시드)"
+        ]
+      },
+      {
+        key: "1h",
+        title: "1시간 표준 루트 (성장 · 시드 균형)",
+        est: "약 55~70분",
+        reward: "일반 시드 + ELSO + 코어/렐릭 재료",
+        items: [
+          "30분 압축 루트 전체 포함",
+          snap.acc >= 1350 ? "어비스 심층 · 신조의 둥지 (어려움)" : "어밴던로드 4~5단계 (마정석 10회 이내)",
+          snap.acc >= 2150 ? "아페테리아 (일반) · 오방베스" : "오방베스 / 시오칸 · 군대 훈련소"
+        ]
+      },
+      {
+        key: "full",
+        title: "풀숙제 · 주말 몰입 루트",
+        est: "2시간+",
+        reward: "주간 일반 66억 · 루비코나 28억 한도 극대화",
+        items: [
+          "주간 횟수제 완주 (오방베스 7회 · 시오칸 7회 · 훈련소 7회)",
+          "코어 마스터 3종 (주 21회 · 최대 21억 시드)",
+          snap.etaLv >= 41 ? "주화단 (환희·슬픔·공허) · 감정 격리실 (주 3회, SEED 공유)" : "크라운 5만점 마감 + 필드 ELSO 한도 소진"
+        ]
+      }
+    ];
+    if (focus !== "all") {
+      tiers = tiers.filter(function (x) { return x.key === focus; });
+    }
+    return {
+      acc: snap.acc,
+      etaLv: snap.etaLv,
+      focus: focus,
+      tiers: tiers
+    };
+  }
+
+  function analyzeCrownFastRoute(profile) {
+    var base = { content: 0, item: 0, exp: 0, baseTotal: 0, extra: 0, done: false };
+    if (global.TWHomeChecklist && typeof global.TWHomeChecklist.getActiveSummary === "function") {
+      try {
+        var hs = global.TWHomeChecklist.getActiveSummary();
+        if (hs && hs.prog && hs.prog.crown) base = hs.prog.crown;
+      } catch (_) {}
+    }
+    var remContent = Math.max(0, 30000 - (base.content || 0));
+    var remItem = Math.max(0, 10000 - (base.item || 0));
+    var remExp = Math.max(0, 10000 - (base.exp || 0));
+    return {
+      crown: base,
+      remainingTotal: Math.max(0, 50000 - (base.baseTotal || 0)),
+      buckets: [
+        { label: "콘텐츠 완료 (한도 30,000)", cur: base.content || 0, max: 30000, rem: remContent, tip: "일일·주간 보스(이클6·아페·오방베스·신조) 클리어 누적" },
+        { label: "아이템 전환 (한도 10,000)", cur: base.item || 0, max: 10000, rem: remItem, tip: "남는 던전 재료/잡템을 주간 전환 UI(Alt+W)로 제출" },
+        { label: "경험치 전환 (한도 10,000)", cur: base.exp || 0, max: 10000, rem: remExp, tip: "경험의 정수 · 훈련소 보상 등으로 100억 경험치 전환" }
+      ],
+      extras: "별도 한도: 아페테리아(어려움) +3,500 · 최후의 결전 +4,000"
+    };
+  }
+
+  function lookupGlossaryOrDrop(text) {
+    var raw = String(text || "").trim();
+    var cleaned = raw
+      .replace(/어디서\s*(?:캐|얻|구하|나와|드랍)\??|수급처|드랍처|뭐야|무슨\s*뜻|약어|용어|알려줘|찾아줘|\?/g, "")
+      .trim();
+    var q = normText(cleaned || raw);
+    var gd = (global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.glossaryDrops) || {};
+    var gList = Array.isArray(gd.glossary) ? gd.glossary : [];
+    var dList = Array.isArray(gd.dropSources) ? gd.dropSources : [];
+    var matches = [];
+
+    function scoreText(arr) {
+      for (var i = 0; i < arr.length; i++) {
+        var n = normText(arr[i]);
+        if (!n || !q) continue;
+        if (n === q) return 100;
+        if (n.indexOf(q) >= 0) return 80;
+        if (q.indexOf(n) >= 0 && n.length >= 2) return 60;
+      }
+      return 0;
+    }
+
+    dList.forEach(function (d) {
+      var sc = scoreText([d.itemName].concat(d.aliases || []));
+      if (sc > 0) {
+        matches.push({
+          score: sc + 5,
+          kind: "수급처",
+          title: d.itemName,
+          summary: (d.sources || []).join(" · "),
+          note: d.tip || d.note || ""
+        });
+      }
+    });
+    gList.forEach(function (g) {
+      var sc = scoreText([g.term].concat(g.aliases || []));
+      if (sc > 0) {
+        matches.push({
+          score: sc,
+          kind: "용어",
+          title: g.term,
+          summary: g.summary || "",
+          note: g.detail || ""
+        });
+      }
+    });
+    matches.sort(function (a, b) { return b.score - a.score; });
+
+    return {
+      query: cleaned || raw,
+      matches: matches.slice(0, 4),
+      popular: (gd.popularQueries || []).slice(0, 6)
+    };
+  }
+
+  function recommendJobs(text) {
+    return {
+      groups: [
+        { role: "무자본 · 쌩뉴비 입문", picks: ["이스핀", "보리스", "티치엘", "나야트레이"], tip: "조작이 단순하고 범위기·생존기가 안정적인 캐릭터부터 시작하세요." },
+        { role: "사냥 · 광역 파밍", picks: ["루시안", "벤야", "시벨린", "막시민"], tip: "범위 타격과 기동력이 좋아 일일 파밍 · ELSO 사냥 효율이 높습니다." },
+        { role: "보스 · 엔드 고점", picks: ["보리스", "란지에", "예프넨", "리체"], tip: "이클립스 이후 단일 딜 고점과 연마 효율을 중시할 때 유리합니다." },
+        { role: "파티 시너지 · 마방/서폿", picks: ["티치엘", "아나이스", "조슈아", "클로에"], tip: "주화단·아페테리아 파티에서 디버프/유틸/마방 역할 수요가 꾸준합니다." }
+      ],
+      note: "공격 타입(물리 단일/복합 · 마법 · 마방)에 따라 무기/부가옵션 예산 편차가 크므로, 에타 순위·통계에서 최근 인구 추이도 함께 확인하세요."
+    };
+  }
+
   function init(cfg) {
     if (cfg && cfg.data && typeof cfg.data === "object") _data = cfg.data;
   }
@@ -1039,6 +1281,7 @@
     DEFAULT_COST_LABELS: DEFAULT_COST_LABELS,
     init: init,
     getData: getData,
+    getEffectiveCostsEok: getEffectiveCostsEok,
     getCharSnapshot: getCharSnapshot,
     classifyIntent: classifyIntent,
     getTargetById: getTargetById,
@@ -1048,6 +1291,11 @@
     detectNextTarget: detectNextTarget,
     recommendBuffsForTarget: recommendBuffsForTarget,
     recommendCostEffectiveUpgrades: recommendCostEffectiveUpgrades,
+    recommendAbilitiesAndOptions: recommendAbilitiesAndOptions,
+    recommendTimeRoutine: recommendTimeRoutine,
+    analyzeCrownFastRoute: analyzeCrownFastRoute,
+    lookupGlossaryOrDrop: lookupGlossaryOrDrop,
+    recommendJobs: recommendJobs,
     simulateVirtualUpgradeToP3: simulateVirtualUpgradeToP3,
     buildActionPlan: buildActionPlan,
     evaluateSavedPlan: evaluateSavedPlan

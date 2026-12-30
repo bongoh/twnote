@@ -16,30 +16,31 @@
     excavation: {
       trackType: "daily", weeklyMax: 7, zone: "general",
       seedPerRunMan: 0, elsoPerRun: 0, rewardTag: "비석 조각 · 커프 · 적중검",
-      minLevel: 310, minEta: 0, minRune: 0, minAcc: 0, minCrit: 0, soloOnly: false
+      minLevel: 310, minEta: 0, minRune: 0, minAcc: 0, minCrit: 0, soloOnly: false,
+      bossGuideId: "excavation_dungeon"
     },
     mercurial: {
       trackType: "daily", weeklyMax: 7, zone: "general",
       seedPerRunMan: 7650, elsoPerRun: 30000, rewardTag: "시드 · 비스무트 · ELSO (주 5.35억)",
       minLevel: 310, minEta: 0, minRune: 0, minAcc: 1000, minCrit: 1800, soloOnly: false,
-      bossGuideId: "core_master"
+      bossGuideId: "mercurial_cave"
     },
     alecto: {
       trackType: "daily", weeklyMax: 7, zone: "rubicona",
       seedPerRunMan: 2500, elsoPerRun: 0, rewardTag: "하모닉 틴트 · +12 주문서",
-      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1000, minCrit: 1800, soloOnly: false
+      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1000, minCrit: 1800, soloOnly: false,
+      bossGuideId: "alecto_boss"
     },
     eta_system: {
       trackType: "daily", weeklyMax: 7, zone: "general",
       seedPerRunMan: 0, elsoPerRun: 0, rewardTag: "라피스 · 경험의 정수",
-      minLevel: 310, minEta: 1, minRune: 0, minAcc: 0, minCrit: 0, soloOnly: false,
-      bossGuideId: "lumina_corridor"
+      minLevel: 310, minEta: 1, minRune: 0, minAcc: 0, minCrit: 0, soloOnly: false
     },
     eclipse_boss: {
       trackType: "daily", weeklyMax: 7, zone: "general",
       seedPerRunMan: 22000, elsoPerRun: 15000, rewardTag: "매일 2억+ · 경험의 정수 · 코어",
       minLevel: 310, minEta: 1, minRune: 0, minAcc: 1650, minCrit: 3150, soloOnly: false,
-      bossGuideId: "eclipse_6"
+      bossGuideId: "eclipse_rokagos"
     },
     rune_agnes: {
       trackType: "weekly_count", weeklyMax: 7, zone: "general",
@@ -49,7 +50,8 @@
     catacomb: {
       trackType: "weekly_count", weeklyMax: 5, zone: "general",
       seedPerRunMan: 1000, elsoPerRun: 0, rewardTag: "주 5천만 시드 · 금관장식 훈장",
-      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1050, minCrit: 1800, soloOnly: false
+      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1050, minCrit: 1800, soloOnly: false,
+      bossGuideId: "catacomb_hell"
     },
     praba_daily: {
       trackType: "weekly_count", weeklyMax: 7, zone: "general",
@@ -60,7 +62,7 @@
       trackType: "weekly_count", weeklyMax: 21, zone: "general",
       seedPerRunMan: 4300, elsoPerRun: 5000, rewardTag: "시드 · 어비스 재료 · 코어",
       minLevel: 310, minEta: 0, minRune: 0, minAcc: 1350, minCrit: 2400, soloOnly: false,
-      bossGuideId: "core_master"
+      bossGuideId: "abyss_bosses"
     },
     shiokan_odin: {
       trackType: "weekly_count", weeklyMax: 7, zone: "general",
@@ -70,7 +72,7 @@
     },
     apeteria_normal: {
       trackType: "weekly_count", weeklyMax: 7, zone: "general",
-      seedPerRunMan: 15000, elsoPerRun: 20000, rewardTag: "세크리스 진입 재료 · 시드",
+      seedPerRunMan: 15000, elsoPerRun: 20000, rewardTag: "세크리드 진입 재료 · 시드",
       minLevel: 310, minEta: 5, minRune: 0, minAcc: 2150, minCrit: 4000, soloOnly: false,
       bossGuideId: "apeteria_normal"
     },
@@ -79,20 +81,86 @@
       seedPerRunMan: 8000, elsoPerRun: 0, rewardTag: "감정의 코어 조각 (주 15개)",
       minLevel: 310, minEta: 65, minRune: 0, minAcc: 2950, minCrit: 4800, soloOnly: true,
       bossGuideId: "emotion_chamber"
+    },
+    orly_hell_vestige: {
+      trackType: "weekly_count", weeklyMax: 7, zone: "general",
+      seedPerRunMan: 3000, elsoPerRun: 0, rewardTag: "경험의 정수 7 · 2.1억 · 잔류사념",
+      minLevel: 310, minEta: 1, minRune: 0, minAcc: 2150, minCrit: 4000, soloOnly: false,
+      bossGuideId: "orly_hell"
+    },
+    army_training: {
+      trackType: "weekly_count", weeklyMax: 7, zone: "general",
+      seedPerRunMan: 3000, elsoPerRun: 0, rewardTag: "정수 2+50억경+3,000만×7",
+      minLevel: 310, minEta: 10, minRune: 0, minAcc: 1700, minCrit: 3150, soloOnly: false,
+      bossGuideId: "army_training"
+    },
+    shinjo_nest: {
+      trackType: "weekly_count", weeklyMax: 7, zone: "general",
+      seedPerRunMan: 3600, elsoPerRun: 0, rewardTag: "약 2.52억 · 신조의 기운",
+      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1350, minCrit: 2400, soloOnly: false,
+      bossGuideId: "shinjo_nest"
+    },
+    abandon_road: {
+      trackType: "weekly_count", weeklyMax: 30, zone: "general",
+      seedPerRunMan: 50, elsoPerRun: 0, rewardTag: "마정석 → 금화(50만/개)",
+      minLevel: 310, minEta: 0, minRune: 0, minAcc: 1050, minCrit: 0, soloOnly: false,
+      bossGuideId: "abandon_road"
+    },
+    crown_weekly: {
+      trackType: "weekly_count", weeklyMax: 3, zone: "general",
+      seedPerRunMan: 0, elsoPerRun: 0, rewardTag: "콘텐츠3만·아이템1만·경험치1만",
+      minLevel: 310, minEta: 0, minRune: 0, minAcc: 0, minCrit: 0, soloOnly: false,
+      guideTab: "specup"
+    },
+    architect_mine: {
+      trackType: "daily", weeklyMax: 7, zone: "general",
+      seedPerRunMan: 0, elsoPerRun: 0, rewardTag: "커프 141~200 확장 재료",
+      minLevel: 310, minEta: 0, minRune: 0, minAcc: 2150, minCrit: 0, soloOnly: false,
+      bossGuideId: "architect_mine"
+    },
+    lumina_corridor: {
+      trackType: "weekly_count", weeklyMax: 1, zone: "general",
+      seedPerRunMan: 0, elsoPerRun: 0, rewardTag: "최종 대미지 내실(회랑)",
+      minLevel: 310, minEta: 1, minRune: 40, minAcc: 0, minCrit: 0, soloOnly: false,
+      bossGuideId: "lumina_corridor"
+    },
+    thursday_clean: {
+      trackType: "weekly_count", weeklyMax: 1, zone: "general",
+      seedPerRunMan: 0, elsoPerRun: 0, rewardTag: "경험의 정수 (다프니 수령)",
+      minLevel: 310, minEta: 1, minRune: 0, minAcc: 0, minCrit: 0, soloOnly: false,
+      guideTab: "specup"
+    },
+    apeteria_hard: {
+      trackType: "weekly_count", weeklyMax: 7, zone: "general",
+      seedPerRunMan: 0, elsoPerRun: 0, rewardTag: "세크리드 최상위 · 크라운 +3,500",
+      minLevel: 310, minEta: 10, minRune: 0, minAcc: 2450, minCrit: 4300, soloOnly: false,
+      bossGuideId: "apeteria_hard"
+    },
+    eclipse_raid: {
+      trackType: "weekly_count", weeklyMax: 7, zone: "general",
+      seedPerRunMan: 0, elsoPerRun: 0, rewardTag: "최상위 이클립스 토벌 보상",
+      minLevel: 310, minEta: 10, minRune: 0, minAcc: 2450, minCrit: 4300, soloOnly: false,
+      bossGuideId: "eclipse_raid"
+    },
+    final_battle: {
+      trackType: "weekly_count", weeklyMax: 1, zone: "general",
+      seedPerRunMan: 0, elsoPerRun: 0, rewardTag: "코어 300+ · 크라운 +4,000",
+      minLevel: 310, minEta: 10, minRune: 0, minAcc: 2450, minCrit: 4300, soloOnly: false,
+      bossGuideId: "final_battle"
+    },
+    rubicona_end: {
+      trackType: "weekly_count", weeklyMax: 7, zone: "rubicona",
+      seedPerRunMan: 0, elsoPerRun: 0, rewardTag: "루비코나 28억 한도 공유",
+      minLevel: 310, minEta: 41, minRune: 0, minAcc: 2650, minCrit: 4300, soloOnly: false,
+      bossGuideId: "joy_sorrow"
     }
   };
 
   var EXTENDED_ROUTINES = [
-    { id: "ext_shinjo_hard", name: "신조의 둥지 (어려움 · 신어)", weeklyMax: 7, minAcc: 1350, minEta: 0, rewardTag: "약 2.52억 · 신조의 기운", bossGuideId: "shinjo_nest" },
     { id: "ext_relic_sanctuary", name: "고대 렐릭의 성소 (신조)", weeklyMax: 7, minAcc: 1350, minEta: 0, rewardTag: "신조의 렐릭 강화 재료", bossGuideId: "ancient_relic_sanctuary" },
     { id: "ext_palsaek", name: "팔색조의 꿈 (필드 엘소)", weeklyMax: 30, minAcc: 1000, minEta: 0, rewardTag: "필드 엘소 (에타 구간별 주 14만~54.25만 상한 · 4각 28만)", guideTab: "specup" },
-    { id: "ext_abandon", name: "어밴던로드 4~5단계 (3지역×10)", weeklyMax: 30, minAcc: 1050, minEta: 0, rewardTag: "마정석 → 금화(50만/개) · 11회+ 비추", bossGuideId: "abandon_road" },
     { id: "ext_praba_solo", name: "프라바 방어전 (1인 모드)", weeklyMax: 5, minAcc: 0, minEta: 0, rewardTag: "백사자 훈장 1,250개 (환상초)", guideTab: "newbie" },
-    { id: "ext_core_masters", name: "코어 마스터 3종 (머큐6·어비스7·이클8)", weeklyMax: 21, minAcc: 1500, minEta: 0, rewardTag: "주 최대 21억 시드!", bossGuideId: "core_master" },
-    { id: "ext_orly_vestige", name: "오방헬 · 베스티지", weeklyMax: 7, minAcc: 2150, minEta: 1, rewardTag: "정수 7개 · 2.1억 · 잔류사념", bossGuideId: "orly_hell" },
-    { id: "ext_training", name: "군대 훈련소 (5구역)", weeklyMax: 7, minAcc: 1700, minEta: 1, rewardTag: "정수 2+50억경+3,000만×7", bossGuideId: "army_training" },
-    { id: "ext_eclipse_raid", name: "이클립스 토벌전 (솔플)", weeklyMax: 7, minAcc: 2450, minEta: 10, rewardTag: "최상위 이클립스 토벌 보상", bossGuideId: "eclipse_rokagos" },
-    { id: "ext_crown", name: "크라운 주간 명성 (Alt+W)", weeklyMax: 3, minAcc: 0, minEta: 0, rewardTag: "경험치100억·아이템1만·콘텐츠3만+", guideTab: "specup" }
+    { id: "ext_core_masters", name: "코어 마스터 3종 (머큐6·어비스7·이클8)", weeklyMax: 21, minAcc: 1500, minEta: 0, rewardTag: "주 최대 21억 시드!", bossGuideId: "core_master" }
   ];
 
   var NEWBIE_ROUTINES = [
@@ -145,15 +213,21 @@
     return Number.isFinite(v) ? Math.round(v).toLocaleString("ko-KR") : "0";
   }
 
+  function parseEtaLevel(v, fallback) {
+    if (v === "" || v === null || v === undefined) return fallback;
+    var n = Number(v);
+    return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : fallback;
+  }
+
   function getActiveSpec(profile) {
     var p = profile || (global.TWState && global.TWState.getActiveProfile ? global.TWState.getActiveProfile() : null);
-    var level = 310, etaLevel = 1, runeLevel = 1;
+    var level = 310, etaLevel = 0, runeLevel = 1;
     var buildAcc = 0, buildCrit = 0, totalCoeff = 0;
     if (p && p.build && p.build.presets) {
       var preset = p.build.presets[String(p.build.activePreset || 1)];
       if (preset) {
         level = Number(preset.level) || 310;
-        etaLevel = Number(preset.etaLevel) || 1;
+        etaLevel = parseEtaLevel(preset.etaLevel, 0);
         runeLevel = Number(preset.runeLevel) || 1;
         if (global.TWBuild && typeof global.TWBuild.evaluateBuild === "function") {
           var ev = global.TWBuild.evaluateBuild(preset);
@@ -463,7 +537,7 @@
           '<div class="rt-spec-info">' +
             '<strong>내 스펙 기준</strong>' +
             (spec.specSource === "빠른 입력" ? '<span class="rt-source-tag">빠른 입력</span>' : "") +
-            '<span>명중 <b>' + fmtNum(spec.acc) + "</b> · 크리 <b>" + fmtNum(spec.crit) + "</b> · 에타 <b>Lv." + spec.etaLevel + "</b> · 룬 <b>Lv." + spec.runeLevel + "</b></span>" +
+            '<span>명중 <b>' + fmtNum(spec.acc) + "</b> · 크리 <b>" + fmtNum(spec.crit) + "</b> · 에타 <b>" + (spec.etaLevel > 0 ? ("Lv." + spec.etaLevel) : "Lv.0 (미개방)") + "</b> · 룬 <b>Lv." + spec.runeLevel + "</b></span>" +
             '<button type="button" class="btn btn-sm btn-soft" data-home-quick-spec="1">스펙 빠른 수정</button>' +
             '<button type="button" class="btn btn-sm" data-home-route="build-loadout">장비 세팅</button>' +
           "</div>" +

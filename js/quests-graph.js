@@ -6,12 +6,13 @@
   "use strict";
 
   var TIER_LABELS = [
-    "1단계 · 기초/사전 스토리",
-    "2단계 · 만렙 돌파/초반 숙제",
-    "3단계 · 중위 각성/파밍",
-    "4단계 · 5차 각성/코어 마스터",
-    "5단계 · 에타/상위 보스",
-    "6단계 · 엔드 콘텐츠"
+    "1단계 · 기초 / 사전 에피소드·외전",
+    "2단계 · 2극·3각 / 지역 진입·초반 숙제",
+    "3단계 · 4각 / 어비스·발굴·상실 P1",
+    "4단계 · 5각 / 코어 마스터·신조 렐릭",
+    "5단계 · 에타 개방 / 상실 P2(피넛)",
+    "6단계 · 에타 육성 / 오방헬·이클·아페",
+    "7단계 · 상위 레이드 / 최상위 엔드"
   ];
 
   var CAT_LABELS = {
@@ -41,8 +42,8 @@
     abyss_wing: "어비스 윙",
     eclipse_wing: "이클립스 윙",
     eclipse_wrist: "이클립스 손목",
-    secris_helm: "세크리스 헬름",
-    secris_weapon: "세크리스 무기"
+    secris_helm: "세크리드 헬름",
+    secris_weapon: "세크리드 무기"
   };
 
   var MIN_ZOOM = 0.45;
@@ -135,8 +136,9 @@
       return id + " " + getRewardItemLabel(id);
     }).join(" ");
     var routeText = (node.route || []).map(function (r) {
-      return [r.warp, r.location, r.npc, r.action].concat(r.items || []).join(" ");
+      return [r.subQuest, r.checkpoint, r.warp, r.location, r.npc, r.action].concat(r.items || []).join(" ");
     }).join(" ");
+    var csText = node.combatSpec ? [node.combatSpec.warning, node.combatSpec.minGear, node.combatSpec.bypassTip].join(" ") : "";
     var haystack = [
       node.name,
       node.npc,
@@ -144,7 +146,8 @@
       node.cycleLabel,
       itemText,
       rewardItemText,
-      routeText
+      routeText,
+      csText
     ].concat(node.conditions || []).join(" ").toLowerCase();
     return haystack.indexOf(query) >= 0;
   }
@@ -333,6 +336,13 @@
         var pillHtml = buildSinglePill(node, isTransitiveReq);
         var transitiveHiddenTag = isTransitiveReq ? "" : "";
         var stepHtml = stepProg.total > 0 ? ('<span class="node-step-chip">' + stepProg.done + "/" + stepProg.total + "</span>") : "";
+        var csDiff = node.combatSpec && node.combatSpec.difficulty;
+        var diffChip = csDiff === "wall"
+          ? '<span class="node-diff-chip is-wall">벽 주의</span>'
+          : (csDiff === "end" ? '<span class="node-diff-chip is-end">엔드</span>' : "");
+        var etaChip = (node.minEtaLv && node.minEtaLv > 0)
+          ? '<span class="node-diff-chip is-eta">에타' + node.minEtaLv + "+</span>"
+          : "";
         var guideDot = safeUrl(node.guideUrl) ? '<span class="guide-dot" title="상세 공략 링크 포함">공략</span>' : "";
         var checkMarkSvg = global.TWIcons ? global.TWIcons.checkIcon(13) : "✓";
 
@@ -344,6 +354,8 @@
               '<div class="node-sub-row">' +
                 pillHtml +
                 transitiveHiddenTag +
+                etaChip +
+                diffChip +
                 stepHtml +
                 guideDot +
               "</div>" +

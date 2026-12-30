@@ -31,7 +31,7 @@
   var OPTION_SLOTS = ["전체", "공통", "무기", "갑옷", "손목", "투구", "머리", "몸", "손", "다리"];
   var TIERS = ["전체", "이벤트/지원", "칼라그", "아카드", "인퍼널", "피타", "왕국/공화국", "아퀼루스", "어비스", "이클립스", "세크리드", "효과", "아티팩트", "베베정령", "기타"];
   var ATTACK_TYPES = ["전체", "공통", "찌르기", "베기", "물복", "마검", "마공", "마방"];
-  var ABILITY_GROUPS = ["전체", "고대 정령", "심연", "상실", "야성", "최상급 룬석", "불사", "안식"];
+  var ABILITY_GROUPS = ["전체", "초월", "(上) 일반", "전설", "고대 정령", "심연", "상실", "야성", "최상급 룬석", "불사", "안식"];
   var OPTION_GRADES = ["전체", "Special", "Rare", "Valuable", "Normal"];
 
   var SUBTYPE_TO_SLOT = {
@@ -103,7 +103,8 @@
     equipPage: 1,
     equipPageSize: 20,
     abilityViewMode: "table",
-    useMaxStats: false,
+    useMaxStats: true,
+    statDisplayMode: "both", // "base" | "max" | "both"
     compareIds: [],
     detailItemId: null,
     equipFilters: { search: "", slot: "전체", tier: "전체", attackType: "전체", onlyMyJob: false, strictStyle: true },
@@ -113,13 +114,105 @@
     cosmetics: {
       viewMode: "list",
       page: 1,
-      pageSize: 20,
+      pageSize: 60,
       avatar: { search: "", slot: "전체", source: "전체", onlyNew: false, showHidden: false },
       ext_weapon: { search: "", weaponType: "전체", character: "전체", source: "전체", onlyNew: false, showHidden: false },
       hair: { search: "", source: "전체", kind: "전체", character: "전체", onlyNew: false, showHidden: false },
       ext_costume: { search: "", character: "전체", source: "전체", onlyNew: false, showHidden: false }
     }
   };
+
+  var COSMETIC_TABS = ["avatar", "ext_weapon", "ext_costume", "hair"];
+  var _cosLoaded = false;
+  var _cosLoading = false;
+  var _cosLoadError = "";
+  var _cosLoadPromise = null;
+
+  function isCosmeticTab(tabKey) {
+    return COSMETIC_TABS.indexOf(tabKey) >= 0;
+  }
+
+  function isHttpEnv() {
+    try {
+      return Boolean(global.location && /^https?:$/i.test(String(global.location.protocol || "")));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function hasCosmeticsPayload(cos) {
+    if (!cos || typeof cos !== "object") return false;
+    return COSMETIC_TABS.some(function (k) { return Array.isArray(cos[k]); });
+  }
+
+  function applyCosmeticsPayload(cos) {
+    if (!cos || typeof cos !== "object") return false;
+    _data.avatar = Array.isArray(cos.avatar) ? cos.avatar.slice() : [];
+    _data.ext_weapon = Array.isArray(cos.ext_weapon) ? cos.ext_weapon.slice() : [];
+    _data.hair = Array.isArray(cos.hair) ? cos.hair.slice() : [];
+    _data.ext_costume = Array.isArray(cos.ext_costume) ? cos.ext_costume.slice() : [];
+    if (cos.meta && typeof cos.meta === "object") {
+      _cosmeticMeta = Object.assign({}, _cosmeticMeta, cos.meta);
+    }
+    _cosLoaded = true;
+    _cosLoading = false;
+    _cosLoadError = "";
+    return true;
+  }
+
+  function setCosmeticsData(cos) {
+    var ok = applyCosmeticsPayload(cos);
+    if (ok) {
+      _state.cosmetics.page = 1;
+      if (isCosmeticTab(_state.activeSubTab)) render();
+    }
+    return ok;
+  }
+
+  function ensureCosmeticsLoaded() {
+    if (_cosLoaded) {
+      return typeof Promise === "function" ? Promise.resolve(true) : true;
+    }
+    if (_cosLoading && _cosLoadPromise) {
+      return _cosLoadPromise;
+    }
+    var fbCos = global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.cosmetics;
+    if (!isHttpEnv() || typeof global.fetch !== "function") {
+      if (hasCosmeticsPayload(fbCos)) {
+        applyCosmeticsPayload(fbCos);
+        return typeof Promise === "function" ? Promise.resolve(true) : true;
+      }
+      _cosLoadError = "외형 데이터 파일을 찾을 수 없습니다.";
+      return typeof Promise === "function" ? Promise.resolve(false) : false;
+    }
+    _cosLoading = true;
+    _cosLoadError = "";
+    _cosLoadPromise = global.fetch("./data/cosmetics.json", { cache: "no-cache" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (parsed) {
+        if (!hasCosmeticsPayload(parsed)) throw new Error("유효하지 않은 cosmetics.json 형식");
+        applyCosmeticsPayload(parsed);
+        _cosLoadPromise = null;
+        if (isCosmeticTab(_state.activeSubTab)) render();
+        return true;
+      })
+      .catch(function (err) {
+        _cosLoading = false;
+        _cosLoadPromise = null;
+        if (hasCosmeticsPayload(fbCos)) {
+          applyCosmeticsPayload(fbCos);
+          if (isCosmeticTab(_state.activeSubTab)) render();
+          return true;
+        }
+        _cosLoadError = (err && err.message) ? err.message : "외형 카탈로그 로드 실패";
+        if (isCosmeticTab(_state.activeSubTab)) render();
+        return false;
+      });
+    return _cosLoadPromise;
+  }
 
   var _bound = false;
 
@@ -239,8 +332,9 @@
   function resolveItemStat(item, statKey, useMax) {
     var base = (item && item.baseStats && Number(item.baseStats[statKey])) || 0;
     if (item && item.fixedSpec) {
-      return { base: base, cap: base, delta: 0, hasExplicitLimit: base > 0, isAnomaly: false, display: base };
+      return { base: base, cap: base, delta: 0, hasExplicitLimit: base > 0, isAnomaly: false, isUnverified: false, display: base };
     }
+    var isUnverified = Boolean(item && Array.isArray(item.unverifiedMaxStats) && item.unverifiedMaxStats.indexOf(statKey) >= 0);
     var cap = base;
     var delta = 0;
     var hasExplicitLimit = false;
@@ -275,8 +369,102 @@
       delta: delta,
       hasExplicitLimit: hasExplicitLimit,
       isAnomaly: isAnomaly,
+      isUnverified: !hasExplicitLimit && isUnverified,
       display: (useMax && hasExplicitLimit) ? cap : base
     };
+  }
+
+  function getItemLimitBadge(item) {
+    if (!item) {
+      return { key: "unverified", label: "미확인", cls: "limit-badge-unverified", tooltip: "정보 없음" };
+    }
+    if (item.fixedSpec === true || item.isEvent === true) {
+      var tip = item.isTimeLimited
+        ? "지급 시 한계치 고정 · 기간제 · 진화/전이 불가"
+        : "지급 시 한계치 고정 · 진화/전이 불가";
+      return { key: "fixed", label: "고정 한계작", cls: "limit-badge-fixed", tooltip: tip };
+    }
+    var unv = Array.isArray(item.unverifiedMaxStats) ? item.unverifiedMaxStats : [];
+    var hasMissing = unv.length > 0;
+    if (!hasMissing && item.baseStats) {
+      for (var i = 0; i < STAT_KEYS.length; i++) {
+        var sk = STAT_KEYS[i];
+        var bv = Number(item.baseStats[sk]) || 0;
+        if (bv > 0 && (!item.maxStats || item.maxStats[sk] == null)) {
+          hasMissing = true;
+          break;
+        }
+      }
+    }
+    if (hasMissing) {
+      return { key: "unverified", label: "한계치 미확인", cls: "limit-badge-unverified", tooltip: "공식 표 미공개 스탯 포함 — 인게임 대조 필요" };
+    }
+    return { key: "all_max", label: "한계작 지원", cls: "limit-badge-all", tooltip: "한계치(MAX) 수치 검증 완료" };
+  }
+
+  function evaluateItemLimitCheck(item, statKey, rawVal) {
+    if (!item || !statKey) {
+      return { status: "empty", cls: "is-empty", icon: "ℹ️", message: "스탯과 인게임 수치를 입력하세요." };
+    }
+    var trimmed = String(rawVal == null ? "" : rawVal).trim();
+    if (trimmed === "") {
+      return { status: "empty", cls: "is-empty", icon: "ℹ️", message: "매물 스탯 수치를 입력하면 즉시 판별합니다." };
+    }
+    var val = Number(trimmed);
+    if (!Number.isFinite(val)) {
+      return { status: "empty", cls: "is-empty", icon: "⚠️", message: "유효한 숫자를 입력하세요." };
+    }
+    var st = resolveItemStat(item, statKey, true);
+    if (st.isUnverified || (!st.hasExplicitLimit && !item.fixedSpec && !item.isEvent)) {
+      return {
+        status: "unverified",
+        cls: "is-unverified",
+        icon: "⚪",
+        message: "공식 한계치 미공개 — 인게임 확인 필요"
+      };
+    }
+    var maxVal = st.cap;
+    if (val === maxVal) {
+      return {
+        status: "max",
+        cls: "is-max",
+        icon: "🟢",
+        maxVal: maxVal,
+        diff: 0,
+        message: "한계작 완료! (" + statKey + " " + val + " / 한계치 " + maxVal + ")"
+      };
+    }
+    if (val < maxVal) {
+      var lack = Math.round(maxVal - val);
+      return {
+        status: "under",
+        cls: "is-under",
+        icon: "🟡",
+        maxVal: maxVal,
+        diff: -lack,
+        message: "한계 미달 (-" + lack + " 부족 · 한계치 " + maxVal + ")"
+      };
+    }
+    var over = Math.round(val - maxVal);
+    return {
+      status: "over",
+      cls: "is-over",
+      icon: "🟣",
+      maxVal: maxVal,
+      diff: over,
+      message: "한계치(" + maxVal + ")보다 +" + over + " 높음 — 어빌리티(+" + over + ")가 합산된 인게임 표기인지 확인하세요"
+    };
+  }
+
+  function setStatDisplayMode(mode) {
+    var m = (mode === "base" || mode === "max" || mode === "both") ? mode : "both";
+    _state.statDisplayMode = m;
+    _state.useMaxStats = (m !== "base");
+    return m;
+  }
+
+  function getStatDisplayMode() {
+    return _state.statDisplayMode || "both";
   }
 
   function getItemById(id) {
@@ -323,6 +511,7 @@
           isNew: Boolean(eq.isNew),
           baseStats: eq.baseStats || {},
           maxStats: eq.maxStats || undefined,
+          unverifiedMaxStats: Array.isArray(eq.unverifiedMaxStats) ? eq.unverifiedMaxStats : undefined,
           enchantLimit: eq.enchantLimit || undefined,
           statRanges: eq.statRanges || undefined,
           recommendedOptions: Array.isArray(eq.recommendedOptions) ? eq.recommendedOptions : [],
@@ -392,9 +581,12 @@
     if (!global.TWState || !global.TWState.getActiveProfile) return { job: "미지정", style: "" };
     var prof = global.TWState.getActiveProfile();
     if (!prof || !prof.job || prof.job === "미지정") return { job: "미지정", style: "" };
-    var st = prof.attackStyle || prof.calcType || "";
-    if (global.TWCharRules) st = global.TWCharRules.resolveStyle(prof.job, st);
-    return { job: prof.job, style: st, buildSpec: prof.buildSpec || "" };
+    var rawSt = prof.attackStyle || prof.calcType || "";
+    var specObj = (global.TWCharRules && typeof global.TWCharRules.resolveSpec === "function")
+      ? global.TWCharRules.resolveSpec(prof.job, prof.buildSpec, rawSt)
+      : null;
+    var st = specObj ? specObj.calcType : (global.TWCharRules ? global.TWCharRules.resolveStyle(prof.job, rawSt) : rawSt);
+    return { job: prof.job, style: st, buildSpec: specObj ? specObj.id : (prof.buildSpec || "") };
   }
 
   function getFilteredEquipment() {
@@ -450,7 +642,8 @@
 
   function buildEquipmentBody() {
     var items = getFilteredEquipment();
-    var useMax = _state.useMaxStats;
+    var statMode = getStatDisplayMode();
+    var useMax = statMode !== "base";
     var mode = _state.equipViewMode === "card" ? "card" : "table";
     var pageSize = Number(_state.equipPageSize) || 0;
     var totalPages = pageSize > 0 ? Math.max(1, Math.ceil(items.length / pageSize)) : 1;
@@ -482,9 +675,24 @@
           var isMissingLimit = st.base > 0 && !st.hasExplicitLimit;
           var isZero = rawRange === "-" && !hasLimit;
           var cls = "eq-stat-cell" + (isZero ? " is-zero" : "") + (useMax && hasLimit ? " is-max-on" : "") + (st.isAnomaly ? " is-anomaly" : "");
+          if (statMode === "both" && st.base > 0) {
+            if (item.fixedSpec === true || item.isEvent === true) {
+              return '<td class="' + cls + ' stat-dual-cell"><span class="eq-stat-range">' + st.cap + '</span><span class="eq-stat-limit is-fixed">고정 MAX</span></td>';
+            }
+            if (hasLimit && st.delta > 0) {
+              return '<td class="' + cls + ' stat-dual-cell"><span class="eq-stat-range">' + st.base + " → " + st.cap + '</span><span class="stat-max-delta">MAX +' + st.delta + "</span></td>";
+            }
+            if (isMissingLimit) {
+              return '<td class="' + cls + ' stat-dual-cell"><span class="eq-stat-range">' + st.base + '</span><span class="eq-stat-limit is-missing" title="한계치 미확인 (인게임 대조 필요)">— (미확인)</span></td>';
+            }
+            return '<td class="' + cls + ' stat-dual-cell"><span class="eq-stat-range">' + st.base + "</span></td>";
+          }
+          if (statMode === "max" && hasLimit) {
+            return '<td class="' + cls + '"><span class="eq-stat-range"><strong>' + st.cap + "</strong></span>" + (st.delta > 0 ? '<span class="stat-max-delta">+' + st.delta + "</span>" : "") + "</td>";
+          }
           var limitHtml = hasLimit
             ? '<span class="eq-stat-limit">' + st.cap + "</span>"
-            : (isMissingLimit ? '<span class="eq-stat-limit is-missing" title="한계치 미등록">—</span>' : "");
+            : (isMissingLimit ? '<span class="eq-stat-limit is-missing" title="한계치 미확인 (인게임 대조 필요)">— (미확인)</span>' : "");
           return (
             '<td class="' + cls + '">' +
             '<span class="eq-stat-range">' + esc(rawRange) + "</span>" +
@@ -492,6 +700,7 @@
             "</td>"
           );
         }).join("");
+        var limBadge = getItemLimitBadge(item);
 
         return (
           '<tr class="equip-db-row' + (isCompared ? " is-compared" : "") + (isEquipped ? " is-equipped" : "") + '" data-action="open-item" data-id="' + esc(item.id) + '">' +
@@ -499,7 +708,7 @@
           '<div class="equip-info-wrap">' +
           renderIconHtml(item.icon, item.slot, item.name, "item-icon-sm") +
           '<div class="equip-name-stack">' +
-          '<strong>' + esc(item.name) + (item.defaultEnhance > 0 ? (' <span class="db-enh-badge">+' + item.defaultEnhance + '강</span>') : "") + (item.specialEffect ? (' <span class="db-eff-badge">' + esc(item.specialEffect) + '</span>') : "") + (item.isNew ? ' <span class="db-new-badge">NEW</span>' : "") + (item.fixedSpec ? ' <span class="event-fixed-badge">" + (item.isTimeLimited ? "이벤트 기간제·최대작·전이불가" : "이벤트 영구·+24작·전이불가") + "</span>' : "") + "</strong>" +
+          '<strong>' + esc(item.name) + (item.defaultEnhance > 0 ? (' <span class="db-enh-badge">+' + item.defaultEnhance + '강</span>') : "") + (item.specialEffect ? (' <span class="db-eff-badge">' + esc(item.specialEffect) + '</span>') : "") + (item.isNew ? ' <span class="db-new-badge">NEW</span>' : "") + ' <span class="limit-badge ' + limBadge.cls + '" title="' + esc(limBadge.tooltip) + '">' + esc(limBadge.label) + "</span></strong>" +
           '<small><span class="tier-dot tier-' + tierCls + '"></span>' + esc(item.subType || item.slot) + " · " + esc(item.tier) + (subRule ? ' <span class="isolet-mini-tag">서브검→손목</span>' : "") + "</small>" +
           "</div>" +
           "</div>" +
@@ -536,9 +745,16 @@
         var statPills = summaryStats.map(function (entry, idx) {
           var st = entry.stat;
           var pillHue = PASTEL_PILL_CLASSES[idx % PASTEL_PILL_CLASSES.length];
+          if (statMode === "both" && st.hasExplicitLimit && st.delta > 0) {
+            return '<span class="stat-chip ' + pillHue + '"><span class="stat-k">' + esc(STAT_SHORT[entry.key]) + '</span><strong>' + st.base + "→" + st.cap + '</strong><em class="stat-delta">MAX +' + st.delta + "</em></span>";
+          }
+          if (statMode === "both" && st.isUnverified) {
+            return '<span class="stat-chip ' + pillHue + '"><span class="stat-k">' + esc(STAT_SHORT[entry.key]) + '</span><strong>' + st.base + '</strong><em class="eq-stat-limit is-missing">— (미확인)</em></span>';
+          }
           var deltaHtml = useMax && st.hasExplicitLimit && st.delta > 0 ? '<em class="stat-delta">+' + st.delta + "</em>" : "";
           return '<span class="stat-chip ' + pillHue + '"><span class="stat-k">' + esc(STAT_SHORT[entry.key]) + '</span><strong>' + st.display + "</strong>" + deltaHtml + "</span>";
         }).join("");
+        var cardLimBadge = getItemLimitBadge(item);
 
         return (
           '<article class="equip-card tier-border-' + tierCls + (isCompared ? " is-compared" : "") + (isEquipped ? " is-equipped" : "") + '" data-action="open-item" data-id="' + esc(item.id) + '" tabindex="0" role="button">' +
@@ -554,7 +770,7 @@
           '<h3 class="equip-card-title">' + esc(item.name) + (item.defaultEnhance > 0 ? (' <span class="db-enh-badge">+' + item.defaultEnhance + '강</span>') : "") + "</h3>" +
           (item.specialEffect ? ('<div class="db-eff-line">' + esc(item.specialEffect) + '</div>') : "") +
               '<div class="equip-wear-line">' + esc(item.wear || ("Lv " + item.level)) + " · " + esc(item.slot) + (item.attackType && item.attackType !== "공통" ? " · " + esc(item.attackType) : "") + "</div>" +
-          (item.fixedSpec ? '<div class="event-fixed-badge">이벤트 고정 스펙 · 진화/전이 불가</div>' : "") +
+          '<div class="limit-badge ' + cardLimBadge.cls + '" title="' + esc(cardLimBadge.tooltip) + '">' + esc(cardLimBadge.label) + "</div>" +
               (subRule ? '<div class="isolet-badge">예외 · 이솔렛 서브검 (손목 부가옵션 적용)</div>' : "") +
           "</div>" +
           '<div class="stat-chip-grid is-centered">' + statPills + "</div>" +
@@ -577,8 +793,14 @@
 
   function renderEquipmentView(ws) {
     var f = _state.equipFilters;
-    var useMax = _state.useMaxStats;
+    var statMode = getStatDisplayMode();
     var mode = _state.equipViewMode === "card" ? "card" : "table";
+    var segToggleHtml =
+      '<div class="view-mode-toggle items-stat-seg" role="group" aria-label="스탯 표시 모드">' +
+        '<button type="button" class="view-mode-btn' + (statMode === "base" ? " is-active" : "") + '" data-action="set-stat-mode" data-mode="base" aria-pressed="' + String(statMode === "base") + '">기본 최대</button>' +
+        '<button type="button" class="view-mode-btn' + (statMode === "max" ? " is-active" : "") + '" data-action="set-stat-mode" data-mode="max" aria-pressed="' + String(statMode === "max") + '">한계작(고정 MAX)</button>' +
+        '<button type="button" class="view-mode-btn' + (statMode === "both" ? " is-active" : "") + '" data-action="set-stat-mode" data-mode="both" aria-pressed="' + String(statMode === "both") + '">기본 → 한계</button>' +
+      "</div>";
     var pageSize = Number(_state.equipPageSize) || 0;
     var body = buildEquipmentBody();
 
@@ -625,10 +847,7 @@
       '<button type="button" class="view-mode-btn' + (mode === "table" ? " is-active" : "") + '" data-action="set-equip-view" data-mode="table" aria-pressed="' + String(mode === "table") + '">표 보기</button>' +
       '<button type="button" class="view-mode-btn' + (mode === "card" ? " is-active" : "") + '" data-action="set-equip-view" data-mode="card" aria-pressed="' + String(mode === "card") + '">카드 보기</button>' +
       "</div>" +
-      '<button type="button" id="maxStatToggle" class="switch-btn switch-mint' + (useMax ? " active" : "") + '" aria-pressed="' + String(useMax) + '">' +
-      '<span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>' +
-      '<span class="switch-text">' + (useMax ? "한계작 강조 ON" : "한계작 강조") + "</span>" +
-      "</button>" +
+      segToggleHtml +
       '<div class="items-toolbar-right">' +
       '<button type="button" class="btn btn-sm btn-soft" data-action="open-calc">계산기 (' + eqCount + '/10)</button>' +
       '<span id="itemsResultCount" class="muted-note">' + body.countHtml + "</span>" +
@@ -891,17 +1110,35 @@
     return esc(src) + prob + extra;
   }
 
-  function renderCosmeticPagination(page, totalPages) {
-    if (totalPages <= 1) return "";
+  function renderCosmeticPagination(page, totalPages, totalItems, pageSize) {
+    if (!totalItems || totalItems <= 0) return "";
+    var ps = Number(pageSize) || 60;
+    var startIdx = (page - 1) * ps + 1;
+    var endIdx = Math.min(totalItems, page * ps);
+    var rangeHtml = '<span class="cos-pager-info">' + startIdx.toLocaleString("ko-KR") + "–" + endIdx.toLocaleString("ko-KR") + " / " + totalItems.toLocaleString("ko-KR") + "건</span>";
+    var sizeSelectHtml =
+      '<select id="cosPageSizeSelect" class="select-input cos-page-size" aria-label="페이지당 표시 개수">' +
+      '<option value="60"' + (ps === 60 ? " selected" : "") + ">60개씩</option>" +
+      '<option value="120"' + (ps === 120 ? " selected" : "") + ">120개씩</option>" +
+      "</select>";
+    if (totalPages <= 1) {
+      return '<div class="cos-pager">' + rangeHtml + sizeSelectHtml + "</div>";
+    }
     var btns = [];
+    btns.push('<button type="button" class="btn btn-sm" data-action="cos-page" data-page="1"' + (page <= 1 ? " disabled" : "") + ' aria-label="첫 페이지">«</button>');
     btns.push('<button type="button" class="btn btn-sm" data-action="cos-page" data-page="' + Math.max(1, page - 1) + '"' + (page <= 1 ? " disabled" : "") + ">‹ 이전</button>");
     var start = Math.max(1, page - 2);
     var end = Math.min(totalPages, start + 4);
+    start = Math.max(1, end - 4);
     for (var p = start; p <= end; p++) {
       btns.push('<button type="button" class="btn btn-sm' + (p === page ? " btn-primary" : "") + '" data-action="cos-page" data-page="' + p + '">' + p + "</button>");
     }
     btns.push('<button type="button" class="btn btn-sm" data-action="cos-page" data-page="' + Math.min(totalPages, page + 1) + '"' + (page >= totalPages ? " disabled" : "") + ">다음 ›</button>");
-    return '<div class="cos-pager">' + btns.join("") + "</div>";
+    btns.push('<button type="button" class="btn btn-sm" data-action="cos-page" data-page="' + totalPages + '"' + (page >= totalPages ? " disabled" : "") + ' aria-label="마지막 페이지">»</button>');
+    var moreBtn = page < totalPages
+      ? '<button type="button" class="btn btn-sm btn-soft" data-action="cos-page" data-page="' + (page + 1) + '">다음 ' + ps + "개 보기</button>"
+      : "";
+    return '<div class="cos-pager">' + rangeHtml + '<div class="cos-pager-btns">' + btns.join("") + "</div>" + moreBtn + sizeSelectHtml + "</div>";
   }
 
   function openCosmeticModal(tabKey, itemId) {
@@ -941,7 +1178,7 @@
     var rows = Array.isArray(_data[tabKey]) ? _data[tabKey] : [];
     var meta = _cosmeticMeta[tabKey] || {};
     var filtered = getFilteredCosmetics(tabKey);
-    var pageSize = _state.cosmetics.pageSize || 20;
+    var pageSize = Number(_state.cosmetics.pageSize) || 60;
     var totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
     if (_state.cosmetics.page > totalPages) _state.cosmetics.page = totalPages;
     var page = Math.max(1, _state.cosmetics.page);
@@ -950,7 +1187,20 @@
     var isGallery = _state.cosmetics.viewMode === "gallery";
 
     var bodyHtml = "";
-    if (rows.length === 0) {
+    if (!_cosLoaded && _cosLoading) {
+      bodyHtml =
+        '<div class="items-empty-card">' +
+        "<h3>" + esc(tabMeta.label) + " 카탈로그 불러오는 중…</h3>" +
+        "<p>대용량 외형 데이터를 최초 1회 지연 로드하고 있습니다. 잠시만 기다려 주세요.</p>" +
+        "</div>";
+    } else if (!_cosLoaded && _cosLoadError) {
+      bodyHtml =
+        '<div class="items-empty-card">' +
+        "<h3>" + esc(tabMeta.label) + " 로드 실패</h3>" +
+        "<p>" + esc(_cosLoadError) + "</p>" +
+        '<button type="button" class="btn btn-primary" data-action="cos-retry-load">다시 불러오기</button>' +
+        "</div>";
+    } else if (rows.length === 0) {
       bodyHtml =
         '<div class="items-empty-card">' +
         "<h3>" + esc(tabMeta.label) + " 로컬 리소스 대기 중</h3>" +
@@ -981,7 +1231,7 @@
           );
         }).join("") +
         "</div>" +
-        renderCosmeticPagination(page, totalPages);
+        renderCosmeticPagination(page, totalPages, filtered.length, pageSize);
     } else {
       var col2Label = tabKey === "avatar" ? "분류" : (tabKey === "ext_weapon" ? "무기 종류" : (tabKey === "hair" ? "종류" : "캐릭터"));
       var trs = pageItems.map(function (r) {
@@ -1006,7 +1256,7 @@
         "<tbody>" + trs + "</tbody>" +
         "</table>" +
         "</div>" +
-        renderCosmeticPagination(page, totalPages);
+        renderCosmeticPagination(page, totalPages, filtered.length, pageSize);
     }
 
     var localNote = totalKnown > rows.length
@@ -1167,7 +1417,7 @@
       var rangeStr = (item.statRanges && item.statRanges[k]) ? String(item.statRanges[k]) : (st.base > 0 ? String(st.base) : "-");
       var capCell = st.hasExplicitLimit
         ? '<td class="num-cell' + (st.isAnomaly ? " is-anomaly" : "") + '"><strong>' + st.cap + "</strong></td>"
-        : '<td class="num-cell"><span class="eq-stat-limit is-missing">미등록</span></td>';
+        : '<td class="num-cell"><span class="eq-stat-limit is-missing" title="공식 표 미공개 — 인게임 직접 확인 필요">— (미확인)</span></td>';
       var deltaCell = (st.hasExplicitLimit && st.delta > 0)
         ? '<span class="stat-delta">+' + st.delta + "</span>"
         : "-";
@@ -1229,7 +1479,7 @@
       "</div>" +
       '<div class="detail-npc">착용 조건: ' + esc(item.wear || ("Lv " + item.level)) + (item.defaultEnhance > 0 ? (' · 기본 강화 <strong>+' + item.defaultEnhance + '강</strong>') : "") + "</div>" +
           (item.specialEffect ? ('<div class="detail-npc">고유 특수 효과: <strong>' + esc(item.specialEffect) + '</strong></div>') : "") +
-          (Array.isArray(item.defaultAbilities) && item.defaultAbilities.length ? ('<div class="detail-npc">기본 부착 어빌리티: <strong>' + esc(item.defaultAbilities.map(function (aid) { var f = (_data.abilities || []).find(function (a) { return a.id === aid; }); return f ? f.name : aid; }).join(", ")) + '</strong> <small>(인게임 노란 +수치에 합산 표시됨)</small></div>') : "") +
+          (Array.isArray(item.defaultAbilities) && item.defaultAbilities.length ? ('<div class="detail-npc">기본 부착 어빌리티: <strong>' + esc(item.defaultAbilities.map(function (aid) { var f = (_data.ability || []).find(function (a) { return a.id === aid; }); return f ? f.name : aid; }).join(", ")) + '</strong> <small>(인게임 노란 +수치에 합산 표시됨)</small></div>') : "") +
           (item.defaultOptionNote ? ('<div class="detail-npc">기본 부가옵션: ' + esc(item.defaultOptionNote) + '</div>') : "") +
       (item.note ? '<div class="item-modal-note">' + esc(item.note) + "</div>" : "") +
       "</div>" +
@@ -1241,6 +1491,20 @@
       "</div>" +
       "</div>" +
       (subRule ? '<div class="isolet-callout"><strong>예외 규칙:</strong> 이솔렛의 서브검은 무기 슬롯이지만 <strong>손목</strong> 부위 공식 부가옵션이 적용됩니다.</div>' : "") +
+      '<div class="item-limit-checker" data-item-id="' + esc(item.id) + '">' +
+        '<div class="ilc-head"><strong>거래소 매물 한계작 판별기</strong><small>매물 스탯 입력 시 한계 MAX · 미달 · 어빌 합산 여부를 즉시 확인</small></div>' +
+        '<div class="ilc-row">' +
+          '<select id="itemLimitCheckStat" class="cycle-select" aria-label="판별할 스탯">' +
+            STAT_KEYS.filter(function (sk) {
+              return (item.baseStats && item.baseStats[sk] > 0) || (item.maxStats && item.maxStats[sk] > 0);
+            }).map(function (sk) {
+              return '<option value="' + esc(sk) + '">' + esc(sk) + "</option>";
+            }).join("") +
+          "</select>" +
+          '<input type="number" id="itemLimitCheckVal" class="text-input ilc-input" placeholder="인게임 매물 수치 입력" inputmode="numeric" />' +
+          '<div id="itemLimitCheckVerdict" class="item-limit-verdict is-empty">ℹ️ 매물 스탯 수치를 입력하면 즉시 판별합니다.</div>' +
+        "</div>" +
+      "</div>" +
       '<div class="item-modal-grid">' +
       '<div class="item-modal-col">' +
       '<div class="detail-box">' +
@@ -1377,6 +1641,7 @@
         var btn = e.target.closest("[data-subtab]");
         if (!btn) return;
         _state.activeSubTab = btn.dataset.subtab;
+        if (isCosmeticTab(_state.activeSubTab) && !_cosLoaded) ensureCosmeticsLoaded();
         render();
         _callbacks.onSubTabChange(_state.activeSubTab);
       });
@@ -1440,6 +1705,11 @@
           _state.cosmetics[_state.activeSubTab].character = e.target.value;
           _state.cosmetics.page = 1;
           render();
+        } else if (e.target.id === "cosPageSizeSelect") {
+          var nextPs = Number(e.target.value);
+          _state.cosmetics.pageSize = (nextPs === 120) ? 120 : 60;
+          _state.cosmetics.page = 1;
+          renderActiveBodyOnly();
         } else if (e.target.matches('[data-action="toggle-compare"]')) {
           var ok = toggleCompare(e.target.dataset.id);
           if (!ok) e.target.checked = false;
@@ -1464,6 +1734,9 @@
         if (action === "filter-slot") {
           _state.equipFilters.slot = btn.dataset.slot;
           _state.equipPage = 1;
+          render();
+        } else if (action === "set-stat-mode") {
+          setStatDisplayMode(btn.dataset.mode);
           render();
         } else if (action === "toggle-my-job") {
           var cNow = getActiveCharContext();
@@ -1529,6 +1802,9 @@
             _state.cosmetics.page = Math.round(cp);
             renderActiveBodyOnly();
           }
+        } else if (action === "cos-retry-load") {
+          ensureCosmeticsLoaded();
+          render();
         } else if (action === "open-cosmetic") {
           openCosmeticModal(btn.dataset.tab || _state.activeSubTab, btn.dataset.id);
         } else if (action === "try-sim") {
@@ -1575,6 +1851,22 @@
 
     var detailModal = $("itemDetailModal");
     if (detailModal) {
+      function updateLimitCheckerUi() {
+        var curIt = getItemById(_state.detailItemId);
+        var selEl = $("itemLimitCheckStat");
+        var inpEl = $("itemLimitCheckVal");
+        var outEl = $("itemLimitCheckVerdict");
+        if (!curIt || !selEl || !inpEl || !outEl) return;
+        var res = evaluateItemLimitCheck(curIt, selEl.value, inpEl.value);
+        outEl.className = "item-limit-verdict " + res.cls;
+        outEl.textContent = res.icon + " " + res.message;
+      }
+      detailModal.addEventListener("input", function (e) {
+        if (e.target && e.target.id === "itemLimitCheckVal") updateLimitCheckerUi();
+      });
+      detailModal.addEventListener("change", function (e) {
+        if (e.target && e.target.id === "itemLimitCheckStat") updateLimitCheckerUi();
+      });
       detailModal.addEventListener("error", function (e) {
         if (e.target && e.target.tagName === "IMG" && e.target.parentElement) {
           e.target.parentElement.classList.add("is-fallback");
@@ -1685,13 +1977,19 @@
     _data.equipment = Array.isArray(cfg.items) ? cfg.items.slice() : [];
     _data.ability = Array.isArray(cfg.abilities) ? cfg.abilities.slice() : [];
     _data.options = Array.isArray(cfg.options) ? cfg.options.slice() : [];
-    var cos = cfg.cosmetics || (global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.cosmetics) || {};
-    _data.avatar = Array.isArray(cos.avatar) ? cos.avatar.slice() : [];
-    _data.ext_weapon = Array.isArray(cos.ext_weapon) ? cos.ext_weapon.slice() : [];
-    _data.hair = Array.isArray(cos.hair) ? cos.hair.slice() : [];
-    _data.ext_costume = Array.isArray(cos.ext_costume) ? cos.ext_costume.slice() : [];
-    if (cos.meta && typeof cos.meta === "object") {
-      _cosmeticMeta = Object.assign({}, _cosmeticMeta, cos.meta);
+    var cos = hasCosmeticsPayload(cfg.cosmetics) ? cfg.cosmetics : null;
+    if (cos) {
+      applyCosmeticsPayload(cos);
+    } else if (!isHttpEnv() && global.TW_FALLBACK_DATA && hasCosmeticsPayload(global.TW_FALLBACK_DATA.cosmetics)) {
+      applyCosmeticsPayload(global.TW_FALLBACK_DATA.cosmetics);
+    } else {
+      _data.avatar = [];
+      _data.ext_weapon = [];
+      _data.hair = [];
+      _data.ext_costume = [];
+      _cosLoaded = false;
+      _cosLoading = false;
+      _cosLoadError = "";
     }
     _questsMap = cfg.questsMap instanceof Map ? cfg.questsMap : new Map();
     if (typeof cfg.onJumpToQuest === "function") _callbacks.onJumpToQuest = cfg.onJumpToQuest;
@@ -1723,6 +2021,7 @@
     var exists = SUB_TABS.some(function (t) { return t.key === tabKey; });
     if (!exists) return false;
     _state.activeSubTab = tabKey;
+    if (isCosmeticTab(tabKey) && !_cosLoaded) ensureCosmeticsLoaded();
     render();
     return true;
   }
@@ -1753,11 +2052,17 @@
   global.TWItems = {
     STAT_KEYS: STAT_KEYS,
     resolveItemStat: resolveItemStat,
+    getItemLimitBadge: getItemLimitBadge,
+    evaluateItemLimitCheck: evaluateItemLimitCheck,
+    setStatDisplayMode: setStatDisplayMode,
+    getStatDisplayMode: getStatDisplayMode,
     isIsoletSubSword: isIsoletSubSword,
     getItemById: getItemById,
     openItemModalById: openItemModalById,
     openCosmeticModal: openCosmeticModal,
     getFilteredCosmetics: getFilteredCosmetics,
+    ensureCosmeticsLoaded: ensureCosmeticsLoaded,
+    setCosmeticsData: setCosmeticsData,
     closeAllModals: closeAllModals,
     hasOpenModal: hasOpenModal,
     setQuestsMap: setQuestsMap,

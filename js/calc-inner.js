@@ -286,8 +286,10 @@
     var etaPage = getInfoPages().eta_info || { tables: [] };
     var t1 = (etaPage.tables && etaPage.tables[1]) || { rows: [] };
     var rows = Array.isArray(t1.rows) ? t1.rows : [];
-    var fromLv = Math.max(1, Math.min(100, Math.round(Number(etaState.fromLv) || 1)));
-    var toLv = Math.max(1, Math.min(100, Math.round(Number(etaState.toLv) || 1)));
+    var rawFrom = (etaState.fromLv === "" || etaState.fromLv === null || etaState.fromLv === undefined || !Number.isFinite(Number(etaState.fromLv))) ? 1 : Number(etaState.fromLv);
+    var rawTo = (etaState.toLv === "" || etaState.toLv === null || etaState.toLv === undefined || !Number.isFinite(Number(etaState.toLv))) ? 1 : Number(etaState.toLv);
+    var fromLv = Math.max(0, Math.min(100, Math.round(rawFrom)));
+    var toLv = Math.max(1, Math.min(100, Math.round(rawTo)));
     var mats = {};
     var expEok = 0;
     var seedEok = 0;
@@ -303,7 +305,7 @@
     }
 
     if (toLv > fromLv) {
-      for (var lv = fromLv; lv < toLv; lv++) {
+      for (var lv = Math.max(1, fromLv); lv < toLv; lv++) {
         var row = rows[lv - 1];
         if (!row || !Array.isArray(row.cells)) continue;
         var c = row.cells;
@@ -639,12 +641,12 @@
 
             // Eta
             '<div class="in-card' + (st.enabled.eta ? "" : " is-off") + '">' +
-              '<div class="in-card-head"><label class="in-inline-check"><input type="checkbox" data-in-toggle="eta"' + (st.enabled.eta ? " checked" : "") + " /><h4>에타 (Eta Lv.1~100)</h4></label><span class=\"in-sum-tag\">+" + res.eta.levels + "레벨</span></div>" +
+              '<div class="in-card-head"><label class="in-inline-check"><input type="checkbox" data-in-toggle="eta"' + (st.enabled.eta ? " checked" : "") + " /><h4>에타 (Eta Lv.0~100)</h4></label><span class=\"in-sum-tag\">+" + res.eta.levels + "레벨</span></div>" +
               '<div class="in-form-row">' +
-                '<label><span>현재 Lv</span><input type="number" min="1" max="100" data-in-eta="fromLv" value="' + st.eta.fromLv + '" /></label>' +
+                '<label><span>현재 Lv (0=미개방)</span><input type="number" min="0" max="100" data-in-eta="fromLv" value="' + st.eta.fromLv + '" /></label>' +
                 '<label><span>목표 Lv</span><input type="number" min="1" max="100" data-in-eta="toLv" value="' + st.eta.toLv + '" /></label>' +
               "</div>" +
-              '<div class="in-result-line"><span>경험치 <b>' + fmtNum(res.eta.expEok) + "억</b> · 시드 <b>" + fmtNum(res.eta.seedEok) + "억</b></span><span>경험의 정수 <b>" + fmtNum(res.eta.mats.exp_essence || 0) + "개</b></span></div>" +
+              '<div class="in-result-line"><span>경험치 <b>' + fmtNum(res.eta.expEok) + "억</b> · 시드 <b>" + fmtNum(res.eta.seedEok) + "억</b></span><span>경험의 정수 <b>" + fmtNum(res.eta.mats.exp_essence || 0) + "개</b>" + (st.eta.fromLv === 0 ? " (0→1 퀘스트 개방)" : "") + "</span></div>" +
             "</div>" +
 
             // Excavation
@@ -758,7 +760,11 @@
         st.relic[el.dataset.inRelic] = Number(el.value) || 0;
         changed = true;
       } else if (el.dataset.inEta) {
-        st.eta[el.dataset.inEta] = Number(el.value) || 1;
+        var ekEta = el.dataset.inEta;
+        var minEtaIn = ekEta === "fromLv" ? 0 : 1;
+        var rawEtaIn = el.value;
+        var parsedEtaIn = (rawEtaIn === "" || !Number.isFinite(Number(rawEtaIn))) ? minEtaIn : Number(rawEtaIn);
+        st.eta[ekEta] = Math.min(100, Math.max(minEtaIn, Math.round(parsedEtaIn)));
         changed = true;
       } else if (el.dataset.inExc) {
         var ek = el.dataset.inExc;

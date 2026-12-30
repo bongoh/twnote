@@ -140,7 +140,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
       "crit": 2200,
       "etaMin": 0,
       "pierceCut": 0,
-      "questId": "shinjo_relic",
+      "questId": "shinjo_nest",
       "statCut": {
         "single": 1100,
         "mr": 1100,
@@ -180,7 +180,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
       "crit": 2400,
       "etaMin": 0,
       "pierceCut": 0,
-      "questId": "shinjo_relic",
+      "questId": "shinjo_nest",
       "statCut": {
         "single": 1250,
         "mr": 1300,
@@ -283,7 +283,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
       "crit": 3200,
       "etaMin": 10,
       "pierceCut": 15000,
-      "questId": "eclipse_boss",
+      "questId": "army_training",
       "statCut": {
         "single": 1650,
         "mr": 1800,
@@ -324,7 +324,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
       "crit": 3500,
       "etaMin": 5,
       "pierceCut": 16500,
-      "questId": "apeteria_normal",
+      "questId": "orly_hell_vestige",
       "statCut": {
         "single": 1750,
         "mr": 1900,
@@ -345,7 +345,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
       "crit": 4000,
       "etaMin": 5,
       "pierceCut": 18000,
-      "questId": "apeteria_normal",
+      "questId": "orly_hell_vestige",
       "statCut": {
         "single": 1900,
         "mr": 2100,
@@ -387,7 +387,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
       "crit": 4000,
       "etaMin": 10,
       "pierceCut": 19000,
-      "questId": "apeteria_normal",
+      "questId": "architect_mine",
       "statCut": {
         "single": 2000,
         "mr": 2200,
@@ -408,7 +408,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
       "crit": 4300,
       "etaMin": 21,
       "pierceCut": 21000,
-      "questId": "apeteria_normal",
+      "questId": "eclipse_raid",
       "statCut": {
         "single": 2400,
         "mr": 2600,
@@ -429,7 +429,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
       "crit": 4300,
       "etaMin": 21,
       "pierceCut": 23000,
-      "questId": "apeteria_normal",
+      "questId": "apeteria_hard",
       "statCut": {
         "single": 2500,
         "mr": 2700,
@@ -449,7 +449,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
       "crit": 4500,
       "etaMin": 30,
       "pierceCut": 24000,
-      "questId": "apeteria_normal",
+      "questId": "final_battle",
       "statCut": {
         "single": 2700,
         "mr": 2900,

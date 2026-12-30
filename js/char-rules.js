@@ -24,7 +24,9 @@
       ],
       weaponsByStyle: { PHYSICAL_HYBRID: ["장검"], STAB: ["세검"], HACK: ["평도"] },
       wrists: ["방패", "리스트", "밴드", "암릿"],
-      armors: ["아머", "메일", "슈츠"]
+      preferredWristsByStyle: { PHYSICAL_HYBRID: ["리스트", "방패", "암릿"], STAB: ["리스트", "방패", "암릿"], HACK: ["리스트", "방패", "암릿"] },
+      armors: ["메일", "아머", "슈츠"],
+      preferredArmorsByStyle: { PHYSICAL_HYBRID: ["메일", "아머"], STAB: ["메일", "아머"], HACK: ["메일", "아머"] }
     },
     "보리스": {
       styles: ["MBLADE", "PHYSICAL_HYBRID", "HACK"],
@@ -35,7 +37,9 @@
       ],
       weaponsByStyle: { MBLADE: ["대검"], PHYSICAL_HYBRID: ["태도"], HACK: ["평도"] },
       wrists: ["리스트", "암릿", "밴드"],
-      armors: ["아머", "메일", "마법갑옷"]
+      preferredWristsByStyle: { MBLADE: ["암릿", "리스트"], PHYSICAL_HYBRID: ["리스트", "암릿"], HACK: ["리스트", "암릿"] },
+      armors: ["마법갑옷", "메일", "아머"],
+      preferredArmorsByStyle: { MBLADE: ["마법갑옷", "메일"], PHYSICAL_HYBRID: ["마법갑옷", "메일"], HACK: ["메일", "아머"] }
     },
     "막시민": {
       styles: ["MBLADE", "PHYSICAL_HYBRID", "HACK"],
@@ -46,7 +50,9 @@
       ],
       weaponsByStyle: { MBLADE: ["대검"], PHYSICAL_HYBRID: ["태도"], HACK: ["평도"] },
       wrists: ["리스트", "암릿", "밴드"],
-      armors: ["아머", "메일", "슈츠", "마법갑옷"]
+      preferredWristsByStyle: { MBLADE: ["암릿", "리스트"], PHYSICAL_HYBRID: ["리스트", "암릿"], HACK: ["리스트", "암릿"] },
+      armors: ["마법갑옷", "메일", "아머", "슈츠"],
+      preferredArmorsByStyle: { MBLADE: ["마법갑옷", "메일"], PHYSICAL_HYBRID: ["마법갑옷", "메일"], HACK: ["메일", "아머"] }
     },
     "시벨린": {
       styles: ["STAB", "PHYSICAL_HYBRID"],
@@ -56,7 +62,9 @@
       ],
       weaponsByStyle: { STAB: ["창"], PHYSICAL_HYBRID: ["봉"] },
       wrists: ["리스트", "암릿", "밴드"],
-      armors: ["아머", "메일"]
+      preferredWristsByStyle: { STAB: ["리스트", "암릿"], PHYSICAL_HYBRID: ["리스트", "암릿"] },
+      armors: ["메일", "아머"],
+      preferredArmorsByStyle: { STAB: ["메일", "아머"], PHYSICAL_HYBRID: ["메일", "아머"] }
     },
     "조슈아": {
       styles: ["MATK", "STAB"],
@@ -65,21 +73,28 @@
         { id: "joshua_enhance", label: "강화 (스몰소드 · 찌르기)", shortLabel: "강화", calcType: "STAB", weapons: ["스몰소드"] , defaultElement: "뇌", altElements: ["흑"] }
       ],
       weaponsByStyle: { MATK: ["완드"], STAB: ["스몰소드"] },
-      wrists: ["암릿", "스펠북", "수정구", "밴드"],
-      armors: ["슈츠", "로브", "마법갑옷"]
+      wrists: ["암릿", "스펠북", "수정구", "리스트", "밴드"],
+      preferredWristsByStyle: { MATK: ["암릿", "스펠북", "수정구"], STAB: ["리스트", "암릿"] },
+      armors: ["마법갑옷", "로브", "슈츠"],
+      preferredArmorsByStyle: { MATK: ["마법갑옷", "로브"], STAB: ["마법갑옷"] }
     },
     "란지에": {
       styles: ["MATK", "STAB"],
       specs: [
-        { id: "ranzie_magic", label: "마법총 (마공)", shortLabel: "마총", calcType: "MATK", weapons: ["마법총"], wrists: ["마법탄창", "밴드", "암릿"] , defaultElement: "수", altElements: [] },
-        { id: "ranzie_phys", label: "물리총 (찌르기)", shortLabel: "물총", calcType: "STAB", weapons: ["물리총"], wrists: ["물리탄창", "밴드", "리스트"] , defaultElement: "수", altElements: ["화", "무"] }
+        { id: "ranzie_magic", label: "마법총 (마공)", shortLabel: "마총", calcType: "MATK", weapons: ["마법총"], wrists: ["마법탄창", "암릿", "밴드"] , defaultElement: "수", altElements: [] },
+        { id: "ranzie_phys", label: "물리총 (찌르기)", shortLabel: "물총", calcType: "STAB", weapons: ["물리총"], wrists: ["물리탄창", "리스트", "밴드"] , defaultElement: "수", altElements: ["화", "무"] }
       ],
       weaponsByStyle: { MATK: ["마법총"], STAB: ["물리총"] },
       wristsByStyle: {
-        STAB: ["물리탄창", "밴드", "리스트"],
-        MATK: ["마법탄창", "밴드", "암릿"]
+        STAB: ["물리탄창", "리스트", "밴드"],
+        MATK: ["마법탄창", "암릿", "밴드"]
       },
-      armors: ["슈츠", "로브"]
+      preferredWristsByStyle: {
+        STAB: ["물리탄창"],
+        MATK: ["마법탄창"]
+      },
+      armors: ["마법갑옷", "로브", "슈츠"],
+      preferredArmorsByStyle: { MATK: ["마법갑옷", "로브"], STAB: ["마법갑옷"] }
     },
     "이자크": {
       styles: ["HACK", "STAB"],
@@ -89,7 +104,9 @@
       ],
       weaponsByStyle: { HACK: ["카라"], STAB: ["클로"] },
       wrists: ["리스트", "암릿", "밴드"],
-      armors: ["아머", "메일", "슈츠"]
+      preferredWristsByStyle: { HACK: ["리스트", "암릿"], STAB: ["리스트", "암릿"] },
+      armors: ["메일", "아머", "슈츠"],
+      preferredArmorsByStyle: { HACK: ["메일", "아머"], STAB: ["메일", "아머"] }
     },
     "밀라": {
       styles: ["HACK", "PHYSICAL_HYBRID"],
@@ -99,7 +116,9 @@
       ],
       weaponsByStyle: { HACK: ["채찍"], PHYSICAL_HYBRID: ["플레일"] },
       wrists: ["리스트", "밴드", "암릿"],
-      armors: ["아머", "메일", "슈츠"]
+      preferredWristsByStyle: { HACK: ["리스트", "암릿"], PHYSICAL_HYBRID: ["리스트", "암릿"] },
+      armors: ["아머", "메일", "슈츠"],
+      preferredArmorsByStyle: { HACK: ["아머", "메일"], PHYSICAL_HYBRID: ["아머", "메일"] }
     },
     "티치엘": {
       styles: ["MR", "MATK", "PHYSICAL_HYBRID"],
@@ -109,8 +128,10 @@
         { id: "tichiel_battle", label: "전투 (메이스 · 물복)", shortLabel: "전투", calcType: "PHYSICAL_HYBRID", weapons: ["메이스"] , defaultElement: "화", altElements: ["무", "백"] }
       ],
       weaponsByStyle: { MR: ["로드"], MATK: ["스태프"], PHYSICAL_HYBRID: ["메이스"] },
-      wrists: ["수정구", "스펠북", "암릿", "밴드"],
-      armors: ["로브", "슈츠", "마법갑옷"]
+      wrists: ["암릿", "수정구", "스펠북", "리스트", "밴드"],
+      preferredWristsByStyle: { MR: ["암릿", "수정구", "스펠북"], MATK: ["암릿", "스펠북", "수정구"], PHYSICAL_HYBRID: ["리스트", "암릿"] },
+      armors: ["로브", "슈츠", "마법갑옷"],
+      preferredArmorsByStyle: { MR: ["로브"], MATK: ["로브"], PHYSICAL_HYBRID: ["로브", "마법갑옷"] }
     },
     "이스핀": {
       styles: ["STAB", "PHYSICAL_HYBRID", "HACK"],
@@ -121,7 +142,9 @@
       ],
       weaponsByStyle: { STAB: ["세검"], PHYSICAL_HYBRID: ["장검"], HACK: ["평도"] },
       wrists: ["방패", "리스트", "밴드", "암릿"],
-      armors: ["아머", "메일", "슈츠"]
+      preferredWristsByStyle: { STAB: ["리스트", "방패", "암릿"], PHYSICAL_HYBRID: ["리스트", "방패", "암릿"], HACK: ["리스트", "방패", "암릿"] },
+      armors: ["메일", "아머", "슈츠"],
+      preferredArmorsByStyle: { STAB: ["메일", "아머"], PHYSICAL_HYBRID: ["메일", "아머"], HACK: ["메일", "아머"] }
     },
     "나야트레이": {
       styles: ["STAB", "PHYSICAL_HYBRID", "HACK"],
@@ -132,7 +155,9 @@
       ],
       weaponsByStyle: { STAB: ["단검"], PHYSICAL_HYBRID: ["단도"], HACK: ["도끼"] },
       wrists: ["리스트", "암릿", "밴드"],
-      armors: ["슈츠", "메일", "아머"]
+      preferredWristsByStyle: { STAB: ["리스트", "암릿"], PHYSICAL_HYBRID: ["리스트", "암릿"], HACK: ["리스트", "암릿"] },
+      armors: ["아머", "메일", "슈츠"],
+      preferredArmorsByStyle: { STAB: ["아머", "메일"], PHYSICAL_HYBRID: ["아머", "메일"], HACK: ["아머", "메일"] }
     },
     "아나이스": {
       styles: ["MATK", "MR"],
@@ -142,8 +167,10 @@
         { id: "anais_doll", label: "마법인형 (곰 · 셉터 · 마공)", shortLabel: "마법인형(곰)", calcType: "MATK", weapons: ["셉터"] , defaultElement: "흑", altElements: ["백"] }
       ],
       weaponsByStyle: { MATK: ["셉터"], MR: ["핸드벨"] },
-      wrists: ["수정구", "스펠북", "암릿", "밴드"],
-      armors: ["로브", "슈츠", "마법갑옷"]
+      wrists: ["암릿", "수정구", "스펠북", "밴드"],
+      preferredWristsByStyle: { MATK: ["암릿", "스펠북", "수정구"], MR: ["암릿", "수정구", "스펠북"] },
+      armors: ["로브", "슈츠", "마법갑옷"],
+      preferredArmorsByStyle: { MATK: ["로브"], MR: ["로브"] }
     },
     "이솔렛": {
       styles: ["HACK", "MR"],
@@ -156,7 +183,12 @@
         HACK: ["물리검(sub)"],
         MR: ["마법검(sub)"]
       },
-      armors: ["아머", "메일", "슈츠", "마법갑옷"]
+      preferredWristsByStyle: {
+        HACK: ["물리검(sub)"],
+        MR: ["마법검(sub)"]
+      },
+      armors: ["메일", "아머", "슈츠", "마법갑옷"],
+      preferredArmorsByStyle: { HACK: ["메일", "아머"], MR: ["메일"] }
     },
     "클로에": {
       styles: ["MATK"],
@@ -164,8 +196,10 @@
         { id: "chloe_elem", label: "속성마법 (스태프 · 마공)", shortLabel: "속성마법", calcType: "MATK", weapons: ["스태프", "로드"] , defaultElement: "화", altElements: ["수", "뇌"] }
       ],
       weaponsByStyle: { MATK: ["스태프", "로드"] },
-      wrists: ["스펠북", "수정구", "암릿", "밴드"],
-      armors: ["로브", "마법갑옷"]
+      wrists: ["암릿", "스펠북", "수정구", "밴드"],
+      preferredWristsByStyle: { MATK: ["암릿", "스펠북", "수정구"] },
+      armors: ["로브", "마법갑옷"],
+      preferredArmorsByStyle: { MATK: ["로브"] }
     },
     "벤야": {
       styles: ["MR", "HACK"],
@@ -174,8 +208,10 @@
         { id: "benya_scythe", label: "사이드 (베기)", shortLabel: "사이드", calcType: "HACK", weapons: ["사이드"] , defaultElement: "흑", altElements: [] }
       ],
       weaponsByStyle: { MR: ["해머"], HACK: ["사이드"] },
-      wrists: ["수정구", "스펠북", "암릿", "밴드"],
-      armors: ["로브", "아머", "메일", "마법갑옷"]
+      wrists: ["암릿", "수정구", "스펠북", "리스트", "밴드"],
+      preferredWristsByStyle: { MR: ["암릿", "수정구", "스펠북"], HACK: ["리스트", "암릿"] },
+      armors: ["메일", "로브", "아머", "마법갑옷"],
+      preferredArmorsByStyle: { MR: ["메일", "로브"], HACK: ["메일", "아머"] }
     },
     "로아미니": {
       styles: ["MATK"],
@@ -183,8 +219,10 @@
         { id: "roamini_curse", label: "주술 (토템 · 마공)", shortLabel: "토템·마공", calcType: "MATK", weapons: ["토템"] , defaultElement: "흑", altElements: [] }
       ],
       weaponsByStyle: { MATK: ["토템"] },
-      wrists: ["수정구", "스펠북", "암릿", "밴드"],
-      armors: ["로브", "슈츠", "마법갑옷"]
+      wrists: ["암릿", "스펠북", "수정구", "밴드"],
+      preferredWristsByStyle: { MATK: ["암릿", "스펠북", "수정구"] },
+      armors: ["로브", "슈츠", "마법갑옷"],
+      preferredArmorsByStyle: { MATK: ["로브"] }
     },
     "녹턴": {
       styles: ["STAB"],
@@ -193,7 +231,9 @@
       ],
       weaponsByStyle: { STAB: ["핸드런처"] },
       wrists: ["리스트", "암릿", "밴드"],
-      armors: ["아머", "메일", "슈츠", "마법갑옷"]
+      preferredWristsByStyle: { STAB: ["리스트", "암릿"] },
+      armors: ["마법갑옷", "메일", "아머", "슈츠"],
+      preferredArmorsByStyle: { STAB: ["마법갑옷", "메일"] }
     },
     "리체": {
       styles: ["HACK"],
@@ -203,7 +243,9 @@
       ],
       weaponsByStyle: { HACK: ["아밍소드"] },
       wrists: ["펜듈럼", "리스트", "암릿", "밴드"],
-      armors: ["슈츠", "로브", "마법갑옷"]
+      preferredWristsByStyle: { HACK: ["펜듈럼", "리스트"] },
+      armors: ["메일", "아머", "슈츠", "로브", "마법갑옷"],
+      preferredArmorsByStyle: { HACK: ["메일", "아머"] }
     },
     "예프넨": {
       styles: ["HACK"],
@@ -212,7 +254,9 @@
       ],
       weaponsByStyle: { HACK: ["소드셰이프"] },
       wrists: ["리스트", "암릿", "밴드", "수정구"],
-      armors: ["아머", "메일", "슈츠", "마법갑옷"]
+      preferredWristsByStyle: { HACK: ["리스트", "암릿"] },
+      armors: ["메일", "아머", "슈츠", "마법갑옷"],
+      preferredArmorsByStyle: { HACK: ["메일", "아머"] }
     }
   };
 
@@ -376,21 +420,113 @@
     return rule && Array.isArray(rule.armors) ? rule.armors.slice() : [];
   }
 
+  var PREFERRED_WRISTS_BY_STYLE = {
+    MATK: ["마법탄창", "암릿", "스펠북", "수정구"],
+    MR: ["마법검(sub)", "암릿", "수정구", "스펠북"],
+    MBLADE: ["암릿", "리스트"],
+    STAB: ["물리탄창", "리스트", "방패", "암릿"],
+    HACK: ["물리검(sub)", "펜듈럼", "리스트", "방패", "암릿"],
+    PHYSICAL_HYBRID: ["리스트", "방패", "암릿"]
+  };
+
+  var PREFERRED_ARMORS_BY_STYLE = {
+    MATK: ["로브", "마법갑옷"],
+    MBLADE: ["마법갑옷", "메일"],
+    MR: ["로브", "메일"],
+    STAB: ["메일", "아머", "마법갑옷"],
+    HACK: ["메일", "아머"],
+    PHYSICAL_HYBRID: ["메일", "아머", "마법갑옷"]
+  };
+
+  function getPreferredArmorsForStyle(job, style) {
+    var rule = getRule(job);
+    if (!rule) return [];
+    var st = resolveStyle(job, style);
+    var allowed = rule.armors || [];
+    var prio = (rule.preferredArmorsByStyle && rule.preferredArmorsByStyle[st]) || PREFERRED_ARMORS_BY_STYLE[st] || [];
+    var out = [];
+    for (var i = 0; i < prio.length; i++) {
+      if (allowed.indexOf(prio[i]) >= 0 && out.indexOf(prio[i]) < 0) {
+        out.push(prio[i]);
+      }
+    }
+    return out.length > 0 ? out : allowed.slice();
+  }
+
+  function getPreferredWristsForStyle(job, style) {
+    var rule = getRule(job);
+    if (!rule) return [];
+    var st = resolveStyle(job, style);
+    var allowed = getWristsForStyle(job, st);
+    var prio = (rule.preferredWristsByStyle && rule.preferredWristsByStyle[st]) || PREFERRED_WRISTS_BY_STYLE[st] || [];
+    var out = [];
+    for (var i = 0; i < prio.length; i++) {
+      if (allowed.indexOf(prio[i]) >= 0 && out.indexOf(prio[i]) < 0) {
+        out.push(prio[i]);
+      }
+    }
+    return out.length > 0 ? out : allowed.slice();
+  }
+
+  function getPreferredSubTypes(job, style, slotKey) {
+    if (slotKey === "갑옷") return getPreferredArmorsForStyle(job, style);
+    if (slotKey === "손목") return getPreferredWristsForStyle(job, style);
+    if (slotKey === "무기") return getWeaponsForStyle(job, style);
+    return [];
+  }
+
+  function isItemPreferredForStyle(item, job, style, slotKey) {
+    if (!item) return false;
+    var rule = getRule(job);
+    if (!rule) return true;
+    var st = resolveStyle(job, style);
+    var isSub = item.isSubWeapon === true || (item.optionSlot === "손목" && item.slot === "무기");
+    var effectiveSlot = slotKey || (isSub ? "손목" : item.slot);
+    if (COMMON_SLOTS.indexOf(effectiveSlot) >= 0) return true;
+    var subType = String(item.subType || "").trim();
+    if (effectiveSlot === "무기") {
+      if (isSub) return false;
+      var wList = getWeaponsForStyle(job, st);
+      return wList.indexOf(subType) >= 0;
+    }
+    if (effectiveSlot === "갑옷") {
+      if (!canEquipItem(item, job, st, { strictStyle: true, targetSlot: "갑옷" })) return false;
+      var prefA = getPreferredArmorsForStyle(job, st);
+      return prefA.indexOf(subType) >= 0;
+    }
+    if (effectiveSlot === "손목") {
+      if (!canEquipItem(item, job, st, { strictStyle: true, targetSlot: "손목" })) return false;
+      var prefW = getPreferredWristsForStyle(job, st);
+      return prefW.indexOf(subType) >= 0;
+    }
+    if (effectiveSlot === "아티팩트") {
+      return canEquipItem(item, job, st, { strictStyle: true, targetSlot: "아티팩트" });
+    }
+    return true;
+  }
+
   function canEquipItem(item, job, style, opts) {
     if (!item) return false;
     var subType = String(item.subType || "").trim();
-    // Only generic/shared items (subType="공용", 아카드 오브 등) bypass per-weapon filtering;
-    // per-type [E] 眞-아퀼루스 / [E] 眞-인퍼널 weapons/armors/wrists are filtered by character & style.
-    if (subType === "공용" || subType === "공통 아티팩트" || subType === "대검/스태프 계열" || item.id === "fairy_pita_weapon" || item.id === "fairy_pita_7_60" || item.id === "ev_stable_akard_defensio") return true;
-
     var options = opts || {};
+    var strictStyle = options.strictStyle !== false;
+    var isSub = item.isSubWeapon === true || (item.optionSlot === "손목" && item.slot === "무기");
+    var effectiveSlot = options.targetSlot || (isSub ? "손목" : item.slot);
+
+    // Shared artifacts (공통/이벤트/힘/능력) always allowed; generic dummy weapon/armor/wrist ("공용"/"대검/스태프 계열")
+    // are only allowed when strictStyle === false so real character filters never leak dummy placeholders.
+    if (effectiveSlot === "아티팩트") {
+      if (subType === "공통 아티팩트" || subType === "이벤트 지원" || subType === "힘" || subType === "능력" || item.id === "akrad_artifact" || item.id === "ev_stable_akard_defensio") {
+        return true;
+      }
+    } else if (!strictStyle && (subType === "공용" || subType === "대검/스태프 계열" || item.id === "fairy_pita_weapon" || item.id === "fairy_pita_7_60")) {
+      return true;
+    }
+
     var rule = getRule(job);
     if (!rule) return true;
 
-    var strictStyle = options.strictStyle !== false;
     var st = resolveStyle(job, style);
-    var isSub = item.isSubWeapon === true || (item.optionSlot === "손목" && item.slot === "무기");
-    var effectiveSlot = options.targetSlot || (isSub ? "손목" : item.slot);
 
     if (COMMON_SLOTS.indexOf(effectiveSlot) >= 0) return true;
 
@@ -456,6 +592,10 @@
     getWristsForStyle: getWristsForStyle,
     getAllWrists: getAllWrists,
     getArmors: getArmors,
+    getPreferredArmorsForStyle: getPreferredArmorsForStyle,
+    getPreferredWristsForStyle: getPreferredWristsForStyle,
+    getPreferredSubTypes: getPreferredSubTypes,
+    isItemPreferredForStyle: isItemPreferredForStyle,
     canEquipItem: canEquipItem
   };
 })(window);

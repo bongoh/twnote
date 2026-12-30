@@ -255,6 +255,10 @@ def main() -> int:
 
         # Validate info-skills.json
         info_skills = load_json_array(DATA_DIR / "info-skills.json")
+        # Validate info-mastery.json (19 chars)
+        info_mastery = load_json_object(DATA_DIR / "info-mastery.json")
+        if not isinstance(info_mastery.get("characters"), list) or len(info_mastery["characters"]) != 19:
+            raise ValueError("info-mastery.json must contain exactly 19 characters")
         if len(info_skills) < 1:
             raise ValueError("info-skills.json must contain at least 1 character")
         seen_chars = set()
@@ -529,6 +533,58 @@ def main() -> int:
             raise ValueError(f"advisor-targets.json targets must have >=20 bosses, got {len(adv_list)}")
         check_unique_ids(adv_list, "advisor-targets.json.targets")
 
+        # Validate quest-episodes.json (Option 1)
+        quest_episodes = load_json_object(DATA_DIR / "quest-episodes.json")
+        ep_groups = quest_episodes.get("groups") or []
+        ep_entries = quest_episodes.get("entries") or []
+        ep_group_ids = check_unique_ids(ep_groups, "quest-episodes.json.groups")
+        check_unique_ids(ep_entries, "quest-episodes.json.entries")
+        for ep in ep_entries:
+            if ep.get("group") not in ep_group_ids:
+                raise ValueError(f"quest-episodes.json entry '{ep.get('id')}' has unknown group '{ep.get('group')}'")
+            lq = ep.get("linkedQuestId") or ""
+            if lq and lq not in quest_ids:
+                raise ValueError(f"quest-episodes.json entry '{ep.get('id')}' references missing quest '{lq}'")
+
+        # Validate char-compare.json (19-character comparison)
+        char_compare = load_json_object(DATA_DIR / "char-compare.json")
+        cc_chars = char_compare.get("characters") or []
+        if len(cc_chars) != 19:
+            raise ValueError(f"char-compare.json must have 19 characters, got {len(cc_chars)}")
+        skill_char_ids = {s.get("charId") for s in info_skills}
+        for cc in cc_chars:
+            ic = cc.get("icon") or ""
+            if not (ROOT_DIR / "assets" / "images" / ic).exists():
+                raise ValueError(f"char-compare.json missing icon: assets/images/{ic}")
+            if cc.get("skillCharId") not in skill_char_ids:
+                raise ValueError(f"char-compare.json unknown skillCharId: {cc.get('skillCharId')}")
+            for ax in ("farm", "boss", "synergy", "budget", "ease"):
+                v = (cc.get("scores") or {}).get(ax)
+                if not isinstance(v, int) or v < 1 or v > 5:
+                    raise ValueError(f"char-compare.json invalid score {cc.get('name')}.{ax}={v}")
+
+        # Validate field-boss-timer.json
+        field_boss_timer = load_json_object(DATA_DIR / "field-boss-timer.json")
+        fbt_bosses = field_boss_timer.get("bosses") or []
+        if not isinstance(fbt_bosses, list) or len(fbt_bosses) == 0:
+            raise ValueError("field-boss-timer.json 'bosses' must be a non-empty array")
+        check_unique_ids(fbt_bosses, "field-boss-timer.json.bosses")
+        hhmm_re = _re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+        for fb in fbt_bosses:
+            times = fb.get("times") or []
+            if not times or not all(hhmm_re.match(str(t)) for t in times):
+                raise ValueError(f"Invalid times in field-boss-timer.json boss '{fb.get('id')}': {times}")
+            fq = fb.get("questId") or ""
+            if fq and fq not in quest_ids:
+                raise ValueError(f"field-boss-timer.json boss '{fb.get('id')}' references missing quest '{fq}'")
+        fbt_bdays = field_boss_timer.get("birthdays") or []
+        if len(fbt_bdays) != 19:
+            raise ValueError(f"field-boss-timer.json must have 19 birthdays, got {len(fbt_bdays)}")
+        mmdd_re = _re.compile(r"^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
+        for bd in fbt_bdays:
+            if not mmdd_re.match(str(bd.get("date") or "")):
+                raise ValueError(f"Invalid birthday date for {bd.get('charName')}: {bd.get('date')}")
+
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
@@ -598,6 +654,13 @@ def main() -> int:
         f"window.TW_FALLBACK_DATA.infoSkills = {json.dumps(info_skills, ensure_ascii=False, separators=(',', ':'))};\n"
     )
     (DATA_DIR / "info-skills.data.js").write_text(info_skills_js, encoding="utf-8")
+
+    info_mastery_js = (
+        "// Auto-generated from data/info-mastery.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.infoMastery = {json.dumps(info_mastery, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "info-mastery.data.js").write_text(info_mastery_js, encoding="utf-8")
 
     info_pages_js = (
         "// Auto-generated from data/info-pages.json by scripts/sync_data_js.py for file:// fallback\n"
@@ -697,6 +760,27 @@ def main() -> int:
     )
     (DATA_DIR / "advisor-targets.data.js").write_text(advisor_targets_js, encoding="utf-8")
 
+    quest_episodes_js = (
+        "// Auto-generated from data/quest-episodes.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.questEpisodes = {json.dumps(quest_episodes, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "quest-episodes.data.js").write_text(quest_episodes_js, encoding="utf-8")
+
+    char_compare_js = (
+        "// Auto-generated from data/char-compare.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.charCompare = {json.dumps(char_compare, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "char-compare.data.js").write_text(char_compare_js, encoding="utf-8")
+
+    field_boss_timer_js = (
+        "// Auto-generated from data/field-boss-timer.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.fieldBossTimer = {json.dumps(field_boss_timer, ensure_ascii=False, indent=2)};\n"
+    )
+    (DATA_DIR / "field-boss-timer.data.js").write_text(field_boss_timer_js, encoding="utf-8")
+
     print(
         f"OK: {len(quests)} quests (0 broken requires), "
         f"{len(items)} items, {len(abilities)} abilities, {len(options)} options, "
@@ -717,6 +801,7 @@ def main() -> int:
         f"market ({len(mk_items)} items, {len(mk_recipes)} recipes), "
         f"glossary ({len(gl_list)} terms, {len(dr_list)} drops), "
         f"eta-hub ({len(eta_chars)} chars, {len(eta_dates)} dates), "
+        f"field-boss-timer ({len(fbt_bosses)} bosses, {len(fbt_bdays)} birthdays), "
         f"0 broken cross-references -> all *.data.js updated"
     )
     return 0

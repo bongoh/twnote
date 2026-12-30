@@ -5197,5 +5197,26 @@
     "parsedAdd": [],
     "note": "머리(아뮬렛) 인벤토리 강화창 장착용 전설 속성 룬석",
     "baseProb": "고정"
+  },
+  {
+    "id": "ab_초월_기민함_갑옷",
+    "name": "초월 기민함(갑옷) (Lv 285)",
+    "group": "초월",
+    "slot": "갑옷",
+    "baseProb": "고정",
+    "baseEffects": [
+      "회피율 보정 +7"
+    ],
+    "addEffects": [],
+    "parsedBase": [
+      {
+        "stat": "eva",
+        "min": 7,
+        "max": 7,
+        "unit": ""
+      }
+    ],
+    "parsedAdd": [],
+    "note": "v7.80 기준 · [E] 眞-아퀼루스/인퍼널 슈츠(갑옷) 기본 부착"
   }
 ]

@@ -33,8 +33,10 @@
   };
 
   var INFO_SUBTAB_TO_NAV_ID = {
+    boss_timer: "info-boss-timer",
     updates: "info-updates",
     events: "info-events",
+    char_compare: "info-char-compare",
     skill: "info-skill",
     seed: "info-seed",
     battle_buff: "info-battle-buff",
@@ -42,7 +44,11 @@
     rare_buff: "info-rare-buff",
     eta: "info-eta",
     soul_link: "info-soul",
-    crown: "info-crown"
+    crown: "info-crown",
+    special_title_pet: "info-special-title-pet",
+    basic_systems: "info-basic-systems",
+    latest_systems: "info-latest-systems",
+    official_portal: "info-official-portal"
   };
 
   var SIM_SUBTAB_TO_NAV_ID = {
@@ -432,6 +438,23 @@
     var crownFootText = (crown.done ? "이번 주 달성 완료" : ("남은 점수 " + Number(50000 - crown.baseTotal).toLocaleString("ko-KR"))) +
       (crown.extra > 0 ? (" · 별도 +" + Number(crown.extra).toLocaleString("ko-KR")) : "");
 
+    var needsOnboarding = (!active.job || active.job === "미지정") || (Number(activeSpec.acc || 0) === 0 && Number(activeSpec.crit || 0) === 0);
+    var onboardingHtml = needsOnboarding
+      ? (
+        '<div class="home-onboard-strip" role="region" aria-label="처음 시작 안내">' +
+          '<div class="home-onboard-text">' +
+            '<strong>처음 오셨나요?</strong>' +
+            '<span>직업·스펙을 한 번만 입력하면 홈 숙제 불빛 · 계산기 · 어드바이저가 모두 자동 연동됩니다.</span>' +
+          "</div>" +
+          '<div class="home-onboard-actions">' +
+            '<button type="button" class="btn btn-sm btn-primary" data-home-quick-spec="1">스펙 10초 입력</button>' +
+            '<button type="button" class="btn btn-sm btn-soft" data-home-route="guide-newbie">0→310 쌩뉴비 가이드</button>' +
+            '<button type="button" class="btn btn-sm" data-home-open-advisor="1">어드바이저로 단계 진단</button>' +
+          "</div>" +
+        "</div>"
+      )
+      : "";
+
     host.innerHTML =
       '<div id="homeUnifiedWorkspace" class="home-unified">' +
         '<header class="home-charbar">' +
@@ -458,6 +481,9 @@
             '<button type="button" class="btn btn-sm btn-primary" data-home-route="build-loadout">장비 세팅</button>' +
           "</div>" +
         "</header>" +
+
+        onboardingHtml +
+        (global.TWBossTimer ? global.TWBossTimer.renderHomeMiniBannerHtml() : "") +
 
         '<div class="home-kpi-grid home-kpi-grid-4">' +
           '<button type="button" class="home-kpi-card is-clickable" data-home-tab-jump="checklist:daily">' +
@@ -571,6 +597,7 @@
     }
     syncSheetVisibility();
     if (_activeView === "home") renderHome();
+    if (_activeView === "episodes" && global.TWQuestEpisodes) global.TWQuestEpisodes.render();
   }
 
   function selectNode(id, shouldScroll) {
@@ -615,13 +642,19 @@
         global.TWGraph.applyHighlight($("graphStage"), _questsDb, _questsMap, _selectedId);
       });
       syncSheetVisibility();
+    } else if (viewKey === "episodes") {
+      if (global.TWQuestEpisodes) global.TWQuestEpisodes.render();
     } else if (viewKey === "calc") {
+      if (global.TWBuild && global.TWBuild.syncAllCalculatorsSilent) {
+        global.TWBuild.syncAllCalculatorsSilent();
+      }
       if (global.TWCalc) global.TWCalc.render();
     } else if (viewKey === "items") {
       if (global.TWItems) global.TWItems.render();
     } else if (viewKey === "info") {
       if (global.TWInfo) global.TWInfo.render();
     } else if (viewKey === "sim") {
+      if (global.TWSim && global.TWSim.syncFromActiveProfile) global.TWSim.syncFromActiveProfile();
       if (global.TWSim) global.TWSim.render();
     } else if (viewKey === "build") {
       if (global.TWBuild) global.TWBuild.render();
@@ -717,6 +750,9 @@
       }
       showView("quests");
       renderAll();
+    } else if (route.view === "episodes") {
+      showView("episodes");
+      if (global.TWQuestEpisodes) global.TWQuestEpisodes.render();
     } else if (route.view === "items") {
       showView("items");
       if (route.subTab && global.TWItems) {
@@ -985,7 +1021,9 @@
       fetchJsonObject("./data/sim-data.json", fb.simData),
       fetchJsonObject("./data/guide-data.json", fb.guideData),
       fetchJsonObject("./data/calc-inner.json", fb.calcInner),
-      fetchJsonObject("./data/cosmetics.json", fb.cosmetics),
+      (global.location && /^https?:$/i.test(String(global.location.protocol || "")))
+        ? Promise.resolve({ data: null, live: false })
+        : fetchJsonObject("./data/cosmetics.json", fb.cosmetics),
       fetchJsonObject("./data/events-updates.json", fb.eventsUpdates),
       fetchJsonObject("./data/avatar-sim-manifest.json", fb.avatarSimManifest),
       fetchJsonObject("./data/moncard-guide.json", fb.moncardGuide),
@@ -993,7 +1031,10 @@
       fetchJsonObject("./data/market-data.json", fb.marketData),
       fetchJsonObject("./data/glossary-drops.json", fb.glossaryDrops),
       fetchJsonObject("./data/eta-hub.json", fb.etaHub),
-      fetchJsonObject("./data/calc-farming.json", fb.calcFarming)
+      fetchJsonObject("./data/calc-farming.json", fb.calcFarming),
+      fetchJsonObject("./data/quest-episodes.json", fb.questEpisodes),
+      fetchJsonObject("./data/char-compare.json", fb.charCompare),
+      fetchJsonObject("./data/field-boss-timer.json", fb.fieldBossTimer)
     ]);
     _questsDb = results[0].data;
     _eventsUpdates = results[15].data;
@@ -1022,16 +1063,42 @@
       marketData: results[19].data,
       glossaryDrops: results[20].data,
       etaHub: results[21].data,
-      calcFarming: results[22].data
+      calcFarming: results[22].data,
+      questEpisodes: results[23].data,
+      charCompare: results[24].data,
+      fieldBossTimer: results[25].data
     };
   }
 
+  function handleBuildChange(opts) {
+    renderProfileSelect();
+    if (!opts || !opts.fromCalc) {
+      if (global.TWCalc && global.TWCalc.render) global.TWCalc.render();
+    }
+    if (global.TWItems && global.TWItems.render) global.TWItems.render();
+    if (global.TWSim && global.TWSim.syncFromActiveProfile) global.TWSim.syncFromActiveProfile();
+    if (_activeView === "sim" && global.TWSim && global.TWSim.render) global.TWSim.render();
+    if (global.TWGuide && global.TWGuide.render) global.TWGuide.render();
+    if (global.TWInfo && global.TWInfo.render) global.TWInfo.render();
+    if (global.TWAdvisorChat && global.TWAdvisorChat.refresh) global.TWAdvisorChat.refresh();
+    if (_activeView === "home") renderHome();
+  }
+
   function syncModulesAfterProfileChange() {
+    if (global.TWBuild && global.TWBuild.syncAllCalculatorsSilent) {
+      global.TWBuild.syncAllCalculatorsSilent();
+    }
+    if (global.TWSim && global.TWSim.syncFromActiveProfile) {
+      global.TWSim.syncFromActiveProfile();
+    }
     if (global.TWAdvisorChat && global.TWAdvisorChat.refresh) global.TWAdvisorChat.refresh();
     if (global.TWBuild) global.TWBuild.render();
     if (global.TWCalc) global.TWCalc.render();
+    if (global.TWSim && _activeView === "sim") global.TWSim.render();
     if (global.TWItems) global.TWItems.render();
     if (global.TWGuide) global.TWGuide.render();
+    if (global.TWInfo) global.TWInfo.render();
+    if (global.TWQuestEpisodes) global.TWQuestEpisodes.render();
     if (_activeView === "eta" && global.TWEtaHub) global.TWEtaHub.render();
   }
 
@@ -1286,6 +1353,10 @@
         }
         return;
       }
+      if (e.target.closest("[data-home-open-advisor]")) {
+        if (global.TWAdvisorChat && global.TWAdvisorChat.open) global.TWAdvisorChat.open();
+        return;
+      }
       if (e.target.closest("#homeProfileBtn")) {
         openProfileModal();
         return;
@@ -1428,6 +1499,14 @@
       setCycleFilter(_filters.activeCycle === "weekly" ? "all" : "weekly");
     });
 
+    var openEpBtn = $("openEpisodesBtn");
+    if (openEpBtn) {
+      openEpBtn.addEventListener("click", function () {
+        if (global.TWNav && global.TWNav.triggerRouteById) global.TWNav.triggerRouteById("quests-episodes");
+        else showView("episodes");
+      });
+    }
+
     // Mobile tier quick-jump chips
     $("mobileTierJump").addEventListener("click", function (e) {
       var btn = e.target.closest("[data-tier-jump]");
@@ -1522,6 +1601,18 @@
         selectNode(id, true);
       } else if (action === "open-boss-guide") {
         openBossGuide(target.dataset.bossId);
+      } else if (action === "open-quest-video") {
+        if (global.TWGuideBeginner && typeof global.TWGuideBeginner.openVideo === "function") {
+          global.TWGuideBeginner.openVideo(target.dataset.videoId, Number(target.dataset.startSec) || 0, target.dataset.videoTitle || "");
+        } else if (target.dataset.videoId) {
+          var vSec = Math.max(0, Math.floor(Number(target.dataset.startSec) || 0));
+          global.open("https://www.youtube.com/watch?v=" + encodeURIComponent(target.dataset.videoId) + (vSec > 0 ? "&t=" + vSec + "s" : ""), "_blank", "noopener,noreferrer");
+        }
+      } else if (action === "open-quest-lightbox") {
+        var lbNode = _questsMap.get(id);
+        if (lbNode && global.TWDetail && global.TWDetail.openLightbox) {
+          global.TWDetail.openLightbox(lbNode.images || [], Number(target.dataset.imgIdx) || 0, lbNode.name);
+        }
       } else if (action === "preview-item") {
         var itemId = target.dataset.itemId;
         if (global.TWItems && global.TWItems.openItemModalById(itemId)) return;
@@ -1565,6 +1656,8 @@
         } else if (global.TWEtaHub && global.TWEtaHub.closeModal && global.TWEtaHub.closeModal()) {
           return;
         } else if (global.TWGuide && global.TWGuide.closeLightbox && global.TWGuide.closeLightbox()) {
+          return;
+        } else if (global.TWDetail && global.TWDetail.closeLightbox && global.TWDetail.closeLightbox()) {
           return;
         } else if (global.TWMonCard && global.TWMonCard.closeLightbox()) {
           return;
@@ -1695,6 +1788,13 @@
         skills: phase2Data.infoSkills,
         infoPages: phase2Data.infoPages,
         eventsUpdates: phase2Data.eventsUpdates,
+        charCompare: phase2Data.charCompare,
+        fieldBossTimer: phase2Data.fieldBossTimer,
+        onJumpToQuest: function (questId) {
+          if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "quests", itemId: "quests-graph" });
+          showView("quests");
+          selectNode(questId, true);
+        },
         onSubTabChange: function (subTab) {
           if (global.TWNav && _activeView === "info") {
             global.TWNav.setActiveRoute({
@@ -1787,6 +1887,9 @@
         options: phase2Data.options,
         damageData: phase2Data.calcDamage,
         hitData: phase2Data.calcHit,
+        buffData: phase2Data.calcBuffs,
+        onekillData: phase2Data.calcPhaseB,
+        farmingData: phase2Data.calcFarming,
         onSubTabChange: function (subTab) {
           if (global.TWNav && _activeView === "build") {
             global.TWNav.setActiveRoute({
@@ -1800,6 +1903,7 @@
           showView("calc");
           if (global.TWCalc && global.TWCalc.setActiveSubTab) global.TWCalc.setActiveSubTab(calcSubTab || "hit");
         },
+        onBuildChange: handleBuildChange,
         onToast: showToast
       });
     }
@@ -1831,12 +1935,26 @@
         onOpenItemModal: function (itemId) {
           if (global.TWItems) global.TWItems.openItemModalById(itemId);
         },
-        onEquipChange: function () {
-          if (global.TWItems) global.TWItems.render();
-          if (_activeView === "home") renderHome();
+        onEquipChange: function (slot, itemId) {
+          if (global.TWBuild && global.TWBuild.syncFromCalcEquip) {
+            global.TWBuild.syncFromCalcEquip(slot, itemId);
+          }
+          handleBuildChange({ fromCalc: true });
+        },
+        onOpenBuild: function () {
+          if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "build", itemId: "build-loadout" });
+          showView("build");
         },
         onToast: showToast
       });
+      // Re-sync after TWCalc has loaded _items so #1 hit overrides are never polluted on initial boot
+      if (global.TWBuild && global.TWBuild.syncAllCalculatorsSilent) {
+        global.TWBuild.syncAllCalculatorsSilent();
+        global.TWCalc.render();
+      }
+      if (global.TWSim && global.TWSim.syncFromActiveProfile) {
+        global.TWSim.syncFromActiveProfile();
+      }
     }
 
     if (global.TWItems) {
@@ -1863,7 +1981,9 @@
           }
         },
         onToggleEquip: function (itemId) {
-          return global.TWCalc ? global.TWCalc.toggleEquipItem(itemId) : false;
+          return (global.TWBuild && global.TWBuild.toggleEquipItemFromDb)
+            ? global.TWBuild.toggleEquipItemFromDb(itemId)
+            : (global.TWCalc ? global.TWCalc.toggleEquipItem(itemId) : false);
         },
         onOpenCalc: function () {
           if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "calc", itemId: "calc-acc" });
@@ -1871,10 +1991,14 @@
           if (global.TWCalc && global.TWCalc.setActiveSubTab) global.TWCalc.setActiveSubTab("hit");
         },
         isItemEquipped: function (itemId) {
-          return global.TWCalc ? global.TWCalc.isItemEquipped(itemId) : false;
+          return (global.TWBuild && global.TWBuild.isItemEquipped)
+            ? global.TWBuild.isItemEquipped(itemId)
+            : (global.TWCalc ? global.TWCalc.isItemEquipped(itemId) : false);
         },
         getEquippedCount: function () {
-          return global.TWCalc ? global.TWCalc.getEquippedCount() : 0;
+          return (global.TWBuild && global.TWBuild.getEquippedCount)
+            ? global.TWBuild.getEquippedCount()
+            : (global.TWCalc ? global.TWCalc.getEquippedCount() : 0);
         },
         onItemsChanged: function (nextItems) {
           if (global.TWBuild && global.TWBuild.setItems) global.TWBuild.setItems(nextItems);
@@ -1998,6 +2122,32 @@
       });
     }
 
+    if (global.TWQuestEpisodes && global.TWQuestEpisodes.init) {
+      global.TWQuestEpisodes.init({
+        containerId: "episodesWorkspace",
+        data: phase2Data.questEpisodes || (global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.questEpisodes) || null,
+        getQuestsMap: function () { return _questsMap; },
+        onOpenGraph: function () {
+          if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "quests", itemId: "quests-graph" });
+          showView("quests");
+          renderAll();
+        },
+        onJumpToQuest: function (questId) {
+          if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "quests", itemId: "quests-graph" });
+          showView("quests");
+          selectNode(questId, true);
+        },
+        onToggleLinkedQuest: function (questId) {
+          var q = _questsMap.get(questId);
+          if (q) {
+            global.TWState.toggleComplete(q);
+            renderAll();
+            if (global.TWQuestEpisodes) global.TWQuestEpisodes.render();
+          }
+        }
+      });
+    }
+
     if (global.TWAdvisorChat && global.TWAdvisorChat.init) {
       global.TWAdvisorChat.init({
         onPlanSaved: function () {
@@ -2008,7 +2158,22 @@
         onJumpRoute: function (target) {
           var id = String(target || "").trim();
           if (!id) return;
-          if (id === "build-spec") id = "build-loadout";
+          if (id === "global-search") {
+            if (global.TWGlobalSearch && global.TWGlobalSearch.open) global.TWGlobalSearch.open();
+            return;
+          }
+          if (id === "build-compare") {
+            if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "build", itemId: "build-loadout" });
+            showView("build");
+            if (global.TWBuild && global.TWBuild.setActiveSubTab) global.TWBuild.setActiveSubTab("compare");
+            return;
+          }
+          if (id === "build-spec" || id === "build-loadout") {
+            if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "build", itemId: "build-loadout" });
+            showView("build");
+            if (global.TWBuild && global.TWBuild.setActiveSubTab) global.TWBuild.setActiveSubTab("loadout");
+            return;
+          }
           if (_questsMap && _questsMap.has(id)) {
             if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "quests", itemId: "quests-graph" });
             showView("quests");

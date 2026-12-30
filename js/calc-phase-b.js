@@ -9,8 +9,8 @@
     groundId: "siokahn",
     customHp: 24500000,
     mode: "level",
-    etaLevel: 1,
-    manualDamage: 3160000,
+    etaLevel: 0,
+    manualDamage: 3000000,
     hits: 4,
     weaponAdd: 0,
     extras: {
@@ -152,8 +152,15 @@
    * 1. #7 사냥터 1킬 계산기 (One-Kill Calculator)
    * ========================================================================== */
 
+  function parseEtaLevel(lv, fallback) {
+    if (lv === "" || lv === null || lv === undefined) return fallback;
+    var n = Number(lv);
+    return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : fallback;
+  }
+
   function getEtaMaxDamage(lv) {
-    var safeLv = Math.min(100, Math.max(1, Math.round(Number(lv) || 1)));
+    var safeLv = parseEtaLevel(lv, 0);
+    if (safeLv <= 0) return 3000000;
     var tiers = ((getData().onekill || {}).etaDamageTiers) || [];
     for (var i = 0; i < tiers.length; i++) {
       var t = tiers[i];
@@ -173,7 +180,7 @@
     var targetHp = ground.isCustom ? customHp : (Number(ground.hp) || 24500000);
 
     var mode = st.mode === "damage" ? "damage" : "level";
-    var etaLevel = Math.min(100, Math.max(1, Math.round(Number(st.etaLevel) || 1)));
+    var etaLevel = parseEtaLevel(st.etaLevel, 0);
     var manualDamage = Math.max(0, Math.round(Number(st.manualDamage) || 0));
     var perHit = mode === "level" ? getEtaMaxDamage(etaLevel) : manualDamage;
     var hits = Math.min(20, Math.max(1, Math.round(Number(st.hits) || 4)));
@@ -256,7 +263,7 @@
   function buildOnekillStepsHtml(sum) {
     var rows = [
       {
-        label: sum.mode === "level" ? ("에타 Lv " + sum.etaLevel + " 최대 대미지") : "1타 대미지 (직접 입력)",
+        label: sum.mode === "level" ? (sum.etaLevel === 0 ? "에타 미개방 (Lv 0) 최대 대미지" : ("에타 Lv " + sum.etaLevel + " 최대 대미지")) : "1타 대미지 (직접 입력)",
         val: fmtNum(sum.perHit),
         acc: fmtNum(sum.perHit)
       },
@@ -383,13 +390,13 @@
                 '<span class="meta-hint">에타 맥뎀 기준 또는 직접 입력</span>' +
               "</div>" +
               '<div class="pa-grade-seg ok-mode-seg">' +
-                '<button type="button" class="pa-grade-btn' + (sum.mode === "level" ? " is-active" : "") + '" data-pb-action="ok-mode" data-mode="level" aria-pressed="' + String(sum.mode === "level") + '"><strong>에타 레벨 기준</strong><span>Lv 1~100 자동</span></button>' +
+                '<button type="button" class="pa-grade-btn' + (sum.mode === "level" ? " is-active" : "") + '" data-pb-action="ok-mode" data-mode="level" aria-pressed="' + String(sum.mode === "level") + '"><strong>에타 레벨 기준</strong><span>Lv 0~100 자동</span></button>' +
                 '<button type="button" class="pa-grade-btn' + (sum.mode === "damage" ? " is-active" : "") + '" data-pb-action="ok-mode" data-mode="damage" aria-pressed="' + String(sum.mode === "damage") + '"><strong>대미지 기준</strong><span>1타 직접 입력</span></button>' +
               "</div>" +
               '<div class="pa-form-grid ok-stats-grid">' +
                 '<label class="pa-field">' +
-                  "<span>에타 레벨 (1~100)</span>" +
-                  '<input type="number" min="1" max="100" step="1" class="text-input calc-num-input" data-pb-input="ok-etaLevel" value="' + sum.etaLevel + '"' + (sum.mode === "level" ? "" : " disabled") + " />" +
+                  "<span>에타 레벨 (0=미개방 · 1~100)</span>" +
+                  '<input type="number" min="0" max="100" step="1" class="text-input calc-num-input" data-pb-input="ok-etaLevel" value="' + sum.etaLevel + '"' + (sum.mode === "level" ? "" : " disabled") + " />" +
                 "</label>" +
                 '<label class="pa-field">' +
                   "<span>1타 대미지</span>" +
@@ -1353,7 +1360,7 @@
         var val = raw === "" ? 0 : Number(raw);
         if (!Number.isFinite(val)) return;
         if (key === "ok-customHp") ok.customHp = Math.max(1, Math.round(val));
-        else if (key === "ok-etaLevel") ok.etaLevel = Math.min(100, Math.max(1, Math.round(val)));
+        else if (key === "ok-etaLevel") ok.etaLevel = parseEtaLevel(raw, 0);
         else if (key === "ok-manualDamage") ok.manualDamage = Math.max(0, Math.round(val));
         else if (key === "ok-weaponAdd") ok.weaponAdd = Math.max(0, Math.round(val));
         else if (key === "ok-etc") {

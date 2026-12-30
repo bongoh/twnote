@@ -18,31 +18,135 @@
     { id: "d_apple_island", group: "daily", name: "사과섬 (머큐·이터널·허상·루미너스)", sub: "머큐리얼 케이브 · 이터널 케이브 · 프시키의 허상", badge: "파밍" },
 
     // 2) 주간 핵심 (weekly)
-    { id: "w_abyss_deep", group: "weekly", name: "어비스 심층 (지옥 / EX)", sub: "수호자의 증표 · 어비스 재료 파밍", badge: "핵심" },
-    { id: "w_coremaster", group: "weekly", name: "어비스 코어마스터 던전", sub: "코어 강화 재료 수급", badge: "코어" },
-    { id: "w_eclipse6", group: "weekly", name: "이클립스 6보스", sub: "명중 1,650 / 크리 3,150 · 핵심 보스", badge: "보스" },
-    { id: "w_eclipse_raid", group: "weekly", name: "이클립스 토벌전", sub: "명중 2,450 / 크리 4,300 · 상위 주간 보스", badge: "보스" },
-    { id: "w_obang_bes", group: "weekly", name: "오방베스 (오를리 지옥 + 베스티지)", sub: "주 7회 · 회당 정수 1+3,000만 시드 & 별사탕", maxCount: 7, badge: "주 7회" },
-    { id: "w_army_train", group: "weekly", name: "달의 여왕 군대 훈련소", sub: "에타 10+ · 주 7회 · 회당 정수 2개+3,000만 시드", maxCount: 7, badge: "주 7회" },
-    { id: "w_siokahn_boss", group: "weekly", name: "시오칸하임 보스 토벌전", sub: "주 7회 · 회당 경험의 정수 1개 + 보상 주머니", maxCount: 7, badge: "주 7회" },
-    { id: "w_siokahn_odin", group: "weekly", name: "시오칸하임 오딘 토벌전", sub: "에타 10+ · 주 7회 · 회당 경험의 정수 1개", maxCount: 7, badge: "주 7회" },
-    { id: "w_shinjo", group: "weekly", name: "신조의 둥지", sub: "명의당 주 7회 · 신조의 기운 (듀얼부스터 시 2배)", maxCount: 7, badge: "주 7회" },
-    { id: "w_relic_sanc", group: "weekly", name: "고대 렐릭의 성소", sub: "신조 렐릭 성장 재료 수급", badge: "렐릭" },
+    {
+      id: "w_abyss_deep",
+      group: "weekly",
+      name: "어비스",
+      badge: "핵심",
+      difficulties: [
+        { key: "normal", label: "일반", acc: 1100, etaMin: 0, sub: "명중 1,100 / 크리 2,000 · 어비스 입문 파밍", badge: "입문" },
+        { key: "hard", label: "어려움", acc: 1250, etaMin: 0, sub: "명중 1,250 / 크리 2,200 · 2사도 반사 주의 · 6인 팀플", badge: "반사주의" },
+        { key: "hell", label: "지옥", acc: 1350, etaMin: 0, sub: "명중 1,350 / 크리 2,400 · 5차 각성 심층 증표 파밍", badge: "핵심" },
+        { key: "ex", label: "EX", acc: 1550, etaMin: 0, sub: "명중 1,500~1,550 · 상위 어비스 심층 파밍", badge: "상위" }
+      ]
+    },
+    { id: "w_coremaster", group: "weekly", name: "어비스 코어마스터 던전", sub: "명중 1,450~1,500 · 코어 강화 재료 수급", badge: "코어" },
+    { id: "w_eclipse6", group: "weekly", name: "이클립스 6보스", sub: "명중 1,650 / 크리 3,150 · 에타 1+ · 핵심 보스", badge: "보스" },
+    { id: "w_eclipse_raid", group: "weekly", name: "이클립스 토벌전", sub: "명중 2,450 / 크리 4,300 · 에타 21+ · 상위 주간 보스", badge: "보스" },
+    { id: "w_vestige", group: "weekly", name: "베스티지 (성난 빅테디)", sub: "명중 1,800~1,850 / 크리 3,500 · 에타 5+ · 오방 일반 선행 불필요 · 리모나드 거울 단독 진입", maxCount: 7, badge: "주 7회" },
+    {
+      id: "w_orly",
+      group: "weekly",
+      name: "오를리 방어전",
+      maxCount: 7,
+      badge: "주 7회",
+      difficulties: [
+        { key: "normal", label: "일반", acc: 0, etaMin: 0, sub: "입문 · 오방헬 선행 1회 클리어 조건", badge: "선행" },
+        { key: "hell", label: "지옥", acc: 2150, etaMin: 5, sub: "명중 2,150 / 크리 4,000 · 에타 5+ · 주 7회 · 회당 정수 1+3,000만 시드", badge: "주 7회" }
+      ]
+    },
+    { id: "w_army_train", group: "weekly", name: "달의 여왕 군대 훈련소", sub: "명중 1,700 / 크리 3,200 · 에타 10+ · 주 7회 · 회당 정수 2개+3,000만 시드", maxCount: 7, badge: "주 7회" },
+    { id: "w_siokahn_boss", group: "weekly", name: "시오칸하임 보스 토벌전", sub: "명중 1,680 / 크리 3,200 · 에타 5+ · 주 7회 · 회당 경험의 정수 1개", maxCount: 7, badge: "주 7회" },
+    { id: "w_siokahn_odin", group: "weekly", name: "시오칸하임 오딘 토벌전", sub: "명중 1,700 / 크리 3,300 · 에타 10+ · 주 7회 · 회당 경험의 정수 1개", maxCount: 7, badge: "주 7회" },
+    {
+      id: "w_shinjo",
+      group: "weekly",
+      name: "신조의 둥지",
+      maxCount: 7,
+      badge: "주 7회",
+      difficulties: [
+        { key: "normal", label: "일반", acc: 1200, etaMin: 0, sub: "명중 1,200 / 크리 2,200 · 4인 팀플 · 신조의 기운", badge: "주 7회" },
+        { key: "hard", label: "어려움", acc: 1350, etaMin: 0, sub: "명중 1,350 / 크리 2,400 · 수정석 선파괴 · 주 7회 2.52억", badge: "주 7회" }
+      ]
+    },
+    {
+      id: "w_relic_sanc",
+      group: "weekly",
+      name: "고대 렐릭의 성소",
+      badge: "렐릭",
+      difficulties: [
+        { key: "t1_10", label: "1~10단", acc: 1700, etaMin: 1, sub: "명중 1,700 이하 · 신조 렐릭 입문/초반 성장", badge: "렐릭" },
+        { key: "t11_13", label: "11~13단", acc: 2450, etaMin: 5, sub: "명중 2,400~2,450 · 루나리아 초반 파밍", badge: "렐릭" },
+        { key: "t14_16", label: "14~16단", acc: 2500, etaMin: 10, sub: "명중 2,450~2,500 · 루나리아 중반 파밍", badge: "렐릭" },
+        { key: "t17_20", label: "17~20단", acc: 2500, etaMin: 21, sub: "명중 2,450~2,500 · 최상위 성소 파밍", badge: "상위" }
+      ]
+    },
     { id: "w_lumina", group: "weekly", name: "루미나의 회랑", sub: "룬 계정 단위 · 5각+2극+에타1+룬40 · 주간 보상", badge: "룬공유" },
-    { id: "w_apeteria_norm", group: "weekly", name: "아페테리아 (일반)", sub: "명중 2,150 / 크리 4,000 · 에타 5+", badge: "레이드" },
-    { id: "w_apeteria_hard", group: "weekly", name: "아페테리아 (어려움)", sub: "명중 2,450 / 크리 4,300 · 크라운 별도 한도 +3,500", badge: "레이드" },
-    { id: "w_rubicona_coin", group: "weekly", name: "루비코나 · 주화단 (환희·슬픔·공허)", sub: "에타 41+ · 스탯 3,100+ · 격리실과 SEED 한도 공유", badge: "SEED공유", warn: true },
-    { id: "w_emotion_chamber", group: "weekly", name: "루비코나 · 감정 격리실", sub: "주 3회 · 명중 2,950 / 크리 4,800 · 에타 65+ · 코어 210+ · 주화단과 SEED 한도 공유", maxCount: 3, badge: "주 3회·SEED공유", warn: true },
-    { id: "w_abandon", group: "weekly", name: "어밴던 로드", sub: "마정석 → 시드 주머니 파밍 (#12 파밍 계산기)", badge: "파밍" },
+    {
+      id: "w_apeteria",
+      group: "weekly",
+      name: "아페테리아",
+      badge: "레이드",
+      difficulties: [
+        { key: "normal", label: "일반", acc: 2150, etaMin: 5, sub: "명중 2,150 / 크리 4,000 · 에타 5+ · 어려움과 보상 공유", badge: "레이드" },
+        { key: "hard", label: "어려움", acc: 2450, etaMin: 21, sub: "명중 2,450 / 크리 4,300 · 에타 21+ · 크라운 별도 +3,500", badge: "레이드" },
+        { key: "ex", label: "EX", acc: 2500, etaMin: 35, sub: "명중 2,450~2,500 · 최상위 레이드", badge: "최상위" }
+      ]
+    },
+    {
+      id: "w_rubicona_joy",
+      group: "weekly",
+      name: "루비코나 · 추종하는 환희",
+      badge: "SEED공유",
+      warn: true,
+      difficulties: [
+        { key: "normal", label: "일반", acc: 2650, etaMin: 41, sub: "명중 2,650 / 크리 4,300 · 에타 41+ · 격리실·슬픔과 SEED 한도 공유", badge: "SEED공유", warn: true },
+        { key: "hard", label: "어려움", acc: 2950, etaMin: 50, sub: "명중 2,950 / 크리 4,600 · 에타 50+ · 격리실·슬픔과 SEED 한도 공유", badge: "SEED공유", warn: true }
+      ]
+    },
+    {
+      id: "w_rubicona_sorrow",
+      group: "weekly",
+      name: "루비코나 · 응시하는 슬픔",
+      badge: "SEED공유",
+      warn: true,
+      difficulties: [
+        { key: "normal", label: "일반", acc: 2650, etaMin: 41, sub: "명중 2,650 / 크리 4,300 · 에타 41+ · 격리실·환희와 SEED 한도 공유", badge: "SEED공유", warn: true },
+        { key: "hard", label: "어려움", acc: 2950, etaMin: 50, sub: "명중 2,950 / 크리 4,600 · 에타 50+ · 격리실·환희와 SEED 한도 공유", badge: "SEED공유", warn: true }
+      ]
+    },
+    { id: "w_void_realm", group: "weekly", name: "루비코나 · 공허의 영역", sub: "명중 2,500 / 크리 4,300 · 에타 41+ · 주화단 주력 사냥터", badge: "주화단" },
+    { id: "w_emotion_chamber", group: "weekly", name: "루비코나 · 감정 격리실", sub: "주 3회 · 명중 2,950 / 크리 4,800 · 에타 65+ · 코어 210+ · 환희/슬픔과 SEED 한도 공유", maxCount: 3, badge: "주 3회·SEED공유", warn: true },
+    {
+      id: "w_abandon",
+      group: "weekly",
+      name: "어밴던 로드",
+      badge: "파밍",
+      difficulties: [
+        { key: "4", label: "4단계", acc: 0, etaMin: 0, sub: "저스펙 고속 · 하급(50만)~상급(5,000만) 마정석", badge: "파밍" },
+        { key: "5", label: "5단계", acc: 1050, etaMin: 0, sub: "명중 1,050+ · 최상급(5억) 드랍 · 지역별 주 10회 권장", badge: "파밍" },
+        { key: "6", label: "6단계", acc: 1650, etaMin: 1, sub: "명중 1,600~1,650 · 상위 어밴던 파밍", badge: "상위" }
+      ]
+    },
     { id: "w_excavation_wk", group: "weekly", name: "발굴지 주간 퀘스트", sub: "커프 대량 강화 재료 및 주간 보상", badge: "내실" },
 
     // 3) 육성 / 보조 (optional)
     { id: "o_agnes", group: "optional", name: "아그네스 소환 웨이브", sub: "주간 룬 경험치 풀 파밍 (룬 Lv.40 미만 필수)", badge: "룬" },
     { id: "o_tesis", group: "optional", name: "테시스 코어 던전", sub: "테시스 코어 상자 파밍", badge: "코어" },
-    { id: "o_catacomb", group: "optional", name: "망각의 카타콤", sub: "금관장식 훈장 교환 · 연마 재료", badge: "훈장" },
+    {
+      id: "o_catacomb",
+      group: "optional",
+      name: "망각의 카타콤",
+      maxCount: 5,
+      badge: "훈장",
+      difficulties: [
+        { key: "normal", label: "일반", acc: 0, etaMin: 0, sub: "입문 · 주 5회 · 카타콤 훈장(금관장식 교환)", badge: "훈장" },
+        { key: "hard", label: "어려움", acc: 900, etaMin: 0, sub: "중위 · 주 5회 · 카타콤 훈장 · 연마 재료", badge: "훈장" },
+        { key: "hell", label: "지옥", acc: 1050, etaMin: 0, sub: "명중 1,050 / 크리 1,800 · 주 5회 · 금관장식 효율 최상", badge: "훈장" }
+      ]
+    },
     { id: "o_prava", group: "optional", name: "프라바 방어전 · 힘의 근원", sub: "백사자 훈장 · 환상초 수급", badge: "훈장" },
-    { id: "o_final_battle", group: "optional", name: "최후의 결전", sub: "명중 2,450~2,500 · 크라운 별도 한도 +4,000", badge: "상위" },
-    { id: "o_golgoda", group: "optional", name: "골고다 협곡 (방어전 / 선봉대)", sub: "명중 2,400~2,450 · 상위 파밍", badge: "상위" }
+    { id: "o_final_battle", group: "optional", name: "최후의 결전", sub: "명중 2,450~2,500 · 에타 30+ · 크라운 별도 한도 +4,000", badge: "상위" },
+    {
+      id: "o_golgoda",
+      group: "optional",
+      name: "골고다 협곡",
+      badge: "상위",
+      difficulties: [
+        { key: "defense", label: "방어전", acc: 2400, etaMin: 30, sub: "명중 2,400~2,450 · 잡몹 파밍 구간", badge: "상위" },
+        { key: "vanguard", label: "선봉대", acc: 2450, etaMin: 30, sub: "명중 2,450 · 상위 선봉대 구간", badge: "상위" }
+      ]
+    }
   ];
 
   var _ui = {
@@ -117,6 +221,7 @@
       done: {},
       counts: {},
       hidden: {},
+      difficulties: {},
       customTasks: [],
       crown: {
         content: 0,
@@ -132,20 +237,54 @@
     };
   }
 
-  function getProfileData(profileId) {
-    var store = loadAllStore();
-    var p = store.profiles[profileId];
-    if (!p || typeof p !== "object") {
-      p = defaultProfileData();
-      store.profiles[profileId] = p;
-      saveAllStore(store);
-    }
+  function migrateProfileData(p) {
     if (!p.done) p.done = {};
     if (!p.counts) p.counts = {};
     if (!p.hidden) p.hidden = {};
+    if (!p.difficulties || typeof p.difficulties !== "object") p.difficulties = {};
     if (!Array.isArray(p.customTasks)) p.customTasks = [];
     if (!p.crown) p.crown = defaultProfileData().crown;
     if (!p.closing) p.closing = defaultProfileData().closing;
+
+    var dirty = false;
+    // Migrate w_obang_bes -> w_orly & w_vestige
+    if (p.done.w_obang_bes !== undefined || p.counts.w_obang_bes !== undefined || p.hidden.w_obang_bes !== undefined) {
+      if (p.done.w_obang_bes) { p.done.w_orly = true; p.done.w_vestige = true; p.difficulties.w_orly = p.difficulties.w_orly || "hell"; }
+      if (p.counts.w_obang_bes !== undefined) { p.counts.w_orly = p.counts.w_obang_bes; p.counts.w_vestige = p.counts.w_obang_bes; }
+      if (p.hidden.w_obang_bes) { p.hidden.w_orly = true; p.hidden.w_vestige = true; }
+      delete p.done.w_obang_bes; delete p.counts.w_obang_bes; delete p.hidden.w_obang_bes;
+      dirty = true;
+    }
+    // Migrate w_apeteria_norm / w_apeteria_hard -> w_apeteria
+    if (p.done.w_apeteria_norm !== undefined || p.done.w_apeteria_hard !== undefined || p.hidden.w_apeteria_norm !== undefined || p.hidden.w_apeteria_hard !== undefined) {
+      if (p.done.w_apeteria_hard) { p.done.w_apeteria = true; p.difficulties.w_apeteria = "hard"; }
+      else if (p.done.w_apeteria_norm) { p.done.w_apeteria = true; p.difficulties.w_apeteria = p.difficulties.w_apeteria || "normal"; }
+      if (p.hidden.w_apeteria_norm && p.hidden.w_apeteria_hard) p.hidden.w_apeteria = true;
+      delete p.done.w_apeteria_norm; delete p.done.w_apeteria_hard;
+      delete p.hidden.w_apeteria_norm; delete p.hidden.w_apeteria_hard;
+      dirty = true;
+    }
+    // Migrate w_rubicona_coin -> w_rubicona_joy & w_rubicona_sorrow
+    if (p.done.w_rubicona_coin !== undefined || p.hidden.w_rubicona_coin !== undefined) {
+      if (p.done.w_rubicona_coin) { p.done.w_rubicona_joy = true; p.done.w_rubicona_sorrow = true; }
+      if (p.hidden.w_rubicona_coin) { p.hidden.w_rubicona_joy = true; p.hidden.w_rubicona_sorrow = true; }
+      delete p.done.w_rubicona_coin; delete p.hidden.w_rubicona_coin;
+      dirty = true;
+    }
+    return dirty;
+  }
+
+  function getProfileData(profileId) {
+    var store = loadAllStore();
+    var p = store.profiles[profileId];
+    var changed = false;
+    if (!p || typeof p !== "object") {
+      p = defaultProfileData();
+      store.profiles[profileId] = p;
+      changed = true;
+    }
+    if (migrateProfileData(p)) changed = true;
+    if (changed) saveAllStore(store);
     return p;
   }
 
@@ -229,10 +368,48 @@
     if (_ui.filter === "optional") _ui.showOptional = true;
   }
 
-  function renderTaskRow(task, pdata) {
+  function getActiveCharSpec() {
+    if (global.TWRoutine && typeof global.TWRoutine.getActiveSpec === "function") {
+      var sp = global.TWRoutine.getActiveSpec();
+      if (sp && typeof sp === "object") {
+        return { acc: Number(sp.acc) || 0, etaLevel: Number.isFinite(Number(sp.etaLevel)) ? Math.max(0, Math.round(Number(sp.etaLevel))) : 0 };
+      }
+    }
+    return { acc: 0, etaLevel: 0 };
+  }
+
+  function resolveTaskDifficulty(task, pdata, spec) {
+    if (!task || !Array.isArray(task.difficulties) || !task.difficulties.length) return null;
+    var diffs = task.difficulties;
+    var savedKey = pdata && pdata.difficulties && pdata.difficulties[task.id];
+    if (savedKey) {
+      for (var i = 0; i < diffs.length; i++) {
+        if (diffs[i].key === savedKey) return diffs[i];
+      }
+    }
+    var sp = spec || getActiveCharSpec();
+    var picked = diffs[0];
+    if (sp.acc > 0 || sp.etaLevel > 0) {
+      for (var j = 0; j < diffs.length; j++) {
+        var d = diffs[j];
+        var reqAcc = Number(d.acc) || 0;
+        var reqEta = Number(d.etaMin) || 0;
+        if (sp.acc >= reqAcc && sp.etaLevel >= reqEta) {
+          picked = d;
+        }
+      }
+    }
+    return picked;
+  }
+
+  function renderTaskRow(task, pdata, spec) {
     var done = isTaskDone(task, pdata);
     var cnt = Number(pdata.counts[task.id]) || (done && task.maxCount ? task.maxCount : 0);
-    var badgeCls = "hw-badge" + (task.warn ? " is-warn" : (task.badge === "필수" || task.badge === "핵심" ? " is-core" : ""));
+    var activeDiff = resolveTaskDifficulty(task, pdata, spec);
+    var dispBadge = (activeDiff && activeDiff.badge) ? activeDiff.badge : task.badge;
+    var dispWarn = activeDiff ? Boolean(activeDiff.warn) : Boolean(task.warn);
+    var dispSub = (activeDiff && activeDiff.sub) ? activeDiff.sub : task.sub;
+    var badgeCls = "hw-badge" + (dispWarn ? " is-warn" : (dispBadge === "필수" || dispBadge === "핵심" ? " is-core" : ""));
     var countCtrl = task.maxCount && task.maxCount > 1
       ? (
         '<div class="hw-counter">' +
@@ -242,25 +419,38 @@
         "</div>"
       )
       : "";
+    var diffChipsHtml = (Array.isArray(task.difficulties) && task.difficulties.length > 0)
+      ? (
+        '<div class="hw-diff-chips" role="group" aria-label="' + esc(task.name) + ' 난이도 선택">' +
+          task.difficulties.map(function (d) {
+            var isAct = activeDiff && activeDiff.key === d.key;
+            return '<button type="button" class="hw-diff-chip' + (isAct ? " is-active" : "") + '" data-hw-diff="' + esc(task.id) + '" data-diff-key="' + esc(d.key) + '" aria-pressed="' + String(isAct) + '">' + esc(d.label) + "</button>";
+          }).join("") +
+        "</div>"
+      )
+      : "";
     var isCustom = task.id.indexOf("custom_") === 0;
     return (
-      '<div class="hw-task-item' + (done ? " is-done" : "") + '">' +
-        '<label class="hw-task-main">' +
-          '<input type="checkbox" class="hw-task-chk" data-hw-toggle="' + esc(task.id) + '"' + (done ? " checked" : "") + " />" +
-          '<span class="hw-task-text">' +
-            '<span class="hw-task-title-row">' +
-              "<strong>" + esc(task.name) + "</strong>" +
-              (task.badge ? '<span class="' + badgeCls + '">' + esc(task.badge) + "</span>" : "") +
+      '<div class="hw-task-item' + (done ? " is-done" : "") + (diffChipsHtml ? " has-diffs" : "") + '">' +
+        '<div class="hw-task-top">' +
+          '<label class="hw-task-main">' +
+            '<input type="checkbox" class="hw-task-chk" data-hw-toggle="' + esc(task.id) + '"' + (done ? " checked" : "") + " />" +
+            '<span class="hw-task-text">' +
+              '<span class="hw-task-title-row">' +
+                "<strong>" + esc(task.name) + "</strong>" +
+                (dispBadge ? '<span class="' + badgeCls + '">' + esc(dispBadge) + "</span>" : "") +
+              "</span>" +
+              (dispSub ? '<small class="hw-task-sub">' + esc(dispSub) + "</small>" : "") +
             "</span>" +
-            (task.sub ? '<small class="hw-task-sub">' + esc(task.sub) + "</small>" : "") +
-          "</span>" +
-        "</label>" +
-        '<div class="hw-task-right">' +
-          countCtrl +
-          (isCustom
-            ? '<button type="button" class="hw-mini-x" data-hw-del-custom="' + esc(task.id) + '" title="커스텀 숙제 삭제">삭제</button>'
-            : '<button type="button" class="hw-mini-x" data-hw-hide="' + esc(task.id) + '" title="이 캐릭터 목록에서 숨기기">×</button>') +
+          "</label>" +
+          '<div class="hw-task-right">' +
+            countCtrl +
+            (isCustom
+              ? '<button type="button" class="hw-mini-x" data-hw-del-custom="' + esc(task.id) + '" title="커스텀 숙제 삭제">삭제</button>'
+              : '<button type="button" class="hw-mini-x" data-hw-hide="' + esc(task.id) + '" title="이 캐릭터 목록에서 숨기기">×</button>') +
+          "</div>" +
         "</div>" +
+        diffChipsHtml +
       "</div>"
     );
   }
@@ -285,6 +475,7 @@
       );
     }
 
+    var spec = getActiveCharSpec();
     return (
       '<div class="hw-section" data-hw-group="' + esc(groupKey) + '">' +
         '<div class="hw-section-head">' +
@@ -296,7 +487,7 @@
         "</div>" +
         '<div class="hw-task-grid">' +
           (visible.length
-            ? visible.map(function (t) { return renderTaskRow(t, pdata); }).join("")
+            ? visible.map(function (t) { return renderTaskRow(t, pdata, spec); }).join("")
             : '<div class="hw-empty">표시할 숙제가 없습니다.' + (_ui.onlyUndone ? " (모두 완료됨)" : "") + "</div>") +
         "</div>" +
       "</div>"
@@ -546,6 +737,19 @@
       var prof = getActiveProfileMeta();
       var pdata = getProfileData(prof.id);
 
+      var diffBtn = e.target.closest("[data-hw-diff]");
+      if (diffBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        var diffTaskId = diffBtn.getAttribute("data-hw-diff");
+        var diffKey = diffBtn.getAttribute("data-diff-key");
+        if (!pdata.difficulties) pdata.difficulties = {};
+        pdata.difficulties[diffTaskId] = diffKey;
+        saveProfileData(prof.id, pdata);
+        notify();
+        return;
+      }
+
       var stepBtn = e.target.closest("[data-hw-step]");
       if (stepBtn) {
         var sid = stepBtn.getAttribute("data-hw-step");
@@ -773,6 +977,7 @@
     ensureMounted: ensureMounted,
     getProfileData: getProfileData,
     getCrownStats: getCrownStats,
-    computeProgress: computeProgress
+    computeProgress: computeProgress,
+    resolveTaskDifficulty: resolveTaskDifficulty
   };
 })(window);

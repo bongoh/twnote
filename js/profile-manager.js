@@ -153,13 +153,19 @@
     return profile.build.presets[String(profile.build.activePreset || 1)] || null;
   }
 
+  function parseEtaLevel(v, fallback) {
+    if (v === "" || v === null || v === undefined) return fallback;
+    var n = Number(v);
+    return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : fallback;
+  }
+
   function getProfileSpec(profile) {
     if (global.TWRoutine && typeof global.TWRoutine.getActiveSpec === "function") {
       return global.TWRoutine.getActiveSpec(profile);
     }
     var preset = getActiveBuildPreset(profile);
     var level = preset ? (Number(preset.level) || 310) : 310;
-    var etaLevel = preset ? (Number(preset.etaLevel) || 1) : 1;
+    var etaLevel = preset ? parseEtaLevel(preset.etaLevel, 0) : 0;
     var runeLevel = preset ? (Number(preset.runeLevel) || 1) : 1;
     var qs = profile && profile.quickSpec ? profile.quickSpec : null;
     return {
@@ -221,7 +227,7 @@
         gearTier: "",
         memo: "",
         level: 310,
-        etaLevel: 10,
+        etaLevel: 0,
         runeLevel: 40,
         quickOverride: false,
         quickAcc: 0,
@@ -233,7 +239,7 @@
     var defCalc = global.TWState && global.TWState.getDefaultCalcTypeForJob
       ? global.TWState.getDefaultCalcTypeForJob(profile.job)
       : "STAB";
-    var initSpec = resolveDraftSpec(profile.job || "미지정", profile.buildSpec, profile.calcType || defCalc);
+    var initSpec = resolveDraftSpec(profile.job || "미지정", profile.buildSpec, profile.attackStyle || profile.calcType || defCalc);
     return {
       name: profile.name || "",
       job: profile.job || "미지정",
@@ -335,7 +341,7 @@
 
           '<div class="pm-spec-strip">' +
             "<span>Lv.<b>" + spec.level + "</b></span>" +
-            "<span>에타 <b>" + spec.etaLevel + "</b></span>" +
+            "<span>에타 <b>" + (spec.etaLevel > 0 ? ("Lv." + spec.etaLevel) : "Lv.0 (미개방)") + "</b></span>" +
             "<span>룬 <b>" + spec.runeLevel + "</b></span>" +
             "<span>명중 <b>" + fmtNum(spec.acc) + "</b></span>" +
             "<span>크리 <b>" + fmtNum(spec.crit) + "</b></span>" +
@@ -456,7 +462,7 @@
           "</div>" +
           '<div class="pm-form-grid pm-grid-3">' +
             '<label class="pm-field"><span>레벨</span><input type="number" id="pmLevelInput" class="text-input" min="1" max="310" value="' + esc(String(d.level)) + '" /></label>' +
-            '<label class="pm-field"><span>에타 Lv</span><input type="number" id="pmEtaInput" class="text-input" min="1" max="100" value="' + esc(String(d.etaLevel)) + '" /></label>' +
+            '<label class="pm-field"><span>에타 Lv (0=미개방)</span><input type="number" id="pmEtaInput" class="text-input" min="0" max="100" value="' + esc(String(d.etaLevel)) + '" /></label>' +
             '<label class="pm-field"><span>룬 Lv</span><input type="number" id="pmRuneInput" class="text-input" min="1" max="100" value="' + esc(String(d.runeLevel)) + '" /></label>' +
           "</div>" +
           '<label class="pm-override-toggle">' +
@@ -558,7 +564,7 @@
     var lvEl = $("pmLevelInput");
     if (lvEl) _state.draft.level = Math.min(310, Math.max(1, Number(lvEl.value) || 1));
     var etaEl = $("pmEtaInput");
-    if (etaEl) _state.draft.etaLevel = Math.min(100, Math.max(1, Number(etaEl.value) || 1));
+    if (etaEl) _state.draft.etaLevel = parseEtaLevel(etaEl.value, 0);
     var runeEl = $("pmRuneInput");
     if (runeEl) _state.draft.runeLevel = Math.min(100, Math.max(1, Number(runeEl.value) || 1));
     var ovEl = $("pmQuickOverrideChk");

@@ -7,6 +7,16 @@
 (function (global) {
   "use strict";
 
+  if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      var rr = Math.min(Number(r) || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+      this.moveTo(x + rr, y); this.arcTo(x + w, y, x + w, y + h, rr);
+      this.arcTo(x + w, y + h, x, y + h, rr); this.arcTo(x, y + h, x, y, rr);
+      this.arcTo(x, y, x + w, y, rr); this.closePath(); return this;
+    };
+  }
+
+
   var STORAGE_KEY = "tw_db_avatar_sim_v1";
   var LEFT_SLOT_KEYS = ["head", "hair_acc", "body", "back", "foot"];
   var RIGHT_SLOT_KEYS = ["hair", "costume", "weapon_av", "weapon_eq", "sub"];
@@ -33,9 +43,14 @@
 
   var _state = {
     stageMode: "board", // "board" | "canvas"
-    showIconsOnCanvas: false,
+    showIconsOnCanvas: true,
     customBoardPhoto: "",
     charId: "0_Lucian",
+    costumeId: "default",
+    direction: "S", // "S" (정면) | "N" (후면), extensible to 8-dir in Step 7-B
+    dyePresetGroup: "전체",
+    localTestBase: "",
+    localTestMask: "",
     activeSlot: "head",
     search: "",
     sort: "default",
@@ -66,6 +81,9 @@
   function safeImgSrc(rel) {
     if (!rel || typeof rel !== "string") return "";
     if (rel.indexOf("data:image/") === 0) return rel;
+    if (global.TWAsset && typeof global.TWAsset.resolveImageUrl === "function") {
+      return global.TWAsset.resolveImageUrl(rel);
+    }
     var t = rel.trim().replace(/^\/+/, "");
     if (!t || t.indexOf("..") >= 0 || /^https?:/i.test(t) || /^javascript:/i.test(t)) return "";
     return "./assets/images/" + t.split("/").map(encodeURIComponent).join("/");
@@ -126,9 +144,52 @@
     } catch (_) {}
   }
 
-  function getDefaultSlotZ(slotKey) {
+  function getActiveCostume(ch) {
+    var c = ch || getCharMeta(_state.charId);
+    var list = (c && Array.isArray(c.costumes) && c.costumes.length) ? c.costumes : null;
+    if (!list) {
+      return {
+        id: "default",
+        name: "기본 의상",
+        capabilities: { directions: ["S", "N"], motions: ["0"] },
+        sprites: {}
+      };
+    }
+    return list.find(function (x) { return x.id === _state.costumeId; }) || list[0];
+  }
+
+  function getSupportedDirections() {
+    var cost = getActiveCostume();
+    var dirs = cost && cost.capabilities && Array.isArray(cost.capabilities.directions)
+      ? cost.capabilities.directions
+      : ["S", "N"];
+    return dirs.length ? dirs : ["S", "N"];
+  }
+
+  function getDefaultSlotZ(slotKey, dirOverride) {
+    var man = getManifest();
+    var dir = dirOverride || _state.direction || "S";
+    if (man.layerZOrderByDir && man.layerZOrderByDir[dir] && Number.isFinite(Number(man.layerZOrderByDir[dir][slotKey]))) {
+      return Number(man.layerZOrderByDir[dir][slotKey]);
+    }
     var sm = getSlotMeta(slotKey);
     return sm && Number.isFinite(Number(sm.zIndex)) ? Number(sm.zIndex) : 50;
+  }
+
+  function setDirection(dir) {
+    var allowed = getSupportedDirections();
+    var next = allowed.indexOf(dir) >= 0 ? dir : "S";
+    if (_state.direction === next) return next;
+    var prevDir = _state.direction;
+    _state.direction = next;
+    // Update slots whose zIndex still equals previous direction's default so Z-order flips automatically
+    Object.keys(_state.transforms).forEach(function (sk) {
+      var cur = _state.transforms[sk];
+      if (cur && Number(cur.zIndex) === getDefaultSlotZ(sk, prevDir)) {
+        cur.zIndex = getDefaultSlotZ(sk, next);
+      }
+    });
+    return next;
   }
 
   function getLayerTransform(slotKey) {
@@ -486,6 +547,8 @@
       id: "outfit_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
       name: label,
       charId: _state.charId,
+      costumeId: _state.costumeId,
+      direction: _state.direction,
       stageMode: _state.stageMode,
       equipped: JSON.parse(JSON.stringify(_state.equipped)),
       transforms: JSON.parse(JSON.stringify(_state.transforms)),
@@ -503,6 +566,8 @@
     var found = _state.savedOutfits.find(function (o) { return o.id === outfitId; });
     if (!found) return false;
     _state.charId = found.charId || "0_Lucian";
+    _state.costumeId = found.costumeId || "default";
+    _state.direction = found.direction || "S";
     _state.equipped = JSON.parse(JSON.stringify(found.equipped || {}));
     _state.transforms = migrateTransforms(found.transforms, found.offsets);
     _state.dyes = Object.assign({}, found.dyes || {});
@@ -523,6 +588,8 @@
       type: "tw-db-outfit",
       version: 2,
       charId: _state.charId,
+      costumeId: _state.costumeId,
+      direction: _state.direction,
       stageMode: _state.stageMode,
       equipped: _state.equipped,
       transforms: _state.transforms,
@@ -536,6 +603,8 @@
     var parsed = JSON.parse(jsonStr);
     if (!parsed || parsed.type !== "tw-db-outfit") throw new Error("유효한 코디 코드가 아닙니다.");
     _state.charId = parsed.charId || "0_Lucian";
+    _state.costumeId = parsed.costumeId || "default";
+    _state.direction = parsed.direction || "S";
     _state.equipped = parsed.equipped && typeof parsed.equipped === "object" ? parsed.equipped : {};
     _state.transforms = migrateTransforms(parsed.transforms, parsed.offsets);
     _state.dyes = parsed.dyes && typeof parsed.dyes === "object" ? parsed.dyes : {};
@@ -558,6 +627,9 @@
     img._error = false;
     img.onload = function () { img._loaded = true; if (_mounted) drawFrame(performance.now ? performance.now() : Date.now()); };
     img.onerror = function () { img._error = true; };
+    if (global.TWAsset && global.TWAsset.needsCors && global.TWAsset.needsCors(src)) {
+      img.crossOrigin = "anonymous";
+    }
     img.src = src;
     _imgCache[src] = img;
     return img;
@@ -641,8 +713,13 @@
     ctx.beginPath(); ctx.ellipse(258, 188, 34, 38, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = hair;
     ctx.beginPath(); ctx.arc(258, 172, 36, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = "#2C3545";
-    ctx.beginPath(); ctx.arc(245, 192, 3.5, 0, Math.PI * 2); ctx.arc(271, 192, 3.5, 0, Math.PI * 2); ctx.fill();
+    if (_state.direction === "N") {
+      ctx.fillStyle = hair;
+      ctx.beginPath(); ctx.ellipse(258, 188, 38, 42, 0, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = "#2C3545";
+      ctx.beginPath(); ctx.arc(245, 192, 3.5, 0, Math.PI * 2); ctx.arc(271, 192, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.fillStyle = cloth;
     ctx.beginPath(); ctx.roundRect(222, 232, 72, 118, 18); ctx.fill();
     ctx.fillStyle = boots;
@@ -661,7 +738,7 @@
     ctx.fillStyle = "rgba(255,255,255,0.65)";
     ctx.font = "600 12px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(charName + " (기본 마네킹)", 258, 512);
+    ctx.fillText(charName + " (" + (_state.direction === "N" ? "후면" : "정면") + " 마네킹)", 258, 512);
     ctx.restore();
   }
 
@@ -733,13 +810,32 @@
 
     visibleLayers.filter(function (e) { return e.transform.zIndex < 42; }).forEach(drawLayer);
 
-    // Character base sprite or stylized mannequin
-    var baseImg = ch && ch.baseSprite ? getCachedImage(safeImgSrc(ch.baseSprite)) : null;
+    // Character base sprite (supports local Base/Mask test + Step 7-B multi-frame sheet hook + TWDyeEngine)
+    var activeCost = getActiveCostume(ch);
+    var spMotion = activeCost && activeCost.sprites ? (activeCost.sprites[_state.motion] || activeCost.sprites["0"]) : null;
+    var dirSpec = spMotion && spMotion.dirs ? (spMotion.dirs[_state.direction] || spMotion.dirs.S) : null;
+    var basePath = _state.localTestBase || (dirSpec && dirSpec.base) || (ch && ch.baseSprite) || "";
+    var maskPath = _state.localTestMask || (dirSpec && dirSpec.mask) || "";
+    var baseImg = basePath ? getCachedImage(safeImgSrc(basePath)) : null;
+    var maskImg = maskPath ? getCachedImage(safeImgSrc(maskPath)) : null;
+
     if (baseImg && baseImg._loaded && !baseImg._error) {
-      var ratio = Math.min((w * 0.85) / baseImg.naturalWidth, (h * 0.82) / baseImg.naturalHeight);
-      var bw = baseImg.naturalWidth * ratio;
-      var bh = baseImg.naturalHeight * ratio;
-      drawTintedImage(ctx, baseImg, (w - bw) / 2, h * 0.80 - bh, bw, bh, _state.dyes["옷"] || "");
+      var frameCount = Math.max(1, Number(spMotion && spMotion.frameCount) || 1);
+      var fpsBase = Math.max(1, Number(spMotion && spMotion.fps) || 8);
+      var frameIdx = frameCount > 1 ? (Math.floor(elapsed * fpsBase) % frameCount) : 0;
+      var fw = Math.max(1, Math.floor(baseImg.naturalWidth / frameCount));
+      var fh = Math.max(1, baseImg.naturalHeight);
+      var ratio = Math.min((w * 0.85) / fw, (h * 0.82) / fh);
+      var bw = fw * ratio;
+      var bh = fh * ratio;
+      var renderedBase = (frameCount === 1 && global.TWDyeEngine && typeof global.TWDyeEngine.renderMaskedSprite === "function")
+        ? global.TWDyeEngine.renderMaskedSprite(baseImg, maskImg, _state.dyes, { fallbackChannel: "옷" })
+        : baseImg;
+      if (frameCount > 1) {
+        ctx.drawImage(renderedBase, frameIdx * fw, 0, fw, fh, (w - bw) / 2, h * 0.80 - bh, bw, bh);
+      } else {
+        ctx.drawImage(renderedBase, (w - bw) / 2, h * 0.80 - bh, bw, bh);
+      }
     } else {
       drawMannequin(ctx, ch ? ch.name : "캐릭터");
     }
@@ -860,6 +956,9 @@
       var img = new Image();
       img.onload = function () { resolve(img); };
       img.onerror = function () { resolve(null); };
+      if (global.TWAsset && global.TWAsset.needsCors && global.TWAsset.needsCors(src)) {
+        img.crossOrigin = "anonymous";
+      }
       img.src = src;
     });
   }
@@ -943,12 +1042,16 @@
       ctx.font = "bold 13px sans-serif";
       ctx.fillText("염색:", 36, 594);
       summary.activeDyes.forEach(function (d, i) {
-        var dx = 92 + i * 200;
+        var dx = 86 + i * 214;
         ctx.fillStyle = d.hex || "rgba(148,163,184,0.2)";
-        ctx.beginPath(); ctx.roundRect(dx, 578, 22, 22, 5); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(dx, 576, 20, 20, 5); ctx.fill();
         ctx.fillStyle = "#E2E8F0";
-        ctx.font = "13px sans-serif";
-        ctx.fillText(d.channel + " " + (d.hex || "기본"), dx + 30, 594);
+        ctx.font = "11.5px sans-serif";
+        var rgbObj = hexToRgb(d.hex);
+        var txt = rgbObj
+          ? (d.channel + " " + d.hex + " (" + rgbObj.r + "," + rgbObj.g + "," + rgbObj.b + ")")
+          : (d.channel + " 기본");
+        ctx.fillText(txt, dx + 26, 591);
       });
 
       var a = document.createElement("a");
@@ -962,6 +1065,93 @@
   /* ==========================================================================
    * HTML Rendering (Left Catalog + Right Mode Switcher + Board / Canvas)
    * ========================================================================== */
+
+  function drawBoardPreview() {
+    var canvas = document.getElementById("avBoardPreviewCanvas");
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d");
+    var w = canvas.width;
+    var h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    var grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#243047");
+    grad.addColorStop(1, "#131b2b");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    var ch = getCharMeta(_state.charId);
+    var activeCost = getActiveCostume(ch);
+    var spMotion = activeCost && activeCost.sprites ? (activeCost.sprites[_state.motion] || activeCost.sprites["0"]) : null;
+    var dirSpec = spMotion && spMotion.dirs ? (spMotion.dirs[_state.direction] || spMotion.dirs.S) : null;
+    var hasMultiDye = Boolean(_state.dyes["바지"] || _state.dyes["벨트·구두"] || _state.dyes["헤어"]);
+    var basePath = _state.localTestBase || (dirSpec && dirSpec.base) || (ch && ch.baseSprite) || "";
+    var maskPath = _state.localTestMask || (dirSpec && dirSpec.mask) || "";
+
+    if (basePath && (maskPath || !hasMultiDye)) {
+      var img = getCachedImage(safeImgSrc(basePath));
+      var maskImg = maskPath ? getCachedImage(safeImgSrc(maskPath)) : null;
+      if (img && img._loaded && !img._error) {
+        var rendered = (global.TWDyeEngine && typeof global.TWDyeEngine.renderMaskedSprite === "function")
+          ? global.TWDyeEngine.renderMaskedSprite(img, maskImg, _state.dyes, { fallbackChannel: "옷" })
+          : img;
+        var ratio = Math.min((w - 24) / Math.max(1, img.naturalWidth), (h - 24) / Math.max(1, img.naturalHeight));
+        var dw = img.naturalWidth * ratio;
+        var dh = img.naturalHeight * ratio;
+        ctx.drawImage(rendered, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        return;
+      } else if (img && !img._error) {
+        var prevOnload = img.onload;
+        img.onload = function () {
+          if (typeof prevOnload === "function") prevOnload();
+          drawBoardPreview();
+        };
+      }
+    }
+
+    ctx.save();
+    var sc = Math.min(w / 320, h / 430);
+    ctx.translate(w / 2, h / 2 + 12);
+    ctx.scale(sc, sc);
+    ctx.translate(-258, -325);
+    drawMannequin(ctx, ch ? ch.name : "캐릭터");
+    ctx.restore();
+  }
+
+  function syncLiveDyeDom(hex) {
+    var rgb = hexToRgb(hex);
+    if (rgb) {
+      var rEl = document.getElementById("avRgbValR");
+      var gEl = document.getElementById("avRgbValG");
+      var bEl = document.getElementById("avRgbValB");
+      if (rEl) rEl.textContent = String(rgb.r);
+      if (gEl) gEl.textContent = String(rgb.g);
+      if (bEl) bEl.textContent = String(rgb.b);
+      var slR = document.querySelector('[data-av-rgb="r"]');
+      var slG = document.querySelector('[data-av-rgb="g"]');
+      var slB = document.querySelector('[data-av-rgb="b"]');
+      if (slR && document.activeElement !== slR) slR.value = String(rgb.r);
+      if (slG && document.activeElement !== slG) slG.value = String(rgb.g);
+      if (slB && document.activeElement !== slB) slB.value = String(rgb.b);
+    }
+    var hxEl = document.getElementById("avDyeHexInput");
+    if (hxEl && document.activeElement !== hxEl) hxEl.value = hex;
+    var cpEl = document.getElementById("avDyeColorPicker");
+    if (cpEl && document.activeElement !== cpEl) cpEl.value = hex;
+
+    document.querySelectorAll('.av-dye-ch[data-ch="' + _state.activeDyeChannel + '"] .av-dye-sw').forEach(function (el) {
+      el.style.background = hex;
+    });
+    document.querySelectorAll(".av-board-dye-pill").forEach(function (pill) {
+      if ((pill.textContent || "").trim() === _state.activeDyeChannel) {
+        var dot = pill.querySelector("i");
+        if (dot) dot.style.background = hex;
+      }
+    });
+
+    if (_state.stageMode === "canvas") drawFrame(performance.now ? performance.now() : Date.now());
+    else drawBoardPreview();
+  }
 
   function renderBoardStage(summary) {
     var renderSlotCard = function (sl) {
@@ -1004,9 +1194,9 @@
         '<div class="av-board-col">' + summary.leftSlots.map(renderSlotCard).join("") + "</div>" +
         '<div class="av-board-center">' +
           '<div class="av-board-frame">' +
-            (centerImgSrc
-              ? '<img src="' + esc(centerImgSrc) + '" alt="' + esc(summary.char.name) + '" class="av-board-photo" />'
-              : '<div class="av-board-empty-char"><span>' + esc(summary.char.name.slice(0, 1)) + "</span><strong>" + esc(summary.char.name) + "</strong><small>인게임 스샷을 올려 꾸며보세요</small></div>") +
+            (_state.customBoardPhoto
+              ? '<img src="' + esc(_state.customBoardPhoto) + '" alt="' + esc(summary.char.name) + '" class="av-board-photo" />'
+              : '<canvas id="avBoardPreviewCanvas" class="av-board-canvas" width="240" height="320" aria-label="' + esc(summary.char.name) + ' 실시간 염색 미리보기"></canvas>') +
           "</div>" +
           '<div class="av-board-dye-row">' + dyeBadges + "</div>" +
           '<div class="av-board-actions">' +
@@ -1060,7 +1250,16 @@
 
     return (
       '<div class="av-canvas-banner">' +
-        '<label class="av-icon-toggle"><input type="checkbox" id="avShowIconsToggle"' + (_state.showIconsOnCanvas ? " checked" : "") + ' /> <span>아이콘 레이어 표시</span></label>' +
+        '<div class="av-dir-group" role="group" aria-label="캐릭터 방향">' +
+          getSupportedDirections().map(function (dirKey) {
+            var dLbl = dirKey === "S" ? "정면(S)" : (dirKey === "N" ? "후면(N)" : dirKey);
+            return '<button type="button" class="btn btn-sm' + (_state.direction === dirKey ? " btn-primary" : "") + '" data-av-action="set-dir" data-dir="' + esc(dirKey) + '">' + esc(dLbl) + "</button>";
+          }).join("") +
+        "</div>" +
+        '<label class="av-icon-toggle"><input type="checkbox" id="avShowIconsToggle"' + (_state.showIconsOnCanvas ? " checked" : "") + ' /> <span>아이콘 표시</span></label>' +
+        '<label class="btn btn-sm btn-soft" for="avTestBaseInput" style="cursor:pointer;" title="마스크 염색 테스트용 베이스 PNG">+ Base PNG</label><input type="file" id="avTestBaseInput" accept="image/*" class="visually-hidden" />' +
+        '<label class="btn btn-sm btn-soft" for="avTestMaskInput" style="cursor:pointer;" title="4채널 RGB 마스크 PNG (R:옷/G:벨트/B:바지/C:헤어)">+ Mask PNG</label><input type="file" id="avTestMaskInput" accept="image/*" class="visually-hidden" />' +
+        ((_state.localTestBase || _state.localTestMask) ? '<button type="button" class="btn btn-sm" data-av-action="clear-local-mask">테스트 초기화</button>' : "") +
         '<span class="muted-note">' +
           (hiddenIconCount > 0
             ? ("아이콘 항목 " + hiddenIconCount + "개 숨김 중 · 캔버스에서는 투명 착용 스프라이트를 드래그하세요.")
@@ -1154,10 +1353,45 @@
       );
     }).join("");
 
-    var paletteHtml = (man.dyePalette || []).map(function (sw) {
-      var isOn = _state.dyes[_state.activeDyeChannel] === sw.hex.toUpperCase();
-      return '<button type="button" class="av-pal-sw' + (isOn ? " is-active" : "") + '" data-av-action="apply-dye" data-hex="' + esc(sw.hex) + '" title="' + esc(sw.name + " " + sw.hex) + '" style="background:' + esc(sw.hex) + ';"></button>';
+    var allPal = man.dyePalette || [];
+    var presetGroups = ["전체"];
+    allPal.forEach(function (sw) {
+      var pg = sw.presetGroup || "기본";
+      if (presetGroups.indexOf(pg) < 0) presetGroups.push(pg);
+    });
+    var filteredPal = allPal.filter(function (sw) {
+      return _state.dyePresetGroup === "전체" || (sw.presetGroup || "기본") === _state.dyePresetGroup;
+    });
+    var presetGroupChips = presetGroups.map(function (pg) {
+      return '<button type="button" class="av-dye-grp-chip' + (_state.dyePresetGroup === pg ? " is-active" : "") + '" data-av-action="set-dye-group" data-group="' + esc(pg) + '">' + esc(pg) + "</button>";
     }).join("");
+    var paletteHtml = filteredPal.map(function (sw) {
+      var isOn = _state.dyes[_state.activeDyeChannel] === sw.hex.toUpperCase();
+      return '<button type="button" class="av-pal-sw' + (isOn ? " is-active" : "") + '" data-av-action="apply-dye" data-hex="' + esc(sw.hex) + '" title="' + esc(sw.name + " " + sw.hex + (sw.presetGroup ? " [" + sw.presetGroup + "]" : "")) + '" style="background:' + esc(sw.hex) + ';"></button>';
+    }).join("");
+
+    var curChHex = _state.dyes[_state.activeDyeChannel] || "#5D87C9";
+    var curRgb = hexToRgb(curChHex) || { r: 93, g: 135, b: 201 };
+    var compHex = global.TWDyeEngine ? global.TWDyeEngine.getComplementaryHex(curChHex) : "#C99F5D";
+    var toneHexes = global.TWDyeEngine ? global.TWDyeEngine.getToneOnToneHexes(curChHex) : [];
+    var rgbSlidersHtml =
+      '<div class="av-rgb-editor">' +
+        '<div class="av-rgb-top">' +
+          '<input type="color" id="avDyeColorPicker" value="' + esc(curChHex) + '" aria-label="채널 색상 선택" />' +
+          '<input type="text" id="avDyeHexInput" class="text-input av-hex-input" value="' + esc(curChHex) + '" maxlength="7" aria-label="HEX 직접 입력" />' +
+          '<span class="av-harmony-row">' +
+            '<small>톤온톤</small>' +
+            toneHexes.map(function (hx) { return '<button type="button" class="av-pal-sw is-mini" data-av-action="apply-dye" data-hex="' + esc(hx) + '" title="톤온톤 ' + esc(hx) + '" style="background:' + esc(hx) + ';"></button>'; }).join("") +
+            '<small>보색</small>' +
+            '<button type="button" class="av-pal-sw is-mini" data-av-action="apply-dye" data-hex="' + esc(compHex) + '" title="보색 ' + esc(compHex) + '" style="background:' + esc(compHex) + ';"></button>' +
+          "</span>" +
+        "</div>" +
+        '<div class="av-rgb-sliders">' +
+          '<label>R <input type="range" min="0" max="255" value="' + curRgb.r + '" data-av-rgb="r" /> <em id="avRgbValR">' + curRgb.r + "</em></label>" +
+          '<label>G <input type="range" min="0" max="255" value="' + curRgb.g + '" data-av-rgb="g" /> <em id="avRgbValG">' + curRgb.g + "</em></label>" +
+          '<label>B <input type="range" min="0" max="255" value="' + curRgb.b + '" data-av-rgb="b" /> <em id="avRgbValB">' + curRgb.b + "</em></label>" +
+        "</div>" +
+      "</div>";
 
     var finderHtml = !_state.showColorFinder ? "" : (function () {
       var matches = findNearestDyes(_state.colorFinderHex, man.dyePalette, 4);
@@ -1223,11 +1457,14 @@
             '<div class="av-dye-head">' +
               '<strong>염색 · ' + esc(_state.activeDyeChannel) + "</strong>" +
               '<div class="av-dye-actions">' +
+                '<button type="button" class="btn btn-sm" data-av-action="copy-rgb-recipe">RGB 레시피 복사</button>' +
                 '<button type="button" class="btn btn-sm' + (_state.showColorFinder ? " btn-primary" : "") + '" data-av-action="toggle-finder">색상 찾기</button>' +
                 '<button type="button" class="btn btn-sm" data-av-action="clear-all-dyes">전부 지우기</button>' +
               "</div>" +
             "</div>" +
             '<div class="av-dye-channels">' + channelBtns + "</div>" +
+            rgbSlidersHtml +
+            '<div class="av-dye-grp-bar">' + presetGroupChips + "</div>" +
             '<div class="av-palette-grid">' + paletteHtml + "</div>" +
             finderHtml +
           "</div>" +
@@ -1240,6 +1477,39 @@
         "</section>" +
       "</div>"
     );
+  }
+
+  function buildPartsHtmlOnly() {
+    if (_state.showMyOutfits) return renderOutfitsPanel();
+    var parts = getPartsForSlot(_state.activeSlot, _state.charId);
+    var equippedCur = _state.equipped[_state.activeSlot];
+    if (parts.length === 0) {
+      return '<div class="items-empty">이 부위에 표시할 로컬 리소스가 없습니다.<br><small>위 <strong>로컬 스프라이트 업로드</strong> 버튼으로 투명 PNG/WebP를 직접 올려 착용해보세요.</small></div>';
+    }
+    return '<div class="av-part-grid">' + parts.map(function (it) {
+      var isEq = equippedCur && equippedCur.id === it.id;
+      var isOwned = _state.ownedIds.indexOf(it.id) >= 0;
+      var pSrc = safeImgSrc(it.icon);
+      var isSp = isWearableSprite(_state.activeSlot, it);
+      return (
+        '<div class="av-part-card' + (isEq ? " is-active" : "") + '" data-av-action="equip-part" data-id="' + esc(it.id) + '">' +
+          '<button type="button" class="av-own-btn' + (isOwned ? " is-owned" : "") + '" data-av-action="toggle-own" data-id="' + esc(it.id) + '" title="보유 체크">✔</button>' +
+          '<div class="av-part-img">' +
+            (pSrc ? '<img src="' + esc(pSrc) + '" alt="' + esc(it.name) + '" loading="lazy" />' : '<span class="slot-emblem">◇</span>') +
+            (isSp ? '<span class="av-sprite-tag">SP</span>' : (it.isNew ? '<span class="upd-new-badge cos-card-new">NEW</span>' : "")) +
+          "</div>" +
+          '<div class="av-part-name">' + esc(it.name) + "</div>" +
+        "</div>"
+      );
+    }).join("") + "</div>";
+  }
+
+  function updatePartsListOnly() {
+    if (typeof document === "undefined") return false;
+    var scrollEl = document.querySelector(".av-parts-scroll");
+    if (!scrollEl) return false;
+    scrollEl.innerHTML = buildPartsHtmlOnly();
+    return true;
   }
 
   function renderOutfitsPanel() {
@@ -1270,6 +1540,19 @@
     var act = btn.dataset.avAction;
 
     if (act === "set-stage-mode") { setStageMode(btn.dataset.mode); }
+    else if (act === "set-dir") { setDirection(btn.dataset.dir); }
+    else if (act === "set-dye-group") { _state.dyePresetGroup = btn.dataset.group || "전체"; }
+    else if (act === "clear-local-mask") { _state.localTestBase = ""; _state.localTestMask = ""; _onToast("로컬 Base/Mask 테스트를 초기화했습니다."); }
+    else if (act === "copy-rgb-recipe") {
+      var chMeta = getCharMeta(_state.charId);
+      var recipe = global.TWDyeEngine ? global.TWDyeEngine.formatInGameRecipeText(_state.dyes, chMeta && chMeta.name) : JSON.stringify(_state.dyes);
+      if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText) {
+        global.navigator.clipboard.writeText(recipe).then(function () { _onToast("RGB 염색 레시피를 복사했습니다.", "success"); }).catch(function () { if (global.prompt) global.prompt("염색 레시피:", recipe); });
+      } else if (global.prompt) {
+        global.prompt("염색 레시피:", recipe);
+      }
+      return true;
+    }
     else if (act === "select-slot") { _state.activeSlot = btn.dataset.slot; _state.showMyOutfits = false; }
     else if (act === "toggle-own") { e.stopPropagation(); toggleOwned(btn.dataset.id); }
     else if (act === "equip-part") {
@@ -1366,11 +1649,30 @@
 
   function handleInput(e, rerender) {
     if (e.target.id === "avPartSearch") {
-      var p = e.target.selectionStart;
       _state.search = e.target.value;
-      rerender();
-      var el = document.getElementById("avPartSearch");
-      if (el) { el.focus(); try { el.setSelectionRange(p, p); } catch (_) {} }
+      if (!updatePartsListOnly()) rerender();
+      return true;
+    }
+    if (e.target.id === "avDyeColorPicker") {
+      var pickedHex = String(e.target.value || "").toUpperCase();
+      if (setDye(_state.activeDyeChannel, pickedHex)) syncLiveDyeDom(pickedHex);
+      return true;
+    }
+    if (e.target.id === "avDyeHexInput") {
+      var typedHex = String(e.target.value || "").trim().toUpperCase();
+      if (hexToRgb(typedHex) && setDye(_state.activeDyeChannel, typedHex)) {
+        syncLiveDyeDom(typedHex);
+      }
+      return true;
+    }
+    if (e.target.dataset && e.target.dataset.avRgb) {
+      var comp = e.target.dataset.avRgb;
+      var curHex = _state.dyes[_state.activeDyeChannel] || "#5D87C9";
+      var rgb = hexToRgb(curHex) || { r: 93, g: 135, b: 201 };
+      rgb[comp] = Math.max(0, Math.min(255, Math.round(Number(e.target.value) || 0)));
+      var nextHex = global.TWDyeEngine ? global.TWDyeEngine.rgbToHex(rgb.r, rgb.g, rgb.b) : curHex;
+      setDye(_state.activeDyeChannel, nextHex);
+      syncLiveDyeDom(nextHex);
       return true;
     }
     if (e.target.id === "avFinderColor") {
@@ -1398,9 +1700,27 @@
   }
 
   function handleChange(e, rerender) {
+    if (e.target.id === "avDyeColorPicker") { setDye(_state.activeDyeChannel, e.target.value); rerender(); return true; }
     if (e.target.id === "avCharSelect") { _state.charId = e.target.value; rerender(); return true; }
     if (e.target.id === "avPartSort") { _state.sort = e.target.value; rerender(); return true; }
     if (e.target.id === "avShowIconsToggle") { _state.showIconsOnCanvas = Boolean(e.target.checked); rerender(); return true; }
+    if (e.target.id === "avTestBaseInput" || e.target.id === "avTestMaskInput") {
+      var tf = e.target.files && e.target.files[0];
+      var isMask = e.target.id === "avTestMaskInput";
+      e.target.value = "";
+      if (!tf) return true;
+      var tr = new FileReader();
+      tr.onload = function (ev) {
+        if (isMask) _state.localTestMask = ev.target.result;
+        else _state.localTestBase = ev.target.result;
+        _state.stageMode = "canvas";
+        if (global.TWDyeEngine) global.TWDyeEngine.clearCache();
+        _onToast((isMask ? "4채널 Mask PNG" : "Base PNG") + " 로드 완료 — 염색 슬라이더로 즉시 테스트하세요!", "success");
+        rerender();
+      };
+      tr.readAsDataURL(tf);
+      return true;
+    }
     if (e.target.id === "avBoardPhotoInput") {
       var pf = e.target.files && e.target.files[0];
       e.target.value = "";
@@ -1462,11 +1782,14 @@
     startLoop: startLoop,
     unmount: unmount,
     drawFrame: drawFrame,
+    drawBoardPreview: drawBoardPreview,
     exportBoardPng: exportBoardPng,
     handleClick: handleClick,
     handleInput: handleInput,
     handleChange: handleChange,
     setStageMode: setStageMode,
+    setDirection: setDirection,
+    getSupportedDirections: getSupportedDirections,
     setCustomBoardPhoto: setCustomBoardPhoto,
     clearCustomBoardPhoto: clearCustomBoardPhoto,
     getDefaultSlotZ: getDefaultSlotZ,

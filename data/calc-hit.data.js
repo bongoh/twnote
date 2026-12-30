@@ -124,14 +124,6 @@ window.TW_FALLBACK_DATA.calcHit = {
       "note": "고정 DEX 상승"
     },
     {
-      "id": "twSpirit",
-      "name": "테일즈위버의 기운",
-      "kind": "dexFlat",
-      "value": 20,
-      "iconKey": "buff.twSpirit",
-      "note": "고정 DEX 상승"
-    },
-    {
       "id": "insight",
       "name": "통찰의 비약",
       "kind": "dexFlat",
@@ -151,11 +143,11 @@ window.TW_FALLBACK_DATA.calcHit = {
     },
     {
       "id": "trust",
-      "name": "신뢰의 물약",
+      "name": "改-신뢰의 물약",
       "kind": "dexFlat",
       "value": 30,
       "iconKey": "buff.trust",
-      "note": "고정 DEX 상승"
+      "note": "올스탯 +6~34 (친밀도 기준)"
     },
     {
       "id": "samijin",
@@ -170,8 +162,9 @@ window.TW_FALLBACK_DATA.calcHit = {
       "name": "이자벨의 비법 · 스탯",
       "kind": "dexFlat",
       "value": 30,
+      "group": "isabelStat",
       "iconKey": "buff.isabelFixed",
-      "note": "고정 DEX 상승"
+      "note": "고정 DEX 상승 (특선 묘약과 택1)"
     },
     {
       "id": "crown",
@@ -220,8 +213,9 @@ window.TW_FALLBACK_DATA.calcHit = {
       "name": "발굴지 중앙 비석",
       "kind": "hitFlat",
       "value": 140,
+      "finalCrit": 140,
       "iconKey": "buff.excavation",
-      "note": "발굴지 비석 명중 보정"
+      "note": "발굴지 비석 명중 +140 · 최종 크리 +140"
     }
   ],
   "huntingGrounds": [
@@ -526,7 +520,7 @@ window.TW_FALLBACK_DATA.calcHit = {
       "name": "토벌전 · 아페테리아 (어려움)",
       "acc": 2450,
       "crit": 4300,
-      "questId": "apeteria_normal",
+      "questId": "apeteria_hard",
       "sub": "최상위 보스 풀도핑 컷라인 (ver.261105)",
       "tone": "lavender"
     },
@@ -535,7 +529,7 @@ window.TW_FALLBACK_DATA.calcHit = {
       "name": "오방베스 (오방헬 · 베스티지)",
       "acc": 2150,
       "crit": 4000,
-      "questId": "apeteria_normal",
+      "questId": "orly_hell_vestige",
       "sub": "베스티지(명중 1,800+) + 오를리 방어전 지옥(명중 2,150 / 크리 4,000) 묶음 파티",
       "tone": "sky"
     },
@@ -544,7 +538,7 @@ window.TW_FALLBACK_DATA.calcHit = {
       "name": "추종하는 환희 · 응시하는 슬픔 (일반 · 주화단)",
       "acc": 2650,
       "crit": 4300,
-      "questId": "emotion_chamber",
+      "questId": "rubicona_end",
       "sub": "주화단 진입 구간 (에타 41+ · 마을 스탯 3,100+ · 공허 2,500+)",
       "tone": "peach"
     },
@@ -553,7 +547,7 @@ window.TW_FALLBACK_DATA.calcHit = {
       "name": "추종하는 환희 · 응시하는 슬픔 (어려움)",
       "acc": 2950,
       "crit": 4600,
-      "questId": "emotion_chamber",
+      "questId": "rubicona_end",
       "sub": "최상위 엔드 세크리드 구간 (감정 격리실 2,950 / 4,800 · 주간 SEED 한도 공유)",
       "tone": "lavender"
     }

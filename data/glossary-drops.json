@@ -168,12 +168,12 @@
     },
     {
       "id": "gl_secris",
-      "term": "세크리스",
+      "term": "세크리드",
       "aliases": ["세크", "최상위 장비"],
       "category": "장비·스펙",
       "summary": "이클립스 이후의 최상위 엔드 장비 티어입니다.",
       "detail": "아페테리아 및 최상위 콘텐츠 재료가 필요합니다.",
-      "action": { "type": "market", "target": "gear_sc_wpn", "label": "세크리스 시세" }
+      "action": { "type": "market", "target": "gear_sc_wpn", "label": "세크리드 시세" }
     },
     {
       "id": "gl_hangyejak",
@@ -521,8 +521,8 @@
     },
     {
       "id": "dr_secris_mat",
-      "itemName": "세크리스 진입 재료",
-      "aliases": ["세크리스", "아페테리아 보상"],
+      "itemName": "세크리드 진입 재료",
+      "aliases": ["세크리드", "아페테리아 보상"],
       "category": "최상위 제작",
       "sources": ["아페테리아 (일반 / 어려움 · 주 7회)"],
       "weeklyTip": "명중 2,150 · 에타 Lv.5 이상(또는 클팟/쩔)부터 도전 가능합니다.",

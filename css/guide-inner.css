@@ -1,33 +1,38 @@
 /* =========================================================
    테일즈위버 6대 내실 가이드 (css/guide-inner.css)
-   기존 tw-db 테마 변수와 호환되며 단독 실행 시 기본 팔레트 사용
+   TW 디자인 토큰(--surface, --surface-2, --sky, --mint, --butter, --coral) 완전 통일
    ========================================================= */
 #view-inner-guide {
-  max-width: 1200px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 20px 16px 48px;
+  padding: 20px 16px 64px;
 }
 
 .ig-root {
-  --ig-bg: var(--bg, #f8fafc);
-  --ig-card: var(--surface, #ffffff);
-  --ig-card-alt: var(--soft, #f1f5f9);
-  --ig-border: var(--border, #dbe3ef);
-  --ig-text: var(--text, #0f172a);
-  --ig-muted: var(--muted, #64748b);
-  --ig-accent: var(--primary, #2563eb);
-  --ig-accent-soft: rgba(37, 99, 235, 0.10);
-  --ig-danger: #dc2626;
-  --ig-danger-bg: rgba(239, 68, 68, 0.09);
-  --ig-warn: #d97706;
-  --ig-warn-bg: rgba(245, 158, 11, 0.10);
-  --ig-tip: #059669;
-  --ig-tip-bg: rgba(16, 185, 129, 0.10);
-  --ig-info: #0284c7;
-  --ig-info-bg: rgba(14, 165, 233, 0.10);
+  --ig-bg: var(--bg);
+  --ig-card: var(--surface);
+  --ig-card-alt: var(--surface-2);
+  --ig-border: var(--border);
+  --ig-text: var(--text);
+  --ig-muted: var(--text-muted);
+  --ig-accent: var(--sky-deep);
+  --ig-accent-soft: var(--sky-bg);
+  --ig-danger: var(--coral);
+  --ig-danger-bg: var(--coral-bg);
+  --ig-warn: var(--butter);
+  --ig-warn-bg: var(--butter-bg);
+  --ig-tip: var(--mint);
+  --ig-tip-bg: var(--mint-bg);
+  --ig-info: var(--sky-deep);
+  --ig-info-bg: var(--sky-bg);
   color: var(--ig-text);
   font-family: inherit;
   line-height: 1.6;
+}
+
+:root[data-theme="dark"] .ig-root {
+  --ig-accent: var(--sky);
+  --ig-info: var(--sky);
 }
 
 .ig-header {
@@ -41,9 +46,11 @@
   border-bottom: 1px solid var(--ig-border);
 }
 .ig-header h2 {
+  font-family: var(--font-display);
   margin: 0 0 4px;
   font-size: 1.35rem;
   font-weight: 800;
+  color: var(--ig-text);
 }
 .ig-header p {
   margin: 0;
@@ -52,8 +59,9 @@
 }
 .ig-meta-pill {
   font-size: 0.78rem;
-  padding: 5px 10px;
-  border-radius: 999px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
   background: var(--ig-card-alt);
   border: 1px solid var(--ig-border);
   color: var(--ig-muted);
@@ -69,15 +77,16 @@
 .ig-nav-btn {
   text-align: left;
   background: var(--ig-card);
-  border: 1px solid var(--ig-border);
-  border-radius: 10px;
+  border: 1.5px solid var(--ig-border);
+  border-radius: var(--radius-md);
   padding: 12px 14px;
   color: var(--ig-text);
   cursor: pointer;
-  transition: border-color 0.15s, transform 0.15s, background 0.15s;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--ease), transform var(--ease), background var(--ease);
 }
 .ig-nav-btn:hover {
-  border-color: var(--ig-accent);
+  border-color: var(--sky-border);
   transform: translateY(-1px);
 }
 .ig-nav-btn.is-active {
@@ -88,14 +97,15 @@
 .ig-nav-badge {
   display: inline-block;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--ig-accent);
   margin-bottom: 4px;
 }
 .ig-nav-title {
-  font-size: 0.96rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 800;
   margin-bottom: 2px;
+  color: var(--ig-text);
 }
 .ig-nav-sub {
   font-size: 0.76rem;
@@ -109,9 +119,10 @@
 /* 메인 상세 카드 */
 .ig-detail-card {
   background: var(--ig-card);
-  border: 1px solid var(--ig-border);
-  border-radius: 14px;
+  border: 1.5px solid var(--ig-border);
+  border-radius: var(--radius-xl);
   padding: 20px;
+  box-shadow: var(--shadow-sm);
 }
 .ig-detail-top {
   display: flex;
@@ -124,9 +135,11 @@
   margin-bottom: 18px;
 }
 .ig-detail-top h3 {
+  font-family: var(--font-display);
   margin: 4px 0 6px;
   font-size: 1.3rem;
   font-weight: 800;
+  color: var(--ig-text);
 }
 .ig-tags {
   display: flex;
@@ -135,12 +148,13 @@
   margin-top: 8px;
 }
 .ig-tag {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
+  font-weight: 700;
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ig-card-alt);
   border: 1px solid var(--ig-border);
-  color: var(--ig-muted);
+  color: var(--text-secondary);
 }
 
 /* 상단 고정 바로가기 액션 바 */
@@ -154,26 +168,28 @@
   align-items: center;
   gap: 6px;
   padding: 8px 13px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 0.83rem;
   font-weight: 700;
   cursor: pointer;
-  border: 1px solid var(--ig-border);
+  border: 1px solid var(--border-strong);
   background: var(--ig-card-alt);
   color: var(--ig-text);
   text-decoration: none;
-  transition: opacity 0.15s, border-color 0.15s;
+  transition: opacity var(--ease), border-color var(--ease), background var(--ease);
 }
-.ig-btn:hover { border-color: var(--ig-accent); }
-.ig-btn.primary {
-  background: var(--ig-accent);
+.ig-btn:hover {
   border-color: var(--ig-accent);
-  color: #ffffff;
+}
+.ig-btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-contrast);
 }
 .ig-btn.secondary {
   background: var(--ig-accent-soft);
-  border-color: var(--ig-accent);
-  color: var(--ig-text);
+  border-color: var(--sky-border);
+  color: var(--ig-accent);
 }
 
 /* 요약 메타 4칸 */
@@ -186,7 +202,7 @@
 .ig-meta-box {
   background: var(--ig-card-alt);
   border: 1px solid var(--ig-border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
 }
 .ig-meta-box span {
@@ -198,6 +214,7 @@
 .ig-meta-box strong {
   font-size: 0.86rem;
   font-weight: 700;
+  color: var(--ig-text);
 }
 
 /* 섹션 공통 */
@@ -210,11 +227,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
   font-size: 1rem;
   font-weight: 800;
   margin: 0 0 10px;
   padding-left: 10px;
   border-left: 4px solid var(--ig-accent);
+  color: var(--ig-text);
 }
 
 /* 1) 강조 콜아웃 */
@@ -224,15 +243,16 @@
   gap: 10px;
 }
 .ig-callout {
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
   border: 1px solid var(--ig-border);
   font-size: 0.87rem;
+  color: var(--ig-text);
 }
-.ig-callout.danger { background: var(--ig-danger-bg); border-color: rgba(239, 68, 68, 0.35); }
-.ig-callout.warning { background: var(--ig-warn-bg); border-color: rgba(245, 158, 11, 0.35); }
-.ig-callout.tip { background: var(--ig-tip-bg); border-color: rgba(16, 185, 129, 0.35); }
-.ig-callout.info { background: var(--ig-info-bg); border-color: rgba(56, 189, 248, 0.35); }
+.ig-callout.danger { background: var(--ig-danger-bg); border-color: var(--coral-border); }
+.ig-callout.warning { background: var(--ig-warn-bg); border-color: var(--butter-border); }
+.ig-callout.tip { background: var(--ig-tip-bg); border-color: var(--mint-border); }
+.ig-callout.info { background: var(--ig-info-bg); border-color: var(--sky-border); }
 .ig-callout-label {
   display: inline-block;
   font-size: 0.75rem;
@@ -253,7 +273,7 @@
 .ig-panel {
   background: var(--ig-card-alt);
   border: 1px solid var(--ig-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   padding: 14px 16px;
 }
 .ig-panel h4 {
@@ -266,6 +286,7 @@
   margin: 0;
   padding-left: 18px;
   font-size: 0.87rem;
+  color: var(--text-secondary);
 }
 .ig-list li, .ig-steps li {
   margin-bottom: 7px;
@@ -276,10 +297,11 @@
 .ig-note-bar {
   margin-top: 10px;
   padding: 9px 12px;
-  border-radius: 8px;
-  background: rgba(79, 140, 255, 0.09);
+  border-radius: var(--radius-xs);
+  background: var(--sky-bg);
   border-left: 3px solid var(--ig-accent);
   font-size: 0.84rem;
+  color: var(--ig-text);
 }
 
 /* 진행 체크리스트 */
@@ -295,11 +317,12 @@
   padding: 6px 0;
   font-size: 0.86rem;
   border-bottom: 1px dashed var(--ig-border);
+  color: var(--ig-text);
 }
 .ig-checklist li:last-child { border-bottom: none; }
 .ig-checklist input[type="checkbox"] {
   margin-top: 4px;
-  accent-color: var(--ig-accent);
+  accent-color: var(--mint);
   cursor: pointer;
 }
 .ig-checklist label.is-done {
@@ -311,18 +334,20 @@
 .ig-table-wrap {
   overflow-x: auto;
   border: 1px solid var(--ig-border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 .ig-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.84rem;
+  background: var(--ig-card);
 }
 .ig-table th, .ig-table td {
   padding: 9px 12px;
   border-bottom: 1px solid var(--ig-border);
   text-align: left;
   white-space: nowrap;
+  color: var(--ig-text);
 }
 .ig-table th {
   background: var(--ig-card-alt);
@@ -332,6 +357,7 @@
 .ig-table tr:last-child td { border-bottom: none; }
 .ig-official-link {
   font-size: 0.78rem;
+  font-weight: 700;
   color: var(--ig-info);
   text-decoration: none;
 }
@@ -341,8 +367,8 @@
 .ig-overview-details {
   margin-bottom: 16px;
   background: var(--ig-card);
-  border: 1px solid var(--ig-border);
-  border-radius: 10px;
+  border: 1.5px solid var(--ig-border);
+  border-radius: var(--radius-md);
   padding: 10px 14px;
 }
 .ig-overview-details summary {
@@ -353,4 +379,39 @@
 }
 .ig-overview-details .ig-table-wrap {
   margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+  #view-inner-guide {
+    padding: 14px 12px 92px;
+  }
+  .ig-detail-card {
+    padding: 14px;
+    border-radius: var(--radius-lg);
+  }
+  .ig-header h2 {
+    font-size: 1.18rem;
+  }
+  .ig-detail-top h3 {
+    font-size: 1.12rem;
+  }
+  .ig-nav-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ig-nav-btn {
+    padding: 10px 11px;
+  }
+  .ig-actions {
+    width: 100%;
+  }
+  .ig-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: 0.8rem;
+    padding: 7px 10px;
+  }
+  .ig-two-col {
+    grid-template-columns: 1fr;
+  }
 }

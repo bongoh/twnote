@@ -411,7 +411,7 @@
 
   function calculateEta(overrideCalc) {
     var d = getData().eta || {};
-    var minLv = Number(d.minLv) || 1;
+    var minLv = 0;
     var maxLv = Number(d.maxLv) || 100;
     var materials = Array.isArray(d.materials) ? d.materials : [];
     var tiers = Array.isArray(d.tiers) ? d.tiers : [];
@@ -419,8 +419,10 @@
     var sources = Array.isArray(d.sources) ? d.sources : [];
 
     var st = getSlice("eta", DEFAULT_ETA, overrideCalc);
-    var fromLv = Math.min(maxLv, Math.max(minLv, Math.round(Number(st.fromLv) || minLv)));
-    var toLv = Math.min(maxLv, Math.max(minLv, Math.round(Number(st.toLv) || maxLv)));
+    var rawFrom = (st.fromLv === "" || st.fromLv === null || st.fromLv === undefined || !Number.isFinite(Number(st.fromLv))) ? 1 : Number(st.fromLv);
+    var rawTo = (st.toLv === "" || st.toLv === null || st.toLv === undefined || !Number.isFinite(Number(st.toLv))) ? maxLv : Number(st.toLv);
+    var fromLv = Math.min(maxLv, Math.max(minLv, Math.round(rawFrom)));
+    var toLv = Math.min(maxLv, Math.max(1, Math.round(rawTo)));
     var enabledSources = st.sources && typeof st.sources === "object" ? st.sources : DEFAULT_ETA.sources;
     var validRange = toLv > fromLv;
 
@@ -428,7 +430,7 @@
     materials.forEach(function (m) { totals[m.id] = 0; });
 
     if (validRange) {
-      for (var lv = fromLv; lv < toLv; lv++) {
+      for (var lv = Math.max(1, fromLv); lv < toLv; lv++) {
         var tier = null;
         for (var i = 0; i < tiers.length; i++) {
           if (lv >= tiers[i].from && lv <= tiers[i].to) {
@@ -537,7 +539,7 @@
     } else {
       valueText = fmtNum(sum.totalDays) + "일";
       unitText = sum.totalDays >= 365 ? ("약 " + fmtDec(sum.totalDays / 365, 1) + "년") : "예상 소요일";
-      subText = "Lv " + sum.fromLv + " → Lv " + sum.toLv + " (" + sum.levelDiff + "레벨 상승)";
+      subText = "Lv " + sum.fromLv + " → Lv " + sum.toLv + " (" + sum.levelDiff + "레벨 상승)" + (sum.fromLv === 0 ? " · 0→1 퀘스트 개방(재료 0)" : "");
     }
 
     return (
@@ -671,12 +673,12 @@
             '<section class="calc-step-card">' +
               '<div class="calc-step-head">' +
                 '<div class="calc-step-title"><span class="calc-step-no">1</span><h3>레벨 구간 설정</h3></div>' +
-                '<span class="meta-hint" id="etaRangeHint">' + (sum.validRange ? ("Lv " + sum.fromLv + " → Lv " + sum.toLv + " · " + sum.levelDiff + "레벨 상승") : "목표 레벨 확인 필요") + "</span>" +
+                '<span class="meta-hint" id="etaRangeHint">' + (sum.validRange ? ("Lv " + sum.fromLv + " → Lv " + sum.toLv + " · " + sum.levelDiff + "레벨 상승" + (sum.fromLv === 0 ? " (0→1은 퀘스트 개방·재료 0)" : "")) : "목표 레벨 확인 필요") + "</span>" +
               "</div>" +
               '<div class="pa-form-grid pa-eta-lv-grid">' +
                 '<label class="pa-field">' +
-                  "<span>현재 레벨 (1~100)</span>" +
-                  '<input type="number" min="1" max="100" step="1" class="text-input calc-num-input" data-pa-input="eta-fromLv" value="' + sum.fromLv + '" />' +
+                  "<span>현재 레벨 (0=미개방 ~ 100)</span>" +
+                  '<input type="number" min="0" max="100" step="1" class="text-input calc-num-input" data-pa-input="eta-fromLv" value="' + sum.fromLv + '" />' +
                 "</label>" +
                 '<label class="pa-field">' +
                   "<span>목표 레벨 (1~100)</span>" +
@@ -1229,7 +1231,7 @@
     if (mode === "eta") {
       var et = calculateEta();
       var hint = $("etaRangeHint");
-      if (hint) hint.textContent = et.validRange ? ("Lv " + et.fromLv + " → Lv " + et.toLv + " · " + et.levelDiff + "레벨 상승") : "목표 레벨 확인 필요";
+      if (hint) hint.textContent = et.validRange ? ("Lv " + et.fromLv + " → Lv " + et.toLv + " · " + et.levelDiff + "레벨 상승" + (et.fromLv === 0 ? " (0→1은 퀘스트 개방·재료 0)" : "")) : "목표 레벨 확인 필요";
       var eh = $("etaHeroCard");
       if (eh) eh.innerHTML = buildEtaHeroHtml(et);
       var bar = $("etaSplitBar");
@@ -1300,9 +1302,10 @@
       if (mode === "eta" && paInput.indexOf("eta-") === 0) {
         var eta = getSlice("eta", DEFAULT_ETA, calc);
         var eField = paInput.replace("eta-", "");
-        var eVal = raw === "" ? 1 : Number(raw);
+        var eMin = eField === "fromLv" ? 0 : 1;
+        var eVal = raw === "" ? eMin : Number(raw);
         if (!Number.isFinite(eVal)) return;
-        eta[eField] = Math.min(100, Math.max(1, Math.round(eVal)));
+        eta[eField] = Math.min(100, Math.max(eMin, Math.round(eVal)));
         saveCalcState(calc);
         updateLiveResults("eta");
         return;

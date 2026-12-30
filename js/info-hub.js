@@ -7,8 +7,10 @@
   var SEED_STORAGE_KEY = "tw_db_info_seed_v1";
 
   var SUB_TABS = [
+    { key: "boss_timer", label: "필드보스 알리미", title: "실시간 필드보스 알리미 · 생일 캘린더", desc: "KST 실시간 필드보스 5종 카운트다운·알림, 프라바 정시 안내 및 19캐릭터 생일 달력입니다." },
     { key: "updates", label: "업데이트 현황", title: "테일즈위버 업데이트 현황", desc: "공식 패치노트와 내 서버 DB 업데이트 이력을 한눈에 관리합니다." },
     { key: "events", label: "이벤트 달력", title: "이벤트 달력", desc: "월간 이벤트 일정, D-day, 상시 이벤트를 로컬 배너와 함께 확인합니다." },
+    { key: "char_compare", label: "캐릭터 성능 비교", title: "동일 장비 · 실제 스탯 19캐릭터 비교", desc: "보스 DPS · 사냥속도 · 가성비 그래프 · 산점도 · 6축 레이더 실측 비교", calcTab: "damage", calcLabel: "계수 · 대미지 계산기" },
     { key: "skill", label: "스킬 정보", title: "스킬 정보", desc: "캐릭터 19종 극한 스킬 계수표 및 스킬 설명을 조회합니다." },
     { key: "seed", label: "주간 시드 한도", title: "주간 시드 한도", desc: "일반 지역(66억) 및 루비코나 지역(28억) 주간 시드 한도를 계산합니다." },
     { key: "battle_buff", label: "전투 버프 한도", title: "전투 버프 한도", desc: "공격 피해량·피해 흡수 등 전투 버프 카테고리별 및 그룹별 상한선입니다." },
@@ -16,7 +18,11 @@
     { key: "rare_buff", label: "레어 버프", title: "레어 버프 정리", desc: "해피아워 및 레어 획득 확률 버프와 중복 불가 규칙표입니다.", calcTab: "rare", calcLabel: "레어 버프 계산기" },
     { key: "eta", label: "에타 정보", title: "에타 정보", desc: "에타 레벨 구간별 · 단계별 필요 경험치, 시드 및 재료표입니다.", calcTab: "eta", calcLabel: "에타 계산기" },
     { key: "soul_link", label: "소울 링크", title: "소울 링크", desc: "링크 스탯·크리티컬 배율·최종 대미지·장비강화 효과 단계별 표입니다." },
-    { key: "crown", label: "크라운", title: "크라운", desc: "크라운 등급 기준표, 시즌 보상, 명성 점수 획득처 및 상점 정보입니다." }
+    { key: "crown", label: "크라운", title: "크라운", desc: "크라운 등급 기준표, 시즌 보상, 명성 점수 획득처 및 상점 정보입니다." },
+    { key: "special_title_pet", label: "스페셜·칭호·펫", title: "스페셜 스킬 · 칭호 · 펫 도감", desc: "연마류·서드시엔 체크표, 명예의 서 비교, 공식 N-펫 10종 & 펫 S스킬 가이드입니다." },
+    { key: "basic_systems", label: "기초 시스템", title: "육성 필수 기초 시스템 도감", desc: "재분배 3경로, 네냐플 강의·호감도, 클럽·라이센스, 8속성(0.625%)·상속 공식입니다." },
+    { key: "latest_systems", label: "최신 시스템", title: "2025.11~2026.12 최신 시스템 가이드", desc: "버프 연구(룬 통합), 에테리얼 튜브·改-세크리드 주의사항, 멜카르트 랭킹전 안내입니다." },
+    { key: "official_portal", label: "공홈·확률 포털", title: "공식 홈페이지 · 18종 확률표 포털", desc: "공식 게임가이드, 확률형 아이템 1~18종, 업데이트·이벤트·실시간 에타 랭킹 바로가기입니다." }
   ];
 
   var PAGE_KEY_MAP = {
@@ -26,10 +32,15 @@
     rare_buff: "rare_buff",
     eta: "eta_info",
     soul_link: "soul_link",
-    crown: "crown"
+    crown: "crown",
+    special_title_pet: "special_title_pet",
+    basic_systems: "basic_systems",
+    latest_systems: "latest_systems",
+    official_portal: "official_portal"
   };
 
   var _skills = [];
+  var _mastery = null;
   var _pages = {};
   var _callbacks = {
     onSubTabChange: function () {},
@@ -39,6 +50,8 @@
   var _state = {
     activeSubTab: "skill",
     activeCharId: "0_Lucian",
+    userPickedChar: false,
+    masteryMode: "both",
     skillSearch: "",
     onlyWithTable: false,
     infoSearch: {},
@@ -98,6 +111,120 @@
     if (Array.isArray(_skills) && _skills.length) return _skills;
     var fb = global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.infoSkills;
     return Array.isArray(fb) ? fb : [];
+  }
+
+  function getMasteryData() {
+    if (_mastery && Array.isArray(_mastery.characters)) return _mastery;
+    var fb = global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.infoMastery;
+    return (fb && Array.isArray(fb.characters)) ? fb : { characters: [] };
+  }
+
+  function getStyleShortLabel(styleId) {
+    var map = { STAB: "찌르기", HACK: "베기", PHYSICAL_HYBRID: "물복", MBLADE: "마검", MATK: "마공", MR: "마방" };
+    return map[styleId] || styleId;
+  }
+
+  function resolveProfileCharId() {
+    var prof = (global.TWState && typeof global.TWState.getActiveProfile === "function")
+      ? global.TWState.getActiveProfile()
+      : null;
+    if (!prof || !prof.job) return null;
+    var chars = getSkillsData();
+    for (var i = 0; i < chars.length; i++) {
+      if (chars[i].charName === prof.job) {
+        return {
+          charId: chars[i].charId,
+          job: prof.job,
+          style: prof.attackStyle || prof.calcType || ""
+        };
+      }
+    }
+    return null;
+  }
+
+  function syncActiveCharFromProfile(force) {
+    if (!force && _state.userPickedChar) return false;
+    var p = resolveProfileCharId();
+    if (p && p.charId) {
+      _state.activeCharId = p.charId;
+      return true;
+    }
+    return false;
+  }
+
+  function renderMasteryPanelHtml(activeChar, profInfo) {
+    var list = getMasteryData().characters || [];
+    var entry = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].charId === activeChar.charId || list[i].charName === activeChar.charName) {
+        entry = list[i];
+        break;
+      }
+    }
+    if (!entry) return "";
+
+    var allowed = (global.TWCharRules && typeof global.TWCharRules.getAllowedStyles === "function")
+      ? global.TWCharRules.getAllowedStyles(activeChar.charName)
+      : (entry.allowedStyles || []);
+    var isMyChar = Boolean(profInfo && profInfo.charId === activeChar.charId);
+    var stylePills = (allowed || []).map(function (st) {
+      var isActStyle = isMyChar && profInfo.style === st;
+      return '<span class="info-mastery-style-pill' + (isActStyle ? " is-active" : "") + '">' + esc(getStyleShortLabel(st)) + "</span>";
+    }).join("");
+
+    var mode = _state.masteryMode || "both";
+    var showHunt = mode === "both" || mode === "hunting";
+    var showBoss = mode === "both" || mode === "boss";
+
+    function buildCard(cls, badgeTxt, block) {
+      if (!block) return "";
+      var picks = (block.picks || []).map(function (pk) {
+        return '<li class="info-mastery-pick">' + esc(pk) + "</li>";
+      }).join("");
+      return (
+        '<article class="info-mastery-card ' + cls + '">' +
+          '<div class="info-mastery-card-head">' +
+            '<span class="info-mastery-kind">' + esc(badgeTxt) + "</span>" +
+            '<strong>' + esc(block.title || "") + "</strong>" +
+          "</div>" +
+          '<ul class="info-mastery-picks">' + picks + "</ul>" +
+          (block.reason ? '<p class="info-mastery-reason">' + esc(block.reason) + "</p>" : "") +
+        "</article>"
+      );
+    }
+
+    var syncBtn = (!isMyChar && profInfo && profInfo.charId)
+      ? '<button type="button" class="btn btn-sm btn-soft" data-info-action="sync-profile-char">내 캐릭터(' + esc(profInfo.job) + ')로 맞춤</button>'
+      : "";
+
+    var verifyBadge = entry.verified
+      ? '<span class="info-mastery-badge is-verified">실전 검증</span>'
+      : '<span class="info-mastery-badge is-unverified">인게임 세부 확인 권장</span>';
+
+    return (
+      '<section class="info-mastery-panel" aria-label="마스터리 선택 가이드">' +
+        '<div class="info-mastery-head">' +
+          '<div class="info-mastery-title-wrap">' +
+            "<h3>" + esc(activeChar.charName) + " 마스터리 선택 가이드</h3>" +
+            '<div class="info-mastery-meta">' + verifyBadge + stylePills + "</div>" +
+          "</div>" +
+          '<div class="info-mastery-controls">' +
+            syncBtn +
+            '<div class="view-mode-toggle info-mastery-toggle" role="group" aria-label="마스터리 보기 모드">' +
+              '<button type="button" class="view-mode-btn' + (mode === "both" ? " is-active" : "") + '" data-info-action="mastery-mode" data-mode="both">전체 비교</button>' +
+              '<button type="button" class="view-mode-btn' + (mode === "hunting" ? " is-active" : "") + '" data-info-action="mastery-mode" data-mode="hunting">사냥용</button>' +
+              '<button type="button" class="view-mode-btn' + (mode === "boss" ? " is-active" : "") + '" data-info-action="mastery-mode" data-mode="boss">보스용</button>' +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+        '<div class="info-mastery-grid' + (mode !== "both" ? " is-single" : "") + '">' +
+          (showHunt ? buildCard("is-hunting", "사냥", entry.hunting) : "") +
+          (showBoss ? buildCard("is-boss", "보스", entry.boss) : "") +
+        "</div>" +
+        (entry.coreTip ? '<div class="info-mastery-tip"><strong>핵심 주의</strong> · ' + esc(entry.coreTip) + "</div>" : "") +
+        (!entry.verified && entry.verifyNote ? '<div class="info-mastery-verify-note">※ ' + esc(entry.verifyNote) + "</div>" : "") +
+      "</section>"
+    );
   }
 
   function getPageData(pageKey) {
@@ -248,6 +375,8 @@
     }
     var activeChar = chars.find(function (c) { return c.charId === _state.activeCharId; }) || chars[0];
     _state.activeCharId = activeChar.charId;
+    var profInfo = resolveProfileCharId();
+    var masteryHtml = renderMasteryPanelHtml(activeChar, profInfo);
 
     var q = _state.skillSearch.trim().toLowerCase();
     var filtered = (activeChar.skills || []).filter(function (s) {
@@ -325,6 +454,7 @@
           "</div>" +
           '<div class="info-char-chips" role="group" aria-label="캐릭터 선택">' + charChips + "</div>" +
         "</section>" +
+        masteryHtml +
         cardsHtml +
       "</div>";
   }
@@ -465,6 +595,7 @@
       var thead = headers.length ? ("<thead><tr>" + headers.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr></thead>") : "";
       var tbody = rows.map(function (r) {
         var icons = Array.isArray(r.icons) ? r.icons : [];
+        var rowUrl = (r.url && /^https?:\/\//i.test(String(r.url))) ? String(r.url) : "";
         var cells = (r.cells || []).map(function (txt, idx) {
           var iconStrip = "";
           if (idx === 0 && icons.length > 0 && icons.length <= 2) {
@@ -473,6 +604,9 @@
             iconStrip = '<div class="info-row-icons is-wrap">' + icons.slice(0, 8).map(function (ic) { return renderImgWrap(ic, "•", "info-icon-wrap info-inline-icon"); }).join("") + "</div>";
           } else if (idx === (r.cells.length - 1) && icons.length > 0 && !headers[0].indexOf("레벨") && icons.length === 1) {
             iconStrip = '<span class="info-row-icons">' + renderImgWrap(icons[0], "•", "info-icon-wrap info-inline-icon") + "</span>";
+          }
+          if (rowUrl && idx === (r.cells.length - 1)) {
+            return '<td><a class="info-ext-link" href="' + esc(rowUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(txt) + " ↗</a></td>";
           }
           return "<td>" + iconStrip + '<span class="info-cell-text">' + esc(txt) + "</span></td>";
         }).join("");
@@ -629,10 +763,14 @@
     var ws = $("infoWorkspace");
     if (!ws) return;
     var tabMeta = SUB_TABS.find(function (t) { return t.key === _state.activeSubTab; }) || SUB_TABS[0];
-    if (tabMeta.key === "updates" && global.TWInfoEventsUpdates) {
+    if (tabMeta.key === "boss_timer" && global.TWBossTimer) {
+      global.TWBossTimer.renderView(ws, tabMeta);
+    } else if (tabMeta.key === "updates" && global.TWInfoEventsUpdates) {
       global.TWInfoEventsUpdates.renderUpdatesView(ws, tabMeta);
     } else if (tabMeta.key === "events" && global.TWInfoEventsUpdates) {
       global.TWInfoEventsUpdates.renderEventsView(ws, tabMeta);
+    } else if (tabMeta.key === "char_compare" && global.TWCharCompare) {
+      ws.innerHTML = '<div class="info-shell">' + global.TWCharCompare.renderHtml() + "</div>";
     } else if (tabMeta.key === "skill") renderSkillView(ws);
     else if (tabMeta.key === "seed") renderSeedView(ws);
     else if (tabMeta.key === "battle_buff") renderBattleBuffView(ws, tabMeta);
@@ -665,6 +803,8 @@
     }, true);
 
     ws.addEventListener("input", function (e) {
+      if (_state.activeSubTab === "boss_timer" && global.TWBossTimer && global.TWBossTimer.handleInput(e)) return;
+      if (_state.activeSubTab === "char_compare" && global.TWCharCompare && global.TWCharCompare.handleInput(e)) return;
       if (global.TWInfoEventsUpdates && global.TWInfoEventsUpdates.handleInput(e)) return;
       if (e.target.id === "infoSkillSearch") {
         var pos = e.target.selectionStart;
@@ -688,6 +828,8 @@
     });
 
     ws.addEventListener("change", function (e) {
+      if (_state.activeSubTab === "boss_timer" && global.TWBossTimer && global.TWBossTimer.handleChange(e)) return;
+      if (_state.activeSubTab === "char_compare" && global.TWCharCompare && global.TWCharCompare.handleChange(e)) return;
       if (global.TWInfoEventsUpdates && global.TWInfoEventsUpdates.handleChange(e)) return;
       if (e.target.dataset && e.target.dataset.infoCheck === "only-table") {
         _state.onlyWithTable = Boolean(e.target.checked);
@@ -700,13 +842,23 @@
     });
 
     ws.addEventListener("click", function (e) {
+      if (_state.activeSubTab === "boss_timer" && global.TWBossTimer && global.TWBossTimer.handleClick(e)) return;
+      if (_state.activeSubTab === "char_compare" && global.TWCharCompare && global.TWCharCompare.handleClick(e)) return;
       if (global.TWInfoEventsUpdates && global.TWInfoEventsUpdates.handleClick(e)) return;
       var btn = e.target.closest("[data-info-action]");
       if (!btn) return;
       var action = btn.dataset.infoAction;
 
       if (action === "select-char") {
+        _state.userPickedChar = true;
         _state.activeCharId = btn.dataset.charId;
+        render();
+      } else if (action === "sync-profile-char") {
+        _state.userPickedChar = false;
+        syncActiveCharFromProfile(true);
+        render();
+      } else if (action === "mastery-mode") {
+        _state.masteryMode = btn.dataset.mode || "both";
         render();
       } else if (action === "filter-section") {
         _state.infoSectionFilter[_state.activeSubTab] = btn.dataset.section || "all";
@@ -772,6 +924,7 @@
     var exists = SUB_TABS.some(function (t) { return t.key === tabKey; });
     if (!exists) return false;
     _state.activeSubTab = tabKey;
+    if (tabKey === "skill") syncActiveCharFromProfile(false);
     render();
     _callbacks.onSubTabChange(tabKey);
     return true;
@@ -789,18 +942,44 @@
   function init(config) {
     var cfg = config || {};
     _skills = Array.isArray(cfg.skills) ? cfg.skills : [];
+    _mastery = cfg.mastery && typeof cfg.mastery === "object" ? cfg.mastery : null;
     _pages = cfg.infoPages && typeof cfg.infoPages === "object" ? cfg.infoPages : {};
-    if (_skills.length && !_skills.some(function (c) { return c.charId === _state.activeCharId; })) {
+    if (!syncActiveCharFromProfile(false) && _skills.length && !_skills.some(function (c) { return c.charId === _state.activeCharId; })) {
       _state.activeCharId = _skills[0].charId;
     }
     if (typeof cfg.onSubTabChange === "function") _callbacks.onSubTabChange = cfg.onSubTabChange;
     if (typeof cfg.onOpenCalcTab === "function") _callbacks.onOpenCalcTab = cfg.onOpenCalcTab;
     if (typeof cfg.onToast === "function") _callbacks.onToast = cfg.onToast;
+    if (global.TWBossTimer) {
+      global.TWBossTimer.init({
+        data: cfg.fieldBossTimer,
+        onJumpToQuest: typeof cfg.onJumpToQuest === "function" ? cfg.onJumpToQuest : function () {},
+        onToast: _callbacks.onToast,
+        onRefresh: render
+      });
+    }
     if (global.TWInfoEventsUpdates) {
       global.TWInfoEventsUpdates.init({
         data: cfg.eventsUpdates,
         onToast: _callbacks.onToast,
         onRefresh: render
+      });
+    }
+    if (global.TWCharCompare) {
+      global.TWCharCompare.init({
+        data: cfg.charCompare,
+        onRefresh: render,
+        onOpenSkillChar: function (cid) {
+          _state.activeCharId = cid;
+          setActiveSubTab("skill");
+        },
+        onOpenCalcDamage: function () {
+          _callbacks.onOpenCalcTab("damage");
+        },
+        onOpenEta: function () {
+          if (global.TWNav && global.TWNav.triggerRouteById) global.TWNav.triggerRouteById("eta-ranking");
+        },
+        onToast: _callbacks.onToast
       });
     }
     bindEvents();

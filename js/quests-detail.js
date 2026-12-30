@@ -6,17 +6,106 @@
   "use strict";
 
   var QUEST_TO_BOSS_GUIDE = {
-    excavation: "excavation_dungeon",
+    gaiden_4: "sealed_palace_hell",
     gaiden_5: "tir_kalag_ss",
-    shinjo_relic: "shinjo_nest",
-    mercurial: "core_master",
-    abyss_treasure: "core_master",
-    eta_system: "lumina_corridor",
-    eclipse_boss: "eclipse_6",
+    orly_normal: "orly_hell",
+    shinjo_nest: "shinjo_nest",
+    catacomb: "catacomb_hell",
+    abandon_road: "abandon_road",
+    abyss_treasure: "abyss_bosses",
+    excavation: "excavation_dungeon",
+    lost_island_p1: "lost_island_bosses",
+    lost_island_p2: "lost_island_bosses",
+    mercurial: "mercurial_cave",
+    alecto: "alecto_boss",
+    core_master: "core_master",
+    shinjo_relic: "ancient_relic_sanctuary",
+    architect_mine: "architect_mine",
+    orly_hell_vestige: "orly_hell",
+    lumina_corridor: "lumina_corridor",
     shiokan_odin: "siokahn_odin",
+    eclipse_boss: "eclipse_rokagos",
+    army_training: "army_training",
     apeteria_normal: "apeteria_normal",
+    apeteria_hard: "apeteria_hard",
+    eclipse_raid: "eclipse_raid",
+    final_battle: "final_battle",
+    rubicona_end: "joy_sorrow",
     emotion_chamber: "emotion_chamber"
   };
+
+  var DIFF_LABELS = {
+    none: "전투 없음",
+    low: "쉬움",
+    mid: "보통",
+    high: "높음",
+    wall: "스펙 벽 주의",
+    end: "최상위 엔드"
+  };
+
+  var PARTY_LABELS = {
+    solo: "1인 솔로",
+    solo_or_skip: "솔로 / 스킵 가능",
+    party_recommended: "파티 권장",
+    party_required: "파티 필수"
+  };
+
+  function getLinkedBoss(questId) {
+    var bossId = QUEST_TO_BOSS_GUIDE[questId];
+    if (!bossId) return null;
+    var bosses = [];
+    if (global.TWGuide && typeof global.TWGuide.getData === "function") {
+      var gData = global.TWGuide.getData();
+      if (gData && Array.isArray(gData.bosses)) bosses = gData.bosses;
+    }
+    if (!bosses.length && global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.guideData && Array.isArray(global.TW_FALLBACK_DATA.guideData.bosses)) {
+      bosses = global.TW_FALLBACK_DATA.guideData.bosses;
+    }
+    for (var i = 0; i < bosses.length; i++) {
+      if (bosses[i] && bosses[i].id === bossId) return bosses[i];
+    }
+    return null;
+  }
+
+  function renderQuestVideoBox(linkedBoss, esc) {
+    if (!linkedBoss || !Array.isArray(linkedBoss.videos)) return "";
+    var vids = linkedBoss.videos.filter(function (v) {
+      return v && /^[A-Za-z0-9_-]{11}$/.test(String(v.videoId || ""));
+    }).slice(0, 2);
+    if (!vids.length) return "";
+    var cardsHtml = vids.map(function (v) {
+      var vid = String(v.videoId);
+      var sec = Math.max(0, Math.floor(Number(v.startSec) || 0));
+      var title = v.title || (linkedBoss.name + " 공략 영상");
+      var label = v.label || (sec > 0 ? (Math.floor(sec / 60) + ":" + ((sec % 60) < 10 ? "0" : "") + (sec % 60) + "부터 재생") : "처음부터 재생");
+      var watchUrl = "https://www.youtube.com/watch?v=" + encodeURIComponent(vid) + (sec > 0 ? "&t=" + sec + "s" : "");
+      var thumbUrl = "https://i.ytimg.com/vi/" + encodeURIComponent(vid) + "/hqdefault.jpg";
+      return (
+        '<div class="gb-video-card is-quest">' +
+          '<button type="button" class="gb-video-trigger" data-action="open-quest-video" data-video-id="' + esc(vid) + '" data-start-sec="' + sec + '" data-video-title="' + esc(title) + '" title="' + esc(title) + '">' +
+            '<span class="gb-video-thumb-wrap">' +
+              '<img class="gb-video-thumb" src="' + esc(thumbUrl) + '" alt="' + esc(title) + '" loading="lazy" />' +
+              '<span class="gb-video-play" aria-hidden="true">▶</span>' +
+              '<span class="gb-video-time">' + esc(label) + "</span>" +
+            "</span>" +
+          "</button>" +
+          '<div class="gb-video-meta">' +
+            '<strong class="gb-video-title">' + esc(title) + "</strong>" +
+            '<a class="gb-video-ext" href="' + esc(watchUrl) + '" target="_blank" rel="noopener noreferrer">유튜브 ↗</a>' +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+    return (
+      '<div class="detail-box quest-video-box">' +
+        '<div class="detail-box-title">' +
+          "<h4>실전 공략 영상 (" + vids.length + "편)</h4>" +
+          '<button type="button" class="btn btn-sm btn-ghost" data-action="open-boss-guide" data-boss-id="' + esc(linkedBoss.id) + '">보스 공략 전체 →</button>' +
+        "</div>" +
+        '<div class="gb-video-grid is-compact quest-video-grid">' + cardsHtml + "</div>" +
+      "</div>"
+    );
+  }
 
   function renderEmpty(panelEl) {
     var heroIcon = global.TWIcons ? global.TWIcons.getCategoryIcon("story", 44) : "";
@@ -182,6 +271,8 @@
               ? '<div class="step-tip">💡 ' + esc(r.tip) + "</div>"
               : "";
             var warpTag = r.warp ? '<span class="warp-tag">' + esc(r.warp) + "</span>" : "";
+            var subQuestTag = r.subQuest ? '<span class="step-subquest">' + esc(r.subQuest) + "</span>" : "";
+            var checkpointHtml = r.checkpoint ? '<div class="step-checkpoint">★ 해금 분기 · ' + esc(r.checkpoint) + "</div>" : "";
             var locHtml = r.location ? '<span class="step-loc-text">' + esc(r.location) + "</span>" : "";
             var npcBadge = r.npc && r.npc !== "-" ? '<span class="step-npc-badge">NPC · ' + esc(r.npc) + "</span>" : "";
             return (
@@ -190,12 +281,14 @@
                 '<div class="step-body">' +
                   '<div class="step-top">' +
                     '<span class="step-num">STEP ' + esc(r.step) + "</span>" +
+                    subQuestTag +
                     warpTag +
                   "</div>" +
                   '<div class="step-loc">' + locHtml + npcBadge + "</div>" +
                   '<div class="step-action">' + esc(r.action || "") + "</div>" +
                   stepItems +
                   stepTip +
+                  checkpointHtml +
                 "</div>" +
               "</label>"
             );
@@ -207,14 +300,32 @@
       ? conditions.map(function (c) { return "<li><span>•</span><span>" + esc(c) + "</span></li>"; }).join("")
       : '<li class="muted-note">별도 조건 없음</li>';
 
-    var ancestorsHtml = ancestors.length === 0
+    var directReqs = Array.isArray(node.requires) ? node.requires : [];
+    var sortedAncestors = ancestors.slice().sort(function (a, b) {
+      var ai = directReqs.indexOf(a.id);
+      var bi = directReqs.indexOf(b.id);
+      var aDirect = ai >= 0;
+      var bDirect = bi >= 0;
+      if (aDirect && bDirect) return ai - bi;
+      if (aDirect) return -1;
+      if (bDirect) return 1;
+      var tDiff = (Number(b.tier) || 0) - (Number(a.tier) || 0);
+      if (tDiff !== 0) return tDiff;
+      return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+    });
+
+    var ancestorsHtml = sortedAncestors.length === 0
       ? '<div class="muted-note">선행 퀘스트 없음</div>'
-      : ancestors.map(function (a) {
+      : sortedAncestors.map(function (a) {
           var satisfied = global.TWState.isPrereqSatisfied(a.id, questsMap, profile);
+          var isDirect = directReqs.indexOf(a.id) >= 0;
           return (
-            '<button type="button" class="req-item" data-action="select-node" data-id="' + esc(a.id) + '">' +
+            '<button type="button" class="req-item' + (isDirect ? " is-direct" : "") + '" data-action="select-node" data-id="' + esc(a.id) + '">' +
               '<span><em class="req-dot ' + (satisfied ? "is-done" : "") + '"></em>' + esc(a.name) + "</span>" +
-              '<span class="req-link-hint">이동</span>' +
+              '<span class="req-item-right">' +
+                (isDirect ? '<em class="req-direct-badge">직접 선행</em>' : "") +
+                '<span class="req-link-hint">이동</span>' +
+              "</span>" +
             "</button>"
           );
         }).join("");
@@ -235,6 +346,39 @@
       ? '<div class="quest-patch-banner"><strong>최신 기준</strong><span>' + esc(patchNote) + "</span></div>"
       : "";
 
+    var images = Array.isArray(node.images) ? node.images : [];
+    var sourceObj = node.source && typeof node.source === "object" ? node.source : null;
+    var srcLabel = sourceObj && sourceObj.label ? String(sourceObj.label) : "";
+    var srcUrl = safeUrl((sourceObj && sourceObj.url) || node.guideUrl || "");
+    var galleryHtml = "";
+    if (images.length > 0 || srcLabel) {
+      var cardsHtml = images.map(function (img, idx) {
+        var resolved = (global.TWAsset && typeof global.TWAsset.resolveImageUrl === "function")
+          ? global.TWAsset.resolveImageUrl(img.src)
+          : ("./assets/images/" + String(img.src || "").replace(/^\/+/, ""));
+        return (
+          '<button type="button" class="quest-img-card" data-action="open-quest-lightbox" data-id="' + esc(node.id) + '" data-img-idx="' + idx + '" title="클릭하여 확대 보기">' +
+            '<img src="' + esc(resolved) + '" alt="' + esc(img.caption || node.name) + '" loading="lazy" />' +
+            '<span>' + esc(img.caption || ("이미지 " + (idx + 1))) + "</span>" +
+          "</button>"
+        );
+      }).join("");
+      var srcHtml = srcLabel
+        ? ('<div class="quest-source-note">' +
+            '<span>출처 · ' + esc(srcLabel) + "</span>" +
+            (srcUrl ? '<a href="' + esc(srcUrl) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' : "") +
+          "</div>")
+        : "";
+      galleryHtml =
+        '<div class="detail-box">' +
+          '<div class="detail-box-title"><h4>핵심 공략 이미지' + (images.length ? " (" + images.length + "장)" : "") + '</h4>' +
+            (images.length ? '<span class="meta-hint">클릭 시 확대</span>' : "") +
+          "</div>" +
+          (images.length ? '<div class="quest-img-grid">' + cardsHtml + "</div>" : "") +
+          srcHtml +
+        "</div>";
+    }
+
     var tipsBoxHtml = tips.length > 0
       ? ('<div class="detail-box quest-tips-box">' +
           '<div class="detail-box-title"><h4>최신 진행 팁 &amp; 주의사항</h4></div>' +
@@ -242,6 +386,55 @@
             tips.map(function (t) { return "<li><span>💡</span><span>" + esc(t) + "</span></li>"; }).join("") +
           "</ul>" +
         "</div>")
+      : "";
+
+    var csObj = node.combatSpec && typeof node.combatSpec === "object" ? node.combatSpec : null;
+    var combatSpecHtml = "";
+    if (csObj && csObj.hasCombat) {
+      var diffKey = String(csObj.difficulty || "low");
+      var partyKey = String(csObj.partyMode || "solo");
+      var cuts = csObj.cuts && typeof csObj.cuts === "object" ? csObj.cuts : {};
+      var cutPills = [];
+      if (cuts.acc) cutPills.push(["명중", Number(cuts.acc).toLocaleString("ko-KR") + "+"]);
+      if (cuts.crit) cutPills.push(["크리", Number(cuts.crit).toLocaleString("ko-KR") + "+"]);
+      if (cuts.hp) cutPills.push(["HP", Math.round(Number(cuts.hp) / 10000).toLocaleString("ko-KR") + "만+"]);
+      if (cuts.equipPrimary) cutPills.push(["장비 주스탯", String(cuts.equipPrimary)]);
+      if (cuts.etaLv) cutPills.push(["에타 Lv", String(cuts.etaLv) + "+"]);
+      if (cuts.coreSum) cutPills.push(["코어 합", String(cuts.coreSum) + "+"]);
+      var dopingList = Array.isArray(csObj.doping) ? csObj.doping : [];
+      combatSpecHtml =
+        '<div class="detail-box combat-spec-box is-' + esc(diffKey) + '">' +
+          '<div class="cs-head">' +
+            "<h4>전투 스펙 &amp; 주의</h4>" +
+            '<div class="cs-badges">' +
+              '<span class="cs-diff-badge is-' + esc(diffKey) + '">' + esc(DIFF_LABELS[diffKey] || diffKey) + "</span>" +
+              '<span class="cs-party-pill">' + esc(PARTY_LABELS[partyKey] || partyKey) + "</span>" +
+            "</div>" +
+          "</div>" +
+          (csObj.warning ? '<div class="cs-warning">⚠ ' + esc(csObj.warning) + "</div>" : "") +
+          (csObj.minGear ? '<div class="cs-gear"><strong>권장 세팅</strong> · ' + esc(csObj.minGear) + "</div>" : "") +
+          (cutPills.length
+            ? '<div class="cs-cuts-grid">' + cutPills.map(function (cp) {
+                return '<div class="cs-cut-pill"><span>' + esc(cp[0]) + "</span><b>" + esc(cp[1]) + "</b></div>";
+              }).join("") + "</div>"
+            : "") +
+          (dopingList.length
+            ? '<div class="cs-doping-row"><span>도핑</span>' + dopingList.map(function (dp) {
+                return '<em class="item-tag">' + esc(dp) + "</em>";
+              }).join("") + "</div>"
+            : "") +
+          (csObj.bypassTip ? '<div class="cs-bypass">↪ 우회 팁 · ' + esc(csObj.bypassTip) + "</div>" : "") +
+        "</div>";
+    }
+
+    var linkedBoss = getLinkedBoss(node.id);
+    var questVideoHtml = renderQuestVideoBox(linkedBoss, esc);
+
+    var levelBadgeHtml = (node.minLevel && node.minLevel > 1)
+      ? '<span class="level-badge">Lv.' + esc(node.minLevel) + "+</span>"
+      : "";
+    var etaBadgeHtml = (node.minEtaLv && node.minEtaLv > 0)
+      ? '<span class="level-badge is-eta">에타 Lv.' + esc(node.minEtaLv) + "+</span>"
       : "";
 
     panelEl.innerHTML =
@@ -256,6 +449,8 @@
             '<div class="detail-badges">' +
               '<span class="prio-badge prio-' + esc(prio) + '">' + esc(global.TWGraph.PRIO_LABELS[prio] || prio) + "</span>" +
               '<span class="cat-tag cat-' + esc(node.category) + '">' + esc(global.TWGraph.CAT_LABELS[node.category] || node.category) + " · " + esc(node.cycleLabel || "1회성") + "</span>" +
+              levelBadgeHtml +
+              etaBadgeHtml +
             "</div>" +
             "<h2>" + esc(node.name) + "</h2>" +
             '<div class="detail-npc">' + esc(node.npc || "-") + "</div>" +
@@ -275,7 +470,10 @@
         "</div>" +
       "</div>" +
       patchBannerHtml +
+      combatSpecHtml +
       metaCardHtml +
+      galleryHtml +
+      questVideoHtml +
       achievedBoxHtml +
       rewardItemsHtml +
       '<div class="detail-box">' +
@@ -303,8 +501,105 @@
       "</div>";
   }
 
+  var _lbState = { open: false, images: [], idx: 0, title: "" };
+
+  function resolveImgUrl(src) {
+    if (!src) return "";
+    if (global.TWAsset && typeof global.TWAsset.resolveImageUrl === "function") {
+      return global.TWAsset.resolveImageUrl(src);
+    }
+    return "./assets/images/" + String(src).replace(/^\/+/, "");
+  }
+
+  function renderLightbox() {
+    var el = document.getElementById("questDetailLightbox");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "questDetailLightbox";
+      el.className = "guide-lightbox-backdrop";
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-modal", "true");
+      el.addEventListener("click", function (e) {
+        if (e.target === el || e.target.closest("[data-qlb-close]")) {
+          closeLightbox();
+        } else if (e.target.closest("[data-qlb-prev]")) {
+          if (_lbState.images.length > 1) {
+            _lbState.idx = (_lbState.idx - 1 + _lbState.images.length) % _lbState.images.length;
+            renderLightbox();
+          }
+        } else if (e.target.closest("[data-qlb-next]")) {
+          if (_lbState.images.length > 1) {
+            _lbState.idx = (_lbState.idx + 1) % _lbState.images.length;
+            renderLightbox();
+          }
+        }
+      });
+      document.body.appendChild(el);
+    }
+    if (!_lbState.open || !_lbState.images.length) {
+      el.classList.remove("open");
+      el.innerHTML = "";
+      return;
+    }
+    var item = _lbState.images[_lbState.idx] || _lbState.images[0];
+    var esc = global.TWGraph.escapeHtml;
+    var url = resolveImgUrl(item.src);
+    var total = _lbState.images.length;
+    el.innerHTML =
+      '<div class="guide-lightbox-dialog">' +
+        '<div class="guide-lightbox-head">' +
+          "<strong>" + esc(_lbState.title || "퀘스트 공략 이미지") + " (" + (_lbState.idx + 1) + " / " + total + ")</strong>" +
+          '<button type="button" class="btn btn-sm" data-qlb-close="1">닫기</button>' +
+        "</div>" +
+        '<div class="guide-lightbox-body">' +
+          '<img class="guide-lightbox-img" src="' + esc(url) + '" alt="' + esc(item.caption || "") + '" />' +
+        "</div>" +
+        '<div class="guide-lightbox-foot">' +
+          '<p class="guide-lightbox-cap">' + esc(item.caption || "") + "</p>" +
+          (total > 1
+            ? '<div class="guide-lightbox-nav">' +
+                '<button type="button" class="btn btn-sm" data-qlb-prev="1">← 이전</button>' +
+                '<button type="button" class="btn btn-sm" data-qlb-next="1">다음 →</button>' +
+              "</div>"
+            : "") +
+        "</div>" +
+      "</div>";
+    el.classList.add("open");
+  }
+
+  function openLightbox(images, startIndex, title) {
+    if (!Array.isArray(images) || !images.length) return;
+    _lbState.images = images;
+    _lbState.idx = Math.max(0, Math.min(images.length - 1, Number(startIndex) || 0));
+    _lbState.title = title || "";
+    _lbState.open = true;
+    renderLightbox();
+  }
+
+  function closeLightbox() {
+    if (!_lbState.open) return false;
+    _lbState.open = false;
+    renderLightbox();
+    return true;
+  }
+
+  function handleLightboxKey(e) {
+    if (!_lbState.open) return;
+    if (e.key === "ArrowLeft" && _lbState.images.length > 1) {
+      _lbState.idx = (_lbState.idx - 1 + _lbState.images.length) % _lbState.images.length;
+      renderLightbox();
+    } else if (e.key === "ArrowRight" && _lbState.images.length > 1) {
+      _lbState.idx = (_lbState.idx + 1) % _lbState.images.length;
+      renderLightbox();
+    }
+  }
+
+  global.addEventListener("keydown", handleLightboxKey);
+
   global.TWDetail = {
     renderEmpty: renderEmpty,
-    render: render
+    render: render,
+    openLightbox: openLightbox,
+    closeLightbox: closeLightbox
   };
 })(window);

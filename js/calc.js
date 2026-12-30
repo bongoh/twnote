@@ -6,6 +6,15 @@
   "use strict";
 
   var TRUST_POTION_RANGE = { min: 6, max: 34, placeholder: "6~34" };
+  var EXTRA_HIT_BUFFS = [
+    { id: "twAuraMult", name: "테일즈위버의 기운 (×1.1)", kind: "mult", mult: 1.1, iconKey: "buff.twSpirit", note: "DEX/AGI ×1.1 후 소수점 절삭" },
+    { id: "abilityMult", name: "능력강화 (×1.2)", kind: "mult", mult: 1.2, iconKey: "buff.runeDex", note: "DEX/AGI ×1.2 후 소수점 절삭" },
+    { id: "agility", name: "민첩의 비약", kind: "agiFlat", value: 25, group: "insight", iconKey: "buff.insight", note: "AGI +25 (통찰/민첩 비약 택1)" },
+    { id: "agilityXL", name: "민첩의 비약 · 특", kind: "agiFlat", value: 40, group: "insight", iconKey: "buff.insightXL", note: "AGI +40 (통찰/민첩 비약 택1)" },
+    { id: "isabelStatSpecial", name: "이자벨의 특선 묘약 · 스탯", kind: "allStatFlat", value: 50, group: "isabelStat", iconKey: "buffs.이자벨의_묘약_경험", note: "올스탯 +50 (이자벨 비법 스탯과 택1)" },
+    { id: "isabelCrit", name: "이자벨의 비법 · 크리티컬", kind: "critFlat", value: 30, group: "isabelCrit", iconKey: "buff.isabelHit", note: "크리티컬 +30 (특선 묘약과 택1)" },
+    { id: "isabelCritSpecial", name: "이자벨의 특선 묘약 · 크리티컬", kind: "critFlat", value: 50, group: "isabelCrit", iconKey: "buff.isabelHitSpecial", note: "크리티컬 +50 (일반 비법과 택1)" }
+  ];
   var SLOTS = ["무기", "갑옷", "손목", "투구", "머리", "몸", "손", "다리", "효과", "아티팩트"];
   var SET_SLOTS = ["투구", "머리", "몸", "손", "다리"];
 
@@ -197,9 +206,9 @@
     {
       id: "apeteria_hard",
       name: "토벌전 · 아페테리아 (어려움)",
-      acc: 2300,
+      acc: 2450,
       crit: 4300,
-      questId: "apeteria_normal",
+      questId: "apeteria_hard",
       sub: "최상위 보스 풀도핑 컷라인",
       tone: "lavender"
     }
@@ -224,6 +233,7 @@
     onOpenItemModal: function () {},
     onEquipChange: function () {},
     onSubTabChange: function () {},
+    onOpenBuild: function () {},
     onToast: function () {}
   };
   var _bound = false;
@@ -409,8 +419,13 @@
     return null;
   }
 
+  function getAllDexBuffs() {
+    var baseList = (_hitData.dexBuffs || []).filter(function (b) { return b && b.id !== "twSpirit"; });
+    return EXTRA_HIT_BUFFS.concat(baseList);
+  }
+
   function getBuffById(id) {
-    var buffs = _hitData.dexBuffs || [];
+    var buffs = getAllDexBuffs();
     for (var i = 0; i < buffs.length; i++) {
       if (buffs[i].id === id) return buffs[i];
     }
@@ -658,21 +673,35 @@
     // DEX calculation (strictly separated by dexMode to prevent hidden double-counting)
     var dopedDex = Math.max(0, Number(calc.dopedDex) || 0);
     var baseDex = Math.max(0, Number(calc.baseDex) || 0);
+    var trustVal = Math.min(TRUST_POTION_RANGE.max, Math.max(TRUST_POTION_RANGE.min, Math.round(Number(calc.trustVal) || 30)));
     var dexPctSum = 0;
     var dexFlatSum = 0;
+    var agiFlatSum = 0;
     var buffHitBonus = 0;
+    var buffFinalCritBonus = 0;
     var presetBonusAcc = 0;
     var presetStatCrit = 0;
     var presetFinalCrit = 0;
+    var hb = calc.hitBuffs || {};
+    var useTwAura = Boolean(hb.twAuraMult || hb.twSpirit);
+    var shinjoStat = Math.max(0, Math.round(Number(calc.shinjoStat) || 0));
+    var crownStat = Math.max(0, Math.round(Number(calc.crownStat) || 0));
 
     if (dexMode === "buff") {
-      var hb = calc.hitBuffs || {};
-      (_hitData.dexBuffs || []).forEach(function (buff) {
+      getAllDexBuffs().forEach(function (buff) {
         if (!hb[buff.id]) return;
-        var val = Number(buff.value) || 0;
-        if (buff.kind === "dexPct") dexPctSum += val;
+        if (buff.id === "crown" && crownStat > 0) return;
+        var val = buff.id === "trust" ? trustVal : (Number(buff.value) || 0);
+        if (buff.id === "trust") {
+          dexFlatSum += val;
+          agiFlatSum += val;
+        } else if (buff.kind === "dexPct") dexPctSum += val;
         else if (buff.kind === "dexFlat") dexFlatSum += val;
+        else if (buff.kind === "agiFlat") agiFlatSum += val;
+        else if (buff.kind === "allStatFlat") { dexFlatSum += val; agiFlatSum += val; }
+        else if (buff.kind === "critFlat") buffFinalCritBonus += val;
         else if (buff.kind === "hitFlat") buffHitBonus += val;
+        if (Number(buff.finalCrit) > 0) buffFinalCritBonus += Number(buff.finalCrit);
       });
     } else {
       for (var j = 0; j < BONUS_PRESETS.length; j++) {
@@ -685,16 +714,28 @@
       }
     }
 
-    var finalDex = dexMode === "buff"
-      ? (function () {
-          var auraScaled = Math.floor(baseDex * 1.1);
-          var restPct = Math.max(0, dexPctSum - 10);
-          var enhanced = restPct > 0 ? Math.floor(auraScaled * (1 + restPct / 100)) : auraScaled;
-          return enhanced + dexFlatSum;
-        })()
-      : dopedDex;
+    var finalDex = dopedDex;
+    if (dexMode === "buff") {
+      var dCur = baseDex;
+      if (useTwAura) dCur = Math.floor(dCur * 1.1);
+      if (hb.abilityMult) dCur = Math.floor(dCur * 1.2);
+      if (dexPctSum > 0) dCur += Math.floor(baseDex * dexPctSum / 100);
+      finalDex = dCur + shinjoStat + crownStat + dexFlatSum;
+    }
 
     var dopedAgi = Math.max(0, Number(calc.dopedAgi) || 0);
+    var effAgi = dopedAgi;
+    if (dexMode === "buff") {
+      if (calc.baseAgi !== null && calc.baseAgi !== undefined && calc.baseAgi !== "") {
+        var aBase = Math.max(0, Number(calc.baseAgi) || 0);
+        var aCur = aBase;
+        if (useTwAura) aCur = Math.floor(aCur * 1.1);
+        if (hb.abilityMult) aCur = Math.floor(aCur * 1.2);
+        effAgi = aCur + shinjoStat + crownStat + agiFlatSum;
+      } else {
+        effAgi = dopedAgi + agiFlatSum;
+      }
+    }
     var manualBonusAcc = Number(calc.bonusAcc) || 0;
     var manualBonusCrit = Number(calc.bonusCrit) || 0;
     var manualFinalCrit = Number(calc.bonusFinalCrit) || 0;
@@ -702,12 +743,12 @@
     var totalBonusAcc = modeBonusAcc + manualBonusAcc;
     var presetBonusCrit = presetStatCrit + presetFinalCrit;
     var totalBonusCrit = presetStatCrit + manualBonusCrit;
-    var totalFinalCritBonus = presetFinalCrit + manualFinalCrit;
+    var totalFinalCritBonus = (dexMode === "buff" ? buffFinalCritBonus : presetFinalCrit) + manualFinalCrit;
 
     var gearAccTotal = equipAcc + extraAccSum + accRowsTotal;
     var totalAcc = finalDex + gearAccTotal + totalBonusAcc;
     var totalCritStat = equipCrit + accRowsCrit + totalBonusCrit;
-    var totalCrit = (dopedAgi * 2) + (totalCritStat * 3) + totalFinalCritBonus;
+    var totalCrit = (effAgi * 2) + (totalCritStat * 3) + totalFinalCritBonus;
 
     var bosses = (_hitData.bossCutlines || DEFAULT_BOSS_CUTLINES).map(function (b) {
       return Object.assign({}, b, evaluateCutline(totalAcc, totalCrit, b.acc, b.crit));
@@ -744,10 +785,13 @@
       },
       dopedDex: dopedDex,
       baseDex: baseDex,
+      trustVal: trustVal,
       dexPctSum: dexPctSum,
       dexFlatSum: dexFlatSum,
+      agiFlatSum: agiFlatSum,
       finalDex: finalDex,
       dopedAgi: dopedAgi,
+      effAgi: effAgi,
       equipAcc: equipAcc,
       extraAccSum: extraAccSum,
       accRowsTotal: accRowsTotal,
@@ -769,7 +813,7 @@
       totalCritStat: totalCritStat,
       totalAcc: totalAcc,
       totalCrit: totalCrit,
-      critFromAgi: dopedAgi * 2,
+      critFromAgi: effAgi * 2,
       critFromGear: totalCritStat * 3,
       groundEval: groundEval,
       bosses: bosses,
@@ -827,15 +871,68 @@
     return true;
   }
 
+  var PRESET_TIER_NAMES = {
+    aquilus: "아퀼루스",
+    abyss: "어비스",
+    eclipse: "이클립스",
+    secris: "세크리드"
+  };
+
+  function resolvePresetItemForChar(presetKey, slot, fallbackId, overrideCtx) {
+    var ctx = overrideCtx || getActiveCharFilterCtx();
+    if (!ctx || !ctx.job || ctx.job === "미지정" || !global.TWCharRules) {
+      return fallbackId;
+    }
+    var tierName = PRESET_TIER_NAMES[presetKey];
+    if (!tierName) return fallbackId;
+    // Common 5-set slots share items across characters
+    if (SET_SLOTS.indexOf(slot) >= 0) {
+      return fallbackId;
+    }
+    var prefSubs = (slot === "갑옷" || slot === "손목" || slot === "무기")
+      ? global.TWCharRules.getPreferredSubTypes(ctx.job, ctx.style, slot)
+      : [];
+    var cands = _items.filter(function (it) {
+      if (!it || resolveEquipSlot(it) !== slot) return false;
+      var nm = String(it.name || "");
+      // Non-event normal tier item matching
+      if (nm.indexOf("[E]") === 0 || nm.indexOf("改-") === 0) return false;
+      if (slot === "아티팩트") {
+        // Keep shared artifact fallback when valid
+        return global.TWCharRules.canEquipItem(it, ctx.job, ctx.style, { strictStyle: true, targetSlot: slot });
+      }
+      if (String(it.tier || "") !== tierName) return false;
+      return global.TWCharRules.canEquipItem(it, ctx.job, ctx.style, { strictStyle: true, targetSlot: slot });
+    });
+    if (slot === "아티팩트") {
+      var fbIt = getItemById(fallbackId);
+      if (fbIt && global.TWCharRules.canEquipItem(fbIt, ctx.job, ctx.style, { strictStyle: true, targetSlot: "아티팩트" })) {
+        return fallbackId;
+      }
+      return cands.length > 0 ? cands[0].id : fallbackId;
+    }
+    if (prefSubs.length > 0) {
+      var prefCands = cands.filter(function (it) { return prefSubs.indexOf(String(it.subType || "")) >= 0; });
+      if (prefCands.length > 0) {
+        prefCands.sort(function (a, b) {
+          return prefSubs.indexOf(String(a.subType || "")) - prefSubs.indexOf(String(b.subType || ""));
+        });
+        return prefCands[0].id;
+      }
+    }
+    return cands.length > 0 ? cands[0].id : fallbackId;
+  }
+
   function applySetPreset(presetKey, includeFull) {
     var preset = PRESETS.find(function (p) { return p.key === presetKey; });
     if (!preset) return false;
     var calc = getCalc();
     var applyFull = typeof includeFull === "boolean" ? includeFull : Boolean(calc.includeFullSet);
     var appliedSlots = 0;
+    var ctx = getActiveCharFilterCtx();
 
     Object.keys(preset.fiveSet).forEach(function (slot) {
-      var id = preset.fiveSet[slot];
+      var id = resolvePresetItemForChar(presetKey, slot, preset.fiveSet[slot], ctx);
       if (getItemById(id)) {
         calc.equipped[slot] = id;
         calc.slotEnabled[slot] = true;
@@ -846,7 +943,7 @@
 
     if (applyFull && preset.extra) {
       Object.keys(preset.extra).forEach(function (slot) {
-        var id = preset.extra[slot];
+        var id = resolvePresetItemForChar(presetKey, slot, preset.extra[slot], ctx);
         if (getItemById(id)) {
           calc.equipped[slot] = id;
           calc.slotEnabled[slot] = true;
@@ -957,7 +1054,7 @@
       meterHtml +
       '<div class="calc-hero-crit-strip">' +
         '<div><span>내 크리티컬</span><strong id="calcTotalCrit">' + fmtNum(sum.totalCrit) + "</strong></div>" +
-        '<small id="calcCritFormula">(AGI ' + fmtNum(sum.dopedAgi) + "×2) + (크리스탯 " + fmtNum(sum.totalCritStat) + "×3)" + (sum.totalFinalCritBonus !== 0 ? (" + 고정 " + fmtSigned(sum.totalFinalCritBonus) + "×1") : "") + "</small>" +
+        '<small id="calcCritFormula">(AGI ' + fmtNum(sum.effAgi) + "×2) + (크리스탯 " + fmtNum(sum.totalCritStat) + "×3)" + (sum.totalFinalCritBonus !== 0 ? (" + 고정 " + fmtSigned(sum.totalFinalCritBonus) + "×1") : "") + "</small>" +
       "</div>"
     );
   }
@@ -990,8 +1087,11 @@
     if (!global.TWState || !global.TWState.getActiveProfile) return { job: "미지정", style: "" };
     var prof = global.TWState.getActiveProfile();
     if (!prof || !prof.job || prof.job === "미지정") return { job: "미지정", style: "" };
-    var st = prof.attackStyle || prof.calcType || "";
-    if (global.TWCharRules) st = global.TWCharRules.resolveStyle(prof.job, st);
+    var rawSt = prof.attackStyle || prof.calcType || "";
+    var sp = (global.TWCharRules && typeof global.TWCharRules.resolveSpec === "function")
+      ? global.TWCharRules.resolveSpec(prof.job, prof.buildSpec, rawSt)
+      : null;
+    var st = sp ? sp.calcType : (global.TWCharRules ? global.TWCharRules.resolveStyle(prof.job, rawSt) : rawSt);
     return { job: prof.job, style: st };
   }
 
@@ -1005,15 +1105,31 @@
       }
       return true;
     });
+    if (_filterByJob && ctx && ctx.job !== "미지정" && global.TWCharRules) {
+      candidates.sort(function (a, b) {
+        var pa = global.TWCharRules.isItemPreferredForStyle(a, ctx.job, ctx.style, slot) ? 0 : 1;
+        var pb = global.TWCharRules.isItemPreferredForStyle(b, ctx.job, ctx.style, slot) ? 0 : 1;
+        if (pa !== pb) return pa - pb;
+        return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+      });
+    }
     var html = '<option value="">미장착 (0 / 0)</option>';
     var statMode = resolveStatMode(getCalc());
     candidates.forEach(function (it) {
       var acc = getSlotStatDisplay(it, slot, "명중", statMode);
       var crit = getSlotStatDisplay(it, slot, "크리티컬", statMode);
       var subTag = isIsoletSub(it) ? " [이솔렛 서브검]" : "";
+      var nonPrefTag = "";
+      if (_filterByJob && ctx && ctx.job !== "미지정" && global.TWCharRules) {
+        if (!global.TWCharRules.canEquipItem(it, ctx.job, ctx.style, { strictStyle: true, targetSlot: slot })) {
+          nonPrefTag = " [⚠️ 계열 불일치]";
+        } else if ((slot === "갑옷" || slot === "손목") && !global.TWCharRules.isItemPreferredForStyle(it, ctx.job, ctx.style, slot)) {
+          nonPrefTag = " (비추천 · 타 계열)";
+        }
+      }
       html +=
         '<option value="' + esc(it.id) + '"' + (it.id === selectedId ? " selected" : "") + ">" +
-          esc(it.name) + subTag + " (명 " + acc + " / 크 " + crit + ")" +
+          esc(it.name) + subTag + nonPrefTag + " (명 " + acc + " / 크 " + crit + ")" +
         "</option>";
     });
     return html;
@@ -1058,13 +1174,14 @@
   }
 
   function renderBuffSectionHtml(title, kind, sum, hitBuffs) {
-    var list = (_hitData.dexBuffs || []).filter(function (b) { return b.kind === kind; });
+    var list = getAllDexBuffs().filter(function (b) { return b.kind === kind; });
     if (!list.length) return "";
-    var badgeText = kind === "dexPct" ? "%" : (kind === "dexFlat" ? "DEX" : "명");
-    var badgeCls = kind === "dexPct" ? "is-pct" : (kind === "dexFlat" ? "is-dex" : "is-hit");
+    var badgeText = kind === "mult" ? "×" : (kind === "dexPct" ? "%" : (kind === "agiFlat" ? "AGI" : (kind === "dexFlat" ? "DEX" : "명")));
+    var badgeCls = kind === "mult" || kind === "dexPct" ? "is-pct" : (kind === "dexFlat" || kind === "agiFlat" ? "is-dex" : "is-hit");
     var chips = list.map(function (b) {
       var active = Boolean(hitBuffs && hitBuffs[b.id]);
-      var valText = kind === "dexPct" ? ("+" + b.value + "%") : ("+" + b.value);
+      var effVal = b.id === "trust" ? sum.trustVal : b.value;
+      var valText = kind === "mult" ? ("×" + b.mult) : (kind === "dexPct" ? ("+" + effVal + "%") : ("+" + effVal));
       var grpTag = b.group ? ('<i class="calc-buff-grp" title="같은 그룹 버프는 1개만 적용">택1</i>') : "";
       var iconKey = b.iconKey || ("buff." + b.id);
       var fallbackBadge = '<span class="calc-buff-icon-badge ' + badgeCls + '">' + badgeText + "</span>";
@@ -1078,10 +1195,14 @@
         "</button>"
       );
     }).join("");
-    var subVal = kind === "dexPct"
-      ? ("합 +" + sum.dexPctSum + "%")
-      : (kind === "dexFlat" ? ("합 +" + fmtNum(sum.dexFlatSum)) : ("합 +" + fmtNum(sum.buffHitBonus)));
-    var subId = kind === "dexPct" ? "calcBuffPctSum" : (kind === "dexFlat" ? "calcBuffFlatSum" : "calcBuffHitSum");
+    var subVal = kind === "mult"
+      ? ("단계별 절삭")
+      : (kind === "dexPct"
+        ? ("합 +" + sum.dexPctSum + "%")
+        : (kind === "agiFlat"
+          ? ("합 +" + fmtNum(sum.agiFlatSum))
+          : (kind === "dexFlat" ? ("합 +" + fmtNum(sum.dexFlatSum)) : ("합 +" + fmtNum(sum.buffHitBonus)))));
+    var subId = kind === "mult" ? "calcBuffMultSum" : (kind === "dexPct" ? "calcBuffPctSum" : (kind === "agiFlat" ? "calcBuffAgiSum" : (kind === "dexFlat" ? "calcBuffFlatSum" : "calcBuffHitSum")));
     return (
       '<div class="calc-buff-section">' +
         '<div class="calc-buff-section-head"><span>' + esc(title) + '</span><strong id="' + subId + '">' + esc(subVal) + "</strong></div>" +
@@ -1094,16 +1215,28 @@
     var container = $("calcSubTabs");
     if (!container) return;
     var active = getActiveSubTab();
-    container.innerHTML = SUB_TABS.map(function (tab) {
+    var primaryKeys = ["weapon", "encrypt", "inherit", "eta", "equipment", "inner", "farming"];
+    var detailKeys = ["hit", "damage", "onekill", "exp", "rare"];
+    var mapByKey = {};
+    SUB_TABS.forEach(function (t) { mapByKey[t.key] = t; });
+
+    function btnHtml(key, isDetail) {
+      var tab = mapByKey[key];
+      if (!tab) return "";
       var isAct = tab.key === active;
-      var cls = "calc-subtab" + (isAct ? " is-active" : "") + (tab.ready ? "" : " is-soon");
+      var cls = "calc-subtab" + (isAct ? " is-active" : "") + (isDetail ? " is-detail" : "") + (tab.ready ? "" : " is-soon");
       var badge = tab.ready ? "" : ('<span class="calc-subtab-badge">예정</span>');
       return (
         '<button type="button" class="' + cls + '" data-calc-subtab="' + esc(tab.key) + '" aria-pressed="' + String(isAct) + '">' +
           "<span>" + esc(tab.label) + "</span>" + badge +
         "</button>"
       );
-    }).join("");
+    }
+
+    container.innerHTML =
+      primaryKeys.map(function (k) { return btnHtml(k, false); }).join("") +
+      '<span class="calc-subtab-sep" aria-hidden="true">HUD 통합 (상세)</span>' +
+      detailKeys.map(function (k) { return btnHtml(k, true); }).join("");
   }
 
   function renderComingSoon(tab) {
@@ -1233,14 +1366,30 @@
             '<label for="calcBonusFinalCrit">최종 크리 고정 <small>(최종 ×1)</small></label>' +
             '<input type="number" id="calcBonusFinalCrit" step="1" class="text-input calc-num-input" data-calc-input="bonusFinalCrit" value="' + sum.manualFinalCrit + '" />' +
           "</div>" +
+          '<div class="calc-field">' +
+            '<label for="calcTrustVal">改-신뢰의 물약 <small>(6~34)</small></label>' +
+            '<input type="number" id="calcTrustVal" min="6" max="34" step="1" class="text-input calc-num-input" data-calc-input="trustVal" value="' + sum.trustVal + '" />' +
+          "</div>" +
+          '<div class="calc-field">' +
+            '<label for="calcShinjoStat">신조의 성물 <small>(DEX/AGI 고정)</small></label>' +
+            '<input type="number" id="calcShinjoStat" min="0" step="1" class="text-input calc-num-input" data-calc-input="shinjoStat" value="' + Math.max(0, Math.round(Number(calc.shinjoStat) || 0)) + '" />' +
+          "</div>" +
+          '<div class="calc-field">' +
+            '<label for="calcCrownStat">크라운 내실 <small>(DEX/AGI 고정)</small></label>' +
+            '<input type="number" id="calcCrownStat" min="0" step="1" class="text-input calc-num-input" data-calc-input="crownStat" value="' + Math.max(0, Math.round(Number(calc.crownStat) || 0)) + '" />' +
+          "</div>" +
         "</div>" +
         '<div class="calc-dex-summary-pill">' +
           '<span id="calcDexModeSummary">DEX ' + fmtNum(sum.baseDex) + " → <strong>" + fmtNum(sum.finalDex) + "</strong> (+" + sum.dexPctSum + "% +" + fmtNum(sum.dexFlatSum) + ")</span>" +
           '<span class="calc-dex-hit-pill" id="calcBuffHitSummary">버프 명중 보정 <strong>' + fmtSigned(sum.buffHitBonus) + "</strong></span>" +
         "</div>" +
         '<div class="calc-buff-sections">' +
+          renderBuffSectionHtml("단계별 배율 (×1.1 → 절삭 → ×1.2 → 절삭)", "mult", sum, calc.hitBuffs) +
           renderBuffSectionHtml("DEX % 배율 버프", "dexPct", sum, calc.hitBuffs) +
           renderBuffSectionHtml("고정 DEX 버프", "dexFlat", sum, calc.hitBuffs) +
+          renderBuffSectionHtml("올스탯 고정 버프 (이자벨)", "allStatFlat", sum, calc.hitBuffs) +
+          renderBuffSectionHtml("크리티컬 고정 버프 (최종 ×1)", "critFlat", sum, calc.hitBuffs) +
+          renderBuffSectionHtml("AGI 비약 (통찰 비약 택1)", "agiFlat", sum, calc.hitBuffs) +
           renderBuffSectionHtml("버프 명중 보정", "hitFlat", sum, calc.hitBuffs) +
         "</div>"
       );
@@ -1474,8 +1623,8 @@
               "<summary>계산 공식 · 수정 위치 안내 (CALC_FORMULAS.md)</summary>" +
               '<div class="calc-formula-body">' +
                 "<p><strong>최종 명중</strong> = 최종 DEX + 활성 장비 명중 + 어빌·부가·시에나 + 렐릭·칭호·아바타·기타 + 버프/내실 보정</p>" +
-                "<p><strong>버프 DEX</strong> = 내림(기본 DEX × (1 + DEX% 합/100)) + 고정 DEX 합</p>" +
-                "<p><strong>최종 크리티컬</strong> = (도핑 AGI × 2) + ((장비·내실·스탯 크리) × 3) + (최종 크리 고정 × 1)</p>" +
+                "<p><strong>버프 DEX</strong> = 내림(내림(내림(기본 DEX × 기운 1.1) × 능력강화 1.2) × (1 + DEX% 합/100)) + 고정 DEX 합</p>" +
+                "<p><strong>최종 크리티컬</strong> = ((도핑 AGI + 민첩 비약) × 2) + ((장비·내실·스탯 크리) × 3) + (최종 크리 고정 × 1)</p>" +
                 "<p>상수 수정: <code>data/calc-hit.json</code> 편집 후 <code>python3 scripts/sync_data_js.py</code> 실행</p>" +
               "</div>" +
             "</details>" +
@@ -1484,8 +1633,63 @@
       "</div>";
   }
 
+  function renderSyncBar() {
+    var ws = $("calcWorkspace");
+    if (!ws || !ws.parentNode) return;
+    var bar = $("calcSyncBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "calcSyncBar";
+      bar.className = "calc-sync-bar";
+      bar.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-calc-sync-action]");
+        if (!btn) return;
+        var act = btn.getAttribute("data-calc-sync-action");
+        if (act === "open-build") {
+          _callbacks.onOpenBuild();
+        } else if (act === "resync") {
+          if (global.TWBuild && typeof global.TWBuild.syncAllCalculatorsSilent === "function") {
+            global.TWBuild.syncAllCalculatorsSilent();
+            render();
+            _callbacks.onToast("내 캐릭터 스펙을 모든 계산기에 다시 동기화했습니다.", "success");
+          }
+        }
+      });
+      ws.parentNode.insertBefore(bar, ws);
+    }
+    var prof = (global.TWState && global.TWState.getActiveProfile) ? global.TWState.getActiveProfile() : null;
+    if (!prof) {
+      bar.hidden = true;
+      return;
+    }
+    bar.hidden = false;
+    var p = (prof.build && prof.build.presets) ? prof.build.presets[String(prof.build.activePreset || 1)] : null;
+    var job = prof.job && prof.job !== "미지정" ? prof.job : (p && p.character) || "미지정";
+    var styleLabel = (global.TWCharRules && global.TWCharRules.getSpecShortLabel)
+      ? global.TWCharRules.getSpecShortLabel(job, prof.buildSpec, prof.attackStyle || prof.calcType)
+      : (prof.calcType || "");
+    var eqCnt = (global.TWBuild && typeof global.TWBuild.getEquippedCount === "function") ? global.TWBuild.getEquippedCount() : 0;
+    var etaLv = (p && p.etaLevel !== undefined && Number.isFinite(Number(p.etaLevel))) ? Math.max(0, Math.round(Number(p.etaLevel))) : 0;
+    var accVal = 0;
+    if (p && global.TWBuild && typeof global.TWBuild.evaluateBuild === "function") {
+      accVal = Math.round((global.TWBuild.evaluateBuild(p).totals || {}).acc || 0);
+    }
+    var etaTxt = etaLv > 0 ? ("에타 Lv." + etaLv) : "에타 미개방(0)";
+    bar.innerHTML =
+      '<div class="calc-sync-info">' +
+        '<span class="calc-sync-dot" aria-hidden="true"></span>' +
+        "<span><strong>내 캐릭터 자동 연동</strong> · " + esc(prof.name || "본캐") + " (" + esc(job) + (styleLabel ? "·" + esc(styleLabel) : "") + ")" +
+        " · 장비 <b>" + eqCnt + "부위</b> · " + esc(etaTxt) + " · 명중 <b>" + fmtNum(accVal) + "</b></span>" +
+      "</div>" +
+      '<div class="calc-sync-actions">' +
+        '<button type="button" class="btn btn-sm" data-calc-sync-action="open-build">내 캐릭터 수정</button>' +
+        '<button type="button" class="btn btn-sm btn-soft" data-calc-sync-action="resync">지금 다시 동기화</button>' +
+      "</div>";
+  }
+
   function render() {
     renderSubTabs();
+    renderSyncBar();
     var activeKey = getActiveSubTab();
     var tab = SUB_TABS.find(function (t) { return t.key === activeKey; }) || SUB_TABS[0];
     if (tab.ready && tab.key === "hit") {
@@ -1587,7 +1791,7 @@
     if (!calc.hitBuffs) calc.hitBuffs = {};
     var willTurnOn = !calc.hitBuffs[buffId];
     if (willTurnOn && buff.group) {
-      (_hitData.dexBuffs || []).forEach(function (other) {
+      getAllDexBuffs().forEach(function (other) {
         if (other.group === buff.group && other.id !== buffId) {
           delete calc.hitBuffs[other.id];
         }
@@ -1638,9 +1842,13 @@
         var field = target.dataset.calcInput;
         var val = target.value === "" ? 0 : Number(target.value);
         if (!Number.isFinite(val)) return;
-        calc[field] = (field === "dopedDex" || field === "dopedAgi" || field === "baseDex")
-          ? Math.max(0, Math.round(val))
-          : Math.round(val);
+        if (field === "trustVal") {
+          calc.trustVal = Math.min(TRUST_POTION_RANGE.max, Math.max(TRUST_POTION_RANGE.min, Math.round(val)));
+        } else {
+          calc[field] = (field === "dopedDex" || field === "dopedAgi" || field === "baseDex" || field === "shinjoStat" || field === "crownStat")
+            ? Math.max(0, Math.round(val))
+            : Math.round(val);
+        }
         saveCalc(calc);
         updateLiveResults();
         return;
@@ -1890,6 +2098,7 @@
     if (typeof cfg.onOpenItemModal === "function") _callbacks.onOpenItemModal = cfg.onOpenItemModal;
     if (typeof cfg.onEquipChange === "function") _callbacks.onEquipChange = cfg.onEquipChange;
     if (typeof cfg.onSubTabChange === "function") _callbacks.onSubTabChange = cfg.onSubTabChange;
+    if (typeof cfg.onOpenBuild === "function") _callbacks.onOpenBuild = cfg.onOpenBuild;
     if (typeof cfg.onToast === "function") _callbacks.onToast = cfg.onToast;
     bindTabs();
     bindEvents();
