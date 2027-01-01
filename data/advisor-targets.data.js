@@ -176,7 +176,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
         "신어",
         "신조어려움"
       ],
-      "acc": 1350,
+      "acc": 1300,
       "crit": 2400,
       "etaMin": 0,
       "pierceCut": 0,
@@ -218,7 +218,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
         "보급품",
         "보급품탈환"
       ],
-      "acc": 1650,
+      "acc": 2100,
       "crit": 3150,
       "etaMin": 1,
       "pierceCut": 14500,
@@ -248,7 +248,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
         "mr": 1600,
         "hybrid": 2000
       },
-      "note": "평타 전용 · 피타 +1강 & 회피의 쿠키"
+      "note": "평타 전용 · 피타 +1강 & 회피의 쿠키 · 잡몹 1,550 / 보스 1,700"
     },
     {
       "id": "siokahn_boss",
@@ -404,7 +404,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
         "이토",
         "이클토벌"
       ],
-      "acc": 2450,
+      "acc": 2300,
       "crit": 4300,
       "etaMin": 21,
       "pierceCut": 21000,
@@ -425,7 +425,7 @@ window.TW_FALLBACK_DATA.advisorTargets = {
         "아페어려움",
         "아페테리아어려움"
       ],
-      "acc": 2450,
+      "acc": 2400,
       "crit": 4300,
       "etaMin": 21,
       "pierceCut": 23000,

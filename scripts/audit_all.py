@@ -46,40 +46,35 @@ def load_json(path):
 # ---------------------------------------------------------------------------
 def check_json_and_sync():
     json_files = sorted(glob.glob("data/*.json"))
-    bad_json = []
-    stale_js = []
+    bad_json, stale_js = [], []
     for jf in json_files:
         try:
-            load_json(jf)
+            data = load_json(jf)
         except Exception as e:
             bad_json.append(f"{jf}: {e}")
             continue
         base = os.path.splitext(jf)[0]
-        # Some json files are bundled into aggregate *.data.js files; check direct match if present
         df = base + ".data.js"
-        if os.path.isfile(df):
-            if os.path.getsize(df) == 0 or os.path.getmtime(df) + 0.01 < os.path.getmtime(jf):
-                stale_js.append(f"{df} older than {jf}")
-    # Also ensure guide-data.data.js is fresh
-    for pair in [
-        ("data/guide-data.json", "data/guide-data.data.js"),
-        ("data/quests.json", "data/quests.data.js"),
-        ("data/items.json", "data/items.data.js"),
-        ("data/advisor-targets.json", "data/advisor-targets.data.js"),
-        ("data/market-data.json", "data/market-data.data.js"),
-        ("data/calc-hit.json", "data/calc-hit.data.js"),
-        ("data/info-pages.json", "data/info-pages.data.js"),
-        ("data/info-mastery.json", "data/info-mastery.data.js"),
-        ("data/newbie-guide.json", "data/newbie-guide.data.js"),
-        ("data/moncard-guide.json", "data/moncard-guide.data.js"),
-        ("data/field-boss-timer.json", "data/field-boss-timer.data.js"),
-    ]:
-        jf, df = pair
-        if os.path.isfile(jf):
-            if not os.path.isfile(df) or os.path.getsize(df) == 0:
-                stale_js.append(f"{df} missing/empty")
-            elif os.path.getmtime(df) + 0.01 < os.path.getmtime(jf):
-                stale_js.append(f"{df} older than {jf}")
+        key = os.path.basename(base)
+        if key in ("abilities", "options"):
+            df = "data/items.data.js"
+        if not os.path.isfile(df):
+            # Only datasets with generated companions are required here.
+            if key in ("abilities", "options", "inner-guide", "monsters", "quests", "items", "guide-data"):
+                stale_js.append(f"{df} missing")
+            continue
+        try:
+            text = open(df, encoding="utf-8").read()
+            prop = re.sub(r"-([a-z])", lambda m: m.group(1).upper(), key)
+            pattern = r"window\.TW_INNER_GUIDE_DATA\s*=\s*" if key == "inner-guide" else r"window\.TW_FALLBACK_DATA\." + re.escape(prop) + r"\s*=\s*"
+            match = re.search(pattern, text)
+            if not match:
+                raise ValueError("assignment missing")
+            generated, end = json.JSONDecoder().raw_decode(text[match.end():].lstrip())
+            if type(generated) is not type(data) or generated != data:
+                raise ValueError("content differs")
+        except Exception as e:
+            stale_js.append(f"{df} ({jf}): {e}")
     if bad_json:
         fail("JSON syntax", "; ".join(bad_json))
     else:
@@ -87,7 +82,7 @@ def check_json_and_sync():
     if stale_js:
         fail("data.js sync freshness", "; ".join(stale_js))
     else:
-        ok("data.js sync freshness", "all mapped *.data.js up to date")
+        ok("data.js sync freshness", "all mapped *.data.js content matches JSON")
 
 
 # ---------------------------------------------------------------------------
@@ -141,6 +136,28 @@ def check_cutline_ssot():
     quests = {q["id"]: q for q in load_json("data/quests.json")}
     calc_hit = load_json("data/calc-hit.json")
     issues = []
+
+    monsters = load_json("data/monsters.json")["monsters"]
+    for monster in monsters:
+        mid = monster.get("id", "?")
+        cuts = monster.get("cuts") or {}
+        for minimum, recommended in (("accMin", "accRec"), ("critMin", "critRec")):
+            low, rec = cuts.get(minimum), cuts.get(recommended)
+            if low is not None and rec is not None and rec < low:
+                issues.append(f"monster:{mid}.{recommended}={rec} < {minimum}={low}")
+        qid = monster.get("questId")
+        quest = quests.get(qid, {})
+        quest_core = ((quest.get("combatSpec") or {}).get("cuts") or {}).get("coreSum")
+        monster_core = (monster.get("entryReqs") or {}).get("coreSum")
+        if quest_core is not None and monster_core != quest_core:
+            issues.append(f"monster:{mid}.coreSum={monster_core} != quest:{qid}.coreSum={quest_core}")
+        target = adv.get(monster.get("advisorTargetId"))
+        if target:
+            for field, source in (("accMin", "acc"), ("critMin", "crit")):
+                value = cuts.get(field)
+                # Several bosses share an advisor target whose threshold is the maximum.
+                if value is not None and value > target[source]:
+                    issues.append(f"monster:{mid}.{field}={value} > advisor:{source}={target[source]}")
 
     # guide-data.json vs advisor-targets.json
     for b in gd:
@@ -354,9 +371,9 @@ def check_forbidden_terms():
         with open(fp, encoding="utf-8") as f:
             lines = f.readlines()
         for ln, line in enumerate(lines, 1):
-            # 로카고스 (allow PNG filename paths)
-            if "로카고스" in line and ".png" not in line:
-                issues.append(f"{fp}:{ln} 로카고스")
+            # 로카로스 (Nexon official spelling is 로카고스; allow JS comment/id guards if any)
+            if "로카로스" in line and ".png" not in line:
+                issues.append(f"{fp}:{ln} 로카로스 (use 로카고스)")
             # 세크리스 (allow compat normalizer lines in advisor-engine.js & items-db.js)
             if "세크리스" in line:
                 if fp in ("js/advisor-engine.js", "js/items-db.js") and (
@@ -422,9 +439,13 @@ def check_items():
 # ---------------------------------------------------------------------------
 def check_js_syntax():
     js_files = sorted(f for f in glob.glob("js/*.js") if not f.endswith(".data.js"))
-    res = subprocess.run(["node", "--check"] + js_files, capture_output=True, text=True)
-    if res.returncode != 0:
-        fail("JS syntax (node --check)", res.stderr.strip()[:400])
+    errors = []
+    for path in js_files:
+        res = subprocess.run(["node", "--check", path], capture_output=True, text=True)
+        if res.returncode:
+            errors.append(f"{path}: {res.stderr.strip()[:400]}")
+    if errors:
+        fail("JS syntax (node --check)", "; ".join(errors))
     else:
         ok("JS syntax (node --check)", f"{len(js_files)} files valid")
 
@@ -538,7 +559,7 @@ const options = JSON.parse(fs.readFileSync("data/options.json", "utf8"));
 const dmgData = JSON.parse(fs.readFileSync("data/calc-damage.json", "utf8"));
 const hitData = JSON.parse(fs.readFileSync("data/calc-hit.json", "utf8"));
 sandbox.TW_FALLBACK_DATA = { items, abilities, options, calcDamage: dmgData, calcHit: hitData };
-["js/char-rules.js", "js/state.js", "js/calc-phase-b.js", "js/calc.js", "js/my-build.js"].forEach(load);
+["js/char-rules.js", "js/state.js", "js/calc-phase-b.js", "js/calc.js", "js/calc-damage.js", "js/my-build.js"].forEach(load);
 sandbox.TWBuild.init({ items, abilities, options, damageData: dmgData, hitData });
 sandbox.TWCalc.init({ items, hitData });
 
@@ -683,6 +704,65 @@ def check_doping_modal_counts():
         ok("Doping modal & inherit notices", f"dexBuffs={dex_cnt}, battleBuffs={bb_cnt}, exp={exp_cnt}, rare={rare_cnt}, notices OK")
 
 
+def check_monsters_db():
+    issues = []
+    mdb_path = "data/monsters.json"
+    mjs_path = "data/monsters.data.js"
+    if not os.path.isfile(mdb_path) or not os.path.isfile(mjs_path):
+        fail("monsters.json DB", "Missing monsters.json or monsters.data.js")
+        return
+    if os.path.getmtime(mjs_path) < os.path.getmtime(mdb_path):
+        issues.append("monsters.data.js older than monsters.json")
+    mdb = load_json(mdb_path)
+    groups = mdb.get("groups") or []
+    mons = mdb.get("monsters") or []
+    if len(groups) < 13:
+        issues.append(f"groups={len(groups)} < 13")
+    if len(mons) < 60:
+        issues.append(f"monsters={len(mons)} < 60")
+    gids = {g.get("id") for g in groups}
+    qids = {q.get("id") for q in load_json("data/quests.json")}
+    bids = {b.get("id") for b in load_json("data/guide-data.json").get("bosses", [])}
+    dids = {b.get("id") for b in load_json("data/calc-damage.json").get("bosses", [])}
+    aids = {t.get("id") for t in load_json("data/advisor-targets.json").get("targets", [])}
+    hids = {g.get("id") for g in load_json("data/calc-hit.json").get("huntingGrounds", [])}
+    oids = {g.get("id") for g in load_json("data/calc-phase-b.json").get("onekill", {}).get("grounds", [])}
+    seen = set()
+    for m in mons:
+        mid = m.get("id")
+        if m.get("entityType") not in ("boss", "mob") or m.get("difficulty") not in (None, "일반", "어려움", "지옥", "퀘스트", "필드보스"):
+            issues.append(f"{mid} invalid type or difficulty")
+        if set(m.get("hazardTags", [])) - {"reflect", "instakill", "puzzle", "prep", "spec_wall"}:
+            issues.append(f"{mid} invalid hazard")
+        if mid in seen:
+            issues.append(f"dup monster id {mid}")
+        seen.add(mid)
+        if m.get("groupId") not in gids:
+            issues.append(f"{mid} bad groupId")
+        if m.get("calcDamageBossId") and m["calcDamageBossId"] not in dids:
+            issues.append(f"{mid} bad calcDamageBossId")
+        if m.get("advisorTargetId") and m["advisorTargetId"] not in aids:
+            issues.append(f"{mid} bad advisorTargetId")
+        if m.get("onekillGroundId") and m["onekillGroundId"] not in oids:
+            issues.append(f"{mid} bad onekillGroundId")
+        if m.get("hitGroundId") and m["hitGroundId"] not in hids:
+            issues.append(f"{mid} bad hitGroundId")
+        if m.get("bossGuideId") and m["bossGuideId"] not in bids:
+            issues.append(f"{mid} bad bossGuideId")
+        if m.get("questId") and m["questId"] not in qids:
+            issues.append(f"{mid} bad questId")
+        for rq in (m.get("entryReqs") or {}).get("reqQuests") or []:
+            if rq not in qids:
+                issues.append(f"{mid} bad reqQuest {rq}")
+    with open(mdb_path, encoding="utf-8") as f:
+        if "로카로스" in f.read():
+            issues.append("로카로스 found in monsters.json")
+    if issues:
+        fail("monsters.json DB", "; ".join(issues[:12]))
+    else:
+        ok("monsters.json DB", f"{len(groups)} groups, {len(mons)} monsters, 0 broken refs, 0 로카로스")
+
+
 def main():
     check_json_and_sync()
     check_quests_dag()
@@ -697,6 +777,7 @@ def main():
     check_char_icons()
     check_char_equip_rules()
     check_doping_modal_counts()
+    check_monsters_db()
     print(f"\nSUMMARY: {len(PASSES)} PASS, {len(FAILS)} FAIL, {len(INFOS)} INFO")
     sys.exit(1 if FAILS else 0)
 

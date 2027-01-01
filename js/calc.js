@@ -9,9 +9,9 @@
   var EXTRA_HIT_BUFFS = [
     { id: "twAuraMult", name: "테일즈위버의 기운 (×1.1)", kind: "mult", mult: 1.1, iconKey: "buff.twSpirit", note: "DEX/AGI ×1.1 후 소수점 절삭" },
     { id: "abilityMult", name: "능력강화 (×1.2)", kind: "mult", mult: 1.2, iconKey: "buff.runeDex", note: "DEX/AGI ×1.2 후 소수점 절삭" },
-    { id: "agility", name: "민첩의 비약", kind: "agiFlat", value: 25, group: "insight", iconKey: "buff.insight", note: "AGI +25 (통찰/민첩 비약 택1)" },
-    { id: "agilityXL", name: "민첩의 비약 · 특", kind: "agiFlat", value: 40, group: "insight", iconKey: "buff.insightXL", note: "AGI +40 (통찰/민첩 비약 택1)" },
-    { id: "isabelStatSpecial", name: "이자벨의 특선 묘약 · 스탯", kind: "allStatFlat", value: 50, group: "isabelStat", iconKey: "buffs.이자벨의_묘약_경험", note: "올스탯 +50 (이자벨 비법 스탯과 택1)" },
+    { id: "agility", name: "민첩의 비약 (대)", kind: "agiFlat", value: 100, group: "insight", iconKey: "buff.insight", note: "AGI +100 (통찰/민첩 비약 택1)" },
+    { id: "agilityXL", name: "민첩의 비약 (특대)", kind: "agiFlat", value: 200, group: "insight", iconKey: "buff.insightXL", note: "AGI +200 (통찰/민첩 비약 택1)" },
+    { id: "isabelStatSpecial", name: "이자벨의 특선 묘약 · 고정 능력치", kind: "allStatFlat", value: 100, group: "", iconKey: "buffs.이자벨의_묘약_경험", note: "올스탯 +100 (비법과 중복 가능)" },
     { id: "isabelCrit", name: "이자벨의 비법 · 크리티컬", kind: "critFlat", value: 30, group: "isabelCrit", iconKey: "buff.isabelHit", note: "크리티컬 +30 (특선 묘약과 택1)" },
     { id: "isabelCritSpecial", name: "이자벨의 특선 묘약 · 크리티컬", kind: "critFlat", value: 50, group: "isabelCrit", iconKey: "buff.isabelHitSpecial", note: "크리티컬 +50 (일반 비법과 택1)" }
   ];
@@ -674,9 +674,11 @@
     var dopedDex = Math.max(0, Number(calc.dopedDex) || 0);
     var baseDex = Math.max(0, Number(calc.baseDex) || 0);
     var trustVal = Math.min(TRUST_POTION_RANGE.max, Math.max(TRUST_POTION_RANGE.min, Math.round(Number(calc.trustVal) || 30)));
-    var dexPctSum = 0;
-    var dexFlatSum = 0;
-    var agiFlatSum = 0;
+    var statBuffs = dexMode === "buff" ? (calc.statBuffs || {}) : {};
+    var dexPctSum = Number(statBuffs.dexPct) || 0;
+    var agiPctSum = Number(statBuffs.agiPct) || 0;
+    var dexFlatSum = Number(statBuffs.dexFlat) || 0;
+    var agiFlatSum = Number(statBuffs.agiFlat) || 0;
     var buffHitBonus = 0;
     var buffFinalCritBonus = 0;
     var presetBonusAcc = 0;
@@ -686,6 +688,8 @@
     var useTwAura = Boolean(hb.twAuraMult || hb.twSpirit);
     var shinjoStat = Math.max(0, Math.round(Number(calc.shinjoStat) || 0));
     var crownStat = Math.max(0, Math.round(Number(calc.crownStat) || 0));
+    var relicStat = Math.max(0, Math.round(Number(calc.relicStat) || 0));
+    var innerStat = shinjoStat + crownStat + relicStat;
 
     if (dexMode === "buff") {
       getAllDexBuffs().forEach(function (buff) {
@@ -695,7 +699,7 @@
         if (buff.id === "trust") {
           dexFlatSum += val;
           agiFlatSum += val;
-        } else if (buff.kind === "dexPct") dexPctSum += val;
+        } else if (buff.kind === "dexPct") { dexPctSum += val; if (buff.id === "isabelBless" || buff.id === "isabelRatioSpecial") agiPctSum += val; }
         else if (buff.kind === "dexFlat") dexFlatSum += val;
         else if (buff.kind === "agiFlat") agiFlatSum += val;
         else if (buff.kind === "allStatFlat") { dexFlatSum += val; agiFlatSum += val; }
@@ -719,8 +723,7 @@
       var dCur = baseDex;
       if (useTwAura) dCur = Math.floor(dCur * 1.1);
       if (hb.abilityMult) dCur = Math.floor(dCur * 1.2);
-      if (dexPctSum > 0) dCur += Math.floor(baseDex * dexPctSum / 100);
-      finalDex = dCur + shinjoStat + crownStat + dexFlatSum;
+      finalDex = dCur + Math.floor(baseDex * dexPctSum / 100) + innerStat + dexFlatSum;
     }
 
     var dopedAgi = Math.max(0, Number(calc.dopedAgi) || 0);
@@ -731,7 +734,7 @@
         var aCur = aBase;
         if (useTwAura) aCur = Math.floor(aCur * 1.1);
         if (hb.abilityMult) aCur = Math.floor(aCur * 1.2);
-        effAgi = aCur + shinjoStat + crownStat + agiFlatSum;
+        effAgi = aCur + Math.floor(aBase * agiPctSum / 100) + innerStat + agiFlatSum;
       } else {
         effAgi = dopedAgi + agiFlatSum;
       }
@@ -739,11 +742,12 @@
     var manualBonusAcc = Number(calc.bonusAcc) || 0;
     var manualBonusCrit = Number(calc.bonusCrit) || 0;
     var manualFinalCrit = Number(calc.bonusFinalCrit) || 0;
-    var modeBonusAcc = dexMode === "buff" ? buffHitBonus : presetBonusAcc;
+    var modeBonusAcc = dexMode === "buff" ? buffHitBonus : presetBonusAcc + (Number(calc.dopedBonusAcc) || 0);
     var totalBonusAcc = modeBonusAcc + manualBonusAcc;
     var presetBonusCrit = presetStatCrit + presetFinalCrit;
     var totalBonusCrit = presetStatCrit + manualBonusCrit;
-    var totalFinalCritBonus = (dexMode === "buff" ? buffFinalCritBonus : presetFinalCrit) + manualFinalCrit;
+    var modeFinalCritBonus = dexMode === "buff" ? buffFinalCritBonus : presetFinalCrit + (Number(calc.dopedBonusFinalCrit) || 0);
+    var totalFinalCritBonus = modeFinalCritBonus + manualFinalCrit;
 
     var gearAccTotal = equipAcc + extraAccSum + accRowsTotal;
     var totalAcc = finalDex + gearAccTotal + totalBonusAcc;
@@ -1375,6 +1379,10 @@
             '<input type="number" id="calcShinjoStat" min="0" step="1" class="text-input calc-num-input" data-calc-input="shinjoStat" value="' + Math.max(0, Math.round(Number(calc.shinjoStat) || 0)) + '" />' +
           "</div>" +
           '<div class="calc-field">' +
+            '<label for="calcRelicStat">렐릭 스탯 <small>(DEX/AGI 고정)</small></label>' +
+            '<input type="number" id="calcRelicStat" min="0" step="1" class="text-input calc-num-input" data-calc-input="relicStat" value="' + Math.max(0, Math.round(Number(calc.relicStat) || 0)) + '" />' +
+          "</div>" +
+          '<div class="calc-field">' +
             '<label for="calcCrownStat">크라운 내실 <small>(DEX/AGI 고정)</small></label>' +
             '<input type="number" id="calcCrownStat" min="0" step="1" class="text-input calc-num-input" data-calc-input="crownStat" value="' + Math.max(0, Math.round(Number(calc.crownStat) || 0)) + '" />' +
           "</div>" +
@@ -1578,7 +1586,7 @@
             '<section class="calc-step-card">' +
               '<div class="calc-step-head">' +
                 '<div class="calc-step-title"><span class="calc-step-no">3</span><h3>사냥터 비교</h3></div>' +
-                '<span class="meta-hint">35종 프리셋</span>' +
+                '<span class="meta-hint">' + (_hitData.huntingGrounds || []).length + '종 프리셋</span>' +
               "</div>" +
               '<div class="calc-field">' +
                 '<label for="calcGroundSelect">사냥터 / 콘텐츠 (필요 명중)</label>' +
@@ -1687,11 +1695,31 @@
       "</div>";
   }
 
+  function renderMonsterPicker(tabKey) {
+    var picker = $("calcMonsterPicker");
+    if (picker) {
+      picker.hidden = !["damage", "onekill"].includes(tabKey);
+      picker.innerHTML = "";
+      if (!picker.hidden && global.TWBuild) {
+        var target = global.TWBuild.calculatorTarget(tabKey, getCalc());
+        if (target) {
+          picker.innerHTML = target.html;
+          if (!target.mapped) {
+            $("calcWorkspace").innerHTML = '<p class="mb-empty-note">기믹/장비 기준 · 대상별 대미지 계산 기준 미등록</p>';
+            return false;
+          }
+        }
+      }
+    }
+    return true;
+  }
+
   function render() {
     renderSubTabs();
     renderSyncBar();
     var activeKey = getActiveSubTab();
     var tab = SUB_TABS.find(function (t) { return t.key === activeKey; }) || SUB_TABS[0];
+    if (tab.key !== "damage" && tab.key !== "onekill") renderMonsterPicker(tab.key);
     if (tab.ready && tab.key === "hit") {
       renderHitCalculator();
     } else if (tab.ready && (tab.key === "exp" || tab.key === "rare") && global.TWCalcBuff) {
@@ -1821,6 +1849,17 @@
     if (!ws) return;
     _bound = true;
 
+    var picker = $("calcMonsterPicker");
+    if (picker && global.TWBuild) {
+      global.TWBuild.bindTargetPicker(picker, function (id) {
+        var monster = global.TWBuild.selectTargetMonster(id, true);
+        if (monster) setActiveSubTab(monster.entityType === "mob" ? "onekill" : "damage");
+      });
+      picker.addEventListener("click", function (event) {
+        var quest = event.target.closest("[data-quest-id]");
+        if (quest) global.TWBuild.jumpToTargetQuest(quest.dataset.questId);
+      });
+    }
     // CSP-safe capture-phase image error fallback for all calculator tabs
     ws.addEventListener("error", function (e) {
       var img = e.target;
@@ -1845,7 +1884,7 @@
         if (field === "trustVal") {
           calc.trustVal = Math.min(TRUST_POTION_RANGE.max, Math.max(TRUST_POTION_RANGE.min, Math.round(val)));
         } else {
-          calc[field] = (field === "dopedDex" || field === "dopedAgi" || field === "baseDex" || field === "shinjoStat" || field === "crownStat")
+          calc[field] = (field === "dopedDex" || field === "dopedAgi" || field === "baseDex" || field === "shinjoStat" || field === "crownStat" || field === "relicStat")
             ? Math.max(0, Math.round(val))
             : Math.round(val);
         }
@@ -2118,6 +2157,7 @@
     getActiveSubTab: getActiveSubTab,
     setActiveSubTab: setActiveSubTab,
     render: render,
+    renderMonsterPicker: renderMonsterPicker,
     updateLiveResults: updateLiveResults,
     resolveEquipSlot: resolveEquipSlot,
     equipItem: equipItem,

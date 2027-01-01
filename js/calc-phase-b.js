@@ -183,7 +183,7 @@
     var etaLevel = parseEtaLevel(st.etaLevel, 0);
     var manualDamage = Math.max(0, Math.round(Number(st.manualDamage) || 0));
     var perHit = mode === "level" ? getEtaMaxDamage(etaLevel) : manualDamage;
-    var hits = Math.min(20, Math.max(1, Math.round(Number(st.hits) || 4)));
+    var hits = Math.min(50, Math.max(1, Math.round(Number(st.hits) || 4)));
     var weaponAdd = Math.max(0, Math.round(Number(st.weaponAdd) || 0));
 
     var ex = st.extras && typeof st.extras === "object" ? st.extras : DEFAULT_ONEKILL.extras;
@@ -302,9 +302,10 @@
   }
 
   function renderOnekill(ws) {
+    if (global.TWCalc && global.TWCalc.renderMonsterPicker && !global.TWCalc.renderMonsterPicker("onekill")) return;
     var d = getData().onekill || {};
     var grounds = Array.isArray(d.grounds) ? d.grounds : [];
-    var hitOpts = Array.isArray(d.hitOptions) ? d.hitOptions : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    var hitOpts = Array.from({ length: 50 }, function (_, i) { return i + 1; });
     var extrasMeta = Array.isArray(d.extras) ? d.extras : [];
     var sum = calculateOnekill();
     var steps = buildOnekillStepsHtml(sum);
@@ -1420,7 +1421,7 @@
 
       if (mode === "onekill" && target.dataset.pbSelect === "ok-hits") {
         var ok = getSlice("onekill", DEFAULT_ONEKILL, calc);
-        ok.hits = Math.min(20, Math.max(1, Number(target.value) || 4));
+        ok.hits = Math.min(50, Math.max(1, Number(target.value) || 4));
         saveCalcState(calc);
         updateLiveResults("onekill");
         return;

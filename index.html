@@ -11,14 +11,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Quicksand:wght@600;700&display=swap" />
-  <link rel="stylesheet" href="./css/style.css?v=20261230f" />
-  <link rel="stylesheet" href="./css/avatar-atlas-sim.css?v=7" />
-  <link rel="stylesheet" href="./css/guide-inner.css?v=2" />
-  <link rel="stylesheet" href="./css/routine-checklist.css?v=2" />
-  <link rel="stylesheet" href="./css/advisor-v2.css?v=5" />
+  <link rel="stylesheet" href="./css/style.css?v=20270101a" />
+  <link rel="stylesheet" href="./css/avatar-atlas-sim.css?v=20270101a" />
+  <link rel="stylesheet" href="./css/guide-inner.css?v=20270101b" />
+  <link rel="stylesheet" href="./css/routine-checklist.css?v=20270101a" />
+  <link rel="stylesheet" href="./css/advisor-v2.css?v=20270101a" />
 </head>
 <body class="is-auth-locked">
-  <script src="./js/devtools-guard.js"></script>
+  <script src="./js/devtools-guard.js?v=20270101a"></script>
   <!-- Client Password Gate Overlay -->
   <div class="auth-gate-backdrop" id="authGateOverlay" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
     <div class="auth-gate-card" id="authGateCard">
@@ -270,6 +270,7 @@
     <nav class="calc-subtabs-wrap" aria-label="계산기 하위 탭">
       <div class="calc-subtabs" id="calcSubTabs"></div>
     </nav>
+    <div id="calcMonsterPicker" class="mb-target-picker" hidden></div>
     <div class="calc-workspace" id="calcWorkspace"></div>
   </section>
 
@@ -395,78 +396,79 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Plain scripts in exact load order for 100% file:// compatibility -->
-  <script src="./js/asset-config.js"></script>
-  <script src="./data/quests.data.js"></script>
-  <script src="./data/items.data.js"></script>
-  <script src="./data/calc-hit.data.js?v=20261230b"></script>
-  <script src="./data/calc-buffs.data.js"></script>
-  <script src="./data/calc-phase-a.data.js?v=20261230b"></script>
-  <script src="./data/calc-phase-b.data.js"></script>
-  <script src="./data/calc-damage.data.js"></script>
-  <script src="./data/calc-inner.data.js"></script>
-  <script src="./data/info-skills.data.js"></script>
-  <script src="./data/info-mastery.data.js"></script>
-  <script src="./data/info-pages.data.js"></script>
-  <script src="./data/sim-data.data.js"></script>
-  <script src="./data/guide-data.data.js"></script>
-  <script src="./data/newbie-guide.data.js"></script>
+  <script src="./js/asset-config.js?v=20270101a"></script>
+  <script src="./data/quests.data.js?v=20270101d"></script>
+  <script src="./data/items.data.js?v=20270101a"></script>
+  <script src="./data/calc-hit.data.js?v=20270101d"></script>
+  <script src="./data/calc-buffs.data.js?v=20270101a"></script>
+  <script src="./data/calc-phase-a.data.js?v=20270101a"></script>
+  <script src="./data/calc-phase-b.data.js?v=20270101a"></script>
+  <script src="./data/calc-damage.data.js?v=20270101d"></script>
+  <script src="./data/calc-inner.data.js?v=20270101a"></script>
+  <script src="./data/info-skills.data.js?v=20270101a"></script>
+  <script src="./data/info-mastery.data.js?v=20270101a"></script>
+  <script src="./data/info-pages.data.js?v=20270101d"></script>
+  <script src="./data/sim-data.data.js?v=20270101a"></script>
+  <script src="./data/guide-data.data.js?v=20270101d"></script>
+  <script src="./data/newbie-guide.data.js?v=20270101d"></script>
   <script>
     if (window.location && window.location.protocol === "file:") {
-      document.write('<script src="./data/cosmetics.data.js"><\/script>');
+      document.write('<script src="./data/cosmetics.data.js?v=20270101a"><\/script>');
     }
   </script>
-  <script src="./data/events-updates.data.js"></script>
-  <script src="./data/avatar-sim-manifest.data.js"></script>
-  <script src="./data/moncard-guide.data.js"></script>
-  <script src="./data/market-data.data.js"></script>
-  <script src="./data/glossary-drops.data.js"></script>
-  <script src="./data/eta-hub.data.js"></script>
-  <script src="./data/calc-farming.data.js"></script>
-  <script src="./data/advisor-targets.data.js"></script>
+  <script src="./data/events-updates.data.js?v=20270101a"></script>
+  <script src="./data/avatar-sim-manifest.data.js?v=20270101a"></script>
+  <script src="./data/moncard-guide.data.js?v=20270101a"></script>
+  <script src="./data/market-data.data.js?v=20270101a"></script>
+  <script src="./data/glossary-drops.data.js?v=20270101a"></script>
+  <script src="./data/eta-hub.data.js?v=20270101a"></script>
+  <script src="./data/calc-farming.data.js?v=20270101a"></script>
+  <script src="./data/advisor-targets.data.js?v=20270101d"></script>
+  <script src="./data/monsters.data.js?v=20270101d"></script>
   <script src="./assets/images/calc/manifest.js"></script>
-  <script src="./js/icons.js"></script>
-  <script src="./js/char-rules.js"></script>
-  <script src="./js/state.js?v=20261230g"></script>
-  <script src="./js/quests-graph.js"></script>
-  <script src="./js/quests-detail.js"></script>
-  <script src="./data/quest-episodes.data.js"></script>
-  <script src="./js/quests-episodes.js"></script>
-  <script src="./js/items-db.js"></script>
-  <script src="./js/calc.js?v=20261230g"></script>
-  <script src="./js/calc-buff.js?v=20261230"></script>
-  <script src="./js/calc-phase-a.js?v=20261230"></script>
-  <script src="./js/calc-phase-b.js?v=20261230"></script>
-  <script src="./js/calc-damage.js?v=20261230g"></script>
-  <script src="./js/calc-inner.js"></script>
-  <script src="./js/calc-farming.js?v=20261230"></script>
-  <script src="./js/info-events-updates.js"></script>
-  <script src="./data/char-compare.data.js"></script>
-  <script src="./js/char-compare.js"></script>
-  <script src="./data/field-boss-timer.data.js"></script>
-  <script src="./js/boss-timer.js"></script>
-  <script src="./js/info-hub.js"></script>
-  <script src="./js/dye-engine.js"></script>
-  <script src="./js/tw-compose.js?v=5"></script>
-  <script src="./js/sim-avatar.js?v=7"></script>
-  <script src="./js/avatar-atlas-sim.js?v=7"></script>
-  <script src="./js/sim-hub.js?v=7"></script>
-  <script src="./js/guide-moncard.js"></script>
-  <script src="./js/guide-beginner.js"></script>
-  <script src="./js/guide-newbie.js"></script>
-  <script src="./js/guide-hub.js"></script>
-  <script src="./js/my-build.js?v=20261230g"></script>
-  <script src="./js/routine-tracker.js"></script>
-  <script src="./js/nav.js?v=20261230b"></script>
-  <script src="./js/profile-manager.js"></script>
-  <script src="./js/market-hub.js"></script>
-  <script src="./js/eta-hub.js"></script>
-  <script src="./js/global-search.js"></script>
-  <script src="./js/auth-gate.js"></script>
-  <script src="./js/advisor-engine.js?v=3"></script>
-  <script src="./js/advisor-chat.js?v=3"></script>
-  <script src="./data/inner-guide.data.js"></script>
-  <script src="./js/guide-inner.js"></script>
-  <script src="./js/routine-checklist.js?v=2"></script>
-  <script src="./js/app.js?v=20261230b"></script>
+  <script src="./js/icons.js?v=20270101a"></script>
+  <script src="./js/char-rules.js?v=20270101a"></script>
+  <script src="./js/state.js?v=20270101d"></script>
+  <script src="./js/quests-graph.js?v=20270101a"></script>
+  <script src="./js/quests-detail.js?v=20270101a"></script>
+  <script src="./data/quest-episodes.data.js?v=20270101d"></script>
+  <script src="./js/quests-episodes.js?v=20270101a"></script>
+  <script src="./js/items-db.js?v=20270101a"></script>
+  <script src="./js/calc.js?v=20270101d"></script>
+  <script src="./js/calc-buff.js?v=20270101a"></script>
+  <script src="./js/calc-phase-a.js?v=20270101a"></script>
+  <script src="./js/calc-phase-b.js?v=20270101a"></script>
+  <script src="./js/calc-damage.js?v=20270101a"></script>
+  <script src="./js/calc-inner.js?v=20270101a"></script>
+  <script src="./js/calc-farming.js?v=20270101a"></script>
+  <script src="./js/info-events-updates.js?v=20270101a"></script>
+  <script src="./data/char-compare.data.js?v=20270101a"></script>
+  <script src="./js/char-compare.js?v=20270101a"></script>
+  <script src="./data/field-boss-timer.data.js?v=20270101a"></script>
+  <script src="./js/boss-timer.js?v=20270101a"></script>
+  <script src="./js/info-hub.js?v=20270101a"></script>
+  <script src="./js/dye-engine.js?v=20270101a"></script>
+  <script src="./js/tw-compose.js?v=20270101a"></script>
+  <script src="./js/sim-avatar.js?v=20270101a"></script>
+  <script src="./js/avatar-atlas-sim.js?v=20270101a"></script>
+  <script src="./js/sim-hub.js?v=20270101a"></script>
+  <script src="./js/guide-moncard.js?v=20270101a"></script>
+  <script src="./js/guide-beginner.js?v=20270101a"></script>
+  <script src="./js/guide-newbie.js?v=20270101a"></script>
+  <script src="./js/guide-hub.js?v=20270101a"></script>
+  <script src="./js/my-build.js?v=20270101d"></script>
+  <script src="./js/routine-tracker.js?v=20270101a"></script>
+  <script src="./js/nav.js?v=20270101a"></script>
+  <script src="./js/profile-manager.js?v=20270101a"></script>
+  <script src="./js/market-hub.js?v=20270101a"></script>
+  <script src="./js/eta-hub.js?v=20270101a"></script>
+  <script src="./js/global-search.js?v=20270101a"></script>
+  <script src="./js/auth-gate.js?v=20270101a"></script>
+  <script src="./js/advisor-engine.js?v=20270101a"></script>
+  <script src="./js/advisor-chat.js?v=20270101a"></script>
+  <script src="./data/inner-guide.data.js?v=20270101d"></script>
+  <script src="./js/guide-inner.js?v=20270101b"></script>
+  <script src="./js/routine-checklist.js?v=20270101a"></script>
+  <script src="./js/app.js?v=20270101a"></script>
 </body>
 </html>

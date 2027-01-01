@@ -66,12 +66,12 @@ window.TW_FALLBACK_DATA.calcHit = {
     },
     {
       "id": "isabelBless",
-      "name": "이자벨의 비법 · 축복",
+      "name": "이자벨의 비법 · 비율 능력치",
       "kind": "dexPct",
-      "value": 15,
-      "group": "bless",
+      "value": 10,
+      "group": "",
       "iconKey": "buff.isabelBless",
-      "note": "축복과 중복 불가"
+      "note": "DEX/AGI +10% · 특선 묘약과 중복 가능"
     },
     {
       "id": "club",
@@ -108,38 +108,22 @@ window.TW_FALLBACK_DATA.calcHit = {
       "note": "룬 정원 스탯 배율"
     },
     {
-      "id": "snowman",
-      "name": "눈사람족 특제 포션",
-      "kind": "dexFlat",
-      "value": 20,
-      "iconKey": "buff.snowman",
-      "note": "고정 DEX 상승"
-    },
-    {
-      "id": "illumi",
-      "name": "일루미네이션 음료",
-      "kind": "dexFlat",
-      "value": 15,
-      "iconKey": "buff.illumi",
-      "note": "고정 DEX 상승"
-    },
-    {
       "id": "insight",
-      "name": "통찰의 비약",
+      "name": "통찰의 비약 (대)",
       "kind": "dexFlat",
-      "value": 25,
+      "value": 100,
       "group": "insight",
       "iconKey": "buff.insight",
-      "note": "특 비약과 중복 불가"
+      "note": "DEX +100 · 5분 (통찰/민첩 비약 택1)"
     },
     {
       "id": "insightXL",
-      "name": "통찰의 비약 · 특",
+      "name": "통찰의 비약 (특대)",
       "kind": "dexFlat",
-      "value": 40,
+      "value": 200,
       "group": "insight",
       "iconKey": "buff.insightXL",
-      "note": "일반 비약과 중복 불가"
+      "note": "DEX +200 · 1분 (통찰/민첩 비약 택1)"
     },
     {
       "id": "trust",
@@ -152,19 +136,19 @@ window.TW_FALLBACK_DATA.calcHit = {
     {
       "id": "samijin",
       "name": "사미선령지채",
-      "kind": "dexFlat",
-      "value": 20,
+      "kind": "allStatFlat",
+      "value": 30,
       "iconKey": "buff.samijin",
-      "note": "고정 DEX 상승"
+      "note": "올스탯 +30"
     },
     {
       "id": "isabelFixed",
-      "name": "이자벨의 비법 · 스탯",
-      "kind": "dexFlat",
-      "value": 30,
-      "group": "isabelStat",
+      "name": "이자벨의 비법 · 고정 능력치",
+      "kind": "allStatFlat",
+      "value": 20,
+      "group": "",
       "iconKey": "buff.isabelFixed",
-      "note": "고정 DEX 상승 (특선 묘약과 택1)"
+      "note": "올스탯 +20 · 특선 묘약과 중복 가능"
     },
     {
       "id": "crown",
@@ -216,6 +200,15 @@ window.TW_FALLBACK_DATA.calcHit = {
       "finalCrit": 140,
       "iconKey": "buff.excavation",
       "note": "발굴지 비석 명중 +140 · 최종 크리 +140"
+    },
+    {
+      "id": "isabelRatioSpecial",
+      "name": "이자벨의 특선 묘약 · 비율 능력치",
+      "kind": "dexPct",
+      "value": 50,
+      "group": "",
+      "iconKey": "buff.isabelBless",
+      "note": "DEX/AGI +50% · 비법과 중복 가능"
     }
   ],
   "huntingGrounds": [
@@ -295,15 +288,15 @@ window.TW_FALLBACK_DATA.calcHit = {
       "id": "siokahn_mid",
       "group": "주요 보스 · 사냥터",
       "name": "시오칸하임 중간보스",
-      "minAcc": 1650,
+      "minAcc": 1680,
       "maxAcc": 1680
     },
     {
       "id": "siokahn_odin",
       "group": "주요 보스 · 사냥터",
       "name": "시오칸하임 오딘",
-      "minAcc": 1650,
-      "maxAcc": 1680
+      "minAcc": 1700,
+      "maxAcc": 1700
     },
     {
       "id": "taskforce_boss",
@@ -367,9 +360,9 @@ window.TW_FALLBACK_DATA.calcHit = {
       "id": "eclipse_raid",
       "group": "주요 보스 · 사냥터",
       "name": "이클립스 토벌전",
-      "minAcc": 2400,
-      "maxAcc": 2450,
-      "questId": "apeteria_normal",
+      "minAcc": 2300,
+      "maxAcc": 2350,
+      "questId": "eclipse_raid",
       "critCut": 4300
     },
     {
@@ -378,7 +371,7 @@ window.TW_FALLBACK_DATA.calcHit = {
       "name": "아페테리아 어려움",
       "minAcc": 2400,
       "maxAcc": 2450,
-      "questId": "apeteria_normal",
+      "questId": "apeteria_hard",
       "critCut": 4300
     },
     {
@@ -475,16 +468,44 @@ window.TW_FALLBACK_DATA.calcHit = {
     {
       "id": "colorless_land",
       "group": "주요 보스 · 사냥터",
-      "name": "색을 잃은 땅",
-      "minAcc": 2400,
-      "maxAcc": 2450
+      "name": "색을 잃은 땅 (명중 컷 없음)",
+      "minAcc": 0,
+      "maxAcc": 0
     },
     {
       "id": "golgoda_vanguard",
       "group": "주요 보스 · 사냥터",
       "name": "골고다 협곡 선봉대",
       "minAcc": 2450,
-      "maxAcc": 2450
+      "maxAcc": 2500
+    },
+    {
+      "id": "siokahn_forge",
+      "group": "주요 보스 · 사냥터",
+      "name": "형제의 대장간",
+      "minAcc": 1750,
+      "maxAcc": 1800
+    },
+    {
+      "id": "origin_of_ruin",
+      "group": "주요 보스 · 사냥터",
+      "name": "파멸의 기원",
+      "minAcc": 2150,
+      "maxAcc": 2200
+    },
+    {
+      "id": "relic_sanc_1_3",
+      "group": "고대 렐릭의 성소",
+      "name": "1~3단계",
+      "minAcc": 1480,
+      "maxAcc": 1480
+    },
+    {
+      "id": "relic_sanc_4_6",
+      "group": "고대 렐릭의 성소",
+      "name": "4~6단계",
+      "minAcc": 1550,
+      "maxAcc": 1550
     }
   ],
   "bossCutlines": [
@@ -518,7 +539,7 @@ window.TW_FALLBACK_DATA.calcHit = {
     {
       "id": "apeteria_hard",
       "name": "토벌전 · 아페테리아 (어려움)",
-      "acc": 2450,
+      "acc": 2400,
       "crit": 4300,
       "questId": "apeteria_hard",
       "sub": "최상위 보스 풀도핑 컷라인 (ver.261105)",

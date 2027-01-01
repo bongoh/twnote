@@ -1034,7 +1034,8 @@
       fetchJsonObject("./data/calc-farming.json", fb.calcFarming),
       fetchJsonObject("./data/quest-episodes.json", fb.questEpisodes),
       fetchJsonObject("./data/char-compare.json", fb.charCompare),
-      fetchJsonObject("./data/field-boss-timer.json", fb.fieldBossTimer)
+      fetchJsonObject("./data/field-boss-timer.json", fb.fieldBossTimer),
+      fetchJsonObject("./data/monsters.json", fb.monsters)
     ]);
     _questsDb = results[0].data;
     _eventsUpdates = results[15].data;
@@ -1066,7 +1067,8 @@
       calcFarming: results[22].data,
       questEpisodes: results[23].data,
       charCompare: results[24].data,
-      fieldBossTimer: results[25].data
+      fieldBossTimer: results[25].data,
+      monsters: results[26].data
     };
   }
 
@@ -1890,6 +1892,14 @@
         buffData: phase2Data.calcBuffs,
         onekillData: phase2Data.calcPhaseB,
         farmingData: phase2Data.calcFarming,
+        monstersData: phase2Data.monsters,
+        questsData: _questsDb,
+        onOpenBossGuide: openBossGuide,
+        onJumpToQuest: function (qid) {
+          if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "quests", itemId: "quests-graph" });
+          showView("quests");
+          selectNode(qid, true);
+        },
         onSubTabChange: function (subTab) {
           if (global.TWNav && _activeView === "build") {
             global.TWNav.setActiveRoute({

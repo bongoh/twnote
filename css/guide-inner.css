@@ -381,7 +381,75 @@
   margin-top: 10px;
 }
 
+.ig-starter-hub {
+  margin-bottom: 18px;
+}
+.ig-starter-grid,
+.ig-efficiency-bar,
+.ig-step-flow {
+  display: grid;
+  gap: 10px;
+}
+.ig-starter-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ig-shopping-schedule {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  color: var(--ig-muted);
+}
+.ig-starter-hub .ig-note-bar {
+  margin-bottom: 0;
+}
+.ig-efficiency-bar,
+.ig-step-flow {
+  list-style: none;
+  padding: 0;
+  font-size: 0.86rem;
+}
+.ig-efficiency-bar {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 16px;
+}
+.ig-step-flow {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+.ig-efficiency-bar li,
+.ig-step-flow li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--ig-border);
+  border-radius: var(--radius-sm);
+  background: var(--ig-card-alt);
+  color: var(--ig-text);
+  overflow-wrap: anywhere;
+}
+.ig-efficiency-bar .is-direct {
+  background: var(--ig-tip-bg);
+  border-color: var(--mint-border);
+}
+.ig-efficiency-bar .is-focus {
+  background: var(--ig-warn-bg);
+  border-color: var(--butter-border);
+}
+.ig-efficiency-bar .is-warning {
+  background: var(--ig-danger-bg);
+  border-color: var(--coral-border);
+}
+.ig-step-flow strong {
+  color: var(--ig-accent);
+  font-size: 0.77rem;
+}
+
 @media (max-width: 720px) {
+  .ig-starter-grid,
+  .ig-efficiency-bar,
+  .ig-step-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
   #view-inner-guide {
     padding: 14px 12px 92px;
   }

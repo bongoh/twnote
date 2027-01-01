@@ -169,6 +169,21 @@
    * Pure Calculation Engine
    * ========================================================================== */
 
+  function resolveSkillDamage(preset, skill) {
+    var delay = Number(preset.sienaDelayPct);
+    var isYeonGyeok = skill && String(skill.name || "").indexOf("연격") >= 0;
+    var bonusPct = 0;
+    var bonusHits = 0;
+    if (isYeonGyeok && [2, 6, 12, 16].indexOf(delay) >= 0) {
+      bonusPct = delay >= 12 ? 20 : (delay === 6 ? 15 : 10);
+      bonusHits = delay >= 12 ? 1 : 0;
+    }
+    return {
+      skillPct: Math.max(0, (Number(preset.skillPct) || 0) + bonusPct),
+      hits: Math.min(50, Math.max(1, Math.round(Number(preset.hits) || 1)) + bonusHits)
+    };
+  }
+
   function calculateDamage(overrideCalc) {
     var d = getData();
     var f = d.formula || { polishBonusFlat: 10, elementBase: 80, elementScale: 0.00625, elementMaxDiff: 80, comboBonusPct: 15, maxEnemyStatRedPct: 60, baseSeriesPct: 25 };
@@ -315,14 +330,11 @@
     var elementMult = 1 + elDiff * (Number(f.elementScale) || 0.00625);
     var comboMult = p.combo ? (1 + (Number(f.comboBonusPct) || 15) / 100) : 1;
     var curSkillObj = (charCfg.skills || [])[Number(p.skillIdx) || 0] || null;
-    var isYeonGyeok = Boolean(curSkillObj && String(curSkillObj.name || "").indexOf("연격") >= 0);
-    var sienaDelayPct = [0, 2, 6, 12, 16].indexOf(Number(p.sienaDelayPct)) >= 0 ? Number(p.sienaDelayPct) : 0;
-    var yeonBonusPct = (isYeonGyeok && sienaDelayPct >= 12) ? 20 : ((isYeonGyeok && sienaDelayPct >= 6) ? 15 : ((isYeonGyeok && sienaDelayPct >= 2) ? 10 : 0));
-    var yeonBonusHits = (isYeonGyeok && sienaDelayPct >= 12) ? 1 : 0;
-    var skillPct = Math.max(0, (Number(p.skillPct) || 0) + yeonBonusPct);
+    var skillDamage = resolveSkillDamage(p, curSkillObj);
+    var skillPct = skillDamage.skillPct;
     var critPct = Math.max(0, Number(p.critPct) || 0);
     var totalCritPct = critPct + critBonusPct;
-    var hits = Math.max(1, Math.round((Number(p.hits) || 1) + yeonBonusHits));
+    var hits = skillDamage.hits;
     var etaLevel = parseEtaLevel(p.etaLevel, 0);
     var weaponAdd = Math.max(0, Math.round(Number(p.weaponAdd) || 0));
 
@@ -503,6 +515,7 @@
     var passivesMeta = Array.isArray(d.passives) ? d.passives : [];
     var partyMeta = Array.isArray(d.partySynergies) ? d.partySynergies : [];
     var bosses = Array.isArray(d.bosses) ? d.bosses : [];
+    if (global.TWCalc && global.TWCalc.renderMonsterPicker && !global.TWCalc.renderMonsterPicker("damage")) return;
     var sum = calculateDamage();
     var p = sum.preset;
     var steps = buildStepsHtml(sum);
@@ -852,6 +865,7 @@
       } else if (t.dataset.pcSelect === "boss") {
         p.bossId = t.value;
         saveCalcState(ctx.calc);
+        if (global.TWCalc && global.TWCalc.renderMonsterPicker) global.TWCalc.renderMonsterPicker("damage");
         updateLiveResults();
       } else if (t.dataset.pcSelect === "character") {
         var prevCalcType = p.calcType;
@@ -1029,6 +1043,7 @@
     setItems: setItems,
     render: render,
     updateLiveResults: updateLiveResults,
+    resolveSkillDamage: resolveSkillDamage,
     calculateDamage: calculateDamage
   };
 })(window);

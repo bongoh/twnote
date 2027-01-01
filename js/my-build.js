@@ -63,10 +63,10 @@
 
   // 전투 버프 도핑 목록 (data/info-pages.json battle_buff_limit 기준)
   var BATTLE_BUFF_ITEMS = [
-    { id: "bb_snowman", bucket: "isabel", label: "눈사람족 특제 포션", pct: 20, iconPath: "info/battle_buff_limit/눈사람족_특제_포션.png", dualHitId: "snowman" },
+    { id: "bb_snowman", bucket: "isabel", label: "눈사람족 특제 포션", pct: 20, iconPath: "info/battle_buff_limit/눈사람족_특제_포션.png" },
     { id: "bb_isabel_dmg", bucket: "isabel", label: "이자벨의 비법(대미지)", pct: 10, iconPath: "info/battle_buff_limit/이자벨의_비법_(대미지).png" },
     { id: "bb_isabel_elixir", bucket: "isabel", label: "이자벨의 특선 묘약(대미지)", pct: 10, iconPath: "info/battle_buff_limit/이자벨의_특선_묘약_(대미지).png" },
-    { id: "bb_illum", bucket: "isabel", label: "일루미네이션 축제 음료", pct: 10, iconPath: "info/battle_buff_limit/일루미네이션_축제_음료.png", dualHitId: "illumi" },
+    { id: "bb_illum", bucket: "isabel", label: "일루미네이션 축제 음료", pct: 10, iconPath: "info/battle_buff_limit/일루미네이션_축제_음료.png" },
     { id: "bb_isabel_battle", bucket: "isabel", label: "이자벨의 비법(전투)", pct: 10, iconPath: "info/battle_buff_limit/이자벨의_비법_(전투).png" },
     { id: "bb_attend", bucket: "normal", label: "스페셜 출석 체크 버프", pct: 10, iconPath: "info/battle_buff_limit/스페셜_출석_체크_버프.png" },
     { id: "bb_explore", bucket: "normal", label: "탐험 포인트 버프", pct: 5, iconPath: "info/battle_buff_limit/탐험_포인트_버프.png" },
@@ -82,13 +82,9 @@
 
   // 겸용 도핑 양방향 연동 맵 (명중·스탯 ↔ 전투·딜)
   var DUAL_HIT_TO_BB = {
-    snowman: "bb_snowman",
-    illumi: "bb_illum",
     twAuraMult: "bb_tw_aura"
   };
   var DUAL_BB_TO_HIT = {
-    bb_snowman: "snowman",
-    bb_illum: "illumi",
     bb_tw_aura: "twAuraMult"
   };
 
@@ -205,6 +201,7 @@
     dopingModal: { open: false, tab: "hit", baseDmg: 0, baseRawDmg: 0, baseAcc: 0, baseCrit: 0 },
     breakdownModal: { open: false, tab: "hit" },
     specModal: { open: false, tab: "pet_inner" },
+    matrixFilter: { q: "", kind: "all", groupId: "all", status: "all" },
     tryOn: {
       active: false,
       slot: "",
@@ -221,9 +218,9 @@
   var EXTRA_HIT_BUFFS = [
     { id: "twAuraMult", name: "테일즈위버의 기운 (×1.1 절삭)", kind: "mult", mult: 1.1, group: "", category: "permanent", iconPath: "info/battle_buff_limit/테일즈위버의_기운.png", dualBattleId: "bb_tw_aura", badge: "기", note: "DEX/AGI ×1.1 절삭 · 공피 +5% 겸용" },
     { id: "abilityMult", name: "능력강화 (×1.2 절삭)", kind: "mult", mult: 1.2, group: "", category: "permanent", badge: "능", note: "DEX/AGI ×1.2 소수점 절삭" },
-    { id: "agility", name: "민첩의 비약", kind: "agiFlat", value: 25, group: "insight", category: "consumable", badge: "민", note: "AGI +25 (통찰/민첩 비약 택1)" },
-    { id: "agilityXL", name: "민첩의 비약 · 특", kind: "agiFlat", value: 40, group: "insight", category: "consumable", badge: "특", note: "AGI +40 (통찰/민첩 비약 택1)" },
-    { id: "isabelStatSpecial", name: "이자벨의 특선 묘약 · 스탯", kind: "allStatFlat", value: 50, group: "isabelStat", category: "consumable", iconKey: "buffs.이자벨의_묘약_경험", badge: "스", note: "올스탯 +50 (이자벨 비법 스탯과 택1)" },
+    { id: "agility", name: "민첩의 비약 (대)", kind: "agiFlat", value: 100, group: "insight", category: "consumable", badge: "민", note: "AGI +100 (통찰/민첩 비약 택1)" },
+    { id: "agilityXL", name: "민첩의 비약 (특대)", kind: "agiFlat", value: 200, group: "insight", category: "consumable", badge: "특", note: "AGI +200 (통찰/민첩 비약 택1)" },
+    { id: "isabelStatSpecial", name: "이자벨의 특선 묘약 · 고정 능력치", kind: "allStatFlat", value: 100, group: "", category: "consumable", iconKey: "buffs.이자벨의_묘약_경험", badge: "스", note: "올스탯 +100 (비법과 중복 가능)" },
     { id: "isabelCrit", name: "이자벨의 비법 · 크리티컬", kind: "critFlat", value: 30, group: "isabelCrit", category: "consumable", iconKey: "buff.isabelHit", badge: "크", note: "크리티컬 +30 (특선 묘약과 택1)" },
     { id: "isabelCritSpecial", name: "이자벨의 특선 묘약 · 크리티컬", kind: "critFlat", value: 50, group: "isabelCrit", category: "consumable", iconPath: "info/battle_buff_limit/이자벨의_특선_묘약_(대미지).png", badge: "크", note: "크리티컬 +50 (일반 비법과 택1)" }
   ];
@@ -280,6 +277,8 @@
   var _buffData = null;
   var _onekillData = null;
   var _farmingData = null;
+  var _monstersData = null;
+  var _questsData = null;
   var _bound = false;
   var _tabsBound = false;
   var _escBound = false;
@@ -288,8 +287,259 @@
     onSubTabChange: function () {},
     onOpenCalcTab: function () {},
     onBuildChange: function () {},
-    onToast: function () {}
+    onToast: function () {},
+    onOpenBossGuide: function () {},
+    onJumpToQuest: function () {}
   };
+
+  var HAZARD_TAG_META = {
+    reflect: { label: "🪞 반사·딜중지", cls: "is-reflect" },
+    instakill: { label: "☠ 즉사 주의", cls: "is-instakill" },
+    puzzle: { label: "🧩 패턴 파훼", cls: "is-qte" },
+    prep: { label: "🎒 사전 준비", cls: "is-gimmick" },
+    spec_wall: { label: "🧱 스펙 벽", cls: "is-shield" }
+  };
+
+  function getMonstersData() {
+    if (_monstersData && Array.isArray(_monstersData.monsters)) return _monstersData;
+    var fb = global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.monsters;
+    if (fb && Array.isArray(fb.monsters)) return fb;
+    return { version: "", groups: [], monsters: [] };
+  }
+
+  function getQuestsList() {
+    if (Array.isArray(_questsData) && _questsData.length) return _questsData;
+    var fb = global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.quests;
+    if (Array.isArray(fb)) return fb;
+    return [];
+  }
+
+  function getQuestNameById(qid) {
+    if (!qid) return "";
+    var list = getQuestsList();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === qid) return list[i].name || qid;
+    }
+    return qid;
+  }
+
+  function getCompletedQuestSet() {
+    var set = {};
+    var prof = global.TWState && typeof global.TWState.getActiveProfile === "function" ? global.TWState.getActiveProfile() : null;
+    if (prof) {
+      var lists = [prof.completedIds, prof.achievedIds];
+      for (var li = 0; li < lists.length; li++) {
+        var arr = lists[li];
+        if (!Array.isArray(arr)) continue;
+        for (var j = 0; j < arr.length; j++) {
+          if (arr[j]) set[String(arr[j])] = true;
+        }
+      }
+    }
+    return set;
+  }
+
+  function getMonsterById(id) {
+    if (!id) return null;
+    var list = getMonstersData().monsters || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function resolveSelectedMonster(p) {
+    var list = getMonstersData().monsters || [];
+    if (!list.length) return null;
+    if (p && p.targetMonsterId) {
+      var direct = getMonsterById(p.targetMonsterId);
+      if (direct && (direct.entityType === "mob") === isHuntingMode(p)) return direct;
+    }
+    var i;
+    if (p && isHuntingMode(p)) {
+      if (p.onekillGroundId) {
+        for (i = 0; i < list.length; i++) {
+          if (list[i].entityType === "mob" && list[i].onekillGroundId === p.onekillGroundId) return list[i];
+        }
+      }
+      if (p.groundId) {
+        for (i = 0; i < list.length; i++) {
+          if (list[i].entityType === "mob" && list[i].hitGroundId === p.groundId) return list[i];
+        }
+      }
+    }
+    if (isHuntingMode(p)) return list.find(function (m) { return m.entityType === "mob"; });
+    if (p && p.bossId) {
+      for (i = 0; i < list.length; i++) {
+        if (list[i].entityType !== "mob" && list[i].calcDamageBossId === p.bossId) return list[i];
+      }
+    }
+    return getMonsterById("eclipse_lokagos") || list[0];
+  }
+
+  function selectTargetMonster(monsterId, fromCalculator) {
+    var m = getMonsterById(monsterId);
+    if (!m) return null;
+    var b = getBuildState();
+    var p = b.presets[String(b.activePreset)];
+    if (!p) return null;
+    p.targetMonsterId = m.id;
+    if (m.entityType === "mob") {
+      p.hudMode = "hunting";
+      if (m.onekillGroundId) p.onekillGroundId = m.onekillGroundId;
+      if (m.hitGroundId) p.groundId = m.hitGroundId;
+    } else {
+      p.hudMode = "boss";
+      if (m.calcDamageBossId) p.bossId = m.calcDamageBossId;
+      if (m.hitGroundId) p.groundId = m.hitGroundId;
+    }
+    if (fromCalculator === true) {
+      saveBuildState(b, { skipSync: true });
+      var calc = global.TWState.getCalcState();
+      if (m.onekillGroundId) calc.onekill.groundId = m.onekillGroundId;
+      if (m.calcDamageBossId) calc.damage.presets[calc.damage.activePreset].bossId = m.calcDamageBossId;
+      if (m.hitGroundId) calc.selectedGroundId = m.hitGroundId;
+      global.TWState.saveCalcState(calc);
+    } else {
+      saveBuildState(b);
+    }
+    render();
+    return m;
+  }
+
+  function getStyleStatCutKey(calcType) {
+    if (calcType === "MR") return "mr";
+    if (calcType === "PHYSICAL_HYBRID" || calcType === "MBLADE") return "hybrid";
+    return "single";
+  }
+
+  function evalRangeTier(val, min, rec, unitLabel) {
+    var nVal = Number(val) || 0;
+    var hasMin = min !== null && min !== undefined && Number.isFinite(Number(min));
+    var hasRec = rec !== null && rec !== undefined && Number.isFinite(Number(rec));
+    if (!hasMin && !hasRec) {
+      return { tier: "neutral", label: "기믹/장비 기준", min: null, rec: null, val: nVal, gap: null };
+    }
+    var nMin = hasMin ? Number(min) : null;
+    var nRec = hasRec ? Number(rec) : null;
+    if (nMin !== null && nVal < nMin) {
+      return { tier: "red", label: fmtSigned(nVal - nMin) + (unitLabel || ""), min: nMin, rec: nRec, val: nVal, gap: nVal - nMin };
+    }
+    if (nRec !== null && nVal >= nRec) {
+      return { tier: "green", label: "여유 +" + fmtNum(nVal - nRec), min: nMin, rec: nRec, val: nVal, gap: nVal - nRec };
+    }
+    if (nRec === null && nMin !== null && nVal >= Math.round(nMin * 1.1)) {
+      return { tier: "green", label: "여유 +" + fmtNum(nVal - nMin), min: nMin, rec: null, val: nVal, gap: nVal - nMin };
+    }
+    return { tier: "yellow", label: "최소 통과" + (nMin !== null ? (" (+" + fmtNum(nVal - nMin) + ")") : ""), min: nMin, rec: nRec, val: nVal, gap: nMin !== null ? (nVal - nMin) : 0 };
+  }
+
+  function evaluateMonsterChecks(ev, p, monster) {
+    var cuts = (monster && monster.cuts) || {};
+    var reqs = (monster && monster.entryReqs) || {};
+    var totalCoeff = ev && ev.totals ? (Number(ev.totals.totalCoeff) || 0) : 0;
+    var equipP = ev && ev.totals ? (Number(ev.totals.equipP) || 0) : 0;
+    var accVal = ev && ev.totals ? (Number(ev.totals.acc) || 0) : 0;
+    var critVal = ev && ev.totals ? (Number(ev.totals.crit) || 0) : 0;
+    var etaVal = parseEtaLevel(p && p.etaLevel, 0);
+    var runeVal = Number(p && p.runeLevel) || 0;
+
+    var pierce = cuts.effCut === null || cuts.effCut === undefined
+      ? { tier: "neutral", label: "기믹/장비 기준", cut: null, val: totalCoeff, gap: null }
+      : (totalCoeff < Number(cuts.effCut)
+        ? { tier: "red", label: "관통 부족", cut: Number(cuts.effCut), val: totalCoeff, gap: totalCoeff - Number(cuts.effCut) }
+        : (totalCoeff >= Math.round(Number(cuts.effCut) * 1.1)
+          ? { tier: "green", label: "관통 여유", cut: Number(cuts.effCut), val: totalCoeff, gap: totalCoeff - Number(cuts.effCut) }
+          : { tier: "yellow", label: "최소 관통", cut: Number(cuts.effCut), val: totalCoeff, gap: totalCoeff - Number(cuts.effCut) }));
+
+    var bucket = getStyleStatCutKey(p && p.calcType);
+    var sc = cuts.statCut || null;
+    var pMin = sc ? sc[bucket + "Min"] : null;
+    var pRec = sc ? sc[bucket + "Rec"] : null;
+    var primaryStat = evalRangeTier(equipP, pMin, pRec, "");
+    primaryStat.bucket = bucket;
+    primaryStat.key = (ev && ev.typeCfg && ev.typeCfg.primaryKey) || "";
+
+    var acc = evalRangeTier(accVal, cuts.accMin, cuts.accRec, "");
+    var crit = evalRangeTier(critVal, cuts.critMin, cuts.critRec, "");
+
+    var etaReq = Number(reqs.etaLv) || 0;
+    var eta = etaReq > 0
+      ? (etaVal < etaReq
+        ? { tier: "red", label: "에타 Lv." + etaReq + " 필요", min: etaReq, val: etaVal }
+        : { tier: "green", label: "에타 충족", min: etaReq, val: etaVal })
+      : { tier: "neutral", label: "제한 없음", min: 0, val: etaVal };
+
+    var doneSet = getCompletedQuestSet();
+    var questItems = (Array.isArray(reqs.reqQuests) ? reqs.reqQuests : []).map(function (qid) {
+      return { id: qid, name: getQuestNameById(qid), done: Boolean(doneSet[qid]) };
+    });
+    var allQuestsDone = questItems.every(function (q) { return q.done; });
+    var runeReq = Number(reqs.runeLv) || 0;
+    var runeOk = !runeReq || runeVal >= runeReq;
+    var coreReq = Number(reqs.coreSum) || 0;
+
+    var tiers = [pierce.tier, primaryStat.tier, acc.tier, crit.tier, eta.tier].filter(function (t) { return t !== "neutral"; });
+    var overall = "neutral";
+    if (tiers.length > 0) {
+      if (tiers.indexOf("red") >= 0) overall = "red";
+      else if (tiers.indexOf("yellow") >= 0) overall = "yellow";
+      else overall = "green";
+    }
+
+    return {
+      overall: overall,
+      pierce: pierce,
+      primaryStat: primaryStat,
+      acc: acc,
+      crit: crit,
+      eta: eta,
+      entry: {
+        allDone: allQuestsDone && eta.tier !== "red" && runeOk && (!coreReq || Number((p.inner || {}).coreSum) >= coreReq),
+        quests: questItems,
+        etaReq: etaReq,
+        etaOk: eta.tier !== "red",
+        runeReq: runeReq,
+        runeOk: runeOk,
+        coreReq: coreReq
+      }
+    };
+  }
+
+  function tierToPillHtml(chk, overrideText) {
+    if (!chk) return '<span class="mb-pill is-neutral">기믹/장비 기준</span>';
+    var cls = chk.tier === "green" ? "is-ok" : (chk.tier === "yellow" ? "is-warn" : (chk.tier === "red" ? "is-bad" : "is-neutral"));
+    var icon = chk.tier === "green" ? "🟢 " : (chk.tier === "yellow" ? "🟡 " : (chk.tier === "red" ? "🔴 " : ""));
+    return '<span class="mb-pill ' + cls + '">' + icon + esc(overrideText || chk.label || "기믹/장비 기준") + "</span>";
+  }
+
+  function syncTargetMonsterFromLegacyFields(p, fieldKey) {
+    var list = getMonstersData().monsters || [];
+    if (!list.length || !p) return;
+    var i;
+    if (fieldKey === "bossId") {
+      for (i = 0; i < list.length; i++) {
+        if (list[i].entityType === "boss" && list[i].calcDamageBossId === p.bossId) {
+          p.targetMonsterId = list[i].id;
+          return;
+        }
+      }
+    } else if (fieldKey === "onekillGroundId") {
+      for (i = 0; i < list.length; i++) {
+        if (list[i].entityType === "mob" && list[i].onekillGroundId === p.onekillGroundId) {
+          p.targetMonsterId = list[i].id;
+          return;
+        }
+      }
+    } else if (fieldKey === "groundId") {
+      for (i = 0; i < list.length; i++) {
+        if (list[i].entityType === "mob" && list[i].hitGroundId === p.groundId) {
+          p.targetMonsterId = list[i].id;
+          return;
+        }
+      }
+    }
+  }
 
   function $(id) {
     return document.getElementById(id);
@@ -1374,7 +1624,7 @@
     var relicStat = Math.max(0, Math.round(Number(inner.relicStat) || 0));
     var innerStatFlat = shinjoStat + crownStat + relicStat;
 
-    var dpDexPct = 0, dpDexFlat = trustAllStat, dpAgiFlat = trustAllStat, dpHitFlat = 0, dpFinalCrit = 0;
+    var dpDexPct = 0, dpAgiPct = 0, dpDexFlat = trustAllStat, dpAgiFlat = trustAllStat, dpHitFlat = 0, dpFinalCrit = 0;
     var activeHitNames = [];
     allHitBuffs.forEach(function (bf) {
       if (!hb[bf.id]) return;
@@ -1382,7 +1632,7 @@
       if (bf.id === "excavation") return; // excavation synced with p.inner.excavation to prevent double-counting
       if (bf.id === "crown" && crownStat > 0) return; // direct crownStat input supersedes +20 chip
       var v = Number(bf.value) || 0;
-      if (bf.kind === "dexPct") dpDexPct += v;
+      if (bf.kind === "dexPct") { dpDexPct += v; if (bf.id === "isabelBless" || bf.id === "isabelRatioSpecial") dpAgiPct += v; }
       else if (bf.kind === "dexFlat") dpDexFlat += v;
       else if (bf.kind === "agiFlat") dpAgiFlat += v;
       else if (bf.kind === "allStatFlat") { extraAllStat += v; dpDexFlat += v; dpAgiFlat += v; }
@@ -1416,7 +1666,7 @@
     var agiTrace = [["기본 AGI + 부옵 올스탯 + 부옵 AGI", agiRaw0]];
     if (hb.twAuraMult) { agiCur = Math.floor(agiCur * 1.1); agiTrace.push(["기운 (×1.1 절삭)", agiCur]); }
     if (hb.abilityMult) { agiCur = Math.floor(agiCur * 1.2); agiTrace.push(["능력강화 (×1.2 절삭)", agiCur]); }
-    var totalAgiPct = Number(sb.agiPct) || 0;
+    var totalAgiPct = (Number(sb.agiPct) || 0) + dpAgiPct;
     if (totalAgiPct !== 0) {
       var agiPctGain = Math.floor(agiRaw0 * totalAgiPct / 100);
       agiCur += agiPctGain;
@@ -1580,10 +1830,23 @@
     var elDiff = Math.min(maxElDiff, Math.max(0, totalElement - (Number(f.elementBase) || 80)));
     var elementMult = 1 + elDiff * (Number(f.elementScale) || 0.00625);
     var comboMult = p.combo ? (1 + (Number(f.comboBonusPct) || 15) / 100) : 1;
-    var skillPct = Math.max(0, Number(p.skillPct) || 0);
+    var curSkillObj = (charCfg.skills || [])[Number(p.skillIdx) || 0] || null;
+    var skillDamage;
+    if (global.TWCalcDamage && typeof global.TWCalcDamage.resolveSkillDamage === "function") {
+      skillDamage = global.TWCalcDamage.resolveSkillDamage(p, curSkillObj);
+    } else {
+      var delay = Number(p.sienaDelayPct);
+      var isYeonGyeok = curSkillObj && String(curSkillObj.name || "").indexOf("연격") >= 0;
+      var bonus = isYeonGyeok && [2, 6, 12, 16].indexOf(delay) >= 0;
+      skillDamage = {
+        skillPct: Math.max(0, (Number(p.skillPct) || 0) + (bonus ? (delay >= 12 ? 20 : (delay === 6 ? 15 : 10)) : 0)),
+        hits: Math.min(50, Math.max(1, Math.round(Number(p.hits) || 1)) + (bonus && delay >= 12 ? 1 : 0))
+      };
+    }
+    var skillPct = skillDamage.skillPct;
     var critPct = Math.max(0, Number(p.critPct) || 0);
     var totalCritPct = critPct + critBonusPct;
-    var hits = Math.max(1, Math.round(Number(p.hits) || 1));
+    var hits = skillDamage.hits;
     var etaLevel = parseEtaLevel(p.etaLevel, 0);
     var weaponAdd = Math.max(0, Math.round(Number(p.weaponAdd) || 0));
     var flatDmgPerHit = abilTotals.flatDmg || 0;
@@ -2126,19 +2389,29 @@
     calc.useMaxStats = targetStatMode !== "base";
     calc.dopedDex = Math.max(0, Math.round(ev.effStats.DEX));
     calc.dopedAgi = Math.max(0, Math.round(ev.effStats.AGI));
-    calc.baseDex = Math.max(0, Math.round(p.stats.DEX));
-    calc.baseAgi = Math.max(0, Math.round(p.stats.AGI));
-    calc.shinjoStat = Math.max(0, Math.round(Number(p.inner.shinjoStat) || 0));
-    calc.crownStat = Math.max(0, Math.round(Number(p.inner.crownStat) || 0));
-    calc.bonusAcc = Math.round((Number(p.statBuffs.accFlat) || 0) + (ev.petTotals.acc || 0) + (ev.totals.dpHitFlat || 0));
+    var optionAllStats = ev.optTotals.allStats || 0;
+    calc.baseDex = p.stats.DEX + optionAllStats;
+    calc.baseAgi = p.stats.AGI + optionAllStats + (ev.optTotals.agi || 0);
+    calc.shinjoStat = ev.totals.shinjoStat;
+    calc.crownStat = ev.totals.crownStat;
+    calc.relicStat = ev.totals.relicStat;
+    calc.statBuffs = {
+      dexPct: p.statBuffs.dexPct,
+      dexFlat: p.statBuffs.dexFlat,
+      agiPct: p.statBuffs.agiPct,
+      agiFlat: p.statBuffs.agiFlat
+    };
+    calc.bonusAcc = Math.round((Number(p.statBuffs.accFlat) || 0) + (ev.petTotals.acc || 0));
     calc.bonusCrit = Math.round((Number(p.statBuffs.critFlat) || 0) + (ev.petTotals.crit || 0));
-    calc.bonusFinalCrit = Math.round(ev.totals.dpFinalCrit || 0);
-    if (p.doping && p.doping.hitBuffs) {
-      calc.hitBuffs = clone(p.doping.hitBuffs);
-      calc.trustVal = Math.min(34, Math.max(6, Math.round(Number(p.doping.trustVal) || 30)));
-    }
+    calc.bonusFinalCrit = 0;
+    calc.dopedBonusAcc = ev.totals.dpHitFlat;
+    calc.dopedBonusFinalCrit = ev.totals.dpFinalCrit;
+    calc.hitBuffs = clone(p.doping.hitBuffs);
+    calc.trustVal = p.doping.trustVal;
+    var excavation = Boolean(p.inner.excavation || calc.hitBuffs.excavation);
+    calc.hitBuffs.excavation = excavation;
     calc.bonuses = {
-      excavation: Boolean(p.inner.excavation),
+      excavation: excavation,
       avatarTitle: false,
       optionBuff: false
     };
@@ -2320,10 +2593,10 @@
         if (!calc.onekill || typeof calc.onekill !== "object") calc.onekill = { groundId: "siokahn", customHp: 24500000, mode: "damage", etaLevel: 0, manualDamage: 3000000, hits: 4, weaponAdd: 0, extras: {} };
         calc.onekill.mode = "damage";
         calc.onekill.etaLevel = etaLv;
-        calc.onekill.hits = Math.min(20, Math.max(1, Math.round(Number(p.hits) || 1)));
         calc.onekill.weaponAdd = Math.max(0, Math.round(Number(p.weaponAdd) || 0));
         if (p.onekillGroundId) calc.onekill.groundId = p.onekillGroundId;
         var hdSync = ev.huntDamage || ev.damage;
+        calc.onekill.hits = hdSync.hits;
         if (hdSync && Number(hdSync.cappedHit) > 0) {
           calc.onekill.manualDamage = Math.round(hdSync.cappedHit);
         }
@@ -3245,7 +3518,7 @@
 
   var BOSS_TO_CUTLINE_MAP = {
     eclipse_6: "eclipse_6",
-    siokahn_odin: { id: "siokahn_odin", name: "시오칸하임 오딘", accCut: 1680, critCut: 3150 },
+    siokahn_odin: { id: "siokahn_odin", name: "시오칸하임 오딘", accCut: 1700, critCut: 3300 },
     apeteria_normal: "apeteria_normal",
     eclipse_raid: "apeteria_hard",
     apeteria_hard: "apeteria_hard",
@@ -3367,38 +3640,156 @@
     );
   }
 
+  function hudCutBadge(check, primary) {
+    var minimum = check.min != null ? check.min : check.cut;
+    if (minimum == null) return tierToPillHtml(check);
+    var text = check.tier === "red" ? fmtSigned(check.gap) + " 부족" : check.label;
+    var minimumText = "최소 " + fmtNum(minimum);
+    var showMinimum = primary && check.tier === "red";
+    var detail = showMinimum ? text : minimumText;
+    if (check.rec != null && check.rec > minimum) detail += " · 쾌적 " + fmtNum(check.rec);
+    return tierToPillHtml(check, showMinimum ? minimumText : text) +
+      '<span class="mb-hud-threshold">' + esc(detail) + '</span>';
+  }
+
+  function hudLevelChip(label, min, current, ok) {
+    if (!min) return '<span class="mb-entry-req is-done">✓ ' + label + ' 무관</span>';
+    return '<span class="mb-entry-req ' + (ok ? 'is-done">✓ ' : 'is-todo">✗ ') +
+      label + (label === "코어 합" ? " " : " Lv.") + min + "+" + (ok ? "" : " (현재 " + current + ")") + "</span>";
+  }
+
+  function hasDamageModel(m) {
+    return m.entityType === "mob"
+      ? Boolean(m.onekillGroundId)
+      : Boolean(m.calcDamageBossId) && (!m.cuts || m.cuts.effDef !== null);
+  }
+
+  var NO_TARGET_DAMAGE = "기믹/장비 기준";
+
+  function hasPureStatOverCap(stats) {
+    return STAT_META.some(function (stat) { return Number(stats[stat.key]) > 310; });
+  }
+
+  function targetConditions(selMon, monChk, p) {
+    var gimmickBarHtml = "";
+    if (selMon && monChk) {
+      var qChips = monChk.entry.quests.map(function (qi) {
+        return '<button type="button" class="mb-entry-chip' + (qi.done ? " is-done" : " is-todo") + '" data-mb-action="jump-quest" data-quest-id="' + esc(qi.id) + '" title="클릭해 퀘스트 관계도에서 확인">' + (qi.done ? "✓ 선행 · " : "✗ 선행 · ") + esc(qi.name.replace(/^\[[^\]]+\]\s*/, "")) + "</button>";
+      }).join("");
+      var entry = monChk.entry;
+      var reqChips = hudLevelChip("에타", entry.etaReq, monChk.eta.val, entry.etaOk) +
+        hudLevelChip("룬", entry.runeReq, Number(p.runeLevel) || 0, entry.runeOk);
+      if (monChk.entry.coreReq > 0) reqChips += hudLevelChip("코어 합", entry.coreReq, Number((p.inner || {}).coreSum) || 0, Number((p.inner || {}).coreSum) >= entry.coreReq);
+      var hzHtml = (Array.isArray(selMon.hazardTags) ? selMon.hazardTags : []).map(function (tk) {
+        var meta = HAZARD_TAG_META[tk] || { label: tk, cls: "" };
+        return '<span class="mb-hazard-pill ' + meta.cls + '">' + esc(meta.label) + "</span>";
+      }).join("");
+      var hp = selMon.cuts && selMon.cuts.hpMin;
+      var survival = hp ? '<span class="mb-hazard-pill is-qte">⚠ HP ' +
+        (hp % 10000 === 0 ? fmtNum(hp / 10000) + "만" : fmtNum(hp)) + '+</span>' : "";
+      gimmickBarHtml =
+        '<div class="mb-target-gimmick-bar">' +
+          '<div class="mb-condition-row"><b>🔓 입장 조건</b><div>' + qChips + reqChips + '</div></div>' +
+          '<div class="mb-condition-row"><b>🛡️ 생존·기믹</b><div>' + survival + hzHtml +
+            '<span class="mb-gimmick-text">' + esc(selMon.gimmickOneLiner || (!survival && !hzHtml ? "등록된 정보 없음" : "")) + '</span>' +
+          '</div></div>' +
+        '</div>';
+    }
+
+    return gimmickBarHtml;
+  }
+
+  var targetFilter = "all";
+  var targetKinds = { all: "전체", boss: "👑 보스", mob: "⚔️ 사냥 몹", wall: "🧱 퀘스트·뉴비벽", field: "⏰ 필드보스" };
+
+  function matchesKind(m, kind) {
+    if (kind === "wall") return m.isNewbieWall || m.groupId === "quest_gate";
+    if (kind === "field") return m.groupId === "field_bosses";
+    return kind === "all" || m.entityType === kind;
+  }
+
+  function targetPicker(current) {
+    current = current || { id: "", groupId: "" };
+    var db = getMonstersData();
+    if (!matchesKind(current, targetFilter)) targetFilter = "all";
+    var matching = db.monsters.filter(function (m) { return matchesKind(m, targetFilter); });
+    function option(id, label, selected) {
+      return '<option value="' + esc(id) + '"' + (selected ? " selected" : "") + ">" + esc(label) + "</option>";
+    }
+    var groups = db.groups.filter(function (g) { return matching.some(function (m) { return g.id === m.groupId; }); });
+    var chips = Object.keys(targetKinds).map(function (key) {
+      return '<button type="button" class="mb-target-chip' + (key === targetFilter ? ' is-active' : '') + '" aria-pressed="' + (key === targetFilter) +
+        '" data-target-kind="' + key + '">' + targetKinds[key] + '</button>';
+    });
+    var targets = matching.filter(function (m) { return m.groupId === current.groupId; }).map(function (m) {
+      var hints = m.hazardTags.map(function (tag) { return (HAZARD_TAG_META[tag] || {label:""}).label.split(" ")[0]; });
+      var difficulty = m.difficulty && !m.name.includes(m.difficulty) ? " · " + m.difficulty : "";
+      return option(m.id, m.name + difficulty + " " + hints.join(" "), m.id === current.id);
+    });
+    return '<div class="mb-target-chips">' + chips.join("") + '</div><div class="mb-target-selects">' +
+      '<label class="mb-hud-target-field">지역 / 던전<select class="mb-select mb-hud-sel" data-target-region>' +
+      (current.id ? "" : '<option value="" selected disabled>지역 선택</option>') + groups.map(function (g) { return option(g.id, g.name, current.groupId === g.id); }).join("") + '</select></label>' +
+      '<label class="mb-hud-target-field">개별 보스 / 몬스터<select class="mb-select mb-hud-sel" data-mb-target-monster="1">' + targets.join("") + '</select></label></div>';
+  }
+
+  function bindTargetPicker(container, onSelect) {
+    function choose(e) {
+      var el = e.target.closest("[data-target-kind],[data-target-region],[data-mb-target-monster]");
+      if (!el || (e.type === "click") !== el.hasAttribute("data-target-kind")) return;
+      var b = getBuildState();
+      var selected = container.querySelector("[data-mb-target-monster]");
+      var current = selected ? getMonsterById(selected.value) : resolveSelectedMonster(b.presets[b.activePreset]);
+      if (el.dataset.targetKind) targetFilter = el.dataset.targetKind;
+      var m = el.hasAttribute("data-mb-target-monster") ? getMonsterById(el.value) :
+        (el.dataset.targetKind && current && matchesKind(current, targetFilter) ? current : getMonstersData().monsters.find(function (item) {
+          return matchesKind(item, targetFilter) && (!el.hasAttribute("data-target-region") || item.groupId === el.value);
+        }));
+      if (m) onSelect(m.id);
+    }
+    container.addEventListener("click", choose);
+    container.addEventListener("change", choose);
+  }
+
   function renderStickyHud(baseEv, displayEv, p, isTryOn, diffObj) {
-    var prev = _ui.prevEvalSnap;
     var hudMode = isHuntingMode(p) ? "hunting" : "boss";
     var baseDmgObj = getActiveDamageObj(baseEv, p);
     var dispDmgObj = getActiveDamageObj(displayEv, p);
-    var prevDmgObj = prev ? getActiveDamageObj(prev, p) : null;
-    var dCoeff = isTryOn ? diffObj.deltaCoeff : (prev ? (Math.round(displayEv.totals.totalCoeff || 0) - Math.round(prev.totals.totalCoeff || 0)) : 0);
-    var dPrim = isTryOn ? (Math.round(displayEv.totals.equipP || 0) - Math.round(baseEv.totals.equipP || 0)) : (prev ? (Math.round(displayEv.totals.equipP || 0) - Math.round(prev.totals.equipP || 0)) : 0);
-    var dAcc = isTryOn ? diffObj.deltaAcc : (prev ? (Math.round(displayEv.totals.acc || 0) - Math.round(prev.totals.acc || 0)) : 0);
-    var dCrit = isTryOn ? diffObj.deltaCrit : (prev ? (Math.round(displayEv.totals.crit || 0) - Math.round(prev.totals.crit || 0)) : 0);
-    var dDmg = isTryOn ? (Math.round(dispDmgObj.totalSkillDmg || 0) - Math.round(baseDmgObj.totalSkillDmg || 0)) : (prevDmgObj ? (Math.round(dispDmgObj.totalSkillDmg || 0) - Math.round(prevDmgObj.totalSkillDmg || 0)) : 0);
+    var dCoeff = isTryOn ? diffObj.deltaCoeff : 0;
+    var dPrim = isTryOn ? Math.round(displayEv.totals.equipP) - Math.round(baseEv.totals.equipP) : 0;
+    var dAcc = isTryOn ? diffObj.deltaAcc : 0;
+    var dCrit = isTryOn ? diffObj.deltaCrit : 0;
 
     var ab = displayEv.activeBoss;
+    var selMon = resolveSelectedMonster(p);
+    var monChk = selMon ? evaluateMonsterChecks(displayEv, p, selMon) : null;
     var pierceStatus = hudMode === "hunting" ? dispDmgObj.status : ab.status;
-    var pierceBadge = pierceStatus === "ok"
-      ? '<span class="mb-pill is-ok">관통 달성</span>'
-      : (pierceStatus === "warn" ? '<span class="mb-pill is-warn">부분 관통</span>' : '<span class="mb-pill is-bad">관통 부족</span>');
+    var pierceBadge = monChk
+      ? hudCutBadge(monChk.pierce)
+      : (pierceStatus === "ok"
+        ? '<span class="mb-pill is-ok">관통 달성</span>'
+        : (pierceStatus === "warn" ? '<span class="mb-pill is-warn">부분 관통</span>' : '<span class="mb-pill is-bad">관통 부족</span>'));
+    var primBadge = monChk
+      ? hudCutBadge(monChk.primaryStat, true)
+      : ('<span class="mb-hud-subk">' + esc(displayEv.typeCfg.primaryKey) + "</span>");
     var targetCut = resolveBossCutline(ab, displayEv.cutlineChecks, displayEv.totals.acc, displayEv.totals.crit);
     var activeGround = resolveHuntingGround(p.groundId);
     var okActive = displayEv.onekill && displayEv.onekill.active;
 
-    var accReq = 0, accBadge = "", critBadge = "";
-    if (hudMode === "hunting") {
+    var accBadge = "", critBadge = "";
+    if (monChk) {
+      accBadge = hudCutBadge(monChk.acc);
+      critBadge = hudMode === "hunting" && monChk.crit.tier === "neutral"
+        ? '<span class="mb-pill is-cur">사냥 기준</span>'
+        : hudCutBadge(monChk.crit);
+    } else if (hudMode === "hunting") {
       var gUse = activeGround || (getHitData().huntingGrounds || [])[0] || null;
-      accReq = gUse ? (Number(gUse.maxAcc) || 0) : 0;
-      var gDiff = displayEv.totals.acc - accReq;
-      accBadge = accReq > 0
+      var gReq = gUse ? (Number(gUse.maxAcc) || 0) : 0;
+      var gDiff = displayEv.totals.acc - gReq;
+      accBadge = gReq > 0
         ? (gDiff >= 0 ? '<span class="mb-pill is-ok">+' + fmtNum(gDiff) + " 통과 ✓</span>" : '<span class="mb-pill is-bad">' + fmtSigned(gDiff) + "</span>")
         : "";
       critBadge = '<span class="mb-pill is-cur">사냥 기준</span>';
     } else {
-      accReq = targetCut ? targetCut.accCut : 0;
       accBadge = targetCut
         ? (targetCut.accOk ? '<span class="mb-pill is-ok">+' + fmtNum(targetCut.accGap) + " 통과 ✓</span>" : '<span class="mb-pill is-bad">' + fmtSigned(targetCut.accGap) + "</span>")
         : "";
@@ -3407,9 +3798,6 @@
         : "";
     }
 
-    var etaNeedBadge = (hudMode === "boss" && Number(ab.etaMin) > 0 && parseEtaLevel(p.etaLevel, 0) < Number(ab.etaMin))
-      ? (' <span class="mb-pill is-bad">에타 Lv.' + Number(ab.etaMin) + " 필요</span>")
-      : "";
     var capNote = dispDmgObj.isCapped ? ' <span class="mb-pill is-warn">에타 캡</span>' : "";
     var overBadge = displayEv.buffLimits.warnings.length > 0
       ? ' <span class="mb-pill is-bad">한도 초과 ' + displayEv.buffLimits.warnings.length + "</span>"
@@ -3417,70 +3805,63 @@
     var okBadge = "";
     if (hudMode === "hunting" && okActive) {
       okBadge = okActive.isOneKill
-        ? '<span class="mb-pill is-ok">1킬 가능 ✓</span>'
-        : '<span class="mb-pill is-bad">' + okActive.kills + "킬 (-" + Math.round(okActive.shortPct) + "%)</span>";
+        ? '<span class="mb-pill is-ok">🟢 1킬 가능 ✓</span>'
+        : '<span class="mb-pill is-bad">🔴 ' + okActive.kills + "킬 (-" + Math.round(okActive.shortPct) + "%)</span>";
     }
-
-    var dmgBosses = Array.isArray(getDmgData().bosses) ? getDmgData().bosses : [];
-    var bossOptsHtml = buildBossOptionsHtml(dmgBosses, p.bossId);
-    var groundOptsHtml = buildHudGroundOptions(p.groundId || ((getHitData().huntingGrounds || [])[0] && (getHitData().huntingGrounds || [])[0].id) || "").replace('<option value="">보스 기준 사용</option>', "");
-    var okGroundOptsHtml = ((displayEv.onekill && displayEv.onekill.rows) || []).map(function (r) {
-      return '<option value="' + esc(r.id) + '"' + (r.id === (p.onekillGroundId || "siokahn") ? " selected" : "") + ">" + esc(r.name) + " (HP " + fmtNum(Math.round(r.hp / 10000)) + "만)</option>";
-    }).join("");
 
     var ut = displayEv.utility || { expTotalMult: 1, rareAddPct: 0, weeklyElso: 280000, activeDopingCount: 0 };
     var elsoManTxt = (ut.weeklyElso / 10000).toFixed(ut.weeklyElso % 10000 === 0 ? 0 : 2) + "만";
     var expTxt = ut.expTotalMult >= 10 ? ut.expTotalMult.toFixed(1) : ut.expTotalMult.toFixed(2);
 
-    var targetControlsHtml = hudMode === "boss"
-      ? (
-        '<label class="mb-hud-target-field"><span>목표</span><select class="mb-select is-sm mb-hud-sel" data-mb-field="bossId" aria-label="목표 보스 선택">' + bossOptsHtml + "</select></label>" +
-        '<span class="mb-hud-cut-summary">컷: 관통 ' + fmtNum(ab.effCut) + (targetCut ? (" · 명중 " + fmtNum(targetCut.accCut) + " · 크리 " + fmtNum(targetCut.critCut)) : "") + (Number(ab.etaMin) > 0 ? (" · 에타 " + ab.etaMin + "+") : "") + etaNeedBadge + "</span>"
-      )
-      : (
-        '<label class="mb-hud-target-field"><span>명중 사냥터</span><select class="mb-select is-sm mb-hud-sel" data-mb-field="groundId" aria-label="사냥터 명중 선택">' + groundOptsHtml + "</select></label>" +
-        '<label class="mb-hud-target-field"><span>1킬 기준</span><select class="mb-select is-sm mb-hud-sel" data-mb-field="onekillGroundId" aria-label="1킬 사냥터 선택">' + okGroundOptsHtml + "</select></label>"
-      );
-
+    var gimmickBarHtml = targetConditions(selMon, monChk, p);
     var dmgCardPct = isTryOn && diffObj ? diffObj.deltaDmgPct : 0;
     var c1Body = isTryOn
       ? renderHudPairHtml(fmtNum(baseEv.totals.totalCoeff), fmtNum(displayEv.totals.totalCoeff), dCoeff, "")
-      : ('<div class="mb-hud-val-row"><strong>' + fmtNum(displayEv.totals.totalCoeff) + "</strong>" + pierceBadge + "</div>" + formatDeltaChip(dCoeff, ""));
+      : ('<div class="mb-hud-val-row"><strong>' + fmtNum(displayEv.totals.totalCoeff) + "</strong>" + pierceBadge + "</div>");
     var c2Body = isTryOn
       ? renderHudPairHtml(fmtNum(baseEv.totals.equipP), fmtNum(displayEv.totals.equipP), dPrim, "")
-      : ('<div class="mb-hud-val-row"><strong>' + fmtNum(displayEv.totals.equipP) + '</strong><span class="mb-hud-subk">' + esc(displayEv.typeCfg.primaryKey) + "</span></div>" + formatDeltaChip(dPrim, ""));
+      : ('<div class="mb-hud-val-row"><strong>' + fmtNum(displayEv.totals.equipP) + "</strong>" + primBadge + "</div>");
     var c3Body = isTryOn
       ? renderHudPairHtml(fmtNum(baseEv.totals.acc), fmtNum(displayEv.totals.acc), dAcc, "")
-      : ('<div class="mb-hud-val-row"><strong>' + fmtNum(displayEv.totals.acc) + "</strong>" + accBadge + "</div>" + formatDeltaChip(dAcc, ""));
+      : ('<div class="mb-hud-val-row"><strong>' + fmtNum(displayEv.totals.acc) + "</strong>" + accBadge + "</div>");
     var c4Body = isTryOn
       ? renderHudPairHtml(fmtNum(baseEv.totals.crit), fmtNum(displayEv.totals.crit), dCrit, "")
-      : ('<div class="mb-hud-val-row"><strong>' + fmtNum(displayEv.totals.crit) + "</strong>" + critBadge + "</div>" + formatDeltaChip(dCrit, ""));
+      : ('<div class="mb-hud-val-row"><strong>' + fmtNum(displayEv.totals.crit) + "</strong>" + critBadge + "</div>");
+    var damageKnown = !selMon || hasDamageModel(selMon);
     var c5Body = isTryOn
       ? (diffObj && diffObj.isCapLocked
           ? ('<div class="mb-hud-pair"><span class="mb-hud-before">' + esc(fmtCompactDmg(baseDmgObj.totalSkillDmg)) + ' →</span><div class="mb-hud-after-row"><strong>' + esc(fmtCompactDmg(dispDmgObj.totalSkillDmg)) + '</strong><span class="mb-hud-delta">동일 (맥뎀 도달)</span></div></div>')
           : renderHudPairHtml(fmtCompactDmg(baseDmgObj.totalSkillDmg), fmtCompactDmg(dispDmgObj.totalSkillDmg), dmgCardPct, "%"))
-      : ('<div class="mb-hud-val-row"><strong>' + fmtNum(dispDmgObj.totalSkillDmg) + "</strong>" + (hudMode === "hunting" ? okBadge : (capNote + overBadge)) + "</div>" + formatDeltaChip(dDmg, ""));
+      : ('<div class="mb-hud-val-row"><strong>' + fmtNum(dispDmgObj.totalSkillDmg) + "</strong>" + (hudMode === "hunting" ? okBadge : (capNote + overBadge)) + "</div>");
     var hudChgCls = function (dVal) {
       if (!isTryOn) return "";
       return Math.abs(Number(dVal) || 0) < 0.005 ? " is-unchanged" : " is-changed";
     };
 
+    if (isTryOn) {
+      c1Body += pierceBadge;
+      c2Body += primBadge;
+      c3Body += accBadge;
+      c4Body += critBadge;
+    }
+    var guideBtnHtml = (selMon && selMon.bossGuideId)
+      ? '<button type="button" class="btn btn-sm btn-soft" data-mb-action="open-target-guide" data-guide-id="' + esc(selMon.bossGuideId) + '">📖 공략 보기 ↗</button>'
+      : "";
+    if (!damageKnown) c5Body = '<span class="mb-pill is-neutral">' + NO_TARGET_DAMAGE + '</span>';
     return (
       '<div class="mb-sticky-hud' + (isTryOn ? " is-tryon" : "") + '">' +
-        '<div class="mb-hud-target-bar">' +
-          '<div class="mb-hud-mode-seg" role="group" aria-label="HUD 판정 기준">' +
-            '<button type="button" class="mb-hud-mode-btn' + (hudMode === "boss" ? " is-active" : "") + '" data-mb-action="set-hud-mode" data-hud-mode="boss">' + (hudMode === "boss" ? "● " : "○ ") + "보스전 기준</button>" +
-            '<button type="button" class="mb-hud-mode-btn' + (hudMode === "hunting" ? " is-active" : "") + '" data-mb-action="set-hud-mode" data-hud-mode="hunting">' + (hudMode === "hunting" ? "● " : "○ ") + "사냥터 기준</button>" +
+        '<div class="mb-target-picker">' + targetPicker(selMon) +
+          '<div class="mb-target-selects">' + guideBtnHtml +
+            '<button type="button" class="btn btn-sm mb-hud-matrix-btn" data-mb-action="open-breakdown" data-bd-tab="matrix">📊 전체 보스·몬스터 검색 표</button>' +
           "</div>" +
-          targetControlsHtml +
-          '<button type="button" class="btn btn-sm mb-hud-matrix-btn" data-mb-action="open-breakdown" data-bd-tab="matrix">📊 전 던전 컷 표 ↗</button>' +
         "</div>" +
+        gimmickBarHtml +
         '<div class="mb-hud-metrics">' +
-          '<button type="button" class="mb-hud-item is-clickable' + hudChgCls(dCoeff) + '" data-mb-action="open-breakdown" data-bd-tab="damage" title="클릭해 계수·관통 공식 분해 보기"><span class="mb-hud-k">총 계수 <em class="mb-hud-zoom">🔍</em></span>' + c1Body + "</button>" +
-          '<div class="mb-hud-item' + hudChgCls(dPrim) + '"><span class="mb-hud-k">주스탯 (' + esc(displayEv.typeCfg.primaryKey) + ")</span>" + c2Body + "</div>" +
+          '<button type="button" class="mb-hud-item is-clickable' + hudChgCls(dCoeff) + '" data-mb-action="open-breakdown" data-bd-tab="damage" title="클릭해 계수·관통 공식 분해 보기"><span class="mb-hud-k">총 계수 (관통) <em class="mb-hud-zoom">🔍</em></span>' + c1Body + "</button>" +
+          '<div class="mb-hud-item' + hudChgCls(dPrim) + '"><span class="mb-hud-k">주스탯 (' + esc(p.calcType === "MR" ? "마방" : displayEv.typeCfg.primaryKey) + " 컷)</span>" + c2Body + "</div>" +
           '<button type="button" class="mb-hud-item is-clickable' + hudChgCls(dAcc) + '" data-mb-action="open-breakdown" data-bd-tab="hit" title="클릭해 명중 단계별 계산 과정 보기"><span class="mb-hud-k">명중 <em class="mb-hud-zoom">🔍</em></span>' + c3Body + "</button>" +
           '<button type="button" class="mb-hud-item is-clickable' + hudChgCls(dCrit) + '" data-mb-action="open-breakdown" data-bd-tab="hit" title="클릭해 크리티컬 단계별 계산 과정 보기"><span class="mb-hud-k">크리티컬 <em class="mb-hud-zoom">🔍</em></span>' + c4Body + "</button>" +
-          '<button type="button" class="mb-hud-item is-accent is-clickable' + hudChgCls(isTryOn ? dmgCardPct : dDmg) + '" data-mb-action="open-breakdown" data-bd-tab="damage" title="클릭해 딜 분해 및 사냥터 1킬 표 보기"><span class="mb-hud-k">예상딜 (' + displayEv.damage.hits + '타) <em class="mb-hud-zoom">🔍</em></span>' + c5Body + "</button>" +
+          '<button type="button" class="mb-hud-item is-accent is-clickable' + hudChgCls(damageKnown ? dmgCardPct : 0) + '" ' + (damageKnown ? "" : "disabled ") + 'data-mb-action="open-breakdown" data-bd-tab="damage" title="클릭해 딜 분해 및 사냥터 1킬 표 보기"><span class="mb-hud-k">예상딜' + (damageKnown ? ' (' + dispDmgObj.hits + '타)' : '') + ' <em class="mb-hud-zoom">🔍</em></span>' + c5Body + "</button>" +
         "</div>" +
         '<div class="mb-hud-util-bar">' +
           '<button type="button" class="mb-util-chip is-doping" data-mb-action="open-doping" data-doping-tab="hit">🧪 도핑 선택 · <b>' + ut.activeDopingCount + "개</b></button>" +
@@ -3508,42 +3889,34 @@
     );
   }
 
-  function renderBalanceRadarSvg(baseEv, tobeEv, p) {
-    var abA = (tobeEv && tobeEv.activeBoss) || (baseEv && baseEv.activeBoss) || { effCut: 10000 };
-    var cutA = resolveBossCutline(abA, (tobeEv && tobeEv.cutlineChecks) || [], (tobeEv && tobeEv.totals.acc) || 0, (tobeEv && tobeEv.totals.crit) || 0);
-    var isHunt = isHuntingMode(p);
-    var gUse = isHunt ? (resolveHuntingGround(p.groundId) || (getHitData().huntingGrounds || [])[0] || null) : null;
-    var bDmgObj = getActiveDamageObj(baseEv, p);
-    var aDmgObj = getActiveDamageObj(tobeEv, p);
-    var bRaw = Math.max(1, (bDmgObj && bDmgObj.totalSkillDmg) || 1);
-    var aRaw = Math.max(1, (aDmgObj && aDmgObj.totalSkillDmg) || 1);
+  function renderBalanceRadarSvg(baseEv, tobeEv, baseDamage, tobeDamage, cuts) {
+    var bRaw = Math.max(0, baseDamage.totalSkillDmg);
+    var aRaw = Math.max(0, tobeDamage.totalSkillDmg);
     var dmgScaleMax = Math.max(bRaw * 1.35, aRaw * 1.08, 1);
-    var cutCoeff = Math.max(1, isHunt && aDmgObj.effCut ? Number(aDmgObj.effCut) : (Number(abA.effCut) || 10000));
-    var cutAcc = Math.max(1, isHunt && gUse ? (Number(gUse.maxAcc) || 1000) : ((cutA && Number(cutA.accCut)) || 1650));
-    var cutCrit = Math.max(1, (cutA && Number(cutA.critCut)) || 3150);
 
     var clampR = function (v) {
       return Math.max(0.12, Math.min(1.0, Number(v) || 0));
     };
+    var cutRatio = function (value, cut) { return cut > 0 ? clampR(value / cut) : 0; };
     var calcSurv = function (evX) {
       var res = Math.min(1, ((evX && evX.totals && evX.totals.dmgResPct) || 0) / 62);
-      var hp = Math.min(1, ((evX && evX.totals && evX.totals.hp) || 0) / 100000);
+      var hp = Math.min(1, ((evX && evX.totals && evX.totals.hp) || 0) / (cuts.hp || 100000));
       return clampR(res * 0.65 + hp * 0.35);
     };
 
-    var labels = ["딜", "관통", "명중", "크리", "생존"];
+    var labels = ["딜", cuts.coeff > 0 ? "관통" : "관통 —", cuts.acc > 0 ? "명중" : "명중 —", cuts.crit > 0 ? "크리" : "크리 —", "생존"];
     var asisVals = [
       clampR(bRaw / dmgScaleMax),
-      clampR(((baseEv && baseEv.totals && baseEv.totals.totalCoeff) || 0) / cutCoeff),
-      clampR(((baseEv && baseEv.totals && baseEv.totals.acc) || 0) / cutAcc),
-      clampR(((baseEv && baseEv.totals && baseEv.totals.crit) || 0) / cutCrit),
+      cutRatio(baseEv.totals.totalCoeff, cuts.coeff),
+      cutRatio(baseEv.totals.acc, cuts.acc),
+      cutRatio(baseEv.totals.crit, cuts.crit),
       calcSurv(baseEv)
     ];
     var tobeVals = [
       clampR(aRaw / dmgScaleMax),
-      clampR(((tobeEv && tobeEv.totals && tobeEv.totals.totalCoeff) || 0) / cutCoeff),
-      clampR(((tobeEv && tobeEv.totals && tobeEv.totals.acc) || 0) / cutAcc),
-      clampR(((tobeEv && tobeEv.totals && tobeEv.totals.crit) || 0) / cutCrit),
+      cutRatio(tobeEv.totals.totalCoeff, cuts.coeff),
+      cutRatio(tobeEv.totals.acc, cuts.acc),
+      cutRatio(tobeEv.totals.crit, cuts.crit),
       calcSurv(tobeEv)
     ];
 
@@ -4137,8 +4510,23 @@
 
     // Column 3: Analytics Panel (① 변화량 막대 ② 목표 컷 게이지 ③ 새 던전 & 비용 ④ 5각 레이더 ⑤ Diff 요약)
     var effDiff = diffObj || computeTryOnDiff(ev, tobeEvObj, p.etaLevel, tobePresetObj.etaLevel, p.hudMode);
-    var anBaseD = getActiveDamageObj(ev, p);
-    var anTobeD = getActiveDamageObj(tobeEvObj, p);
+    var activeMonster = resolveSelectedMonster(p);
+    var isHuntMode = activeMonster && activeMonster.entityType === "mob";
+    var damageBossId = activeMonster && activeMonster.calcDamageBossId;
+    var oneKillId = activeMonster && activeMonster.onekillGroundId;
+    var okB = oneKillId && ev.onekill.rows.find(function (row) { return row.id === oneKillId; });
+    var okA = oneKillId && tobeEvObj.onekill.rows.find(function (row) { return row.id === oneKillId; });
+    var anBaseD = isHuntMode ? (okB && okB.huntDamage) : (ev.activeBoss.id === damageBossId && ev.damage);
+    var anTobeD = isHuntMode ? (okA && okA.huntDamage) : (tobeEvObj.activeBoss.id === damageBossId && tobeEvObj.damage);
+    var damageKnown = activeMonster && hasDamageModel(activeMonster) && anBaseD && anTobeD;
+    var monsterCuts = (activeMonster && activeMonster.cuts) || {};
+    var targetCuts = {
+      coeff: damageKnown ? (isHuntMode ? anTobeD.effCut : tobeEvObj.activeBoss.effCut) : null,
+      acc: monsterCuts.accMin,
+      crit: monsterCuts.critMin,
+      hp: monsterCuts.hpMin
+    };
+    var dmgDeltaPct = damageKnown ? ((anTobeD.totalSkillDmg / Math.max(1, anBaseD.totalSkillDmg)) - 1) * 100 : 0;
     var dCoeffPct = ev.totals.totalCoeff > 0 ? ((effDiff.deltaCoeff / ev.totals.totalCoeff) * 100) : 0;
     var dDmgRes = Math.round(tobeEvObj.totals.dmgResPct || 0) - Math.round(ev.totals.dmgResPct || 0);
     var dHp = Math.round(tobeEvObj.totals.hp || 0) - Math.round(ev.totals.hp || 0);
@@ -4155,22 +4543,20 @@
         "</div>"
       );
     };
-    var dmgBarLabel = effDiff.isCapLocked ? "0.0% (맥뎀)" : ((effDiff.deltaDmgPct >= 0 ? "+" : "") + effDiff.deltaDmgPct.toFixed(1) + "%");
+    var isDmgCapLocked = damageKnown && anBaseD.isCapped && anTobeD.isCapped && Math.abs(dmgDeltaPct) < 0.05;
+    var dmgBarLabel = isDmgCapLocked ? "0.0% (맥뎀)" : ((dmgDeltaPct >= 0 ? "+" : "") + dmgDeltaPct.toFixed(1) + "%");
     var specBarsHtml =
-      makeDeltaBar("예상딜", effDiff.deltaDmgPct, dmgBarLabel, fmtCompactDmg(anBaseD.totalSkillDmg) + " → " + fmtCompactDmg(anTobeD.totalSkillDmg)) +
+      (damageKnown
+        ? makeDeltaBar("예상딜", dmgDeltaPct, dmgBarLabel, fmtCompactDmg(anBaseD.totalSkillDmg) + " → " + fmtCompactDmg(anTobeD.totalSkillDmg))
+        : makeDeltaBar("예상딜", 0, NO_TARGET_DAMAGE, "")) +
       makeDeltaBar("총 계수", dCoeffPct, (dCoeffPct >= 0 ? "+" : "") + dCoeffPct.toFixed(1) + "%", fmtNum(ev.totals.totalCoeff) + " → " + fmtNum(tobeEvObj.totals.totalCoeff)) +
       makeDeltaBar("명중", effDiff.deltaAcc * 0.6, fmtSigned(effDiff.deltaAcc), fmtNum(ev.totals.acc) + " → " + fmtNum(tobeEvObj.totals.acc)) +
       makeDeltaBar("크리", effDiff.deltaCrit * 0.4, fmtSigned(effDiff.deltaCrit), fmtNum(ev.totals.crit) + " → " + fmtNum(tobeEvObj.totals.crit)) +
       makeDeltaBar("생존/피저", dDmgRes !== 0 ? dDmgRes * 6 : (dHp / 2000), dDmgRes !== 0 ? (fmtSigned(dDmgRes, "%") + (dDmgRes < 0 ? " ▼" : "")) : (dHp !== 0 ? ("HP " + fmtSigned(dHp)) : "0"), "피저 " + Math.round(ev.totals.dmgResPct || 0) + "% → " + Math.round(tobeEvObj.totals.dmgResPct || 0) + "%");
 
-    var abB = ev.activeBoss;
-    var abA = tobeEvObj.activeBoss;
-    var isHuntMode = isHuntingMode(p);
-    var gUseAn = isHuntMode ? (resolveHuntingGround(p.groundId) || (getHitData().huntingGrounds || [])[0] || null) : null;
-    var cutB = resolveBossCutline(abB, ev.cutlineChecks, ev.totals.acc, ev.totals.crit);
-    var cutA = resolveBossCutline(abA, tobeEvObj.cutlineChecks, tobeEvObj.totals.acc, tobeEvObj.totals.crit);
     var makeGauge = function (label, beforeVal, afterVal, targetVal) {
-      var tgt = Math.max(1, Number(targetVal) || 1);
+      var tgt = Number(targetVal);
+      if (!(tgt > 0)) return "";
       var bp = Math.min(100, Math.round((beforeVal / tgt) * 100));
       var ap = Math.min(100, Math.round((afterVal / tgt) * 100));
       var txt = ap >= 100 ? (bp >= 100 ? "100% 돌파!" : (bp + "% → 100% 돌파!")) : (bp + "% → " + ap + "%");
@@ -4186,8 +4572,6 @@
       );
     };
     var makeOneKillGauge = function () {
-      var okB = ev.onekill && ev.onekill.active;
-      var okA = tobeEvObj.onekill && tobeEvObj.onekill.active;
       var killsB = okB ? Number(okB.kills) || 0 : 0;
       var killsA = okA ? Number(okA.kills) || 0 : 0;
       var pctB = (okB && okB.hp > 0) ? Math.min(100, (okB.dmg / okB.hp) * 100) : 0;
@@ -4218,24 +4602,22 @@
         "</div>"
       );
     };
-    var gaugesHtml = isHuntMode
-      ? (
-          makeGauge("관통", ev.totals.totalCoeff, tobeEvObj.totals.totalCoeff, anTobeD.effCut || 5500) +
-          makeGauge("명중", ev.totals.acc, tobeEvObj.totals.acc, gUseAn ? gUseAn.maxAcc : 1000) +
-          makeOneKillGauge()
-        )
-      : (
-          makeGauge("관통", ev.totals.totalCoeff, tobeEvObj.totals.totalCoeff, abA.effCut || 10000) +
-          makeGauge("명중", ev.totals.acc, tobeEvObj.totals.acc, cutA ? cutA.accCut : (cutB ? cutB.accCut : 1000)) +
-          makeGauge("크리", ev.totals.crit, tobeEvObj.totals.crit, cutA ? cutA.critCut : (cutB ? cutB.critCut : 3000))
-        );
+    var gaugesHtml = damageKnown
+      ? makeGauge("관통", ev.totals.totalCoeff, tobeEvObj.totals.totalCoeff, targetCuts.coeff) +
+        makeGauge("명중", ev.totals.acc, tobeEvObj.totals.acc, targetCuts.acc) +
+        makeGauge("크리", ev.totals.crit, tobeEvObj.totals.crit, targetCuts.crit) +
+        (isHuntMode ? makeOneKillGauge() : "")
+      : "";
+    var targetSummaryHtml = activeMonster
+      ? targetConditions(activeMonster, evaluateMonsterChecks(tobeEvObj, tobePresetObj, activeMonster), tobePresetObj)
+      : '<p class="meta-hint">선택 대상 없음</p>';
 
-    var unlockChips = (effDiff.cutTransitions || []).map(function (ct) {
+    var unlockChips = (damageKnown ? (effDiff.cutTransitions || []).filter(function (ct) { return ct.id === damageBossId; }) : []).map(function (ct) {
       return '<span class="mb-tryon-badge is-' + ct.dir + '">' + esc(ct.text) + "</span>";
     }).join("") + (effDiff.capWarnings || []).map(function (w) {
       return '<span class="mb-tryon-badge is-' + w.level + '">' + esc(w.text) + "</span>";
     }).join("");
-    var effPer10 = totalCostEok > 0 ? ((effDiff.deltaDmgPct / totalCostEok) * 10) : 0;
+    var effPer10 = totalCostEok > 0 ? ((dmgDeltaPct / totalCostEok) * 10) : 0;
 
     var diffSummaryHtml = "";
     if (changedKeys.length === 0) {
@@ -4298,25 +4680,25 @@
           specBarsHtml +
         "</div>" +
         '<div class="mb-an-block">' +
-          '<div class="mb-an-title">② ' + esc(isHuntMode ? ((gUseAn && gUseAn.name) || "사냥터") : abA.name) + " 컷 달성 게이지</div>" +
-          gaugesHtml +
+          '<div class="mb-an-title">② ' + (activeMonster ? esc(activeMonster.name) : "목표") + (gaugesHtml ? " 컷 달성 게이지" : "") + "</div>" +
+          (gaugesHtml || targetSummaryHtml) +
         "</div>" +
         '<div class="mb-an-block">' +
-          '<div class="mb-an-title">③ 새로 열리는 던전 &amp; 비용</div>' +
+          '<div class="mb-an-title">③ 목표 진입 변화 &amp; 비용</div>' +
           (changedKeys.length === 0
             ? ('<p class="meta-hint mb-an-empty">TO-BE(변경안) 슬롯을 클릭해 장비를 대보면 변화량 그래프·던전 컷·가성비가 실시간 계산됩니다.</p>' +
                '<button type="button" class="btn btn-sm btn-primary mb-side-doping-btn" data-mb-action="quick-tobe-best">✨ 추천 업그레이드 1순위 대보기</button>')
             : (
-                (unlockChips ? ('<div class="mb-tryon-badges">' + unlockChips + "</div>") : '<p class="meta-hint">새로 돌파한 던전 컷 변화 없음</p>') +
+                (unlockChips ? ('<div class="mb-tryon-badges">' + unlockChips + "</div>") : '<p class="meta-hint">목표 진입 변화 없음</p>') +
                 '<div class="mb-an-cost-grid">' +
                   '<div><span>💰 예상 비용</span><strong>약 ' + fmtNum(totalCostEok) + "억</strong></div>" +
-                  '<div><span>⚡ 10억당 딜</span><strong class="' + (effPer10 >= 0 ? "is-pos" : "is-neg") + '">' + (effPer10 >= 0 ? "+" : "") + effPer10.toFixed(1) + "%</strong></div>" +
+                  (damageKnown ? '<div><span>⚡ 10억당 딜</span><strong class="' + (effPer10 >= 0 ? "is-pos" : "is-neg") + '">' + (effPer10 >= 0 ? "+" : "") + effPer10.toFixed(1) + "%</strong></div>" : "") +
                 "</div>"
               )) +
         "</div>" +
         '<div class="mb-an-block">' +
           '<div class="mb-an-title">④ 5각 밸런스 레이더</div>' +
-          renderBalanceRadarSvg(ev, tobeEvObj, p) +
+          (damageKnown ? renderBalanceRadarSvg(ev, tobeEvObj, anBaseD, anTobeD, targetCuts) : '<p class="meta-hint">' + NO_TARGET_DAMAGE + '</p>') +
         "</div>" +
         '<div class="mb-an-block">' +
           '<div class="mb-an-title">⑤ 변경 내역 Diff 요약</div>' +
@@ -4513,6 +4895,10 @@
                 '<label><span>스킬 계수%</span><input type="number" min="1" data-mb-field="skillPct" value="' + esc(p.skillPct) + '" /></label>' +
                 '<label><span>크리 배율%</span><input type="number" min="1" data-mb-field="critPct" value="' + esc(p.critPct) + '" /></label>' +
                 '<label><span>타수</span><input type="number" min="1" max="50" data-mb-field="hits" value="' + esc(p.hits) + '" /></label>' +
+                '<label><span>(연격) 시에나 중딜 감소</span><select class="mb-select" data-mb-field="sienaDelayPct">' +
+                  [0, 2, 6, 12, 16].map(function (pct) {
+                    return '<option value="' + pct + '"' + (Number(p.sienaDelayPct) === pct ? " selected" : "") + ">" + pct + "%</option>";
+                  }).join("") + "</select></label>" +
                 '<label class="is-span2"><span>무기 추뎀</span><input type="number" min="0" data-mb-field="weaponAdd" value="' + esc(p.weaponAdd) + '" /></label>' +
                 '<label class="mb-chip-toggle is-span2' + (p.combo ? " active" : "") + '"><input type="checkbox" data-mb-field="combo"' + (p.combo ? " checked" : "") + " /><strong>콤보(+15%)</strong></label>" +
               "</div>" +
@@ -4524,6 +4910,7 @@
             '<summary><span>② 📊 7대 순수 스탯</span><span class="mb-pill is-cur" data-mb-sum-stats="1">' + esc(ev.keyMap.pChar) + " " + fmtNum(ev.effStats[ev.keyMap.pChar]) + " · DEX " + fmtNum(ev.effStats.DEX) + "</span></summary>" +
             '<div class="mb-side-acc-body">' +
               '<div class="mb-side-stat-grid">' + statGridHtml + "</div>" +
+              '<div data-mb-pure-stat-warning' + (hasPureStatOverCap(p.stats) ? '' : ' hidden') + '><p class="meta-hint"><strong>⚠️ 순수 스탯 상한(310) 초과 — 버프·성물·크라운 스탯은 도핑/내실에 입력하세요</strong></p></div>' +
             "</div>" +
           "</details>" +
 
@@ -4822,7 +5209,7 @@
     if (presetKey === "basic") {
       doping.hitBuffs = {
         bless: true, club: true, runeDex: true, runeHit: true,
-        trust: true, illumi: true, twAuraMult: true
+        trust: true, twAuraMult: true
       };
       doping.trustVal = Math.max(20, Number(doping.trustVal) || 30);
       p.battleBuffs = {
@@ -4833,7 +5220,7 @@
     if (presetKey === "boss_full") {
       doping.hitBuffs = {
         isabelBless: true, clubS: true, petS: true, runeDex: true, runeHit: true,
-        snowman: true, illumi: true, insightXL: true, trust: true, samijin: true,
+        insightXL: true, trust: true, samijin: true,
         isabelStatSpecial: true, isabelHitSpecial: true, isabelCritSpecial: true,
         crown: true, card: true, twAuraMult: true, abilityMult: true, excavation: true
       };
@@ -5084,6 +5471,63 @@
     );
   }
 
+  function renderMatrixTableHtml(p, ev) {
+    var mDb = getMonstersData();
+    var grpMap = {};
+    (mDb.groups || []).forEach(function (g) { grpMap[g.id] = g; });
+    var mf = _ui.matrixFilter || { q: "", kind: "all", groupId: "all", status: "all" };
+    var qNorm = String(mf.q || "").trim().toLowerCase();
+    var rows = (mDb.monsters || []).filter(function (m) {
+      var grp = grpMap[m.groupId] || {};
+      if (mf.kind && mf.kind !== "all") {
+        if (mf.kind === "boss" && m.entityType !== "boss") return false;
+        if (mf.kind === "mob" && m.entityType !== "mob") return false;
+        if (mf.kind === "field" && grp.kind !== "field") return false;
+      }
+      if (mf.groupId && mf.groupId !== "all" && m.groupId !== mf.groupId) return false;
+      if (qNorm) {
+        var hay = [m.name, grp.name || "", m.difficulty || "", m.gimmickOneLiner || ""].concat(m.aliases || []).join(" ").toLowerCase();
+        if (hay.indexOf(qNorm) < 0) return false;
+      }
+      if (mf.status && mf.status !== "all") {
+        var ckF = evaluateMonsterChecks(ev, p, m);
+        if (ckF.overall !== mf.status) return false;
+      }
+      return true;
+    });
+    if (!rows.length) {
+      return '<div class="mb-empty-note">조건에 맞는 보스/몬스터가 없습니다. 검색어나 필터를 초기화해 보세요.</div>';
+    }
+    var selMon = resolveSelectedMonster(p);
+    var trs = rows.map(function (m) {
+      var grp = grpMap[m.groupId] || {};
+      var ck = evaluateMonsterChecks(ev, p, m);
+      var isSel = selMon && selMon.id === m.id;
+      var cuts = m.cuts || {};
+      var pTxt = cuts.effCut != null ? fmtNum(cuts.effCut) : "—";
+      var aTxt = cuts.accMin != null ? fmtNum(cuts.accMin) : "—";
+      var cTxt = cuts.critMin != null ? fmtNum(cuts.critMin) : "—";
+      var stTxt = ck.primaryStat.min != null ? fmtNum(ck.primaryStat.min) : "—";
+      var ovTxt = ck.overall === "green" ? "여유" : (ck.overall === "yellow" ? "최소" : (ck.overall === "red" ? "미달" : "기믹"));
+      var hzMini = (m.hazardTags || []).indexOf("reflect") >= 0 ? ' <span class="mb-hazard-pill is-reflect">반사</span>' : "";
+      return (
+        "<tr" + (isSel ? ' class="is-selected-row"' : "") + ">" +
+          '<td><strong>' + esc(m.name) + "</strong>" + hzMini + '<div class="mb-matrix-sub">' + esc(grp.name || "") + " · " + (m.entityType === "mob" ? "사냥터" : "보스") + (m.difficulty ? (" · " + esc(m.difficulty)) : "") + "</div></td>" +
+          '<td class="num">' + pTxt + "</td>" +
+          '<td class="num">' + aTxt + "</td>" +
+          '<td class="num">' + cTxt + "</td>" +
+          '<td class="num">' + stTxt + "</td>" +
+          '<td class="num">' + tierToPillHtml({ tier: ck.overall }, ovTxt) + "</td>" +
+          '<td class="num"><button type="button" class="btn btn-sm ' + (isSel ? "btn-primary" : "btn-soft") + '" data-mb-action="select-matrix-monster" data-monster-id="' + esc(m.id) + '">' + (isSel ? "선택됨 ✓" : "🎯 대상으로 선택") + "</button></td>" +
+        "</tr>"
+      );
+    }).join("");
+    return (
+      '<div class="mb-matrix-count">총 <b>' + rows.length + "</b>종 표시</div>" +
+      '<div class="mb-table-wrap"><table class="mb-bd-table mb-matrix-table"><thead><tr><th>보스 · 몬스터</th><th class="num">관통</th><th class="num">명중</th><th class="num">크리</th><th class="num">주스탯</th><th class="num">판정</th><th class="num">적용</th></tr></thead><tbody>' + trs + "</tbody></table></div>"
+    );
+  }
+
   function renderBreakdownModal(p, ev) {
     if (!_ui.breakdownModal.open) return "";
     var tab = _ui.breakdownModal.tab || "hit";
@@ -5091,10 +5535,19 @@
     if (tab === "hit") {
       var dRows = (ev.dexTrace || []).map(function (r) { return "<tr><td>" + esc(r[0]) + '</td><td class="num"><strong>' + fmtNum(r[1]) + "</strong></td></tr>"; }).join("");
       var aRows = (ev.agiTrace || []).map(function (r) { return "<tr><td>" + esc(r[0]) + '</td><td class="num"><strong>' + fmtNum(r[1]) + "</strong></td></tr>"; }).join("");
-      var bCutRows = (ev.pierceChecks || []).map(function (b) {
-        var accOk = ev.totals.acc >= b.acc;
-        var critOk = ev.totals.crit >= b.crit;
-        return "<tr><td>" + esc(b.name) + '</td><td class="num ' + (accOk ? "is-pos" : "is-neg") + '">' + fmtNum(b.acc) + " (" + (accOk ? "✓" : fmtSigned(ev.totals.acc - b.acc)) + ')</td><td class="num ' + (critOk ? "is-pos" : "is-neg") + '">' + fmtNum(b.crit) + " (" + (critOk ? "✓" : fmtSigned(ev.totals.crit - b.crit)) + ")</td></tr>";
+      var cutBosses = getMonstersData().monsters.filter(function (monster) {
+        var cuts = monster.cuts || {};
+        return monster.entityType === "boss" && (cuts.accMin != null || cuts.critMin != null);
+      });
+      function cutCell(value, min) {
+        if (min == null) return '<td class="num">—</td>';
+        var gap = value - min;
+        return '<td class="num ' + (gap >= 0 ? "is-pos" : "is-neg") + '">' +
+          fmtNum(min) + " (" + (gap >= 0 ? "✓" : fmtSigned(gap)) + ")</td>";
+      }
+      var bCutRows = cutBosses.map(function (boss) {
+        return "<tr><td>" + esc(boss.name) + "</td>" +
+          cutCell(ev.totals.acc, boss.cuts.accMin) + cutCell(ev.totals.crit, boss.cuts.critMin) + "</tr>";
       }).join("");
       body =
         '<div class="mb-bd-grid2">' +
@@ -5108,7 +5561,7 @@
           '<tr><td><strong>최종 명중 (실효 DEX 포함)</strong></td><td class="num"><strong>' + fmtNum(ev.totals.acc) + "</strong></td></tr>" +
           '<tr><td><strong>최종 크리티컬 (AGI×2 + 장비·내실×3 + 고정)</strong></td><td class="num"><strong>' + fmtNum(ev.totals.crit) + "</strong></td></tr>" +
         "</tbody></table></div>" +
-        '<div class="mb-bd-box"><h4>전체 보스 명중 · 크리 통과 표 (25종)</h4><div class="mb-table-wrap"><table class="mb-bd-table"><thead><tr><th>보스</th><th class="num">요구 명중</th><th class="num">요구 크리</th></tr></thead><tbody>' + bCutRows + "</tbody></table></div></div>";
+        '<div class="mb-bd-box"><h4>전체 보스 명중 · 크리 통과 표 (' + cutBosses.length + '종)</h4><div class="mb-table-wrap"><table class="mb-bd-table"><thead><tr><th>보스</th><th class="num">요구 명중</th><th class="num">요구 크리</th></tr></thead><tbody>' + bCutRows + "</tbody></table></div></div>";
     } else if (tab === "damage") {
       var okRowsHtml = ((ev.onekill && ev.onekill.rows) || []).map(function (r) {
         return "<tr><td>" + esc(r.name) + '</td><td class="num">' + fmtNum(r.hp) + '</td><td class="num">' + fmtNum(r.dmg) + '</td><td class="num ' + (r.isOneKill ? "is-pos" : "is-neg") + '"><strong>' + (r.isOneKill ? "1킬 가능 ✓" : (r.kills + "킬 (-" + Math.round(r.shortPct) + "%)")) + "</strong></td></tr>";
@@ -5126,20 +5579,30 @@
         '<div class="mb-bd-box"><h4>6대 버프 상한 모니터</h4>' + renderLimitMonitor(ev) + "</div>" +
         '<div class="mb-bd-box"><h4>전 사냥터 1킬 판정 표</h4><div class="mb-table-wrap"><table class="mb-bd-table"><thead><tr><th>사냥터</th><th class="num">몬스터 HP</th><th class="num">내 1스킬 딜</th><th class="num">판정</th></tr></thead><tbody>' + okRowsHtml + "</tbody></table></div></div>";
     } else {
-      var mRows = (ev.pierceChecks || []).map(function (b) {
-        var pOk = b.status === "ok";
-        var aOk = ev.totals.acc >= b.acc;
-        var cOk = ev.totals.crit >= b.crit;
-        var eOk = parseEtaLevel(p.etaLevel, 0) >= (Number(b.etaMin) || 0);
-        return "<tr><td><strong>" + esc(b.name) + '</strong></td><td class="num ' + (pOk ? "is-pos" : "is-neg") + '">' + (pOk ? "관통" : (b.status === "warn" ? "경계" : "부족")) + '</td><td class="num ' + (aOk ? "is-pos" : "is-neg") + '">' + fmtNum(b.acc) + (aOk ? " ✓" : "") + '</td><td class="num ' + (cOk ? "is-pos" : "is-neg") + '">' + fmtNum(b.crit) + (cOk ? " ✓" : "") + '</td><td class="num ' + (eOk ? "is-pos" : "is-neg") + '">' + (b.etaMin > 0 ? ("Lv." + b.etaMin) : "0") + (eOk ? " ✓" : "") + "</td></tr>";
+      var mDbM = getMonstersData();
+      var mf = _ui.matrixFilter || { q: "", kind: "all", groupId: "all", status: "all" };
+      var mGrpOpts = '<option value="all">전체 지역/던전</option>' + (mDbM.groups || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).map(function (g) {
+        return '<option value="' + esc(g.id) + '"' + (mf.groupId === g.id ? " selected" : "") + ">" + esc(g.name) + "</option>";
       }).join("");
-      var hgRows = (getHitData().huntingGrounds || []).map(function (g) {
-        var ok = ev.totals.acc >= (Number(g.maxAcc) || 0);
-        return "<tr><td>" + esc(g.name) + '</td><td class="num">' + fmtNum(g.maxAcc) + '</td><td class="num ' + (ok ? "is-pos" : "is-neg") + '">' + (ok ? ("+" + fmtNum(ev.totals.acc - g.maxAcc) + " ✓") : fmtSigned(ev.totals.acc - g.maxAcc)) + "</td></tr>";
+      var kindBtns = [["all", "전체"], ["boss", "보스"], ["mob", "사냥터"], ["field", "필드보스"]].map(function (kp) {
+        return '<button type="button" class="mb-target-chip' + (mf.kind === kp[0] ? " is-active" : "") + '" data-mb-action="set-matrix-kind" data-matrix-kind="' + kp[0] + '">' + kp[1] + "</button>";
       }).join("");
       body =
-        '<div class="mb-bd-box"><h4>T1~T5 전체 보스 4중 판정 표 (25종)</h4><div class="mb-table-wrap"><table class="mb-bd-table"><thead><tr><th>보스</th><th class="num">관통</th><th class="num">명중</th><th class="num">크리</th><th class="num">에타</th></tr></thead><tbody>' + mRows + "</tbody></table></div></div>" +
-        '<div class="mb-bd-box"><h4>전체 사냥터 명중 판정 표 (37종)</h4><div class="mb-table-wrap"><table class="mb-bd-table"><thead><tr><th>사냥터</th><th class="num">필요 명중</th><th class="num">여유 / 부족</th></tr></thead><tbody>' + hgRows + "</tbody></table></div></div>";
+        '<div class="mb-bd-box">' +
+          '<div class="mb-matrix-toolbar">' +
+            '<input id="mbMatrixSearchInput" type="search" class="text-input mb-matrix-search" value="' + esc(mf.q || "") + '" placeholder="보스·몬스터·별칭 검색 (예: 타이탄, 아일, 신어, 로카고스)" aria-label="전체 보스·몬스터 검색" />' +
+            '<div class="mb-target-chips">' + kindBtns + "</div>" +
+            '<select id="mbMatrixGroupSel" class="mb-select is-sm" aria-label="지역/던전 필터">' + mGrpOpts + "</select>" +
+            '<select id="mbMatrixStatusSel" class="mb-select is-sm" aria-label="판정 상태 필터">' +
+              '<option value="all"' + (mf.status === "all" ? " selected" : "") + ">전체 판정</option>" +
+              '<option value="green"' + (mf.status === "green" ? " selected" : "") + ">🟢 여유</option>" +
+              '<option value="yellow"' + (mf.status === "yellow" ? " selected" : "") + ">🟡 최소</option>" +
+              '<option value="red"' + (mf.status === "red" ? " selected" : "") + ">🔴 미달</option>" +
+              '<option value="neutral"' + (mf.status === "neutral" ? " selected" : "") + ">기믹 기준</option>" +
+            "</select>" +
+          "</div>" +
+          '<div id="mbMatrixTableWrap">' + renderMatrixTableHtml(p, ev) + "</div>" +
+        "</div>";
     }
 
     return (
@@ -5255,6 +5718,7 @@
             '<label><span>렐릭 DEX/AGI</span><input type="number" data-mb-inner="relicStat" value="' + esc(p.inner.relicStat) + '" /></label>' +
             '<label><span>신조의 성물 DEX/AGI</span><input type="number" data-mb-inner="shinjoStat" value="' + esc(p.inner.shinjoStat || 0) + '" /></label>' +
             '<label><span>크라운 DEX/AGI</span><input type="number" data-mb-inner="crownStat" value="' + esc(p.inner.crownStat || 0) + '" /></label>' +
+            '<label><span>코어 합</span><input type="number" min="0" data-mb-inner="coreSum" value="' + esc(p.inner.coreSum || 0) + '" /></label>' +
             '<label><span>코어 최종뎀%</span><input type="number" step="0.5" data-mb-inner="coreFinalPct" value="' + esc(p.inner.coreFinalPct) + '" /></label>' +
             '<label><span>아바타 명중</span><input type="number" data-mb-inner="avatarAcc" value="' + esc(p.inner.avatarAcc) + '" /></label>' +
             '<label><span>아바타 크리</span><input type="number" data-mb-inner="avatarCrit" value="' + esc(p.inner.avatarCrit) + '" /></label>' +
@@ -5414,6 +5878,7 @@
     if (_bound || !$("buildWorkspace")) return;
     _bound = true;
 
+    bindTargetPicker($("buildWorkspace"), selectTargetMonster);
     $("buildWorkspace").addEventListener("error", function (e) {
       if (e.target && e.target.tagName === "IMG" && e.target.parentElement) {
         e.target.parentElement.classList.add("is-fb");
@@ -5521,10 +5986,24 @@
         } else {
           _callbacks.onToast("추가 추천 업그레이드가 없습니다.", "warn");
         }
-      } else if (action === "set-hud-mode") {
-        p.hudMode = btn.dataset.hudMode === "hunting" ? "hunting" : "boss";
-        saveBuildState(b);
+      } else if (action === "set-matrix-kind") {
+        _ui.matrixFilter.kind = btn.dataset.matrixKind || "all";
         render();
+      } else if (action === "select-matrix-monster") {
+        var smId = btn.dataset.monsterId || "";
+        _ui.breakdownModal.open = false;
+        var chosenM = selectTargetMonster(smId);
+        if (chosenM) _callbacks.onToast("'" + chosenM.name + "' 대상으로 전환했습니다.", "success");
+      } else if (action === "open-target-guide") {
+        var gid = btn.dataset.guideId || "";
+        if (gid && typeof _callbacks.onOpenBossGuide === "function") {
+          _callbacks.onOpenBossGuide(gid);
+        }
+      } else if (action === "jump-quest") {
+        var qidJump = btn.dataset.questId || "";
+        if (qidJump && typeof _callbacks.onJumpToQuest === "function") {
+          _callbacks.onJumpToQuest(qidJump);
+        }
       } else if (action === "open-doping") {
         var baseSnap = evaluateBuild(p);
         var baseSnapD = getActiveDamageObj(baseSnap, p);
@@ -5774,6 +6253,17 @@
         updateTryOnEnchantMode(el.value);
         return;
       }
+      if (el.id === "mbMatrixGroupSel") {
+        _ui.matrixFilter.groupId = el.value || "all";
+        render();
+        return;
+      }
+      if (el.id === "mbMatrixStatusSel") {
+        _ui.matrixFilter.status = el.value || "all";
+        render();
+        return;
+      }
+      if (el.matches("[data-target-region],[data-mb-target-monster]")) return;
       var b = getBuildState();
       var p = b.presets[String(b.activePreset)];
       var d = getDmgData();
@@ -5853,23 +6343,17 @@
         changed = true;
       } else if (el.dataset.mbField) {
         var fk = el.dataset.mbField;
+        if (["skillPct", "critPct", "hits"].indexOf(fk) >= 0) p.skillCustomized = true;
         if (fk === "combo") p.combo = Boolean(el.checked);
         else if (fk === "character") {
           var nextChar = el.value;
-          p.character = nextChar;
           var ch = (d.characters || []).find(function (c) { return c.name === nextChar; });
           if (ch) {
-            if (Array.isArray(ch.skills) && ch.skills[0]) {
-              p.skillIdx = 0;
-              p.skillPct = Number(ch.skills[0].skillPct) || p.skillPct;
-              p.critPct = Number(ch.skills[0].critPct) || p.critPct;
-              p.hits = Number(ch.skills[0].hits) || p.hits;
-            }
             var nextDefStyle = (global.TWCharRules && global.TWCharRules.getDefaultStyle)
               ? global.TWCharRules.getDefaultStyle(nextChar)
               : ch.defaultType;
             if (nextDefStyle && nextDefStyle !== p.calcType) {
-              p.calcType = nextDefStyle;
+              global.TWState.setBuildCalcType(p, nextDefStyle);
               var newTypeCfg = types.find(function (t) { return t.id === p.calcType; }) || typeCfg;
               SLOTS.forEach(function (skR) {
                 var sR = p.slots[skR];
@@ -5884,9 +6368,9 @@
           ["1", "2", "3"].forEach(function (pkAll) {
             var prAll = b.presets[pkAll];
             if (!prAll) return;
-            prAll.character = nextChar;
+            global.TWState.setBuildCharacter(prAll, nextChar);
             if (pkAll !== String(b.activePreset) && global.TWCharRules && typeof global.TWCharRules.resolveStyle === "function") {
-              prAll.calcType = global.TWCharRules.resolveStyle(nextChar, prAll.calcType);
+              global.TWState.setBuildCalcType(prAll, global.TWCharRules.resolveStyle(nextChar, prAll.calcType));
             }
           });
           if (global.TWState && global.TWState.getActiveProfile) {
@@ -5905,6 +6389,7 @@
         } else if (fk === "skillIdx") {
           var sIdxNew = Math.max(0, Number(el.value) || 0);
           p.skillIdx = sIdxNew;
+          p.skillCustomized = false;
           var chSk = (d.characters || []).find(function (c) { return c.name === p.character; });
           if (chSk && Array.isArray(chSk.skills) && chSk.skills[sIdxNew]) {
             p.skillPct = Number(chSk.skills[sIdxNew].skillPct) || p.skillPct;
@@ -5912,7 +6397,7 @@
             p.hits = Number(chSk.skills[sIdxNew].hits) || p.hits;
           }
         } else if (fk === "calcType") {
-          p.calcType = el.value;
+          global.TWState.setBuildCalcType(p, el.value);
           var nextTypeCfg = types.find(function (t) { return t.id === p.calcType; }) || typeCfg;
           var chForType = (d.characters || []).find(function (c) { return c.name === p.character; });
           if (chForType && Array.isArray(chForType.skills)) {
@@ -5925,6 +6410,7 @@
             if (matchIdx >= 0) {
               var mSk = chForType.skills[matchIdx];
               p.skillIdx = matchIdx;
+              p.skillCustomized = false;
               p.skillPct = Number(mSk.skillPct) || p.skillPct;
               p.critPct = Number(mSk.critPct) || p.critPct;
               p.hits = Number(mSk.hits) || p.hits;
@@ -5950,6 +6436,9 @@
           }
         } else if (fk === "name" || fk === "bossId" || fk === "groundId" || fk === "onekillGroundId") {
           p[fk] = el.value;
+          if (fk === "bossId" || fk === "groundId") {
+            syncTargetMonsterFromLegacyFields(p, fk);
+          }
         } else if (fk === "etaLevel") {
           p.etaLevel = parseEtaLevel(el.value, 0);
         } else {
@@ -6135,7 +6624,19 @@
 
     $("buildWorkspace").addEventListener("input", function (e) {
       var el = e.target;
-      if (!el || !el.dataset) return;
+      if (!el) return;
+      if (el.id === "mbMatrixSearchInput") {
+        _ui.matrixFilter.q = el.value || "";
+        var wrapEl = $("mbMatrixTableWrap");
+        if (wrapEl) {
+          var bM = getBuildState();
+          var pM = bM.presets[String(bM.activePreset)];
+          var evM = evaluateBuild(pM);
+          wrapEl.innerHTML = renderMatrixTableHtml(pM, evM);
+        }
+        return;
+      }
+      if (!el.dataset) return;
       var inScope = typeof el.closest === "function" && (el.closest("#mbSideDrawer") || el.closest("#mbSpecModal"));
       if (!inScope) return;
       var b = getBuildState();
@@ -6168,6 +6669,7 @@
       } else if (el.dataset.mbField && ["etaLevel", "runeLevel", "element", "skillPct", "critPct", "hits", "weaponAdd"].indexOf(el.dataset.mbField) >= 0) {
         var fk = el.dataset.mbField;
         p[fk] = fk === "etaLevel" ? parseEtaLevel(raw, 0) : (Number(raw) || 0);
+        if (["skillPct", "critPct", "hits"].indexOf(fk) >= 0) p.skillCustomized = true;
         touched = true;
       }
       if (!touched) return;
@@ -6196,6 +6698,8 @@
         var sStats = wsEl.querySelector("[data-mb-sum-stats]");
         if (sStats) sStats.textContent = evNow.keyMap.pChar + " " + fmtNum(evNow.effStats[evNow.keyMap.pChar]) + " · DEX " + fmtNum(evNow.effStats.DEX);
         var sPure = wsEl.querySelector("[data-mb-sum-pure-total]");
+        var pureWarning = wsEl.querySelector("[data-mb-pure-stat-warning]");
+        if (pureWarning) pureWarning.hidden = !hasPureStatOverCap(p.stats);
         if (sPure) {
           var newSum = STAT_META.reduce(function (accS, smI) { return accS + (Number(p.stats[smI.key]) || 0); }, 0);
           sPure.textContent = fmtNum(newSum);
@@ -6282,10 +6786,14 @@
     _buffData = (normBuffIn && (normBuffIn.exp.buffs.length > 0 || normBuffIn.rare.buffs.length > 0)) ? c.buffData : (fbAll.calcBuffs || c.buffData || _buffData);
     _onekillData = (c.onekillData && typeof c.onekillData === "object") ? c.onekillData : (fbAll.calcPhaseB || _onekillData);
     _farmingData = (c.farmingData && typeof c.farmingData === "object") ? c.farmingData : (fbAll.calcFarming || _farmingData);
+    _monstersData = (c.monstersData && typeof c.monstersData === "object") ? c.monstersData : (fbAll.monsters || _monstersData);
+    _questsData = Array.isArray(c.questsData) ? c.questsData : (fbAll.quests || _questsData);
     if (typeof c.onSubTabChange === "function") _callbacks.onSubTabChange = c.onSubTabChange;
     if (typeof c.onOpenCalcTab === "function") _callbacks.onOpenCalcTab = c.onOpenCalcTab;
     if (typeof c.onBuildChange === "function") _callbacks.onBuildChange = c.onBuildChange;
     if (typeof c.onToast === "function") _callbacks.onToast = c.onToast;
+    if (typeof c.onOpenBossGuide === "function") _callbacks.onOpenBossGuide = c.onOpenBossGuide;
+    if (typeof c.onJumpToQuest === "function") _callbacks.onJumpToQuest = c.onJumpToQuest;
     bindEvents();
     if (getEquippedCount() > 0) {
       syncAllCalculatorsSilent();
@@ -6300,15 +6808,6 @@
     var types = Array.isArray(d.calcTypes) ? d.calcTypes : [];
     var typeCfg = types.find(function (t) { return t.id === p.calcType; }) || types[0];
     if (!p || !typeCfg) return { applied: 0, slots: [] };
-
-    // Repair legacy default stats (STAB=310, INT=1) on non-STAB profiles before applying set
-    if (p.stats && p.stats.STAB === 310) {
-      if ((p.calcType === "MATK" || p.calcType === "MBLADE") && p.stats.INT <= 10) {
-        p.stats = { STAB: 1, HACK: p.calcType === "MBLADE" ? 310 : 1, INT: 310, DEF: 200, MR: p.calcType === "MATK" ? 200 : 100, DEX: 310, AGI: 310 };
-      } else if (p.calcType === "MR" && p.stats.MR <= 100 && p.stats.INT <= 10) {
-        p.stats = { STAB: 1, HACK: 1, INT: 200, DEF: 200, MR: 310, DEX: 310, AGI: 310 };
-      }
-    }
 
     _ui.prevEvalSnap = evaluateBuild(p);
     var equippedSlots = [];
@@ -6462,6 +6961,33 @@
     closeSlotDrawer: closeSlotDrawer,
     commitToBe: commitToBe,
     resetToBe: resetToBe,
-    getToBeChangedKeys: getToBeChangedKeys
+    getToBeChangedKeys: getToBeChangedKeys,
+    bindTargetPicker: bindTargetPicker,
+    calculatorTarget: function (mode, calc) {
+      var b = getBuildState();
+      var p = b.presets[b.activePreset];
+      var m = resolveSelectedMonster(p);
+      var hunt = mode === "onekill";
+      if (calc && m) {
+        var damage = calc.damage;
+        var key = hunt ? "onekillGroundId" : "calcDamageBossId";
+        var activeId = hunt ? calc.onekill.groundId : damage.presets[damage.activePreset].bossId;
+        if ((m.entityType === "mob") !== hunt || (m[key] && m[key] !== activeId)) {
+          m = getMonstersData().monsters.find(function (candidate) {
+            return (candidate.entityType === "mob") === hunt && candidate[key] === activeId;
+          });
+        }
+      }
+      if (!m) return { monster: null, mapped: true, html: targetPicker(null) };
+      var ck = evaluateMonsterChecks(evaluateBuild(p), p, m);
+      return { monster: m, mapped: hasDamageModel(m), html: targetPicker(m) + targetConditions(m, ck, p) +
+        [ ["관통", ck.pierce], ["주스탯", ck.primaryStat], ["명중", ck.acc], ["크리", ck.crit] ].map(function (pair) {
+          return '<span class="mb-entry-req">' + pair[0] + ' ' + hudCutBadge(pair[1]) + '</span>';
+        }).join("") };
+    },
+    jumpToTargetQuest: function (id) { _callbacks.onJumpToQuest(id); },
+    selectTargetMonster: selectTargetMonster,
+    getMonstersData: getMonstersData,
+    evaluateMonsterChecks: evaluateMonsterChecks
   };
 })(window);

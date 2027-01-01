@@ -1,0 +1,4012 @@
+{
+  "version": "2026.12",
+  "groups": [
+    {
+      "id": "quest_gate",
+      "name": "퀘스트 · 외전 관문",
+      "kind": "quest",
+      "order": 1
+    },
+    {
+      "id": "spirit_abandon",
+      "name": "정령의 신전 · 어밴던 로드",
+      "kind": "boss",
+      "order": 2
+    },
+    {
+      "id": "catacomb_alecto",
+      "name": "카타콤 · 알렉토 · 아카드",
+      "kind": "boss",
+      "order": 3
+    },
+    {
+      "id": "mercurial_cave",
+      "name": "머큐리얼 케이브",
+      "kind": "boss",
+      "order": 4
+    },
+    {
+      "id": "abyss_dungeon",
+      "name": "어비스 (일반 · 어려움 · 지옥)",
+      "kind": "boss",
+      "order": 5
+    },
+    {
+      "id": "shinjo_relic",
+      "name": "신조의 둥지 · 고대 렐릭 성소",
+      "kind": "boss",
+      "order": 6
+    },
+    {
+      "id": "eclipse_boss",
+      "name": "이클립스 보스 · 보조",
+      "kind": "boss",
+      "order": 7
+    },
+    {
+      "id": "siokahn_eta",
+      "name": "시오칸하임 · 에타 육성",
+      "kind": "boss",
+      "order": 8
+    },
+    {
+      "id": "lumina_corridor",
+      "name": "루미나의 회랑",
+      "kind": "boss",
+      "order": 9
+    },
+    {
+      "id": "apeteria_raid",
+      "name": "아페테리아 · 이클립스 토벌",
+      "kind": "boss",
+      "order": 10
+    },
+    {
+      "id": "rubicona_end",
+      "name": "루비코나 · 주화단 · 격리실",
+      "kind": "boss",
+      "order": 11
+    },
+    {
+      "id": "field_bosses",
+      "name": "필드보스 · 프라바 정시",
+      "kind": "field",
+      "order": 12
+    },
+    {
+      "id": "hunting_mobs",
+      "name": "일반 사냥터 몬스터",
+      "kind": "hunting",
+      "order": 13
+    }
+  ],
+  "monsters": [
+    {
+      "id": "derinsehir_kardesh",
+      "groupId": "quest_gate",
+      "name": "카르데쉬",
+      "aliases": [
+        "데린세히르",
+        "산스루",
+        "외전1"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "",
+      "questId": "derinsehir_entry",
+      "entryReqs": {
+        "reqQuests": [
+          "derinsehir_entry"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "데린세히르 1~5층 보스 · 0→310 고속 육성 시 스킵 가능 (세부 수치 비공개)."
+    },
+    {
+      "id": "gaiden4_ptoma",
+      "groupId": "quest_gate",
+      "name": "프토마 (봉인된 궁전)",
+      "aliases": [
+        "외전4",
+        "봉궁",
+        "프토마",
+        "필멸의땅",
+        "외전 4"
+      ],
+      "difficulty": "퀘스트",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "gaiden4_ptoma",
+      "questId": "gaiden_4",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_4"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "외전 4(필멸의 땅) 핵심 보스 · 버닝 지원 장비로 솔플 무난."
+    },
+    {
+      "id": "tir_ishtar",
+      "groupId": "quest_gate",
+      "name": "이슈타르 (티르칼라그)",
+      "aliases": [
+        "외전5",
+        "티르칼라그",
+        "이슈타르",
+        "1극",
+        "외전 5"
+      ],
+      "difficulty": "퀘스트",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "tir_ishtar",
+      "questId": "gaiden_5",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_5"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "티르칼라그 1번 관문 · 원형/직선 장판 회피하며 꾸준히 딜."
+    },
+    {
+      "id": "tir_nimoroid",
+      "groupId": "quest_gate",
+      "name": "니모로이드 (티르칼라그)",
+      "aliases": [
+        "외전5",
+        "티르칼라그",
+        "니모로이드",
+        "1극",
+        "외전 5"
+      ],
+      "difficulty": "퀘스트",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "tir_nimoroid",
+      "questId": "gaiden_5",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_5"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "puzzle"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "티르칼라그 2번 관문 · 보호막/방어 패턴 해제 후 딜 집중."
+    },
+    {
+      "id": "tir_nergal",
+      "groupId": "quest_gate",
+      "name": "네르갈 (티르칼라그)",
+      "aliases": [
+        "외전5",
+        "티르칼라그",
+        "네르갈",
+        "1극",
+        "외전 5"
+      ],
+      "difficulty": "퀘스트",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "tir_nergal",
+      "questId": "gaiden_5",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_5"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "instakill"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "티르칼라그 최종 보스 · 광역 전조 장판 회피 필수 (완료 후 누스카의 전언 진행)."
+    },
+    {
+      "id": "extreme2_akan",
+      "groupId": "quest_gate",
+      "name": "아칸 (2차 극한)",
+      "aliases": [
+        "2극",
+        "2차극한",
+        "아칸",
+        "2차 극한"
+      ],
+      "difficulty": "퀘스트",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "extreme2_akan",
+      "questId": "extreme_2",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_4",
+          "gaiden_5"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "솔플이 어려우면 매일 14:30 / 21:30 KST 필드보스 아칸 1타 참여로 인정 가능!"
+    },
+    {
+      "id": "lost_island_p1_lokagos",
+      "groupId": "quest_gate",
+      "name": "선봉대장 로카고스 (상실 Part.1)",
+      "aliases": [
+        "상실1",
+        "상실의섬",
+        "로카고스",
+        "상실의조각",
+        "상실 Part.1"
+      ],
+      "difficulty": "퀘스트",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "lost_island_bosses",
+      "questId": "lost_island_p1",
+      "entryReqs": {
+        "reqQuests": [
+          "ep3_ch2"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "처치 시 '상실의 조각' 획득 → 에타 개방 & 오방헬 직행 해금! 공식 미공개 · 참고 명중 ~1,500~1,600 권장."
+    },
+    {
+      "id": "lost_island_p2_peanut",
+      "groupId": "quest_gate",
+      "name": "가짜 피넛 교수 (상실 Part.2)",
+      "aliases": [
+        "상실2",
+        "피넛",
+        "가짜피넛",
+        "이클립스해금",
+        "상실 Part.2"
+      ],
+      "difficulty": "퀘스트",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "lost_island_bosses",
+      "questId": "lost_island_p2",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p1",
+          "ep3_ch3"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "갓 5각 유저 대표 스펙 벽! 처치 시 이클립스 6보스/아페테리아 입장 해금. 공식 미공개 · 참고 명중 ~1,500~1,600 권장."
+    },
+    {
+      "id": "orly_normal_boss",
+      "groupId": "quest_gate",
+      "name": "오를리 방어전 (일반)",
+      "aliases": [
+        "오방일",
+        "오를리일반"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "orly_hell",
+      "questId": "orly_normal",
+      "entryReqs": {
+        "reqQuests": [
+          "ep3_ch7"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "오를리 방어전 지옥(오방헬) 선행 1회 클리어용 일반 단계."
+    },
+    {
+      "id": "spirit_fire_hell",
+      "groupId": "spirit_abandon",
+      "name": "정령의 신전 (불 · 지옥)",
+      "aliases": [
+        "정령",
+        "불신전",
+        "3각",
+        "에베스"
+      ],
+      "difficulty": "지옥",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "spirit_temple_3rd",
+      "questId": "awakening_3",
+      "entryReqs": {
+        "reqQuests": [
+          "awakening_3"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "3차 각성 & 에베스의 훈련(100마리) 병행 추천 · 속성 장판 회피."
+    },
+    {
+      "id": "abandon_titan",
+      "groupId": "spirit_abandon",
+      "name": "타이탄 (어밴던 로드)",
+      "aliases": [
+        "타이탄",
+        "어밴던",
+        "반사보스",
+        "5~6단계"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "abandon_titan",
+      "questId": "abandon_road",
+      "entryReqs": {
+        "reqQuests": [
+          "abandon_road"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "reflect",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "보라 실드 발동 시 딜 반사 즉사 — 실드 끝날 때까지 술래잡기 필수!"
+    },
+    {
+      "id": "abandon_nu",
+      "groupId": "spirit_abandon",
+      "name": "누 (어밴던 로드)",
+      "aliases": [
+        "누",
+        "어밴던",
+        "5~6단계"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "abandon_nu",
+      "questId": "abandon_road",
+      "entryReqs": {
+        "reqQuests": [
+          "abandon_road"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "즉사급 광역 장판 · 강타 패턴 예고 시 즉시 외곽 이탈!"
+    },
+    {
+      "id": "abandon_road_stage5",
+      "groupId": "spirit_abandon",
+      "name": "어밴던 로드 5단계 잡몹",
+      "aliases": [
+        "어밴던5",
+        "어5",
+        "5단계"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "abandon_5",
+      "bossGuideId": "abandon_road",
+      "questId": "abandon_road",
+      "entryReqs": {
+        "reqQuests": [
+          "abandon_road"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 1050,
+        "accRec": 1050,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 1,050 확보 시 5단계 파밍 원활 (타이탄/누 보스 기믹 주의)."
+    },
+    {
+      "id": "abandon_road_stage6",
+      "groupId": "spirit_abandon",
+      "name": "어밴던 로드 6단계 잡몹",
+      "aliases": [
+        "어밴던6",
+        "어6",
+        "6단계"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "abandon_6",
+      "bossGuideId": "abandon_road",
+      "questId": "abandon_road",
+      "entryReqs": {
+        "reqQuests": [
+          "abandon_road"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 1600,
+        "accRec": 1650,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 1,600~1,650 권장 · 시드 주머니(ELSO) 수급 핵심 파밍처."
+    },
+    {
+      "id": "catacomb_hekate",
+      "groupId": "catacomb_alecto",
+      "name": "암흑술사 헤카테",
+      "aliases": [
+        "카타콤",
+        "헤카테",
+        "금관"
+      ],
+      "difficulty": "지옥",
+      "entityType": "boss",
+      "calcDamageBossId": "catacomb_hell",
+      "advisorTargetId": "catacomb_hell",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "catacomb_hekate",
+      "questId": "catacomb",
+      "entryReqs": {
+        "reqQuests": [
+          "catacomb"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 7000,
+        "effCut": 8500,
+        "dmgRedPct": 10,
+        "accMin": 1050,
+        "accRec": null,
+        "critMin": 1800,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 900,
+          "singleRec": null,
+          "mrMin": 900,
+          "mrRec": null,
+          "hybridMin": 1100,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "카타콤 지옥 공통 컷(명중 1,050 / 크리 1,800) · 장판 회피 및 금관 장식 파밍."
+    },
+    {
+      "id": "catacomb_moros",
+      "groupId": "catacomb_alecto",
+      "name": "피의 폭군 모로스",
+      "aliases": [
+        "카타콤",
+        "모로스"
+      ],
+      "difficulty": "지옥",
+      "entityType": "boss",
+      "calcDamageBossId": "catacomb_hell",
+      "advisorTargetId": "catacomb_hell",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "catacomb_moros",
+      "questId": "catacomb",
+      "entryReqs": {
+        "reqQuests": [
+          "catacomb"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 7000,
+        "effCut": 8500,
+        "dmgRedPct": 10,
+        "accMin": 1050,
+        "accRec": null,
+        "critMin": 1800,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 900,
+          "singleRec": null,
+          "mrMin": 900,
+          "mrRec": null,
+          "hybridMin": 1100,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "카타콤 지옥 공통 컷(명중 1,050 / 크리 1,800) · 연속 장판만 피하면 무난."
+    },
+    {
+      "id": "catacomb_nyx",
+      "groupId": "catacomb_alecto",
+      "name": "사명의 계승자 닉스",
+      "aliases": [
+        "카타콤",
+        "닉스"
+      ],
+      "difficulty": "지옥",
+      "entityType": "boss",
+      "calcDamageBossId": "catacomb_hell",
+      "advisorTargetId": "catacomb_hell",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "catacomb_nyx",
+      "questId": "catacomb",
+      "entryReqs": {
+        "reqQuests": [
+          "catacomb"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 7000,
+        "effCut": 8500,
+        "dmgRedPct": 10,
+        "accMin": 1050,
+        "accRec": null,
+        "critMin": 1800,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 900,
+          "singleRec": null,
+          "mrMin": 900,
+          "mrRec": null,
+          "hybridMin": 1100,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "카타콤 지옥 최종 보스 · 공통 컷 상속 (세부 개별 패턴 수치 비공개)."
+    },
+    {
+      "id": "alecto_rage",
+      "groupId": "catacomb_alecto",
+      "name": "분노의 알렉토",
+      "aliases": [
+        "알렉토",
+        "보스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "alecto",
+      "advisorTargetId": "alecto",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "alecto_boss",
+      "questId": "alecto",
+      "entryReqs": {
+        "reqQuests": [
+          "alecto"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 6500,
+        "effCut": 8000,
+        "dmgRedPct": 10,
+        "accMin": 1000,
+        "accRec": null,
+        "critMin": 1800,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 900,
+          "singleRec": null,
+          "mrMin": 900,
+          "mrRec": null,
+          "hybridMin": 1100,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 1,000 / 크리 1,800 · 돌진·광역 전조 확인 후 측면 회피."
+    },
+    {
+      "id": "acadrat_255_boss",
+      "groupId": "catacomb_alecto",
+      "name": "아카드라트: 림보 보스",
+      "aliases": [
+        "아카드",
+        "림보",
+        "255"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "acadrat_255",
+      "questId": "acadrat_limbo_entry",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_5",
+          "acadrat_limbo_entry"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "1차 극한 완료 후 원격 '누스카의 전언' 별도 완료해야 입장 가능."
+    },
+    {
+      "id": "underground_wraith",
+      "groupId": "catacomb_alecto",
+      "name": "지하 망령 (신조/외전 구간)",
+      "aliases": [
+        "지하망령",
+        "망령"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "underground_wraith",
+      "questId": "",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "세부 수치 비공개 · 광역 장판 회피 중심 (보스 공략 카드 참고)."
+    },
+    {
+      "id": "mercurial_selion",
+      "groupId": "mercurial_cave",
+      "name": "셀리온 (머큐리얼 케이브)",
+      "aliases": [
+        "머큐",
+        "셀리온"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "mercurial",
+      "advisorTargetId": "mercurial",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "mercurial_cave",
+      "questId": "mercurial",
+      "entryReqs": {
+        "reqQuests": [
+          "mercurial"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 6500,
+        "effCut": 8000,
+        "dmgRedPct": 10,
+        "accMin": 1000,
+        "accRec": null,
+        "critMin": 1800,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 800,
+          "singleRec": null,
+          "mrMin": 800,
+          "mrRec": null,
+          "hybridMin": 1000,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "머큐리얼 공통 컷(1,000 / 1,800) · 장판 회피 및 초반 코어 재료 파밍."
+    },
+    {
+      "id": "mercurial_biskara",
+      "groupId": "mercurial_cave",
+      "name": "비스카라 (머큐리얼 케이브)",
+      "aliases": [
+        "머큐",
+        "비스카라"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "mercurial",
+      "advisorTargetId": "mercurial",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "mercurial_cave",
+      "questId": "mercurial",
+      "entryReqs": {
+        "reqQuests": [
+          "mercurial"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 6500,
+        "effCut": 8000,
+        "dmgRedPct": 10,
+        "accMin": 1000,
+        "accRec": null,
+        "critMin": 1800,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 800,
+          "singleRec": null,
+          "mrMin": 800,
+          "mrRec": null,
+          "hybridMin": 1000,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "머큐리얼 공통 컷(1,000 / 1,800) · 공격 예고 장판 이탈."
+    },
+    {
+      "id": "mercurial_fride",
+      "groupId": "mercurial_cave",
+      "name": "프리데 (머큐리얼 케이브)",
+      "aliases": [
+        "머큐",
+        "프리데"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "mercurial",
+      "advisorTargetId": "mercurial",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "mercurial_cave",
+      "questId": "mercurial",
+      "entryReqs": {
+        "reqQuests": [
+          "mercurial"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 6500,
+        "effCut": 8000,
+        "dmgRedPct": 10,
+        "accMin": 1000,
+        "accRec": null,
+        "critMin": 1800,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 800,
+          "singleRec": null,
+          "mrMin": 800,
+          "mrRec": null,
+          "hybridMin": 1000,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "머큐리얼 공통 컷(1,000 / 1,800) · 지원 장비로 무난 돌파."
+    },
+    {
+      "id": "mercurial_silvia",
+      "groupId": "mercurial_cave",
+      "name": "실비아 (머큐리얼 케이브)",
+      "aliases": [
+        "머큐",
+        "실비아"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "mercurial",
+      "advisorTargetId": "mercurial",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "mercurial_cave",
+      "questId": "mercurial",
+      "entryReqs": {
+        "reqQuests": [
+          "mercurial"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 6500,
+        "effCut": 8000,
+        "dmgRedPct": 10,
+        "accMin": 1000,
+        "accRec": null,
+        "critMin": 1800,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 800,
+          "singleRec": null,
+          "mrMin": 800,
+          "mrRec": null,
+          "hybridMin": 1000,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "머큐리얼 공통 컷(1,000 / 1,800) · 상태이상 해제 물약 지참 권장."
+    },
+    {
+      "id": "mercurial_luminous",
+      "groupId": "mercurial_cave",
+      "name": "루미너스 (머큐리얼 케이브)",
+      "aliases": [
+        "머큐",
+        "루미너스",
+        "보스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "mercurial",
+      "advisorTargetId": "mercurial",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "mercurial_cave",
+      "questId": "mercurial",
+      "entryReqs": {
+        "reqQuests": [
+          "mercurial"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 6500,
+        "effCut": 8000,
+        "dmgRedPct": 10,
+        "accMin": 1000,
+        "accRec": null,
+        "critMin": 1800,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 800,
+          "singleRec": null,
+          "mrMin": 800,
+          "mrRec": null,
+          "hybridMin": 1000,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "instakill"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "머큐리얼 대표 보스 · 핵심 전조 장판만 피하면 솔플 무난."
+    },
+    {
+      "id": "abyss_normal_boss",
+      "groupId": "abyss_dungeon",
+      "name": "어비스 (일반)",
+      "aliases": [
+        "어일",
+        "어비스일반"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "abyss_normal",
+      "advisorTargetId": "abyss_normal",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "abyss_bosses",
+      "questId": "abyss_treasure",
+      "entryReqs": {
+        "reqQuests": [
+          "abyss_treasure"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 7500,
+        "effCut": 9000,
+        "dmgRedPct": 12,
+        "accMin": 1100,
+        "accRec": null,
+        "critMin": 2000,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 950,
+          "singleRec": null,
+          "mrMin": 950,
+          "mrRec": null,
+          "hybridMin": 1200,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 1,100 / 크리 2,000 · 어비스 장비/재료 입문 코스."
+    },
+    {
+      "id": "abyss_hard_apostle2",
+      "groupId": "abyss_dungeon",
+      "name": "심연의 제2사도 (어려움)",
+      "aliases": [
+        "어어",
+        "어비스어려움",
+        "2사도",
+        "어비스반사"
+      ],
+      "difficulty": "어려움",
+      "entityType": "boss",
+      "calcDamageBossId": "abyss_hard",
+      "advisorTargetId": "abyss_hard",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "abyss_bosses",
+      "questId": "abyss_treasure",
+      "entryReqs": {
+        "reqQuests": [
+          "abyss_treasure"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 8500,
+        "effCut": 10200,
+        "dmgRedPct": 15,
+        "accMin": 1250,
+        "accRec": null,
+        "critMin": 2200,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1100,
+          "singleRec": null,
+          "mrMin": 1100,
+          "mrRec": null,
+          "hybridMin": 1400,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "reflect",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "2사도 반사 패턴 발동 시 딜 즉시 중지! (명중 1,250 / 크리 2,200)"
+    },
+    {
+      "id": "abyss_hell_apostle2",
+      "groupId": "abyss_dungeon",
+      "name": "어비스 2사도 (지옥)",
+      "aliases": [
+        "어헬",
+        "어비스지옥",
+        "2사도",
+        "어비스반사"
+      ],
+      "difficulty": "지옥",
+      "entityType": "boss",
+      "calcDamageBossId": "abyss_hell",
+      "advisorTargetId": "abyss_hell",
+      "onekillGroundId": "",
+      "hitGroundId": "abyss_deep_hell",
+      "bossGuideId": "abyss_bosses",
+      "questId": "abyss_treasure",
+      "entryReqs": {
+        "reqQuests": [
+          "abyss_treasure"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 9000,
+        "effCut": 11000,
+        "dmgRedPct": 16,
+        "accMin": 1350,
+        "accRec": 1400,
+        "critMin": 2400,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1250,
+          "singleRec": null,
+          "mrMin": 1300,
+          "mrRec": null,
+          "hybridMin": 1600,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "reflect",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "4각 핵심 파밍! 2사도 반사 패턴 시 딜 중지 필수 (명중 1,350 / 크리 2,400)."
+    },
+    {
+      "id": "abyss_ex_mob",
+      "groupId": "abyss_dungeon",
+      "name": "어비스 EX",
+      "aliases": [
+        "어비스EX",
+        "어ex",
+        "EX"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "abyss_ex",
+      "bossGuideId": "abyss_bosses",
+      "questId": "abyss_treasure",
+      "entryReqs": {
+        "reqQuests": [
+          "abyss_treasure"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 1500,
+        "accRec": 1550,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 1,500~1,550 권장 · 수호자의 증표 및 어비스 재료 파밍."
+    },
+    {
+      "id": "abyss_coremaster",
+      "groupId": "abyss_dungeon",
+      "name": "어비스 코어 마스터 던전",
+      "aliases": [
+        "코마",
+        "코어마스터",
+        "코어던전",
+        "코어"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "abyss_coremaster",
+      "bossGuideId": "core_master",
+      "questId": "core_master",
+      "entryReqs": {
+        "reqQuests": [
+          "core_master"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 1450,
+        "accRec": 1500,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "puzzle"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 1,450~1,500 · 코어 강화 재료 주간 핵심 수급처."
+    },
+    {
+      "id": "abyss_deep_vi",
+      "groupId": "abyss_dungeon",
+      "name": "어비스 심층 VI (에타 Lv.1~5 사냥)",
+      "aliases": [
+        "어비스심층",
+        "심층6",
+        "에타초반",
+        "심층 VI"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "abyss_deep_hell",
+      "bossGuideId": "abyss_bosses",
+      "questId": "abyss_deep",
+      "entryReqs": {
+        "reqQuests": [
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 1350,
+        "accRec": 1400,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "1~100층 자동 소환 사냥 (룬의 정원 우즈 100층 돌파권 판매)."
+    },
+    {
+      "id": "shinjo_normal",
+      "groupId": "shinjo_relic",
+      "name": "신조의 둥지 (일반)",
+      "aliases": [
+        "신일",
+        "신조일반",
+        "신조"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "shinjo_normal",
+      "advisorTargetId": "shinjo_normal",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "shinjo_nest",
+      "questId": "shinjo_nest",
+      "entryReqs": {
+        "reqQuests": [
+          "shinjo_nest"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 8000,
+        "effCut": 9800,
+        "dmgRedPct": 14,
+        "accMin": 1200,
+        "accRec": null,
+        "critMin": 2200,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1100,
+          "singleRec": null,
+          "mrMin": 1100,
+          "mrRec": null,
+          "hybridMin": 1400,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 1,200 / 크리 2,200 · 주 7회 신조의 기운 파밍 (듀얼부스터 2배)."
+    },
+    {
+      "id": "shinjo_hard",
+      "groupId": "shinjo_relic",
+      "name": "신조의 둥지 (어려움)",
+      "aliases": [
+        "신어",
+        "신조어려움",
+        "신조"
+      ],
+      "difficulty": "어려움",
+      "entityType": "boss",
+      "calcDamageBossId": "shinjo_hard",
+      "advisorTargetId": "shinjo_hard",
+      "onekillGroundId": "",
+      "hitGroundId": "abyss_phoenix_hard",
+      "bossGuideId": "shinjo_nest",
+      "questId": "shinjo_nest",
+      "entryReqs": {
+        "reqQuests": [
+          "shinjo_nest"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 9000,
+        "effCut": 11000,
+        "dmgRedPct": 16,
+        "accMin": 1300,
+        "accRec": 1350,
+        "critMin": 2400,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1250,
+          "singleRec": null,
+          "mrMin": 1300,
+          "mrRec": null,
+          "hybridMin": 1600,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "instakill"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 1,300~1,350 / 크리 2,400 · 신조 렐릭 성장 핵심."
+    },
+    {
+      "id": "relic_sanc_1_3",
+      "groupId": "shinjo_relic",
+      "name": "고대 렐릭의 성소 (1~3단)",
+      "aliases": [
+        "성소",
+        "렐릭성소",
+        "1~3단"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "relic_sanc_1_3",
+      "bossGuideId": "ancient_relic_sanctuary",
+      "questId": "shinjo_relic",
+      "entryReqs": {
+        "reqQuests": [
+          "shinjo_relic"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 1480,
+        "accRec": 1480,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "1~3단 · 명중 1,480 기준."
+    },
+    {
+      "id": "relic_sanc_4_6",
+      "groupId": "shinjo_relic",
+      "name": "고대 렐릭의 성소 (4~6단)",
+      "aliases": [
+        "성소",
+        "렐릭성소",
+        "4~6단"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "relic_sanc_4_6",
+      "bossGuideId": "ancient_relic_sanctuary",
+      "questId": "shinjo_relic",
+      "entryReqs": {
+        "reqQuests": [
+          "shinjo_relic"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 1550,
+        "accRec": 1550,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "4~6단 · 명중 1,550 기준."
+    },
+    {
+      "id": "relic_sanc_7_10",
+      "groupId": "shinjo_relic",
+      "name": "고대 렐릭의 성소 (7~10단)",
+      "aliases": [
+        "성소",
+        "렐릭성소",
+        "7단",
+        "10단",
+        "7~10단"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "relic_sanc_7_10",
+      "bossGuideId": "ancient_relic_sanctuary",
+      "questId": "shinjo_relic",
+      "entryReqs": {
+        "reqQuests": [
+          "shinjo_relic"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 1700,
+        "accRec": 1700,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "3·12·6시 석상 기믹 해제 필수 · 명중 1,700 기준."
+    },
+    {
+      "id": "relic_sanc_11_13",
+      "groupId": "shinjo_relic",
+      "name": "고대 렐릭의 성소 (11~13단 · 루나리아)",
+      "aliases": [
+        "성소",
+        "루나리아",
+        "11단",
+        "13단",
+        "11~13단"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "relic_sanc_11_13",
+      "bossGuideId": "ancient_relic_sanctuary",
+      "questId": "shinjo_relic",
+      "entryReqs": {
+        "reqQuests": [
+          "shinjo_relic"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 2400,
+        "accRec": 2450,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "명중 2,400~2,450 · 본격 파밍은 최소 아페테리아 일반 클리어급 권장."
+    },
+    {
+      "id": "relic_sanc_14_16",
+      "groupId": "shinjo_relic",
+      "name": "고대 렐릭의 성소 (14~16단)",
+      "aliases": [
+        "성소",
+        "루나리아",
+        "14단",
+        "16단",
+        "14~16단"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "relic_sanc_14_16",
+      "bossGuideId": "ancient_relic_sanctuary",
+      "questId": "shinjo_relic",
+      "entryReqs": {
+        "reqQuests": [
+          "shinjo_relic"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 2450,
+        "accRec": 2500,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "명중 2,450~2,500 · 석상 기믹 우선 처리 + 루나리아 어빌/부옵 미계승 주의."
+    },
+    {
+      "id": "relic_sanc_17_20",
+      "groupId": "shinjo_relic",
+      "name": "고대 렐릭의 성소 (17~20단)",
+      "aliases": [
+        "성소",
+        "루나리아",
+        "17단",
+        "20단",
+        "17~20단"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "relic_sanc_17_20",
+      "bossGuideId": "ancient_relic_sanctuary",
+      "questId": "shinjo_relic",
+      "entryReqs": {
+        "reqQuests": [
+          "shinjo_relic"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 2450,
+        "accRec": 2500,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "최상위 성소 · 명중 2,450~2,500 + 고스펙 생존/기믹 숙지 필수."
+    },
+    {
+      "id": "eclipse_lokagos",
+      "groupId": "eclipse_boss",
+      "name": "선봉대장 로카고스",
+      "aliases": [
+        "이클",
+        "이클6",
+        "로카고스",
+        "이1",
+        "이클립스 6보스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "eclipse_6",
+      "advisorTargetId": "eclipse_6",
+      "onekillGroundId": "",
+      "hitGroundId": "eclipse_6_boss",
+      "bossGuideId": "eclipse_rokagos",
+      "questId": "eclipse_boss",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 11500,
+        "effCut": 14500,
+        "dmgRedPct": 20,
+        "accMin": 1600,
+        "accRec": 1650,
+        "critMin": 3150,
+        "critRec": 3250,
+        "statCut": {
+          "singleMin": 1500,
+          "singleRec": 1700,
+          "mrMin": 1700,
+          "mrRec": 1900,
+          "hybridMin": 2200,
+          "hybridRec": 2450
+        },
+        "mobHp": null,
+        "hpMin": 600000
+      },
+      "hazardTags": [
+        "puzzle",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "상단 A핑크/B파랑/C초록 지원 구역 이동 · QTE 클릭 · 파란 원 창 내려찍기 회피!"
+    },
+    {
+      "id": "eclipse_etos",
+      "groupId": "eclipse_boss",
+      "name": "에토스 (이클립스 2/6)",
+      "aliases": [
+        "이클",
+        "이클6",
+        "에토스",
+        "이2",
+        "이클립스 6보스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "eclipse_6",
+      "advisorTargetId": "eclipse_6",
+      "onekillGroundId": "",
+      "hitGroundId": "eclipse_6_boss",
+      "bossGuideId": "eclipse_etos",
+      "questId": "eclipse_boss",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 11500,
+        "effCut": 14500,
+        "dmgRedPct": 20,
+        "accMin": 1600,
+        "accRec": 1650,
+        "critMin": 3150,
+        "critRec": 3250,
+        "statCut": {
+          "singleMin": 1500,
+          "singleRec": 1700,
+          "mrMin": 1700,
+          "mrRec": 1900,
+          "hybridMin": 2200,
+          "hybridRec": 2450
+        },
+        "mobHp": null,
+        "hpMin": 600000
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "회전/광역 전조 장판 파악 후 외곽 회피 · 이클립스 6보스 공통 컷 적용."
+    },
+    {
+      "id": "eclipse_cheria",
+      "groupId": "eclipse_boss",
+      "name": "체리아 (이클립스 3/6)",
+      "aliases": [
+        "이클",
+        "이클6",
+        "체리아",
+        "이3",
+        "이클립스 6보스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "eclipse_6",
+      "advisorTargetId": "eclipse_6",
+      "onekillGroundId": "",
+      "hitGroundId": "eclipse_6_boss",
+      "bossGuideId": "eclipse_cheria",
+      "questId": "eclipse_boss",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 11500,
+        "effCut": 14500,
+        "dmgRedPct": 20,
+        "accMin": 1600,
+        "accRec": 1650,
+        "critMin": 3150,
+        "critRec": 3250,
+        "statCut": {
+          "singleMin": 1500,
+          "singleRec": 1700,
+          "mrMin": 1700,
+          "mrRec": 1900,
+          "hybridMin": 2200,
+          "hybridRec": 2450
+        },
+        "mobHp": null,
+        "hpMin": 600000
+      },
+      "hazardTags": [
+        "prep",
+        "puzzle",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "체리아 전용 구슬/장판 기믹 해제 후 극딜 · 구원의 비약 지참 권장."
+    },
+    {
+      "id": "eclipse_matia",
+      "groupId": "eclipse_boss",
+      "name": "마티아 (이클립스 4/6)",
+      "aliases": [
+        "이클",
+        "이클6",
+        "마티아",
+        "이4",
+        "이클립스 6보스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "eclipse_6",
+      "advisorTargetId": "eclipse_6",
+      "onekillGroundId": "",
+      "hitGroundId": "eclipse_6_boss",
+      "bossGuideId": "eclipse_matia",
+      "questId": "eclipse_boss",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 11500,
+        "effCut": 14500,
+        "dmgRedPct": 20,
+        "accMin": 1600,
+        "accRec": 1650,
+        "critMin": 3150,
+        "critRec": 3250,
+        "statCut": {
+          "singleMin": 1500,
+          "singleRec": 1700,
+          "mrMin": 1700,
+          "mrRec": 1900,
+          "hybridMin": 2200,
+          "hybridRec": 2450
+        },
+        "mobHp": null,
+        "hpMin": 600000
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "마티아 연쇄 장판·상태이상 패턴 주의 · 체력 60만+ 안전선 권장."
+    },
+    {
+      "id": "eclipse_tirolos",
+      "groupId": "eclipse_boss",
+      "name": "티로로스 (이클립스 5/6)",
+      "aliases": [
+        "이클",
+        "이클6",
+        "티로로스",
+        "이5",
+        "이클립스 6보스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "eclipse_6",
+      "advisorTargetId": "eclipse_6",
+      "onekillGroundId": "",
+      "hitGroundId": "eclipse_6_boss",
+      "bossGuideId": "eclipse_tirolos",
+      "questId": "eclipse_boss",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 11500,
+        "effCut": 14500,
+        "dmgRedPct": 20,
+        "accMin": 1600,
+        "accRec": 1650,
+        "critMin": 3150,
+        "critRec": 3250,
+        "statCut": {
+          "singleMin": 1500,
+          "singleRec": 1700,
+          "mrMin": 1700,
+          "mrRec": 1900,
+          "hybridMin": 2200,
+          "hybridRec": 2450
+        },
+        "mobHp": null,
+        "hpMin": 600000
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "고위력 돌진/범위기 전조 확인 후 즉시 회피 · 이클립스 공통 컷 적용."
+    },
+    {
+      "id": "eclipse_lykos",
+      "groupId": "eclipse_boss",
+      "name": "라이코스 (이클립스 6/6)",
+      "aliases": [
+        "이클",
+        "이클6",
+        "라이코스",
+        "이6",
+        "이클립스 6보스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "eclipse_6",
+      "advisorTargetId": "eclipse_6",
+      "onekillGroundId": "",
+      "hitGroundId": "eclipse_6_boss",
+      "bossGuideId": "eclipse_lykos",
+      "questId": "eclipse_boss",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 11500,
+        "effCut": 14500,
+        "dmgRedPct": 20,
+        "accMin": 1600,
+        "accRec": 1650,
+        "critMin": 3150,
+        "critRec": 3250,
+        "statCut": {
+          "singleMin": 1500,
+          "singleRec": 1700,
+          "mrMin": 1700,
+          "mrRec": 1900,
+          "hybridMin": 2200,
+          "hybridRec": 2450
+        },
+        "mobHp": null,
+        "hpMin": 600000
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "이클립스 6보스 마지막 관문 · 바닥 범위기 회피 및 쿨타임 분배 중요."
+    },
+    {
+      "id": "eclipse_supply",
+      "groupId": "eclipse_boss",
+      "name": "빼앗긴 보급품 탈환",
+      "aliases": [
+        "보급품",
+        "탈환",
+        "하얀파란노란",
+        "보조 던전"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "eclipse_supply",
+      "advisorTargetId": "eclipse_supply",
+      "onekillGroundId": "",
+      "hitGroundId": "supply_reclaim",
+      "bossGuideId": "eclipse_supply",
+      "questId": "eclipse_boss",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 11500,
+        "effCut": 14500,
+        "dmgRedPct": 20,
+        "accMin": 2100,
+        "accRec": 2150,
+        "critMin": 3150,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1500,
+          "singleRec": null,
+          "mrMin": 1700,
+          "mrRec": null,
+          "hybridMin": 2200,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "암호 입력 순서 고정: 하얀색 → 파란색 → 노란색!"
+    },
+    {
+      "id": "eclipse_commando",
+      "groupId": "eclipse_boss",
+      "name": "별동대 토벌",
+      "aliases": [
+        "별동대",
+        "평타무기",
+        "보조 던전"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "eclipse_commando",
+      "advisorTargetId": "eclipse_commando",
+      "onekillGroundId": "",
+      "hitGroundId": "taskforce_boss",
+      "bossGuideId": "eclipse_commando",
+      "questId": "eclipse_boss",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 11500,
+        "effCut": 14500,
+        "dmgRedPct": 20,
+        "accMin": 1700,
+        "accRec": 1700,
+        "critMin": 3200,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1500,
+          "singleRec": null,
+          "mrMin": 1600,
+          "mrRec": null,
+          "hybridMin": 2000,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "잡몹 1,550 / 보스 1,700 · 평타 기믹 구간에 저레벨 평타 무기 스왑 준비."
+    },
+    {
+      "id": "siokahn_forge_mob",
+      "groupId": "siokahn_eta",
+      "name": "시오칸하임 대장간 (일반몹)",
+      "aliases": [
+        "시오칸",
+        "대장간",
+        "형제의대장간",
+        "에타사냥",
+        "사냥터"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "siokahn",
+      "hitGroundId": "siokahn_forge",
+      "bossGuideId": "siokahn_bosses",
+      "questId": "shiokan_odin",
+      "entryReqs": {
+        "reqQuests": [
+          "eta_unlock"
+        ],
+        "etaLv": 5,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 3200,
+        "effCut": 5500,
+        "dmgRedPct": 0,
+        "accMin": 1750,
+        "accRec": 1800,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": 24500000,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "형제의 대장간 일반 몹(HP 2,450만) · 1킬 세팅 시 시간당 ~15만 ELSO · 랜덤 오딘 난입."
+    },
+    {
+      "id": "siokahn_boss_subjugation",
+      "groupId": "siokahn_eta",
+      "name": "시오칸하임 보스 토벌전 (주의 14종)",
+      "aliases": [
+        "시오칸보스",
+        "시보토",
+        "토벌전",
+        "보스 토벌"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "siokahn_boss",
+      "advisorTargetId": "siokahn_boss",
+      "onekillGroundId": "",
+      "hitGroundId": "siokahn_mid",
+      "bossGuideId": "siokahn_bosses",
+      "questId": "shiokan_odin",
+      "entryReqs": {
+        "reqQuests": [
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 12000,
+        "effCut": 15000,
+        "dmgRedPct": 22,
+        "accMin": 1680,
+        "accRec": 1680,
+        "critMin": 3200,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1600,
+          "singleRec": null,
+          "mrMin": 1700,
+          "mrRec": null,
+          "hybridMin": 2200,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null,
+        "recEtaLv": 5
+      },
+      "hazardTags": [
+        "prep",
+        "reflect"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "주 7회 · 회당 경험의 정수 1개 + 보상 주머니 (주의 보스 14종 기믹 가이드 참고)."
+    },
+    {
+      "id": "siokahn_odin",
+      "groupId": "siokahn_eta",
+      "name": "오딘 (시오칸하임 전면전)",
+      "aliases": [
+        "오딘",
+        "시오칸오딘",
+        "주간 보스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "siokahn_odin",
+      "advisorTargetId": "siokahn_odin",
+      "onekillGroundId": "",
+      "hitGroundId": "siokahn_odin",
+      "bossGuideId": "siokahn_odin",
+      "questId": "shiokan_odin",
+      "entryReqs": {
+        "reqQuests": [
+          "eta_unlock"
+        ],
+        "etaLv": 10,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 12500,
+        "effCut": 15500,
+        "dmgRedPct": 25,
+        "accMin": 1700,
+        "accRec": 1700,
+        "critMin": 3300,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1700,
+          "singleRec": null,
+          "mrMin": 1850,
+          "mrRec": null,
+          "hybridMin": 2400,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "instakill",
+        "prep",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "에타 Lv.10+ · 주 7회 경험의 정수 1개 · 명중 1,700 / 크리 3,300."
+    },
+    {
+      "id": "army_training",
+      "groupId": "siokahn_eta",
+      "name": "달의 여왕 군대 훈련소",
+      "aliases": [
+        "군훈",
+        "훈련소",
+        "달여군",
+        "주간 보스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "army_training",
+      "advisorTargetId": "army_training",
+      "onekillGroundId": "",
+      "hitGroundId": "moon_queen_train",
+      "bossGuideId": "army_training",
+      "questId": "army_training",
+      "entryReqs": {
+        "reqQuests": [
+          "eta_unlock"
+        ],
+        "etaLv": 10,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 12000,
+        "effCut": 15000,
+        "dmgRedPct": 22,
+        "accMin": 1700,
+        "accRec": 1750,
+        "critMin": 3200,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1650,
+          "singleRec": null,
+          "mrMin": 1800,
+          "mrRec": null,
+          "hybridMin": 2300,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "에타 Lv.10+ · 주 7회 · 회당 경험의 정수 2개 + 3,000만 시드!"
+    },
+    {
+      "id": "vestige_bigteddy",
+      "groupId": "siokahn_eta",
+      "name": "성난 빅테디 (베스티지)",
+      "aliases": [
+        "베스티지",
+        "빅테디",
+        "오방베스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "vestige",
+      "advisorTargetId": "vestige",
+      "onekillGroundId": "",
+      "hitGroundId": "vestige",
+      "bossGuideId": "vestige",
+      "questId": "orly_hell_vestige",
+      "entryReqs": {
+        "reqQuests": [
+          "orly_normal",
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 13200,
+        "effCut": 16500,
+        "dmgRedPct": 28,
+        "accMin": 1800,
+        "accRec": 1850,
+        "critMin": 3500,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1750,
+          "singleRec": null,
+          "mrMin": 1900,
+          "mrRec": null,
+          "hybridMin": 2500,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null,
+        "recEtaLv": 5
+      },
+      "hazardTags": [
+        "instakill"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "오방베스 묶음 파티 · 명중 1,800 / 크리 3,500 · 강타/돌진 회피."
+    },
+    {
+      "id": "orly_hell_boss",
+      "groupId": "siokahn_eta",
+      "name": "오를리 방어전 (지옥)",
+      "aliases": [
+        "오방헬",
+        "오를리지옥",
+        "오방베스"
+      ],
+      "difficulty": "지옥",
+      "entityType": "boss",
+      "calcDamageBossId": "orly_hell",
+      "advisorTargetId": "orly_hell",
+      "onekillGroundId": "",
+      "hitGroundId": "orly_defense",
+      "bossGuideId": "orly_hell",
+      "questId": "orly_hell_vestige",
+      "entryReqs": {
+        "reqQuests": [
+          "orly_normal",
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 14500,
+        "effCut": 18000,
+        "dmgRedPct": 32,
+        "accMin": 2150,
+        "accRec": 2200,
+        "critMin": 4000,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1900,
+          "singleRec": null,
+          "mrMin": 2100,
+          "mrRec": null,
+          "hybridMin": 2700,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null,
+        "recEtaLv": 5
+      },
+      "hazardTags": [
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "피넛 불필요! 오방 일반 1회 + 에타 Lv.1로 직행 가능 · 주 7회 정수 1 + 3,000만 시드."
+    },
+    {
+      "id": "thursday_clean",
+      "groupId": "siokahn_eta",
+      "name": "목요일에는 청소 (경험의 정수)",
+      "aliases": [
+        "목청",
+        "목요일",
+        "다프니",
+        "주 1회"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "",
+      "questId": "thursday_clean",
+      "entryReqs": {
+        "reqQuests": [
+          "eta_unlock"
+        ],
+        "etaLv": 1,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "클리어 후 NPC 다프니에게 '보상 수령' 직접 클릭 필수! (안 누르면 미수령)"
+    },
+    {
+      "id": "lumina_normal",
+      "groupId": "lumina_corridor",
+      "name": "루미나의 회랑 (일반)",
+      "aliases": [
+        "루미나",
+        "회랑",
+        "최종뎀",
+        "주간"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "lumina_corridor",
+      "questId": "lumina_corridor",
+      "entryReqs": {
+        "reqQuests": [
+          "eta_unlock",
+          "rune_agnes"
+        ],
+        "etaLv": 1,
+        "runeLv": 40,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "계정 룬 Lv.40+ 필수 · 최종 대미지 패시브 성장용 주간 핵심 콘텐츠."
+    },
+    {
+      "id": "apeteria_normal",
+      "groupId": "apeteria_raid",
+      "name": "아페테리아 (일반)",
+      "aliases": [
+        "아일",
+        "아페일반",
+        "아페테리아"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "apeteria_normal",
+      "advisorTargetId": "apeteria_normal",
+      "onekillGroundId": "",
+      "hitGroundId": "apeteria_norm",
+      "bossGuideId": "apeteria_normal",
+      "questId": "apeteria_normal",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 5,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 15500,
+        "effCut": 19000,
+        "dmgRedPct": 35,
+        "accMin": 2150,
+        "accRec": 2200,
+        "critMin": 4000,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 1900,
+          "singleRec": null,
+          "mrMin": 2100,
+          "mrRec": null,
+          "hybridMin": 2800,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "에타 Lv.5+ · 아페 어려움과 주간 시드 보상 중복 불가 · 명중 2,150 / 크리 4,000."
+    },
+    {
+      "id": "apeteria_hard",
+      "groupId": "apeteria_raid",
+      "name": "아페테리아 (어려움)",
+      "aliases": [
+        "아어",
+        "아페어려움",
+        "아페테리아어려움"
+      ],
+      "difficulty": "어려움",
+      "entityType": "boss",
+      "calcDamageBossId": "apeteria_hard",
+      "advisorTargetId": "apeteria_hard",
+      "onekillGroundId": "",
+      "hitGroundId": "apeteria_hard_hg",
+      "bossGuideId": "apeteria_hard",
+      "questId": "apeteria_hard",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 5,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 18500,
+        "effCut": 23000,
+        "dmgRedPct": 45,
+        "accMin": 2400,
+        "accRec": 2450,
+        "critMin": 4300,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 2500,
+          "singleRec": null,
+          "mrMin": 2700,
+          "mrRec": null,
+          "hybridMin": 3200,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null,
+        "recEtaLv": 21
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "크라운 별도 한도 +3,500 · 명중 2,400~2,450 / 크리 4,300 · 파티 기믹 숙지 필수."
+    },
+    {
+      "id": "apeteria_ex",
+      "groupId": "apeteria_raid",
+      "name": "아페테리아 EX",
+      "aliases": [
+        "아페EX",
+        "아ex",
+        "EX"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "apeteria_ex",
+      "bossGuideId": "apeteria_hard",
+      "questId": "apeteria_hard",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 5,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 2450,
+        "accRec": 2500,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "명중 2,450~2,500 · 최상위 숙련자 도전 구간 (상세 방어 수치 비공개)."
+    },
+    {
+      "id": "architect_mine",
+      "groupId": "apeteria_raid",
+      "name": "설계자의 채굴장",
+      "aliases": [
+        "채굴장",
+        "설채",
+        "설계자채굴장",
+        "주간 보스"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "architect_mine",
+      "advisorTargetId": "architect_mine",
+      "onekillGroundId": "",
+      "hitGroundId": "architect_mine",
+      "bossGuideId": "architect_mine",
+      "questId": "architect_mine",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 5,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 15500,
+        "effCut": 19000,
+        "dmgRedPct": 35,
+        "accMin": 2150,
+        "accRec": 2200,
+        "critMin": 4000,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 2000,
+          "singleRec": null,
+          "mrMin": 2200,
+          "mrRec": null,
+          "hybridMin": 2900,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null,
+        "recEtaLv": 10
+      },
+      "hazardTags": [
+        "prep"
+      ],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 2,150 / 크리 4,000 · 아페 일반 동급 스펙으로 무난 공략."
+    },
+    {
+      "id": "eclipse_raid",
+      "groupId": "apeteria_raid",
+      "name": "이클립스 토벌전",
+      "aliases": [
+        "이클토벌",
+        "토벌전",
+        "이토",
+        "주간 레이드"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "eclipse_raid",
+      "advisorTargetId": "eclipse_raid",
+      "onekillGroundId": "",
+      "hitGroundId": "eclipse_raid",
+      "bossGuideId": "eclipse_raid",
+      "questId": "eclipse_raid",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 10,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 17000,
+        "effCut": 21000,
+        "dmgRedPct": 40,
+        "accMin": 2300,
+        "accRec": 2350,
+        "critMin": 4300,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 2400,
+          "singleRec": null,
+          "mrMin": 2600,
+          "mrRec": null,
+          "hybridMin": 3100,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null,
+        "recEtaLv": 21
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "에타 Lv.10+ · 명중 2,300~2,350 / 크리 4,300."
+    },
+    {
+      "id": "final_battle",
+      "groupId": "apeteria_raid",
+      "name": "최후의 결전",
+      "aliases": [
+        "최결",
+        "최후결전",
+        "최상위"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "final_battle",
+      "advisorTargetId": "final_battle",
+      "onekillGroundId": "",
+      "hitGroundId": "final_battle",
+      "bossGuideId": "final_battle",
+      "questId": "final_battle",
+      "entryReqs": {
+        "reqQuests": [
+          "lost_island_p2",
+          "eta_unlock"
+        ],
+        "etaLv": 10,
+        "runeLv": null,
+        "coreSum": 300
+      },
+      "cuts": {
+        "effDef": 19500,
+        "effCut": 24000,
+        "dmgRedPct": 48,
+        "accMin": 2450,
+        "accRec": 2500,
+        "critMin": 4500,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 2700,
+          "singleRec": null,
+          "mrMin": 2900,
+          "mrRec": null,
+          "hybridMin": 3500,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null,
+        "recEtaLv": 30
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "명중 2,450 / 크리 4,500 · 고화력·피해저항 필수 상위 레이드."
+    },
+    {
+      "id": "void_realm_mob",
+      "groupId": "rubicona_end",
+      "name": "공허의 영역 (주화단 사냥)",
+      "aliases": [
+        "공허",
+        "주화단",
+        "공허의영역",
+        "에타 41+"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "void_realm",
+      "onekillGroundId": "void_realm_ok",
+      "hitGroundId": "void_realm",
+      "bossGuideId": "void_realm",
+      "questId": "gaiden_6_p2",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_6_p2"
+        ],
+        "etaLv": 41,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 19500,
+        "effCut": 24000,
+        "dmgRedPct": 48,
+        "accMin": 2500,
+        "accRec": 2550,
+        "critMin": 4300,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 3000,
+          "singleRec": null,
+          "mrMin": 3100,
+          "mrRec": null,
+          "hybridMin": 3800,
+          "hybridRec": null
+        },
+        "mobHp": 75000000,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "에타 Lv.41+ 주화단 사냥터 (명중 2,500+ · HP 7,500만 · 격리실과 SEED 공유)."
+    },
+    {
+      "id": "joy_normal_boss",
+      "groupId": "rubicona_end",
+      "name": "추종하는 환희 (일반)",
+      "aliases": [
+        "환희일반",
+        "환일",
+        "주화단"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "joy_normal",
+      "advisorTargetId": "coin_squad",
+      "onekillGroundId": "",
+      "hitGroundId": "joy_normal",
+      "bossGuideId": "joy_sorrow",
+      "questId": "rubicona_end",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_6_p2"
+        ],
+        "etaLv": 41,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 21000,
+        "effCut": 26000,
+        "dmgRedPct": 50,
+        "accMin": 2650,
+        "accRec": 2700,
+        "critMin": 4300,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 3100,
+          "singleRec": null,
+          "mrMin": 3100,
+          "mrRec": null,
+          "hybridMin": 3900,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "주화단(에타 41+ · 마을 스탯 3,100+) · 감정 격리실과 주간 SEED 한도 공유."
+    },
+    {
+      "id": "sorrow_normal_boss",
+      "groupId": "rubicona_end",
+      "name": "응시하는 슬픔 (일반)",
+      "aliases": [
+        "슬픔일반",
+        "슬일",
+        "주화단"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "joy_normal",
+      "advisorTargetId": "coin_squad",
+      "onekillGroundId": "",
+      "hitGroundId": "sorrow_normal",
+      "bossGuideId": "joy_sorrow",
+      "questId": "rubicona_end",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_6_p2"
+        ],
+        "etaLv": 41,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 21000,
+        "effCut": 26000,
+        "dmgRedPct": 50,
+        "accMin": 2650,
+        "accRec": 2700,
+        "critMin": 4300,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 3100,
+          "singleRec": null,
+          "mrMin": 3100,
+          "mrRec": null,
+          "hybridMin": 3900,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "주화단(에타 41+ · 명중 2,650) · 감정 격리실과 주간 SEED 한도 공유."
+    },
+    {
+      "id": "joy_afterimage_mob",
+      "groupId": "rubicona_end",
+      "name": "환희의 잔상",
+      "aliases": [
+        "잔상",
+        "환희잔상",
+        "상위"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "joy_afterimage",
+      "bossGuideId": "joy_sorrow",
+      "questId": "rubicona_end",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_6_p2"
+        ],
+        "etaLv": 41,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 2800,
+        "accRec": 2850,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "명중 2,800~2,850 권장 (상세 방어/HP 비공개)."
+    },
+    {
+      "id": "joy_hard_boss",
+      "groupId": "rubicona_end",
+      "name": "추종하는 환희 (어려움)",
+      "aliases": [
+        "환희어려움",
+        "환어"
+      ],
+      "difficulty": "어려움",
+      "entityType": "boss",
+      "calcDamageBossId": "joy_hard",
+      "advisorTargetId": "joy_sorrow_hard",
+      "onekillGroundId": "",
+      "hitGroundId": "joy_hard",
+      "bossGuideId": "joy_sorrow",
+      "questId": "rubicona_end",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_6_p2"
+        ],
+        "etaLv": 41,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 24500,
+        "effCut": 30000,
+        "dmgRedPct": 55,
+        "accMin": 2950,
+        "accRec": 3000,
+        "critMin": 4600,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 3500,
+          "singleRec": null,
+          "mrMin": 3800,
+          "mrRec": null,
+          "hybridMin": 4800,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null,
+        "recEtaLv": 50
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "최상위 엔드 세크리드 구간 · 명중 2,950 / 크리 4,600."
+    },
+    {
+      "id": "sorrow_hard_boss",
+      "groupId": "rubicona_end",
+      "name": "응시하는 슬픔 (어려움)",
+      "aliases": [
+        "슬픔어려움",
+        "슬어"
+      ],
+      "difficulty": "어려움",
+      "entityType": "boss",
+      "calcDamageBossId": "joy_hard",
+      "advisorTargetId": "joy_sorrow_hard",
+      "onekillGroundId": "",
+      "hitGroundId": "sorrow_hard",
+      "bossGuideId": "joy_sorrow",
+      "questId": "rubicona_end",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_6_p2"
+        ],
+        "etaLv": 41,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": 24500,
+        "effCut": 30000,
+        "dmgRedPct": 55,
+        "accMin": 2950,
+        "accRec": 3000,
+        "critMin": 4600,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 3500,
+          "singleRec": null,
+          "mrMin": 3800,
+          "mrRec": null,
+          "hybridMin": 4800,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null,
+        "recEtaLv": 50
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "최상위 엔드 세크리드 구간 · 명중 2,950 / 크리 4,600."
+    },
+    {
+      "id": "emotion_chamber",
+      "groupId": "rubicona_end",
+      "name": "감정 격리실 (5개 격리실 · 1인)",
+      "aliases": [
+        "감격",
+        "감정격리실",
+        "격리실",
+        "최상위 1인"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "emotion_chamber",
+      "advisorTargetId": "emotion_chamber",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "emotion_chamber",
+      "questId": "emotion_chamber",
+      "entryReqs": {
+        "reqQuests": [
+          "gaiden_6_p2"
+        ],
+        "etaLv": 65,
+        "runeLv": null,
+        "coreSum": 210
+      },
+      "cuts": {
+        "effDef": 24500,
+        "effCut": 30000,
+        "dmgRedPct": 55,
+        "accMin": 2950,
+        "accRec": null,
+        "critMin": 4800,
+        "critRec": null,
+        "statCut": {
+          "singleMin": 3900,
+          "singleRec": null,
+          "mrMin": 4310,
+          "mrRec": null,
+          "hybridMin": 6080,
+          "hybridRec": null
+        },
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [
+        "prep",
+        "instakill",
+        "spec_wall"
+      ],
+      "isNewbieWall": true,
+      "gimmickOneLiner": "에타 65+ · 코어합 210+ · 주 3회 · 주화단과 주간 SEED 한도 공유!"
+    },
+    {
+      "id": "fb_golon",
+      "groupId": "field_bosses",
+      "name": "골론 (베리넨 루미 · 00/06/12/18시)",
+      "aliases": [
+        "골론",
+        "필드보스",
+        "4각"
+      ],
+      "difficulty": "필드보스",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "field_boss_golon",
+      "questId": "awakening_4",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "매일 00/06/12/18시 KST · 4차 각성·연마류 파밍 (인게임 Ctrl+T 드랍 확인)."
+    },
+    {
+      "id": "fb_golmodap",
+      "groupId": "field_bosses",
+      "name": "골모답 (베리넨 루미 · 05/13/21시)",
+      "aliases": [
+        "골모답",
+        "필드보스"
+      ],
+      "difficulty": "필드보스",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "field_boss_golmodap",
+      "questId": "",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "매일 05/13/21시 KST · 베리넨 루미 채널 합류 타격."
+    },
+    {
+      "id": "fb_akan",
+      "groupId": "field_bosses",
+      "name": "아칸 (아크론 요새 · 14:30/21:30)",
+      "aliases": [
+        "아칸",
+        "필드보스",
+        "2극"
+      ],
+      "difficulty": "필드보스",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "field_boss_akan",
+      "questId": "extreme_2",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "매일 14:30 / 21:30 KST · 2차 극한 솔플 어려울 때 1타 인정!"
+    },
+    {
+      "id": "fb_sperchend",
+      "groupId": "field_bosses",
+      "name": "스페르첸드 (아크론 지하 · 하루 6회)",
+      "aliases": [
+        "스페르첸드",
+        "필드보스"
+      ],
+      "difficulty": "필드보스",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "field_boss_sperchend",
+      "questId": "",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "01/04/08/16/19/23시 KST 하루 6회 등장 · 참여 기회 최다."
+    },
+    {
+      "id": "fb_origin_of_ruin",
+      "groupId": "field_bosses",
+      "name": "파멸의 기원 (중앙 군영 · 00:30/11/20시)",
+      "aliases": [
+        "파멸의기원",
+        "파기",
+        "중앙군영",
+        "필드보스"
+      ],
+      "difficulty": "필드보스",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "origin_of_ruin",
+      "bossGuideId": "field_boss_ruin",
+      "questId": "praba_entry",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 2150,
+        "accRec": 2200,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "매일 00:30 / 11:00 / 20:00 KST 등장 · 명중 2,150~2,200."
+    },
+    {
+      "id": "fb_praba_defense",
+      "groupId": "field_bosses",
+      "name": "프라바 방어전 (매 짝수시)",
+      "aliases": [
+        "프라바",
+        "프방",
+        "짝수시",
+        "정시 이벤트"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "field_boss_ruin",
+      "questId": "praba_entry",
+      "entryReqs": {
+        "reqQuests": [
+          "praba_entry"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "매시간 짝수시(00, 02, ... 22시) KST 정시 진행."
+    },
+    {
+      "id": "fb_praba_field",
+      "groupId": "field_bosses",
+      "name": "프라바 필드보스 (매 홀수시)",
+      "aliases": [
+        "프라바",
+        "프필",
+        "홀수시",
+        "정시 이벤트"
+      ],
+      "difficulty": null,
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "field_boss_ruin",
+      "questId": "praba_entry",
+      "entryReqs": {
+        "reqQuests": [
+          "praba_entry"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "매시간 홀수시(01, 03, ... 23시) KST 정시 진행."
+    },
+    {
+      "id": "mob_psyche_illusion",
+      "groupId": "hunting_mobs",
+      "name": "사과의 섬 - 허상 (잡몹)",
+      "aliases": [
+        "허상",
+        "사과의섬",
+        "뉴비엘소",
+        "사냥터"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "psyche_illusion",
+      "hitGroundId": "",
+      "bossGuideId": "",
+      "questId": "ep4_ch1",
+      "entryReqs": {
+        "reqQuests": [
+          "ep4_ch1"
+        ],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": 12000000,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "뉴비 ELSO 파밍 사냥터 (참고 HP 1,200만 · 방어/명중 비공개)."
+    },
+    {
+      "id": "mob_palsaek_wrath",
+      "groupId": "hunting_mobs",
+      "name": "팔색조 — 번뜩이는 분노",
+      "aliases": [
+        "팔색조",
+        "번뜩이는분노",
+        "사냥터"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "palsaek_wrath",
+      "bossGuideId": "",
+      "questId": "",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 1000,
+        "accRec": 1000,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "팔색조 입문 구간 · 명중 1,000 기준."
+    },
+    {
+      "id": "mob_palsaek_desire",
+      "groupId": "hunting_mobs",
+      "name": "팔색조 — 분노하는 갈망",
+      "aliases": [
+        "팔색조",
+        "분노하는갈망",
+        "사냥터"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "palsaek_desire",
+      "bossGuideId": "",
+      "questId": "",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 1450,
+        "accRec": 1500,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "팔색조 중급 구간 · 명중 1,450~1,500 권장."
+    },
+    {
+      "id": "mob_palsaek_gramzon",
+      "groupId": "hunting_mobs",
+      "name": "팔색조의 꿈 (그람존)",
+      "aliases": [
+        "팔색조",
+        "그람존",
+        "방구차",
+        "사냥터"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "palsaek_dream",
+      "hitGroundId": "palsaek_gramzon",
+      "bossGuideId": "",
+      "questId": "",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 1550,
+        "accRec": 1550,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": 32000000,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "방구차 ELSO 고속 파밍처 (HP 3,200만 · 풀 레어 30분 ~15만 ELSO)."
+    },
+    {
+      "id": "mob_chaos_land",
+      "groupId": "hunting_mobs",
+      "name": "혼란의 대지",
+      "aliases": [
+        "혼란의대지",
+        "혼대",
+        "사냥터"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "chaos_land",
+      "bossGuideId": "",
+      "questId": "",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 2150,
+        "accRec": 2150,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 2,150 권장 · 아페테리아 일반급 사냥터."
+    },
+    {
+      "id": "mob_colorless_land",
+      "groupId": "hunting_mobs",
+      "name": "색을 잃은 땅",
+      "aliases": [
+        "색잃땅",
+        "색을잃은땅",
+        "사냥터"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "colorless_land",
+      "bossGuideId": "",
+      "questId": "",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 컷 없음 · 상위 에타 사냥터."
+    },
+    {
+      "id": "mob_golgoda_mob",
+      "groupId": "hunting_mobs",
+      "name": "골고다 협곡 방어전 잡몹",
+      "aliases": [
+        "골고다",
+        "골협",
+        "엔드 사냥"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "golgoda",
+      "hitGroundId": "golgoda_mob",
+      "bossGuideId": "",
+      "questId": "",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 2400,
+        "accRec": 2450,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": 65000000,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "엔드 잡몹 1킬 기준 (HP 6,500만 · 명중 2,400~2,450)."
+    },
+    {
+      "id": "mob_golgoda_vanguard",
+      "groupId": "hunting_mobs",
+      "name": "골고다 협곡 선봉대",
+      "aliases": [
+        "골고다선봉대",
+        "선봉대",
+        "엔드 사냥"
+      ],
+      "difficulty": null,
+      "entityType": "mob",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "golgoda_vanguard",
+      "bossGuideId": "",
+      "questId": "",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": 2450,
+        "accRec": 2500,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "명중 2,450~2,500 권장 · 방어전 핵심 정예 몹."
+    },
+    {
+      "id": "psyche_dark_casad",
+      "groupId": "mercurial_cave",
+      "name": "어둠의 카사드 (프시키의 허상)",
+      "aliases": [
+        "어둠의 카사드"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "psyche_casad",
+      "questId": "mercurial",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "보스 장판을 피하며 공격하세요."
+    },
+    {
+      "id": "psyche_maze",
+      "groupId": "mercurial_cave",
+      "name": "프시키의 미궁 (일반)",
+      "aliases": [
+        "프시키의 미궁"
+      ],
+      "difficulty": "일반",
+      "entityType": "boss",
+      "calcDamageBossId": "",
+      "advisorTargetId": "",
+      "onekillGroundId": "",
+      "hitGroundId": "",
+      "bossGuideId": "psyche_maze",
+      "questId": "mercurial",
+      "entryReqs": {
+        "reqQuests": [],
+        "etaLv": null,
+        "runeLv": null,
+        "coreSum": null
+      },
+      "cuts": {
+        "effDef": null,
+        "effCut": null,
+        "dmgRedPct": null,
+        "accMin": null,
+        "accRec": null,
+        "critMin": null,
+        "critRec": null,
+        "statCut": null,
+        "mobHp": null,
+        "hpMin": null
+      },
+      "hazardTags": [],
+      "isNewbieWall": false,
+      "gimmickOneLiner": "일반 랭킹 대상 콘텐츠입니다. 개별 전투 컷은 미공개입니다."
+    }
+  ]
+}

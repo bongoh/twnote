@@ -494,7 +494,7 @@ window.TW_FALLBACK_DATA.questEpisodes = {
       "id": "ep_lost_island_p1",
       "group": "limit_entry",
       "code": "상실 1",
-      "title": "[상실의 섬 Part.1] 선봉대장 로카로스 (상실의 조각)",
+      "title": "[상실의 섬 Part.1] 선봉대장 로카고스 (상실의 조각)",
       "status": "required",
       "prereq": "Lv.310+ · EP3 Ch.2 완료",
       "unlocks": "상실의 조각 (에타 개방 · 오방헬 직행)",

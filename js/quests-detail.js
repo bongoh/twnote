@@ -8,6 +8,11 @@
   var QUEST_TO_BOSS_GUIDE = {
     gaiden_4: "sealed_palace_hell",
     gaiden_5: "tir_kalag_ss",
+    extreme_2: "extreme2_akan",
+    awakening_3: "spirit_temple_3rd",
+    awakening_4: "field_boss_golon",
+    praba_entry: "field_boss_ruin",
+    praba_daily: "field_boss_ruin",
     orly_normal: "orly_hell",
     shinjo_nest: "shinjo_nest",
     catacomb: "catacomb_hell",
@@ -49,6 +54,19 @@
     party_recommended: "파티 권장",
     party_required: "파티 필수"
   };
+
+  function individualGuideButtons(questId) {
+    var db = global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.monsters;
+    var seen = new Set([QUEST_TO_BOSS_GUIDE[questId]]);
+    return ((db && db.monsters) || []).filter(function (m) {
+      if (m.questId !== questId || !m.bossGuideId || seen.has(m.bossGuideId)) return false;
+      seen.add(m.bossGuideId);
+      return true;
+    }).map(function (m) {
+      return '<button type="button" class="btn btn-soft" data-action="open-boss-guide" data-boss-id="' +
+        esc(m.bossGuideId) + '">' + esc(m.name) + ' 공략</button>';
+    }).join("");
+  }
 
   function getLinkedBoss(questId) {
     var bossId = QUEST_TO_BOSS_GUIDE[questId];
@@ -464,6 +482,7 @@
           (QUEST_TO_BOSS_GUIDE[node.id]
             ? '<button type="button" class="btn btn-soft" data-action="open-boss-guide" data-boss-id="' + esc(QUEST_TO_BOSS_GUIDE[node.id]) + '">실전 공략 보기</button>'
             : "") +
+          individualGuideButtons(node.id) +
           (ancestors.length > 0
             ? '<button type="button" class="btn" data-action="complete-ancestors" data-id="' + esc(node.id) + '" title="1회성은 완료 체크, 일일/주간 선행은 해금 이력만 반영">선행 일괄 완료</button>'
             : "") +

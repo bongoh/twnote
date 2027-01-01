@@ -136,6 +136,10 @@
     return Math.round(n * factor) / factor;
   }
 
+  function isLegacySchemaVersion(version) {
+    return Number.isInteger(version) && version > 0 && version < SCHEMA_VERSION;
+  }
+
   function createDefaultStatsForType(calcType) {
     if (calcType === "HACK") return { STAB: 200, HACK: 310, INT: 1, DEF: 200, MR: 100, DEX: 310, AGI: 310 };
     if (calcType === "PHYSICAL_HYBRID") return { STAB: 310, HACK: 310, INT: 1, DEF: 200, MR: 100, DEX: 310, AGI: 310 };
@@ -143,6 +147,37 @@
     if (calcType === "MATK") return { STAB: 1, HACK: 1, INT: 310, DEF: 200, MR: 200, DEX: 310, AGI: 310 };
     if (calcType === "MR") return { STAB: 1, HACK: 1, INT: 200, DEF: 200, MR: 310, DEX: 310, AGI: 310 };
     return { STAB: 310, HACK: 200, INT: 1, DEF: 200, MR: 100, DEX: 310, AGI: 310 };
+  }
+
+  var LEGACY_FIRST_BUILD_SKILL = { skillPct: 560, critPct: 250, hits: 10 };
+
+  function getFirstBuildSkill(character) {
+    var data = (global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.calcDamage) || {};
+    var config = (data.characters || []).find(function (entry) { return entry.name === character; });
+    return (config && config.skills && config.skills[0]) || LEGACY_FIRST_BUILD_SKILL;
+  }
+
+  function setBuildCharacter(preset, character) {
+    function matchesSkill(skill) {
+      return preset.skillPct === skill.skillPct && preset.critPct === skill.critPct && preset.hits === skill.hits;
+    }
+    if (preset.skillIdx === 0 && !preset.skillCustomized &&
+        (matchesSkill(LEGACY_FIRST_BUILD_SKILL) || matchesSkill(getFirstBuildSkill(preset.character)))) {
+      var skill = getFirstBuildSkill(character);
+      preset.skillPct = skill.skillPct;
+      preset.critPct = skill.critPct;
+      preset.hits = skill.hits;
+    }
+    preset.character = character;
+  }
+
+  function setBuildCalcType(preset, calcType) {
+    if (preset.calcType === calcType) return;
+    var prevDefaults = createDefaultStatsForType(preset.calcType);
+    if (preset.stats && TW_BUILD_STATS.every(function (key) { return preset.stats[key] === prevDefaults[key]; })) {
+      preset.stats = createDefaultStatsForType(calcType);
+    }
+    preset.calcType = calcType;
   }
 
   function createDefaultBuildPreset(label, job) {
@@ -179,6 +214,7 @@
     }
     var charName = job && job !== "미지정" && TW_CHARACTERS.indexOf(job) >= 0 ? job : "나야트레이";
     var defCalcType = getDefaultCalcTypeForJob(charName);
+    var firstSkill = getFirstBuildSkill(charName);
     return {
       name: label || "기본 세팅",
       character: charName,
@@ -187,9 +223,9 @@
       runeLevel: 40,
       calcType: defCalcType,
       skillIdx: 0,
-      skillPct: 560,
-      critPct: 250,
-      hits: 10,
+      skillPct: firstSkill.skillPct,
+      critPct: firstSkill.critPct,
+      hits: firstSkill.hits,
       weaponAdd: 0,
       element: 210,
       combo: false,
@@ -198,6 +234,7 @@
       groundId: "",
       hudMode: "boss",
       onekillGroundId: "siokahn",
+      targetMonsterId: "",
       doping: {
         hitBuffs: {},
         trustVal: 30,
@@ -227,6 +264,7 @@
         avatarAcc: 15,
         avatarCrit: 0,
         excavation: true,
+        coreSum: 0,
         coreFinalPct: 5,
         extraAcc: 0,
         extraCrit: 0
@@ -282,9 +320,17 @@
     };
   }
 
-  function normalizeBuildPreset(raw, fallbackLabel, job) {
+  function normalizeBuildPreset(raw, fallbackLabel, job, savedVersion) {
     var def = createDefaultBuildPreset(fallbackLabel, job);
     var p = raw && typeof raw === "object" ? raw : {};
+    var monsters = (global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.monsters || {}).monsters || [];
+    var hunting = p.hudMode === "hunt" || p.hudMode === "hunting";
+    var legacyBoss = p.bossId || p.targetBoss || def.bossId;
+    var target = monsters.find(function (m) { return m.id === p.targetMonsterId; }) ||
+      monsters.find(function (m) {
+        return hunting ? m.entityType === "mob" && m.onekillGroundId === (p.onekillGroundId || "siokahn") :
+          m.entityType === "boss" && (m.calcDamageBossId === legacyBoss || m.id === legacyBoss);
+      });
     var allowedTypes = ["STAB", "HACK", "PHYSICAL_HYBRID", "MBLADE", "MATK", "MR"];
     var stRaw = p.stats && typeof p.stats === "object" ? p.stats : {};
     var sbRaw = p.statBuffs && typeof p.statBuffs === "object" ? p.statBuffs : {};
@@ -306,13 +352,10 @@
     var effStyle0 = (hasValidProfJob0 && global.TWCharRules && typeof global.TWCharRules.resolveStyle === "function")
       ? global.TWCharRules.resolveStyle(job, rawResolvedCalc)
       : rawResolvedCalc;
-    // Auto-repair legacy default stats (STAB=310, INT=1) on non-STAB profiles
-    if (stats.STAB === 310) {
-      var styleDefStats = createDefaultStatsForType(effStyle0);
-      if ((effStyle0 === "MATK" || effStyle0 === "MBLADE") && stats.INT <= 10) {
-        stats = styleDefStats;
-      } else if (effStyle0 === "MR" && stats.MR <= 100 && stats.INT <= 10) {
-        stats = styleDefStats;
+    if (isLegacySchemaVersion(savedVersion) && ["MATK", "MBLADE", "MR"].indexOf(effStyle0) >= 0) {
+      var legacyStats = createDefaultStatsForType("STAB");
+      if (TW_BUILD_STATS.every(function (key) { return stRaw[key] === legacyStats[key]; })) {
+        stats = createDefaultStatsForType(effStyle0);
       }
     }
 
@@ -385,6 +428,15 @@
     var resolvedCalcType = (hasValidProfileJob && global.TWCharRules && typeof global.TWCharRules.resolveStyle === "function")
       ? global.TWCharRules.resolveStyle(job, rawCalcType)
       : rawCalcType;
+    var skillValues = {
+      character: p.character || resolvedChar,
+      skillIdx: Math.max(0, toFiniteNumber(p.skillIdx, def.skillIdx)),
+      skillPct: Math.max(0, toFiniteDec(p.skillPct, def.skillPct, 2)),
+      critPct: Math.max(0, toFiniteDec(p.critPct, def.critPct, 2)),
+      hits: Math.min(50, Math.max(1, toFiniteNumber(p.hits, def.hits))),
+      skillCustomized: Boolean(p.skillCustomized)
+    };
+    setBuildCharacter(skillValues, resolvedChar);
     return {
       name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 24) : def.name,
       character: resolvedChar,
@@ -392,18 +444,20 @@
       etaLevel: Math.min(100, Math.max(0, toFiniteNumber(p.etaLevel, def.etaLevel))),
       runeLevel: Math.min(100, Math.max(1, toFiniteNumber(p.runeLevel, def.runeLevel))),
       calcType: resolvedCalcType,
-      skillIdx: Math.max(0, toFiniteNumber(p.skillIdx, def.skillIdx)),
-      skillPct: Math.max(0, toFiniteDec(p.skillPct !== undefined ? p.skillPct : def.skillPct, def.skillPct, 2)),
-      critPct: Math.max(0, toFiniteDec(p.critPct !== undefined ? p.critPct : def.critPct, def.critPct, 2)),
-      hits: Math.min(50, Math.max(1, toFiniteNumber(p.hits, def.hits))),
+      skillIdx: skillValues.skillIdx,
+      skillPct: skillValues.skillPct,
+      critPct: skillValues.critPct,
+      hits: skillValues.hits,
+      skillCustomized: skillValues.skillCustomized,
       weaponAdd: Math.max(0, toFiniteNumber(p.weaponAdd, def.weaponAdd)),
       element: Math.max(0, toFiniteNumber(p.element, def.element)),
       combo: Boolean(p.combo),
       sienaDelayPct: [0, 2, 6, 12, 16].indexOf(Number(p.sienaDelayPct)) >= 0 ? Number(p.sienaDelayPct) : 0,
-      bossId: typeof p.bossId === "string" && p.bossId.trim() ? p.bossId.trim() : def.bossId,
+      bossId: (target && target.calcDamageBossId) || legacyBoss,
       groundId: typeof p.groundId === "string" ? p.groundId.trim() : "",
-      hudMode: (p.hudMode === "hunting" || p.hudMode === "hunt") ? "hunting" : "boss",
+      hudMode: (target ? target.entityType === "mob" : hunting) ? "hunting" : "boss",
       onekillGroundId: typeof p.onekillGroundId === "string" && p.onekillGroundId.trim() ? p.onekillGroundId.trim() : "siokahn",
+      targetMonsterId: target ? target.id : typeof p.targetMonsterId === "string" ? p.targetMonsterId.trim() : "",
       doping: (function () {
         var dp = p.doping && typeof p.doping === "object" ? p.doping : {};
         var ec = dp.expCustom && typeof dp.expCustom === "object" ? dp.expCustom : {};
@@ -450,6 +504,7 @@
         avatarAcc: Math.max(0, toFiniteNumber(inRaw.avatarAcc, def.inner.avatarAcc)),
         avatarCrit: Math.max(0, toFiniteNumber(inRaw.avatarCrit, def.inner.avatarCrit)),
         excavation: typeof inRaw.excavation === "boolean" ? inRaw.excavation : def.inner.excavation,
+        coreSum: Math.max(0, toFiniteNumber(inRaw.coreSum, (Number(inRaw.abyssCore) || 0) + (Number(inRaw.eclipseCore) || 0) + (Number(inRaw.tesisCore) || 0))),
         coreFinalPct: Math.max(0, toFiniteDec(inRaw.coreFinalPct, def.inner.coreFinalPct, 2)),
         extraAcc: toFiniteNumber(inRaw.extraAcc, def.inner.extraAcc),
         extraCrit: toFiniteNumber(inRaw.extraCrit, def.inner.extraCrit)
@@ -519,7 +574,7 @@
     };
   }
 
-  function normalizeBuildState(raw, job) {
+  function normalizeBuildState(raw, job, savedVersion) {
     var def = createDefaultBuildState(job);
     var b = raw && typeof raw === "object" ? raw : {};
     var prRaw = b.presets && typeof b.presets === "object" ? b.presets : {};
@@ -546,9 +601,9 @@
       rankSort: allowedSort.indexOf(b.rankSort) >= 0 ? b.rankSort : "dmgPct",
       rankGroupFilter: typeof b.rankGroupFilter === "string" && b.rankGroupFilter.trim() ? b.rankGroupFilter.trim() : "전체",
       presets: {
-        "1": normalizeBuildPreset(prRaw["1"], "보스 세팅", job),
-        "2": normalizeBuildPreset(prRaw["2"], "사냥 세팅", job),
-        "3": normalizeBuildPreset(prRaw["3"], "비교용 세팅", job)
+        "1": normalizeBuildPreset(prRaw["1"], "보스 세팅", job, savedVersion),
+        "2": normalizeBuildPreset(prRaw["2"], "사냥 세팅", job, savedVersion),
+        "3": normalizeBuildPreset(prRaw["3"], "비교용 세팅", job, savedVersion)
       }
     };
   }
@@ -698,6 +753,10 @@
       baseAgi: null,
       shinjoStat: 0,
       crownStat: 0,
+      relicStat: 0,
+      statBuffs: { dexPct: 0, dexFlat: 0, agiPct: 0, agiFlat: 0 },
+      dopedBonusAcc: 0,
+      dopedBonusFinalCrit: 0,
       hitBuffs: {},
       bonusAcc: 0,
       bonusCrit: 0,
@@ -963,6 +1022,7 @@
   function normalizeCalcState(raw) {
     var def = createDefaultCalcState();
     var c = raw && typeof raw === "object" ? raw : {};
+    var statBuffs = c.statBuffs || {};
     var bonuses = c.bonuses && typeof c.bonuses === "object" ? c.bonuses : {};
     var eq = c.equipped && typeof c.equipped === "object" ? c.equipped : {};
     var se = c.slotEnabled && typeof c.slotEnabled === "object" ? c.slotEnabled : {};
@@ -1099,6 +1159,15 @@
       baseAgi: (c.baseAgi === null || c.baseAgi === "" || c.baseAgi === undefined) ? null : Math.max(0, toFiniteNumber(c.baseAgi, 0)),
       shinjoStat: Math.max(0, toFiniteNumber(c.shinjoStat, 0)),
       crownStat: Math.max(0, toFiniteNumber(c.crownStat, 0)),
+      relicStat: Math.max(0, toFiniteNumber(c.relicStat, 0)),
+      statBuffs: {
+        dexPct: toFiniteDec(statBuffs.dexPct, 0),
+        dexFlat: toFiniteNumber(statBuffs.dexFlat, 0),
+        agiPct: toFiniteDec(statBuffs.agiPct, 0),
+        agiFlat: toFiniteNumber(statBuffs.agiFlat, 0)
+      },
+      dopedBonusAcc: toFiniteNumber(c.dopedBonusAcc, 0),
+      dopedBonusFinalCrit: toFiniteNumber(c.dopedBonusFinalCrit, 0),
       bonuses: {
         excavation: Boolean(bonuses.excavation),
         avatarTitle: Boolean(bonuses.avatarTitle),
@@ -1172,7 +1241,7 @@
         mode: okRaw.mode === "damage" ? "damage" : "level",
         etaLevel: Math.min(100, Math.max(0, toFiniteNumber(okRaw.etaLevel, def.onekill.etaLevel))),
         manualDamage: Math.max(0, toFiniteNumber(okRaw.manualDamage, def.onekill.manualDamage)),
-        hits: Math.min(20, Math.max(1, toFiniteNumber(okRaw.hits, def.onekill.hits))),
+        hits: Math.min(50, Math.max(1, toFiniteNumber(okRaw.hits, def.onekill.hits))),
         weaponAdd: Math.max(0, toFiniteNumber(okRaw.weaponAdd, def.onekill.weaponAdd)),
         extras: {
           stone: Math.max(0, toFiniteNumber(okExRaw.stone, def.onekill.extras.stone)),
@@ -1441,13 +1510,13 @@
       ["1", "2", "3"].forEach(function (pk) {
         var pr = profile.build.presets[pk];
         if (!pr) return;
-        if (safeJob !== "미지정") pr.character = safeJob;
+        if (safeJob !== "미지정") setBuildCharacter(pr, safeJob);
         if (pk === activeKey || o.jobChanged || o.syncAllPresets) {
-          pr.calcType = safeCalcType;
+          setBuildCalcType(pr, safeCalcType);
         } else if (safeJob !== "미지정" && global.TWCharRules && typeof global.TWCharRules.resolveStyle === "function") {
-          pr.calcType = global.TWCharRules.resolveStyle(safeJob, pr.calcType);
+          setBuildCalcType(pr, global.TWCharRules.resolveStyle(safeJob, pr.calcType));
         } else if (pr.character === safeJob) {
-          pr.calcType = safeCalcType;
+          setBuildCalcType(pr, safeCalcType);
         }
       });
     }
@@ -1540,11 +1609,11 @@
     return out;
   }
 
-  function normalizeProfile(raw, now) {
+  function normalizeProfile(raw, now, savedVersion) {
     var p = raw && typeof raw === "object" ? raw : {};
     var safeId = typeof p.id === "string" && p.id.trim() ? p.id.trim() : "profile_" + Date.now();
     var safeJob = TW_CHARACTERS.indexOf(p.job) >= 0 ? p.job : "미지정";
-    var build = normalizeBuildState(p.build, safeJob);
+    var build = normalizeBuildState(p.build, safeJob, savedVersion);
     var activePresetKey = String(build.activePreset || 1);
     var ap = build.presets && build.presets[activePresetKey];
     var fallbackCalcType = (ap && ALLOWED_BUILD_CALC_TYPES.indexOf(ap.calcType) >= 0)
@@ -1658,9 +1727,9 @@
     var refDate = now instanceof Date ? now : new Date();
     var raw = safeParseJson(global.localStorage.getItem(STORAGE_KEY));
 
-    if (raw && raw.schemaVersion === SCHEMA_VERSION && Array.isArray(raw.profiles) && raw.profiles.length > 0) {
+    if (raw && (raw.schemaVersion === SCHEMA_VERSION || isLegacySchemaVersion(raw.schemaVersion)) && Array.isArray(raw.profiles) && raw.profiles.length > 0) {
       var profiles = raw.profiles.map(function (p) {
-        return normalizeProfile(p, refDate);
+        return normalizeProfile(p, refDate, raw.schemaVersion);
       });
       var activeExists = profiles.some(function (p) {
         return p.id === raw.activeProfileId;
@@ -1673,6 +1742,7 @@
         theme: raw.theme === "dark" ? "dark" : "light",
         profiles: profiles
       };
+      if (isLegacySchemaVersion(raw.schemaVersion)) save({ preserveTimestamp: true });
     } else {
       _wasFreshLoad = true;
       _state = migrateFromV3(questsDb, refDate);
@@ -2396,7 +2466,7 @@
     }
     var refDate = now instanceof Date ? now : new Date();
     var profiles = jsonObj.profiles.map(function (p) {
-      return normalizeProfile(p, refDate);
+      return normalizeProfile(p, refDate, jsonObj.schemaVersion);
     });
     var activeExists = profiles.some(function (p) {
       return p.id === jsonObj.activeProfileId;
@@ -2590,6 +2660,8 @@
     createDefaultDamagePreset: createDefaultDamagePreset,
     normalizeDamagePreset: normalizeDamagePreset,
     createDefaultBuildPreset: createDefaultBuildPreset,
+    setBuildCharacter: setBuildCharacter,
+    setBuildCalcType: setBuildCalcType,
     normalizeBuildPreset: normalizeBuildPreset,
     createDefaultBuildState: createDefaultBuildState,
     getCalcState: getCalcState,

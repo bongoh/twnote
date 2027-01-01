@@ -169,7 +169,7 @@
             "capMan": 532500,
             "items": [
               {
-                "name": "로카로스",
+                "name": "로카고스",
                 "rewardMan": 24500,
                 "rewardText": "2억 4,500만",
                 "defaultSelected": true,
@@ -284,7 +284,7 @@
             "capMan": 80000,
             "items": [
               {
-                "name": "로카로스 코어 마스터",
+                "name": "로카고스 코어 마스터",
                 "rewardMan": 28000,
                 "rewardText": "2억 8,000만",
                 "defaultSelected": true,

@@ -585,9 +585,52 @@ def main() -> int:
             if not mmdd_re.match(str(bd.get("date") or "")):
                 raise ValueError(f"Invalid birthday date for {bd.get('charName')}: {bd.get('date')}")
 
+        # Validate monsters.json
+        monsters_db = load_json_object(DATA_DIR / "monsters.json")
+        mon_groups = monsters_db.get("groups") or []
+        mon_list = monsters_db.get("monsters") or []
+        if not isinstance(mon_groups, list) or len(mon_groups) < 13:
+            raise ValueError(f"monsters.json must have >=13 groups, got {len(mon_groups)}")
+        if not isinstance(mon_list, list) or len(mon_list) < 60:
+            raise ValueError(f"monsters.json must have >=60 monsters, got {len(mon_list)}")
+        mon_group_ids = check_unique_ids(mon_groups, "monsters.json.groups")
+        check_unique_ids(mon_list, "monsters.json.monsters")
+        guide_boss_ids = {b["id"] for b in guide_data["bosses"]}
+        dmg_boss_ids = {b["id"] for b in dmg_bosses}
+        adv_target_ids = {t["id"] for t in advisor_targets["targets"]}
+        hit_ground_ids = {g["id"] for g in calc_hit["huntingGrounds"]}
+        ok_ground_ids = {g["id"] for g in ok["grounds"]}
+        for m in mon_list:
+            mid = m["id"]
+            if m.get("groupId") not in mon_group_ids:
+                raise ValueError(f"monsters.json '{mid}' has invalid groupId '{m.get('groupId')}'")
+            if m.get("entityType") not in ("boss", "mob"):
+                raise ValueError(f"monsters.json '{mid}' has invalid entityType '{m.get('entityType')}'")
+            if m.get("calcDamageBossId") and m["calcDamageBossId"] not in dmg_boss_ids:
+                raise ValueError(f"monsters.json '{mid}' references missing calcDamageBossId '{m['calcDamageBossId']}'")
+            if m.get("advisorTargetId") and m["advisorTargetId"] not in adv_target_ids:
+                raise ValueError(f"monsters.json '{mid}' references missing advisorTargetId '{m['advisorTargetId']}'")
+            if m.get("onekillGroundId") and m["onekillGroundId"] not in ok_ground_ids:
+                raise ValueError(f"monsters.json '{mid}' references missing onekillGroundId '{m['onekillGroundId']}'")
+            if m.get("hitGroundId") and m["hitGroundId"] not in hit_ground_ids:
+                raise ValueError(f"monsters.json '{mid}' references missing hitGroundId '{m['hitGroundId']}'")
+            if m.get("bossGuideId") and m["bossGuideId"] not in guide_boss_ids:
+                raise ValueError(f"monsters.json '{mid}' references missing bossGuideId '{m['bossGuideId']}'")
+            if m.get("questId") and m["questId"] not in quest_ids:
+                raise ValueError(f"monsters.json '{mid}' references missing questId '{m['questId']}'")
+            for rq in (m.get("entryReqs") or {}).get("reqQuests") or []:
+                if rq not in quest_ids:
+                    raise ValueError(f"monsters.json '{mid}' references missing reqQuest '{rq}'")
+
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
+
+    inner_guide = load_json_object(DATA_DIR / "inner-guide.json")
+    (DATA_DIR / "inner-guide.data.js").write_text(
+        "window.TW_INNER_GUIDE_DATA = " + json.dumps(inner_guide, ensure_ascii=False, indent=2) + ";\n",
+        encoding="utf-8",
+    )
 
     # Write quests.data.js
     quests_js = (
@@ -781,6 +824,13 @@ def main() -> int:
     )
     (DATA_DIR / "field-boss-timer.data.js").write_text(field_boss_timer_js, encoding="utf-8")
 
+    monsters_js = (
+        "// Auto-generated from data/monsters.json by scripts/sync_data_js.py for file:// fallback\n"
+        "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"
+        f"window.TW_FALLBACK_DATA.monsters = {json.dumps(monsters_db, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (DATA_DIR / "monsters.data.js").write_text(monsters_js, encoding="utf-8")
+
     print(
         f"OK: {len(quests)} quests (0 broken requires), "
         f"{len(items)} items, {len(abilities)} abilities, {len(options)} options, "
@@ -802,6 +852,7 @@ def main() -> int:
         f"glossary ({len(gl_list)} terms, {len(dr_list)} drops), "
         f"eta-hub ({len(eta_chars)} chars, {len(eta_dates)} dates), "
         f"field-boss-timer ({len(fbt_bosses)} bosses, {len(fbt_bdays)} birthdays), "
+        f"monsters ({len(mon_groups)} groups, {len(mon_list)} monsters), "
         f"0 broken cross-references -> all *.data.js updated"
     )
     return 0
