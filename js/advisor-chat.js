@@ -202,8 +202,11 @@
         : '<div class="adv-warn-strip">⚠ 버프 최대 적용 후에도 명중 −' + fmt(buffRec.remainingAcc) + " / 크리 −" + fmt(buffRec.remainingCrit) + " 부족 → <b>신조 렐릭 · 손 부위 한계작</b> 보완 권장</div>";
     }
 
-    var capWarn = (buffRec && buffRec.capWarnings && buffRec.capWarnings.length)
-      ? '<div class="adv-warn-strip">⚠ 버프 상한 경고: ' + esc(buffRec.capWarnings.slice(0, 2).join(" / ")) + "</div>"
+    var warnings = (buffRec && buffRec.capWarnings) || [];
+    var capWarn = warnings.length
+      ? '<div class="adv-warn-strip">⚠ 버프 상한 경고: ' + esc(warnings.slice(0, 2).map(function (w) {
+        return typeof w === "string" ? w : (w.label + " " + w.raw + "%/" + w.cap + "% (+" + w.over + "%)");
+      }).join(" / ")) + "</div>"
       : "";
 
     return (
@@ -794,38 +797,43 @@
   }
 
   function applyBuffToCalc(msg) {
-    if (!global.TWState || !global.TWState.getCalcState) return;
-    var calc = global.TWState.getCalcState();
+    var state = global.TWState;
+    var build = global.TWBuild;
+    var engine = global.TWBuildCtx && global.TWBuildCtx.engine;
+    if (!state || !build || !engine) return;
+    var b = state.getBuildState();
+    var p = b.presets[String(b.activePreset)];
+    if (!p) return;
     var buffs = (msg && Array.isArray(msg.buffIds)) ? msg.buffIds : [];
+    var doping = engine.ensureDopingObj(p);
+    var hitList = engine.getAllHitBuffs();
     var appliedCount = 0;
 
-    if (!calc.hitBuffs) calc.hitBuffs = {};
-    if (!calc.bonuses) calc.bonuses = {};
-
-    var hitBuffApplied = false;
-    buffs.forEach(function (b) {
-      if (b.hitBuffId) {
-        calc.hitBuffs[b.hitBuffId] = true;
-        hitBuffApplied = true;
-        appliedCount++;
+    buffs.forEach(function (buff) {
+      var hitId = buff.hitBuffId || (buff.bonusKey === "excavation" ? "excavation" : "");
+      var hitBuff = hitList.find(function (entry) { return entry.id === hitId; });
+      if (!hitBuff) return;
+      if (hitBuff.group) {
+        hitList.forEach(function (entry) {
+          if (entry.group === hitBuff.group && entry.id !== hitId) delete doping.hitBuffs[entry.id];
+        });
       }
-      if (b.bonusKey) {
-        calc.bonuses[b.bonusKey] = true;
-        appliedCount++;
-      }
+      doping.hitBuffs[hitId] = true;
+      if (hitId === "excavation") p.inner.excavation = true;
+      if (hitId === "trust") doping.trustVal = 34;
+      if (hitBuff.dualBattleId) p.battleBuffs[hitBuff.dualBattleId] = true;
+      appliedCount++;
     });
 
-    if (hitBuffApplied) {
-      calc.dexMode = "buff";
-    }
-    global.TWState.saveCalcState(calc);
+    state.saveBuildState(b);
+    build.syncAllCalculatorsSilent();
     _callbacks.onToast(
-      appliedCount > 0
-        ? ("추천 버프 " + buffs.length + "종을 #1 명중 계산기에 모두 반영했습니다.")
-        : "추가 적용할 버프가 없습니다.",
+      appliedCount > 0 ? ("추천 버프 " + appliedCount + "종을 내 캐릭터에 반영했습니다.") : "추가 적용할 버프가 없습니다.",
       "success"
     );
-    _callbacks.onJumpRoute("calc-acc");
+    close();
+    _callbacks.onJumpRoute("build-loadout");
+    build.openDopingModal("hit");
   }
 
   function virtualEquipToP3(targetId) {
@@ -1094,6 +1102,7 @@
     close: close,
     isOpen: function () { return _open; },
     sendPrompt: sendPrompt,
+    refresh: syncControlsFromState,
     syncControls: syncControlsFromState
   };
 })(window);

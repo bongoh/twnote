@@ -9,6 +9,13 @@
   "use strict";
 
   var STORAGE_KEY = "tw_db_market_state_v1";
+  var LEGACY_BASE_UPDATED_AT = "2026-12-22";
+  var GEAR_GROUPS = ["무기", "갑옷", "손목", "5셋", "아티팩트"];
+  var FIVE_SET_SLOTS = ["투구", "머리", "몸", "손", "다리"];
+  var UPGRADE_LABELS = {
+    polish: "연마 / 광택", primaryMax: "주스탯 한계작", abilityMid: "중급 어빌리티",
+    abilityBis: "최상급 세팅용 어빌리티", optionTransfer: "부가옵션 전이"
+  };
   var SUB_TABS = [
     { key: "prices", label: "기준 시세 · 직작 비교" },
     { key: "appraise", label: "장비 적정가 계산기" },
@@ -93,6 +100,9 @@
   function defaultState() {
     return {
       overrides: {},
+      gearOverrides: {},
+      upgradeOverrides: {},
+      baseUpdatedAt: getData().updatedAt || "",
       wonPerEok: 0,
       ledger: [],
       sheetUrl: "",
@@ -105,8 +115,12 @@
       var raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
       var p = JSON.parse(raw);
+      var overrides = readOverrides(p && p.overrides);
       return {
-        overrides: p && p.overrides && typeof p.overrides === "object" ? p.overrides : {},
+        overrides: overrides,
+        gearOverrides: readOverrides(p && p.gearOverrides),
+        upgradeOverrides: readOverrides(p && p.upgradeOverrides),
+        baseUpdatedAt: (p && p.baseUpdatedAt) || (Object.keys(overrides).length ? LEGACY_BASE_UPDATED_AT : defaultState().baseUpdatedAt),
         wonPerEok: Math.max(0, Number(p && p.wonPerEok) || 0),
         ledger: Array.isArray(p && p.ledger) ? p.ledger : [],
         sheetUrl: typeof (p && p.sheetUrl) === "string" ? p.sheetUrl : "",
@@ -128,9 +142,46 @@
     }
   }
 
+  function readOverrides(value) {
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  }
+
   function getState() {
     if (!_state) _state = loadState();
     return _state;
+  }
+
+  function countOverrides(st) {
+    return Object.keys(st.overrides).length + Object.keys(st.gearOverrides).length + Object.keys(st.upgradeOverrides).length;
+  }
+
+  function priceOverridesChanged() {
+    saveState();
+    if (global.TWBuild && typeof global.TWBuild.render === "function") global.TWBuild.render();
+    if (global.TWAdvisorChat && typeof global.TWAdvisorChat.refresh === "function") global.TWAdvisorChat.refresh();
+  }
+
+  function resolvePrice(overrides, key, base) {
+    var val = Object.prototype.hasOwnProperty.call(overrides, key) ? overrides[key] : base;
+    if (typeof val === "number" && isFinite(val) && val >= 0) return val;
+    return typeof base === "number" && isFinite(base) && base >= 0 ? base : 0;
+  }
+
+  function getGearBenchmarkPriceEok(tier, slotKey, grade) {
+    var group = FIVE_SET_SLOTS.indexOf(slotKey) >= 0 ? "5셋" : slotKey;
+    var benchmarks = getData().gearBenchmarks || {};
+    var row = benchmarks[tier] && benchmarks[tier][group];
+    return resolvePrice(getState().gearOverrides, [tier, group, grade].join("|"), row && row[grade]);
+  }
+
+  function getUpgradeCostEok(key) {
+    return resolvePrice(getState().upgradeOverrides, key, (getData().upgradeCosts || {})[key]);
+  }
+
+  function getDiscordSyncMeta() {
+    var meta = getData().discordSync || {};
+    var pending = Array.isArray(meta.pendingAnomalies) ? meta.pendingAnomalies.slice() : [];
+    return { lastMessageId: meta.lastMessageId || "", syncedAt: meta.syncedAt || "", pendingAnomalies: pending };
   }
 
   function fmtEok(val) {
@@ -407,11 +458,46 @@
     }).join("");
   }
 
+  function renderBenchmarkPanels() {
+    function priceInput(kind, key, label, value, isOverridden) {
+      return '<input type="number" min="0" step="any" class="mk-price-input" data-mk-benchmark="' + esc(kind) +
+        '" data-mk-price-key="' + esc(key) + '" value="' + esc(value) + '" aria-label="' + esc(label + " (억)") + '"' +
+        (isOverridden ? ' title="내 수정값 · 비우면 공용 기준가 적용"' : "") + ' />';
+    }
+
+    var st = getState();
+    var tiers = getData().gearBenchmarks || {};
+    var gearRows = Object.keys(tiers).map(function (tier) {
+      return GEAR_GROUPS.map(function (group) {
+        var prices = ["base", "max"].map(function (grade) {
+          var key = [tier, group, grade].join("|");
+          var label = tier + " " + group + (grade === "base" ? " 노작" : " 실전 한계작");
+          return "<td>" + priceInput("gear", key, label, getGearBenchmarkPriceEok(tier, group, grade),
+            Object.prototype.hasOwnProperty.call(st.gearOverrides, key)) + "</td>";
+        }).join("");
+        return "<tr><th scope=\"row\">" + esc(tier) + "</th><td>" + esc(group) + "</td>" + prices + "</tr>";
+      }).join("");
+    }).join("");
+    var upgradeRows = Object.keys(UPGRADE_LABELS).map(function (key) {
+      var label = UPGRADE_LABELS[key];
+      return '<tr><th scope="row">' + esc(label) + "</th><td>" + priceInput("upgrade", key, label, getUpgradeCostEok(key),
+        Object.prototype.hasOwnProperty.call(st.upgradeOverrides, key)) + "</td></tr>";
+    }).join("");
+    return '<div class="mk-panel">' +
+      '<span class="mk-meta-pill" id="mkDiscordSyncBadge">최근 디스코드 동기화 · ' + esc(getDiscordSyncMeta().syncedAt || "기록 없음") + "</span>" +
+      '<details id="mkGearDetails"><summary>장비 완제품 기준가 (억)</summary><div class="mk-table-wrap">' +
+      '<table class="mk-table" id="mkGearBenchmarkTable"><thead><tr><th>티어</th><th>부위군</th><th>노작 / 떡작</th><th>실전 한계작</th></tr></thead><tbody>' + gearRows + "</tbody></table></div></details>" +
+      '<details id="mkUpgradeDetails"><summary>강화·연마·어빌 단가 (억)</summary><div class="mk-table-wrap">' +
+      '<table class="mk-table"><thead><tr><th>항목</th><th>단가</th></tr></thead><tbody>' + upgradeRows + "</tbody></table></div></details>" +
+      "</div>";
+  }
+
   function renderPricesTabHtml() {
     var d = getData();
     var st = getState();
     var items = getMarketItems();
-    var overrideCount = Object.keys(st.overrides).length;
+    var overrideCount = countOverrides(st);
+    var hasNewBase = overrideCount > 0 && Boolean(d.updatedAt) && st.baseUpdatedAt !== d.updatedAt;
     var q = _ui.priceSearch.trim().toLowerCase();
 
     var filtered = items.filter(function (it) {
@@ -527,16 +613,19 @@
           '<div class="mk-sum-left">' +
             '<span class="mk-meta-pill">기준일 ' + esc(d.updatedAt || "-") + "</span>" +
             '<span class="mk-meta-pill">1괴 = 1억 시드</span>' +
-            '<span class="mk-meta-pill">내 수정 ' + overrideCount + "개</span>" +
+            '<span class="mk-meta-pill" id="mkOverrideCount">내 수정 ' + overrideCount + "개</span>" +
             '<label class="mk-won-label"><span>1억당 원화(선택)</span><input type="number" min="0" step="100" id="mkWonInput" class="mk-won-input" placeholder="예: 9000" value="' + esc(st.wonPerEok ? String(st.wonPerEok) : "") + '" /></label>' +
           "</div>" +
           '<div class="mk-sum-right">' +
             '<button type="button" class="btn btn-sm" data-mk-action="export-prices">내 시세 백업</button>' +
             '<label class="btn btn-sm" style="cursor:pointer;">불러오기<input type="file" id="mkImportPricesInput" accept=".json,application/json" hidden /></label>' +
-            (overrideCount > 0 ? '<button type="button" class="btn btn-sm btn-danger" data-mk-action="reset-overrides">수정값 초기화</button>' : "") +
+            '<button type="button" class="btn btn-sm btn-danger" id="mkResetOverrides" data-mk-action="reset-overrides"' +
+              (overrideCount > 0 ? "" : " hidden") + '>수정값 초기화</button>' +
           "</div>" +
         "</div>" +
         '<p class="mk-note-banner">' + esc(d.note || "") + "</p>" +
+        (hasNewBase ? '<div class="mk-note-banner" id="mkNewBaseNotice">새 공용 시세가 반영되었습니다 <button type="button" class="btn btn-sm" data-mk-action="reset-overrides">공용 최신 시세로 초기화</button></div>' : "") +
+        renderBenchmarkPanels() +
         craftHtml +
         '<div class="mk-panel">' +
           '<div class="mk-filter-bar">' +
@@ -826,7 +915,14 @@
     if (_ui.activeSubTab === "appraise") ws.innerHTML = renderAppraiseTabHtml();
     else if (_ui.activeSubTab === "parser") ws.innerHTML = renderParserTabHtml();
     else if (_ui.activeSubTab === "ledger") ws.innerHTML = renderLedgerTabHtml();
-    else ws.innerHTML = renderPricesTabHtml();
+    else {
+      var openPanels = ["mkGearDetails", "mkUpgradeDetails"].filter(function (id) {
+        var panel = $(id);
+        return panel && panel.open;
+      });
+      ws.innerHTML = renderPricesTabHtml();
+      openPanels.forEach(function (id) { $(id).open = true; });
+    }
   }
 
   function setActiveSubTab(tabKey, opts) {
@@ -960,7 +1056,7 @@
       var ovResetBtn = e.target.closest("[data-mk-ov-reset]");
       if (ovResetBtn) {
         delete getState().overrides[ovResetBtn.dataset.mkOvReset];
-        saveState();
+        priceOverridesChanged();
         render();
         return;
       }
@@ -975,8 +1071,10 @@
         var id = applyAvgBtn.dataset.mkApplyAvg;
         var avg = Number(applyAvgBtn.dataset.mkAvg) || 0;
         if (id && avg > 0) {
-          getState().overrides[id] = avg;
-          saveState();
+          var avgState = getState();
+          if (!countOverrides(avgState)) avgState.baseUpdatedAt = getData().updatedAt || "";
+          avgState.overrides[id] = avg;
+          priceOverridesChanged();
           _cbs.onToast("실거래 평균가(" + fmtEok(avg) + ")를 내 시세에 반영했습니다.", "success");
           render();
         }
@@ -994,12 +1092,19 @@
       if (!actBtn) return;
       var act = actBtn.dataset.mkAction;
       if (act === "reset-overrides") {
-        getState().overrides = {};
-        saveState();
+        var st = getState();
+        st.overrides = {};
+        st.gearOverrides = {};
+        st.upgradeOverrides = {};
+        st.baseUpdatedAt = getData().updatedAt || "";
+        priceOverridesChanged();
         render();
         _cbs.onToast("내 수정 시세를 모두 기본값으로 되돌렸습니다.", "info");
       } else if (act === "export-prices" && typeof _cbs.downloadJsonFile === "function") {
-        _cbs.downloadJsonFile({ app: "tw-db", kind: "market-overrides", exportedAt: todayIso(), overrides: getState().overrides, wonPerEok: getState().wonPerEok }, "tw_market_prices.json");
+        var prices = getState();
+        _cbs.downloadJsonFile({ app: "tw-db", kind: "market-overrides", exportedAt: todayIso(), overrides: prices.overrides,
+          gearOverrides: prices.gearOverrides, upgradeOverrides: prices.upgradeOverrides,
+          baseUpdatedAt: prices.baseUpdatedAt, wonPerEok: prices.wonPerEok }, "tw_market_prices.json");
       } else if (act === "export-ledger" && typeof _cbs.downloadJsonFile === "function") {
         _cbs.downloadJsonFile({ app: "tw-db", kind: "market-ledger", exportedAt: todayIso(), ledger: getState().ledger }, "tw_market_ledger.json");
       } else if (act === "fill-sample") {
@@ -1052,11 +1157,35 @@
 
     ws.addEventListener("change", function (e) {
       var el = e.target;
+      if (el.dataset.mkBenchmark) {
+        var st = getState();
+        var prices = el.dataset.mkBenchmark === "gear" ? st.gearOverrides : st.upgradeOverrides;
+        var key = el.dataset.mkPriceKey;
+        var price = Number(el.value);
+        if (!countOverrides(st)) st.baseUpdatedAt = getData().updatedAt || "";
+        if (el.value === "" && !(el.validity && el.validity.badInput)) delete prices[key];
+        else if (el.value !== "" && isFinite(price) && price >= 0) prices[key] = price;
+        el.value = el.dataset.mkBenchmark === "gear"
+          ? getGearBenchmarkPriceEok.apply(null, key.split("|"))
+          : getUpgradeCostEok(key);
+        el.title = Object.prototype.hasOwnProperty.call(prices, key) ? "내 수정값 · 비우면 공용 기준가 적용" : "";
+        var count = countOverrides(st);
+        var countLabel = $("mkOverrideCount");
+        var resetButton = $("mkResetOverrides");
+        var notice = $("mkNewBaseNotice");
+        if (countLabel) countLabel.textContent = "내 수정 " + count + "개";
+        if (resetButton) resetButton.hidden = count === 0;
+        if (notice) notice.hidden = count === 0 || st.baseUpdatedAt === getData().updatedAt;
+        priceOverridesChanged();
+        return;
+      }
       if (el.dataset.mkOv) {
         var val = Number(el.value);
         if (Number.isFinite(val) && val >= 0) {
-          getState().overrides[el.dataset.mkOv] = val;
-          saveState();
+          var itemState = getState();
+          if (!countOverrides(itemState)) itemState.baseUpdatedAt = getData().updatedAt || "";
+          itemState.overrides[el.dataset.mkOv] = val;
+          priceOverridesChanged();
           render();
         }
         return;
@@ -1075,10 +1204,14 @@
         reader.onload = function (ev) {
           try {
             var obj = JSON.parse(ev.target.result);
-            if (!obj || typeof obj.overrides !== "object") throw new Error("형식 오류");
-            getState().overrides = obj.overrides;
-            if (Number.isFinite(Number(obj.wonPerEok))) getState().wonPerEok = Math.max(0, Number(obj.wonPerEok));
-            saveState();
+            if (!obj || !obj.overrides || typeof obj.overrides !== "object" || Array.isArray(obj.overrides)) throw new Error("형식 오류");
+            var imported = getState();
+            imported.overrides = obj.overrides;
+            if (obj.gearOverrides) imported.gearOverrides = readOverrides(obj.gearOverrides);
+            if (obj.upgradeOverrides) imported.upgradeOverrides = readOverrides(obj.upgradeOverrides);
+            imported.baseUpdatedAt = obj.baseUpdatedAt || LEGACY_BASE_UPDATED_AT;
+            if (Number.isFinite(Number(obj.wonPerEok))) imported.wonPerEok = Math.max(0, Number(obj.wonPerEok));
+            priceOverridesChanged();
             render();
             _cbs.onToast("내 시세 백업을 불러왔습니다.", "success");
           } catch (_) {
@@ -1197,6 +1330,9 @@
     setActiveSubTab: setActiveSubTab,
     focusItem: focusItem,
     getEffectivePrice: getEffectivePrice,
+    getGearBenchmarkPriceEok: getGearBenchmarkPriceEok,
+    getUpgradeCostEok: getUpgradeCostEok,
+    getDiscordSyncMeta: getDiscordSyncMeta,
     getMarketItems: getMarketItems,
     parseTradeText: parseTradeText,
     parseCsvRows: parseCsvRows,

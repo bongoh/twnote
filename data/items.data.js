@@ -7936,7 +7936,8 @@ window.TW_FALLBACK_DATA.items = [
     },
     "maxStats": {
       "찌르기": 163,
-      "물리방어": 100
+      "물리방어": 100,
+      "크리티컬": 52
     },
     "statRanges": {
       "찌르기": "123-133",

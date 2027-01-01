@@ -11,11 +11,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Quicksand:wght@600;700&display=swap" />
-  <link rel="stylesheet" href="./css/style.css?v=20270101f" />
+  <link rel="stylesheet" href="./css/style.css?v=20270101g" />
   <link rel="stylesheet" href="./css/avatar-atlas-sim.css?v=20270101f" />
   <link rel="stylesheet" href="./css/guide-inner.css?v=20270101f" />
   <link rel="stylesheet" href="./css/routine-checklist.css?v=20270101a" />
   <link rel="stylesheet" href="./css/advisor-v2.css?v=20270101a" />
+  <link rel="stylesheet" href="./css/my-build-modals.css?v=20270101i" />
 </head>
 <body class="is-auth-locked">
   <script src="./js/devtools-guard.js?v=20270101a"></script>
@@ -257,9 +258,7 @@
 
   <!-- Module 2: Items, Abilities, Official Bonus Options & Appearance DB -->
   <section class="app-view" id="view-items" hidden aria-label="아이템 및 공식 부가옵션 DB">
-    <nav class="items-subtabs-wrap" aria-label="아이템 DB 하위 탭">
-      <div class="items-subtabs" id="itemsSubTabs"></div>
-    </nav>
+    <nav class="catalog-navigation" id="itemsSubTabs" aria-label="장비·외형 DB 메뉴"></nav>
     <input type="file" id="itemDbImportInput" accept=".json" class="visually-hidden" />
     <div class="items-workspace" id="itemsWorkspace"></div>
     <div class="compare-dock" id="compareDock" aria-live="polite"></div>
@@ -276,9 +275,7 @@
 
   <!-- Module 4: Unified Info Hub (Skills 19 Chars + 7 Info Pages) -->
   <section class="app-view" id="view-info" hidden aria-label="테일즈위버 정보 허브">
-    <nav class="calc-subtabs-wrap" aria-label="정보 하위 탭">
-      <div class="calc-subtabs" id="infoSubTabs"></div>
-    </nav>
+    <nav class="catalog-navigation" id="infoSubTabs" aria-label="정보 메뉴"></nav>
     <div class="info-workspace" id="infoWorkspace"></div>
   </section>
 
@@ -433,7 +430,7 @@
   <script src="./js/quests-detail.js?v=20270101f"></script>
   <script src="./data/quest-episodes.data.js?v=20270101d"></script>
   <script src="./js/quests-episodes.js?v=20270101a"></script>
-  <script src="./js/items-db.js?v=20270101f"></script>
+  <script src="./js/items-db.js?v=20270101g"></script>
   <script src="./js/calc.js?v=20270101f"></script>
   <script src="./js/calc-buff.js?v=20270101a"></script>
   <script src="./js/calc-phase-a.js?v=20270101a"></script>
@@ -446,7 +443,7 @@
   <script src="./js/char-compare.js?v=20270101a"></script>
   <script src="./data/field-boss-timer.data.js?v=20270101a"></script>
   <script src="./js/boss-timer.js?v=20270101f"></script>
-  <script src="./js/info-hub.js?v=20270101a"></script>
+  <script src="./js/info-hub.js?v=20270101g"></script>
   <script src="./js/dye-engine.js?v=20270101a"></script>
   <script src="./js/tw-compose.js?v=20270101a"></script>
   <script src="./js/sim-avatar.js?v=20270101a"></script>
@@ -456,9 +453,12 @@
   <script src="./js/guide-beginner.js?v=20270101f"></script>
   <script src="./js/guide-newbie.js?v=20270101a"></script>
   <script src="./js/guide-hub.js?v=20270101f"></script>
-  <script src="./js/my-build.js?v=20270101f"></script>
+  <script src="./js/my-build-engine.js?v=20270101g"></script>
+  <script src="./js/my-build-recommend.js?v=20270101g"></script>
+  <script src="./js/my-build-modals.js?v=20270101i"></script>
+  <script src="./js/my-build.js?v=20270101i"></script>
   <script src="./js/routine-tracker.js?v=20270101a"></script>
-  <script src="./js/nav.js?v=20270101a"></script>
+  <script src="./js/nav.js?v=20270101g"></script>
   <script src="./js/profile-manager.js?v=20270101a"></script>
   <script src="./js/market-hub.js?v=20270101a"></script>
   <script src="./js/eta-hub.js?v=20270101a"></script>

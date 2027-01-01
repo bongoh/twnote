@@ -1,6 +1,6 @@
 {
   "version": "2026.12",
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2027-01-01",
   "note": "기준 시세는 참고용 추정치입니다. 인게임 시세에 맞게 직접 수정하면 브라우저 로컬에 자동 저장되며, 직작 vs 구매 비교에 즉시 반영됩니다.",
   "seedPerGoeEok": 1,
   "categories": [
@@ -73,6 +73,38 @@
     { "id": "cos_card_cat", "name": "몬스터카드 조합냥이/재료 묶음", "category": "cosmetic", "unit": "1세트", "minEok": 0.5, "avgEok": 0.85, "maxEok": 1.4, "trend": "flat", "aliases": ["몬카재료", "조합냥이"], "note": "11랭 금카 재뽑 시드 준비용" },
     { "id": "cos_pet_egg", "name": "유용 펫 / 스킬 스크롤", "category": "cosmetic", "unit": "1개", "minEok": 1.2, "avgEok": 2.5, "maxEok": 5.0, "trend": "flat", "aliases": ["펫스크롤", "펫"], "note": "집중·강타·예리함 등" }
   ],
+  "gearBenchmarks": {
+    "어비스": {
+      "무기": { "base": 120, "max": 350 },
+      "갑옷": { "base": 80, "max": 220 },
+      "손목": { "base": 70, "max": 180 },
+      "5셋": { "base": 70, "max": 200 },
+      "아티팩트": { "base": 60, "max": 140 }
+    },
+    "이클립스": {
+      "무기": { "base": 250, "max": 550 },
+      "갑옷": { "base": 180, "max": 400 },
+      "손목": { "base": 160, "max": 380 },
+      "5셋": { "base": 150, "max": 420 },
+      "아티팩트": { "base": 120, "max": 260 }
+    },
+    "세크리드": {
+      "무기": { "base": 650, "max": 1300 },
+      "갑옷": { "base": 500, "max": 1050 },
+      "손목": { "base": 450, "max": 950 },
+      "5셋": { "base": 450, "max": 1000 },
+      "아티팩트": { "base": 350, "max": 750 }
+    },
+    "改-세크리드": {
+      "무기": { "base": 1400, "max": 2400 },
+      "갑옷": { "base": 1100, "max": 2000 },
+      "손목": { "base": 1000, "max": 1800 },
+      "5셋": { "base": 1000, "max": 1900 },
+      "아티팩트": { "base": 800, "max": 1500 }
+    }
+  },
+  "upgradeCosts": { "polish": 0.3, "primaryMax": 2.5, "abilityMid": 3.0, "abilityBis": 42.0, "optionTransfer": 5.5 },
+  "discordSync": { "lastMessageId": "", "syncedAt": "", "pendingAnomalies": [] },
   "craftRecipes": [
     {
       "id": "recipe_ec_wpn_base",

@@ -21,10 +21,10 @@
     { key: "equipment", label: "장비 DB" },
     { key: "ability", label: "어빌리티 DB" },
     { key: "options", label: "공식 부가옵션" },
-    { key: "avatar", label: "아바타 DB" },
-    { key: "ext_weapon", label: "확장 무기 DB" },
-    { key: "ext_costume", label: "확장 의상 DB" },
-    { key: "hair", label: "헤어 DB" }
+    { key: "avatar", label: "아바타 DB", navLabel: "아바타" },
+    { key: "ext_weapon", label: "확장 무기 DB", navLabel: "확장 무기" },
+    { key: "ext_costume", label: "확장 의상 DB", navLabel: "확장 의상" },
+    { key: "hair", label: "헤어 DB", navLabel: "헤어" }
   ];
 
   var SLOTS = ["전체", "무기", "갑옷", "손목", "투구", "머리", "몸", "손", "다리", "효과", "아티팩트"];
@@ -560,21 +560,6 @@
     });
   }
 
-  function renderSubTabs() {
-    var nav = $("itemsSubTabs");
-    if (!nav) return;
-    nav.innerHTML = SUB_TABS.map(function (t) {
-      var cnt = (_data[t.key] || []).length;
-      var isActive = _state.activeSubTab === t.key;
-      return (
-        '<button type="button" class="sub-tab' + (isActive ? " active" : "") + '" data-subtab="' + esc(t.key) + '" aria-selected="' + String(isActive) + '">' +
-        esc(t.label) +
-        '<span class="sub-tab-count">' + cnt + "</span>" +
-        "</button>"
-      );
-    }).join("");
-  }
-
   function getActiveCharContext() {
     if (!global.TWState || !global.TWState.getActiveProfile) return { job: "미지정", style: "" };
     var prof = global.TWState.getActiveProfile();
@@ -727,7 +712,7 @@
       }).join("");
 
       bodyHtml =
-        '<div class="equip-db-table-wrap">' +
+        '<div class="equip-db-table-wrap" tabindex="0" role="region" aria-label="장비 표">' +
         '<table class="equip-db-table">' +
         '<thead><tr><th class="equip-info-th">장비</th><th class="equip-wear-th">착용</th>' + headStats + '<th class="equip-act-th">관리</th></tr></thead>' +
         "<tbody>" + rowsHtml + "</tbody>" +
@@ -909,7 +894,7 @@
       }).join("");
 
       bodyHtml =
-        '<div class="ability-db-table-wrap">' +
+        '<div class="ability-db-table-wrap" tabindex="0" role="region" aria-label="어빌리티 표">' +
         '<table class="ability-db-table">' +
         '<thead><tr><th class="ability-name-th">어빌리티</th><th class="ability-prob-th">구분 · 확률</th><th>효과</th></tr></thead>' +
         "<tbody>" + rowsHtml + "</tbody>" +
@@ -1022,7 +1007,7 @@
     return {
       html:
         noticeHtml +
-        '<div class="table-card">' +
+        '<div class="table-card" tabindex="0" role="region" aria-label="공식 부가옵션 표">' +
         '<table class="data-table">' +
         "<thead><tr><th>부위</th><th>등급</th><th>레벨</th><th>옵션 내용</th><th>태그</th></tr></thead>" +
         "<tbody>" + rowsHtml + "</tbody>" +
@@ -1248,7 +1233,7 @@
         );
       }).join("");
       bodyHtml =
-        '<div class="table-card">' +
+        '<div class="table-card" tabindex="0" role="region" aria-label="' + esc(tabMeta.label) + ' 표">' +
         '<table class="data-table">' +
         "<thead><tr><th>이름</th><th>" + esc(col2Label) + "</th>" + ((tabKey === "hair" || tabKey === "ext_weapon") ? "<th>캐릭터</th>" : "") + "<th>획득처</th><th style='text-align:right;'>시뮬</th></tr></thead>" +
         "<tbody>" + trs + "</tbody>" +
@@ -1382,7 +1367,7 @@
       } else {
         slotsHtml +=
           '<div class="tray-slot is-empty">' +
-          "<span>+ 비교할 장비 추가</span>" +
+          "<span>빈 슬롯</span>" +
           "</div>";
       }
     }
@@ -1579,7 +1564,7 @@
       (useMax ? "한계작 총합 ON" : "한계작 총합 보기") +
       "</button>" +
       "</div>" +
-      '<div class="table-card">' +
+      '<div class="table-card" tabindex="0" role="region" aria-label="장비 비교 표">' +
       '<table class="data-table">' +
       "<thead><tr><th>항목</th>" + headCells + "</tr></thead>" +
       "<tbody>" +
@@ -1619,7 +1604,7 @@
   }
 
   function render() {
-    renderSubTabs();
+    if (global.TWNav) global.TWNav.renderCatalogNavigation($("itemsSubTabs"), "items", _state.activeSubTab, SUB_TABS);
     var ws = $("itemsWorkspace");
     if (!ws) return;
     if (_state.activeSubTab === "equipment") renderEquipmentView(ws);
@@ -1632,18 +1617,6 @@
   function bindEvents() {
     if (_bound) return;
     _bound = true;
-
-    var subTabs = $("itemsSubTabs");
-    if (subTabs) {
-      subTabs.addEventListener("click", function (e) {
-        var btn = e.target.closest("[data-subtab]");
-        if (!btn) return;
-        _state.activeSubTab = btn.dataset.subtab;
-        if (isCosmeticTab(_state.activeSubTab) && !_cosLoaded) ensureCosmeticsLoaded();
-        render();
-        _callbacks.onSubTabChange(_state.activeSubTab);
-      });
-    }
 
     var ws = $("itemsWorkspace");
     if (ws) {
@@ -2018,9 +1991,11 @@
   function setActiveSubTab(tabKey) {
     var exists = SUB_TABS.some(function (t) { return t.key === tabKey; });
     if (!exists) return false;
+    var changed = _state.activeSubTab !== tabKey;
     _state.activeSubTab = tabKey;
     if (isCosmeticTab(tabKey) && !_cosLoaded) ensureCosmeticsLoaded();
     render();
+    if (changed) _callbacks.onSubTabChange(tabKey);
     return true;
   }
 

@@ -59,7 +59,6 @@
     seedSelected: null
   };
   var _bound = false;
-  var _tabsBound = false;
 
   function $(id) {
     return document.getElementById(id);
@@ -354,19 +353,6 @@
    * Renderers
    * ========================================================================== */
 
-  function renderSubTabs() {
-    var nav = $("infoSubTabs");
-    if (!nav) return;
-    nav.innerHTML = SUB_TABS.map(function (t) {
-      var isAct = t.key === _state.activeSubTab;
-      return (
-        '<button type="button" class="calc-subtab' + (isAct ? " is-active" : "") + '" data-info-subtab="' + esc(t.key) + '" aria-pressed="' + String(isAct) + '">' +
-          "<span>" + esc(t.label) + "</span>" +
-        "</button>"
-      );
-    }).join("");
-  }
-
   function renderSkillView(ws) {
     var chars = getSkillsData();
     if (!chars.length) {
@@ -616,10 +602,10 @@
       return (
         '<section class="info-table-card" id="infoTbl_' + t.index + '">' +
           '<div class="info-table-head">' +
-            "<h3>" + esc(t.heading || (tabMeta.title + " #" + t.index)) + "</h3>" +
+            '<h3 id="infoTblTitle_' + esc(t.index) + '">' + esc(t.heading || (tabMeta.title + " #" + t.index)) + "</h3>" +
             '<span class="meta-hint">' + rows.length + "행</span>" +
           "</div>" +
-          '<div class="info-data-table-wrap">' +
+          '<div class="info-data-table-wrap" tabindex="0" role="region" aria-labelledby="infoTblTitle_' + esc(t.index) + '">' +
             '<table class="info-data-table">' + thead + "<tbody>" + tbody + "</tbody></table>" +
           "</div>" +
         "</section>"
@@ -725,10 +711,10 @@
       return (
         '<section class="info-table-card" id="infoTbl_' + t.index + '">' +
           '<div class="info-table-head">' +
-            "<div><h3>" + esc(t.heading || tabMeta.title) + "</h3>" + (t.description ? '<p class="bb-desc">' + esc(t.description) + "</p>" : "") + "</div>" +
+            '<div><h3 id="infoTblTitle_' + esc(t.index) + '">' + esc(t.heading || tabMeta.title) + "</h3>" + (t.description ? '<p class="bb-desc">' + esc(t.description) + "</p>" : "") + "</div>" +
             '<span class="meta-hint">' + filteredRows.length + "행</span>" +
           "</div>" +
-          '<div class="info-data-table-wrap">' +
+          '<div class="info-data-table-wrap" tabindex="0" role="region" aria-labelledby="infoTblTitle_' + esc(t.index) + '">' +
             '<table class="info-data-table bb-table">' + thead + "<tbody>" + bodyRows + "</tbody></table>" +
           "</div>" +
         "</section>"
@@ -759,7 +745,7 @@
   }
 
   function render() {
-    renderSubTabs();
+    if (global.TWNav) global.TWNav.renderCatalogNavigation($("infoSubTabs"), "info", _state.activeSubTab, SUB_TABS);
     var ws = $("infoWorkspace");
     if (!ws) return;
     var tabMeta = SUB_TABS.find(function (t) { return t.key === _state.activeSubTab; }) || SUB_TABS[0];
@@ -778,18 +764,6 @@
   }
 
   function bindEvents() {
-    if (!_tabsBound) {
-      var tabs = $("infoSubTabs");
-      if (tabs) {
-        _tabsBound = true;
-        tabs.addEventListener("click", function (e) {
-          var btn = e.target.closest("[data-info-subtab]");
-          if (!btn) return;
-          setActiveSubTab(btn.dataset.infoSubtab);
-        });
-      }
-    }
-
     if (_bound) return;
     var ws = $("infoWorkspace");
     if (!ws) return;

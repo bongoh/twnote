@@ -559,7 +559,10 @@ const options = JSON.parse(fs.readFileSync("data/options.json", "utf8"));
 const dmgData = JSON.parse(fs.readFileSync("data/calc-damage.json", "utf8"));
 const hitData = JSON.parse(fs.readFileSync("data/calc-hit.json", "utf8"));
 sandbox.TW_FALLBACK_DATA = { items, abilities, options, calcDamage: dmgData, calcHit: hitData };
-["js/char-rules.js", "js/state.js", "js/calc-phase-b.js", "js/calc.js", "js/calc-damage.js", "js/my-build.js"].forEach(load);
+[
+  "js/char-rules.js", "js/state.js", "js/calc-phase-b.js", "js/calc.js", "js/calc-damage.js",
+  "js/my-build-engine.js", "js/my-build-recommend.js", "js/my-build-modals.js", "js/my-build.js"
+].forEach(load);
 sandbox.TWBuild.init({ items, abilities, options, damageData: dmgData, hitData });
 sandbox.TWCalc.init({ items, hitData });
 
@@ -686,12 +689,13 @@ def check_doping_modal_counts():
     if rare_cnt < 30:
         issues.append(f"calc-buffs.json rare.buffs={rare_cnt} < 30")
 
-    with open("js/my-build.js", encoding="utf-8") as f:
+    build_source = "js/my-build-engine.js" if os.path.isfile("js/my-build-engine.js") else "js/my-build.js"
+    with open(build_source, encoding="utf-8") as f:
         mb_txt = f.read()
     m = re.search(r"var BATTLE_BUFF_ITEMS\s*=\s*\[(.*?)\];", mb_txt, re.S)
     bb_cnt = len(re.findall(r'id:\s*"bb_', m.group(1))) if m else 0
     if bb_cnt < 10:
-        issues.append(f"my-build.js BATTLE_BUFF_ITEMS={bb_cnt} < 10")
+        issues.append(f"{build_source} BATTLE_BUFF_ITEMS={bb_cnt} < 10")
 
     pa_d = load_json("data/calc-phase-a.json")
     notices_joined = " ".join((pa_d.get("inherit") or {}).get("nonInheritableNotices") or [])

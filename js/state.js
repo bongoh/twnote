@@ -151,28 +151,51 @@
 
   var LEGACY_FIRST_BUILD_SKILL = { skillPct: 560, critPct: 250, hits: 10 };
 
-  function getFirstBuildSkill(character) {
+  function getBuildSkills(character) {
     var data = (global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.calcDamage) || {};
     var config = (data.characters || []).find(function (entry) { return entry.name === character; });
-    return (config && config.skills && config.skills[0]) || LEGACY_FIRST_BUILD_SKILL;
+    return (config && config.skills) || [];
+  }
+
+  function getFirstBuildSkill(character, calcType) {
+    var skills = getBuildSkills(character);
+    for (var idx = 0; idx < skills.length; idx++) {
+      var skill = skills[idx];
+      if (!skill.calcType || skill.calcType === calcType) return { skill: skill, idx: idx };
+    }
+    return null;
+  }
+
+  function matchesBuildSkill(preset, skill) {
+    return skill && preset.skillPct === skill.skillPct && preset.critPct === skill.critPct && preset.hits === skill.hits;
+  }
+
+  function hasSelectedBuildSkill(preset) {
+    return !preset.skillCustomized &&
+      (matchesBuildSkill(preset, getBuildSkills(preset.character)[preset.skillIdx]) ||
+        (preset.skillIdx === 0 && matchesBuildSkill(preset, LEGACY_FIRST_BUILD_SKILL)));
+  }
+
+  function applyFirstBuildSkill(preset, character, calcType) {
+    var first = getFirstBuildSkill(character, calcType);
+    if (!first) return;
+    preset.skillIdx = first.idx;
+    preset.skillPct = first.skill.skillPct;
+    preset.critPct = first.skill.critPct;
+    preset.hits = first.skill.hits;
   }
 
   function setBuildCharacter(preset, character) {
-    function matchesSkill(skill) {
-      return preset.skillPct === skill.skillPct && preset.critPct === skill.critPct && preset.hits === skill.hits;
-    }
-    if (preset.skillIdx === 0 && !preset.skillCustomized &&
-        (matchesSkill(LEGACY_FIRST_BUILD_SKILL) || matchesSkill(getFirstBuildSkill(preset.character)))) {
-      var skill = getFirstBuildSkill(character);
-      preset.skillPct = skill.skillPct;
-      preset.critPct = skill.critPct;
-      preset.hits = skill.hits;
+    if (preset.character !== character && hasSelectedBuildSkill(preset)) {
+      var calcType = getFirstBuildSkill(character, preset.calcType) ? preset.calcType : getDefaultCalcTypeForJob(character);
+      applyFirstBuildSkill(preset, character, calcType);
     }
     preset.character = character;
   }
 
   function setBuildCalcType(preset, calcType) {
     if (preset.calcType === calcType) return;
+    if (hasSelectedBuildSkill(preset)) applyFirstBuildSkill(preset, preset.character, calcType);
     var prevDefaults = createDefaultStatsForType(preset.calcType);
     if (preset.stats && TW_BUILD_STATS.every(function (key) { return preset.stats[key] === prevDefaults[key]; })) {
       preset.stats = createDefaultStatsForType(calcType);
@@ -180,7 +203,7 @@
     preset.calcType = calcType;
   }
 
-  function createDefaultBuildPreset(label, job) {
+  function createDefaultBuildPreset(label, job, calcType) {
     var slots = {};
     for (var i = 0; i < CALC_SLOTS.length; i++) {
       slots[CALC_SLOTS[i]] = {
@@ -213,8 +236,9 @@
       };
     }
     var charName = job && job !== "미지정" && TW_CHARACTERS.indexOf(job) >= 0 ? job : "나야트레이";
-    var defCalcType = getDefaultCalcTypeForJob(charName);
-    var firstSkill = getFirstBuildSkill(charName);
+    var defCalcType = calcType || getDefaultCalcTypeForJob(charName);
+    var first = getFirstBuildSkill(charName, defCalcType) || { skill: LEGACY_FIRST_BUILD_SKILL, idx: 0 };
+    var firstSkill = first.skill;
     return {
       name: label || "기본 세팅",
       character: charName,
@@ -222,7 +246,7 @@
       etaLevel: 0,
       runeLevel: 40,
       calcType: defCalcType,
-      skillIdx: 0,
+      skillIdx: first.idx,
       skillPct: firstSkill.skillPct,
       critPct: firstSkill.critPct,
       hits: firstSkill.hits,
@@ -264,6 +288,7 @@
         avatarAcc: 15,
         avatarCrit: 0,
         excavation: true,
+        innerCoeff: 0,
         coreSum: 0,
         coreFinalPct: 5,
         extraAcc: 0,
@@ -428,15 +453,26 @@
     var resolvedCalcType = (hasValidProfileJob && global.TWCharRules && typeof global.TWCharRules.resolveStyle === "function")
       ? global.TWCharRules.resolveStyle(job, rawCalcType)
       : rawCalcType;
+    var first = getFirstBuildSkill(resolvedChar, resolvedCalcType) || { skill: LEGACY_FIRST_BUILD_SKILL, idx: 0 };
     var skillValues = {
       character: p.character || resolvedChar,
-      skillIdx: Math.max(0, toFiniteNumber(p.skillIdx, def.skillIdx)),
-      skillPct: Math.max(0, toFiniteDec(p.skillPct, def.skillPct, 2)),
-      critPct: Math.max(0, toFiniteDec(p.critPct, def.critPct, 2)),
-      hits: Math.min(50, Math.max(1, toFiniteNumber(p.hits, def.hits))),
+      calcType: rawCalcType,
+      skillIdx: Math.max(0, toFiniteNumber(p.skillIdx, first.idx)),
+      skillPct: Math.max(0, toFiniteDec(p.skillPct, first.skill.skillPct, 2)),
+      critPct: Math.max(0, toFiniteDec(p.critPct, first.skill.critPct, 2)),
+      hits: Math.min(50, Math.max(1, toFiniteNumber(p.hits, first.skill.hits))),
       skillCustomized: Boolean(p.skillCustomized)
     };
     setBuildCharacter(skillValues, resolvedChar);
+    var savedSkill = getBuildSkills(resolvedChar)[skillValues.skillIdx];
+    var savedFirst = savedSkill && getFirstBuildSkill(resolvedChar, savedSkill.calcType);
+    if (!skillValues.skillCustomized &&
+        ((skillValues.skillIdx === 0 && matchesBuildSkill(skillValues, LEGACY_FIRST_BUILD_SKILL) && !matchesBuildSkill(skillValues, savedSkill)) ||
+          (savedSkill && savedSkill.calcType && savedSkill.calcType !== resolvedCalcType &&
+            (skillValues.skillIdx === 0 || (savedFirst && skillValues.skillIdx === savedFirst.idx)) &&
+            matchesBuildSkill(skillValues, savedSkill)))) {
+      applyFirstBuildSkill(skillValues, resolvedChar, resolvedCalcType);
+    }
     return {
       name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 24) : def.name,
       character: resolvedChar,
@@ -504,6 +540,7 @@
         avatarAcc: Math.max(0, toFiniteNumber(inRaw.avatarAcc, def.inner.avatarAcc)),
         avatarCrit: Math.max(0, toFiniteNumber(inRaw.avatarCrit, def.inner.avatarCrit)),
         excavation: typeof inRaw.excavation === "boolean" ? inRaw.excavation : def.inner.excavation,
+        innerCoeff: Math.max(0, toFiniteNumber(inRaw.innerCoeff, def.inner.innerCoeff)),
         coreSum: Math.max(0, toFiniteNumber(inRaw.coreSum, (Number(inRaw.abyssCore) || 0) + (Number(inRaw.eclipseCore) || 0) + (Number(inRaw.tesisCore) || 0))),
         coreFinalPct: Math.max(0, toFiniteDec(inRaw.coreFinalPct, def.inner.coreFinalPct, 2)),
         extraAcc: toFiniteNumber(inRaw.extraAcc, def.inner.extraAcc),

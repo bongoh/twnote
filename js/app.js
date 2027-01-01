@@ -708,6 +708,8 @@
                 var navId = routeMap[mapKey] || routeMap[(link.view || "") + ":"];
                 if (navId && global.TWNav && global.TWNav.triggerRouteById) {
                   global.TWNav.triggerRouteById(navId);
+                } else if (link.view === "calc") {
+                  openCalcTab(link.subTab);
                 } else {
                   showView(link.view);
                 }
@@ -761,6 +763,16 @@
         global.TWItems.setActiveSubTab(route.subTab);
       }
     } else if (route.view === "calc") {
+      var subTab = route.subTab;
+      if (["hit", "damage", "onekill", "exp", "rare"].indexOf(subTab) >= 0) {
+        if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "tools", itemId: "build-loadout" });
+        showView("build");
+        if (global.TWBuild) {
+          if (subTab === "exp" || subTab === "rare") global.TWBuild.openDopingModal("exp_rare");
+          else global.TWBuild.openBreakdownModal(subTab === "hit" ? "hit" : "damage");
+        }
+        return;
+      }
       showView("calc");
       if (route.subTab && global.TWCalc && global.TWCalc.setActiveSubTab) {
         global.TWCalc.setActiveSubTab(route.subTab);
@@ -796,6 +808,13 @@
     }
   }
 
+  function openCalcTab(subTab) {
+    var key = subTab || "weapon";
+    var routeId = CALC_SUBTAB_TO_NAV_ID[key];
+    if (routeId && global.TWNav && global.TWNav.triggerRouteById(routeId)) return;
+    handleRoute({ view: "calc", subTab: key });
+  }
+
   function switchTab(tabKey) {
     if (tabKey === "quests") {
       if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "quests", itemId: "quests-graph" });
@@ -805,8 +824,8 @@
       if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "db", itemId: SUBTAB_TO_NAV_ID[sub] || "db-equipment" });
       showView("items");
     } else if (tabKey === "calc") {
-      var cSub = global.TWCalc && global.TWCalc.getActiveSubTab ? global.TWCalc.getActiveSubTab() : "hit";
-      if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "calc", itemId: CALC_SUBTAB_TO_NAV_ID[cSub] || "calc-acc" });
+      var cSub = global.TWCalc && global.TWCalc.getActiveSubTab ? global.TWCalc.getActiveSubTab() : "weapon";
+      if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "calc", itemId: CALC_SUBTAB_TO_NAV_ID[cSub] || "calc-weapon" });
       showView("calc");
     } else if (tabKey === "info") {
       var iSub = global.TWInfo && global.TWInfo.getActiveSubTab ? global.TWInfo.getActiveSubTab() : "skill";
@@ -1037,7 +1056,8 @@
       fetchJsonObject("./data/quest-episodes.json", fb.questEpisodes),
       fetchJsonObject("./data/char-compare.json", fb.charCompare),
       fetchJsonObject("./data/field-boss-timer.json", fb.fieldBossTimer),
-      fetchJsonObject("./data/monsters.json", fb.monsters)
+      fetchJsonObject("./data/monsters.json", fb.monsters),
+      fetchJsonObject("./data/advisor-targets.json", fb.advisorTargets)
     ]);
     _questsDb = results[0].data;
     _eventsUpdates = results[15].data;
@@ -1070,7 +1090,8 @@
       questEpisodes: results[23].data,
       charCompare: results[24].data,
       fieldBossTimer: results[25].data,
-      monsters: results[26].data
+      monsters: results[26].data,
+      advisorTargets: results[27].data
     };
   }
 
@@ -1140,60 +1161,7 @@
     }
     if ($("drawerOpenMyBuildBtn")) {
       $("drawerOpenMyBuildBtn").addEventListener("click", function () {
-        if (global.TWInnerGuide && global.TWInnerGuide.init) {
-      global.TWInnerGuide.init({
-        container: "#innerGuideMount",
-        data: global.TW_INNER_GUIDE_DATA || (global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.innerGuide) || null,
-        onNavigate: function (link) {
-          if (!link) return;
-          var goView = (typeof showView === "function") ? showView : (typeof switchView === "function" ? switchView : null);
-          if (link.view === "calc") {
-            var cSub = link.subTab || "hit";
-            if (global.TWNav && global.TWNav.setActiveRoute) {
-              var cNavId = (typeof CALC_SUBTAB_TO_NAV_ID !== "undefined" && CALC_SUBTAB_TO_NAV_ID[cSub]) || "calc-acc";
-              global.TWNav.setActiveRoute({ groupKey: "calc", itemId: cNavId });
-            }
-            if (goView) goView("calc");
-            if (global.TWCalc && global.TWCalc.setActiveSubTab) global.TWCalc.setActiveSubTab(cSub);
-            if (link.anchor) {
-              setTimeout(function () {
-                var target = document.querySelector('[data-inner-cat="' + link.anchor + '"], #inner-' + link.anchor);
-                if (target && target.click) target.click();
-              }, 60);
-            }
-          } else if (link.view === "sim") {
-            var sSub = link.subTab || "core";
-            if (global.TWNav && global.TWNav.setActiveRoute) {
-              var sNavId = (typeof SIM_SUBTAB_TO_NAV_ID !== "undefined" && SIM_SUBTAB_TO_NAV_ID[sSub]) || "sim-encrypt";
-              global.TWNav.setActiveRoute({ groupKey: "sim", itemId: sNavId });
-            }
-            if (goView) goView("sim");
-            if (global.TWSim && global.TWSim.setActiveSubTab) global.TWSim.setActiveSubTab(sSub);
-          } else if (link.view === "quest" || link.view === "quests") {
-            if (global.TWNav && global.TWNav.setActiveRoute) {
-              global.TWNav.setActiveRoute({ groupKey: "quests", itemId: "quests-graph" });
-            }
-            if (goView) goView(document.getElementById("view-quests") ? "quests" : "quest");
-            if (link.questId && typeof selectNode === "function") {
-              selectNode(link.questId, true);
-            }
-          } else if (link.view === "db" || link.view === "items") {
-            var dbViewKey = document.getElementById("view-db") ? "db" : (document.getElementById("view-items") ? "items" : "db");
-            if (global.TWNav && global.TWNav.setActiveRoute) {
-              global.TWNav.setActiveRoute({ groupKey: dbViewKey, itemId: link.subTab ? (dbViewKey + "-" + link.subTab) : dbViewKey });
-            }
-            if (goView) goView(dbViewKey);
-            if (link.subTab && global.TWItemsDB && global.TWItemsDB.setActiveTab) {
-              global.TWItemsDB.setActiveTab(link.subTab);
-            }
-          } else if (goView) {
-            goView(link.view);
-          }
-        }
-      });
-    }
-
-    if (global.TWNav) {
+        if (global.TWNav) {
           global.TWNav.closeDrawer();
           global.TWNav.triggerRouteById("build-loadout");
         } else {
@@ -1807,18 +1775,7 @@
             });
           }
         },
-        onOpenCalcTab: function (calcSubTab) {
-          if (global.TWNav) {
-            global.TWNav.setActiveRoute({
-              groupKey: "calc",
-              itemId: CALC_SUBTAB_TO_NAV_ID[calcSubTab] || "calc-acc"
-            });
-          }
-          showView("calc");
-          if (global.TWCalc && global.TWCalc.setActiveSubTab) {
-            global.TWCalc.setActiveSubTab(calcSubTab || "hit");
-          }
-        },
+        onOpenCalcTab: openCalcTab,
         onToast: showToast
       });
     }
@@ -1871,9 +1828,7 @@
           selectNode(questId, true);
         },
         onOpenCalcTab: function (calcSubTab) {
-          if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "calc", itemId: CALC_SUBTAB_TO_NAV_ID[calcSubTab] || "calc-acc" });
-          showView("calc");
-          if (global.TWCalc && global.TWCalc.setActiveSubTab) global.TWCalc.setActiveSubTab(calcSubTab || "hit");
+          openCalcTab(calcSubTab || "hit");
         },
         onOpenInfoTab: function (infoSubTab) {
           if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "info", itemId: INFO_SUBTAB_TO_NAV_ID[infoSubTab] || "info-skill" });
@@ -1911,9 +1866,11 @@
           }
         },
         onOpenCalcTab: function (calcSubTab) {
-          if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "calc", itemId: CALC_SUBTAB_TO_NAV_ID[calcSubTab] || "calc-acc" });
-          showView("calc");
-          if (global.TWCalc && global.TWCalc.setActiveSubTab) global.TWCalc.setActiveSubTab(calcSubTab || "hit");
+          openCalcTab(calcSubTab || "hit");
+        },
+        onOpenMarketPrices: function () {
+          if (global.TWNav && global.TWNav.triggerRouteById("market-prices")) return;
+          handleRoute({ view: "market", subTab: "prices" });
         },
         onBuildChange: handleBuildChange,
         onToast: showToast
@@ -1998,9 +1955,7 @@
             : (global.TWCalc ? global.TWCalc.toggleEquipItem(itemId) : false);
         },
         onOpenCalc: function () {
-          if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "calc", itemId: "calc-acc" });
-          showView("calc");
-          if (global.TWCalc && global.TWCalc.setActiveSubTab) global.TWCalc.setActiveSubTab("hit");
+          openCalcTab("hit");
         },
         isItemEquipped: function (itemId) {
           return (global.TWBuild && global.TWBuild.isItemEquipped)
@@ -2036,9 +1991,7 @@
           }
         },
         onOpenCalcTab: function (calcSubTab) {
-          if (global.TWNav) global.TWNav.setActiveRoute({ groupKey: "calc", itemId: CALC_SUBTAB_TO_NAV_ID[calcSubTab] || "calc-acc" });
-          showView("calc");
-          if (global.TWCalc && global.TWCalc.setActiveSubTab) global.TWCalc.setActiveSubTab(calcSubTab || "equipment");
+          openCalcTab(calcSubTab || "equipment");
         },
         onToast: showToast,
         downloadJsonFile: downloadJsonFile
@@ -2130,7 +2083,7 @@
 
     if (global.TWAdvisorEngine && global.TWAdvisorEngine.init) {
       global.TWAdvisorEngine.init({
-        data: (global.TW_FALLBACK_DATA && global.TW_FALLBACK_DATA.advisorTargets) || null
+        data: phase2Data.advisorTargets
       });
     }
 

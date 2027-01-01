@@ -33,12 +33,12 @@ INDEX_PATH = ETA_DIR / "index.json"
 
 KST = timezone(timedelta(hours=9))
 SERVERS = ("하이아칸", "네냐플")
-SERVER_CODES = {"하이아칸": "2", "네냐플": "1"}
+SERVER_CODES = {"하이아칸": "7", "네냐플": "16"}
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; tw-eta-sync/1.0)",
     "Accept-Language": "ko-KR,ko;q=0.9",
 }
-RANKING_URL = "https://tales.nexon.com/Community/Ranking/Eta"
+RANKING_URL = "https://tales.nexon.com/Community/Ranking/EtaRank"
 
 CHAR_NAMES = {
     0: "루시안", 1: "보리스", 2: "막시민", 3: "시벨린", 4: "조슈아",
@@ -331,37 +331,19 @@ def parse_ranking_html(page_html: str) -> list[list]:
         if rank <= 0:
             continue
         joined = [_clean_text(c) for c in tds]
-        # Try to identify character name & user ID
-        char_code = None
-        char_idx = -1
-        for i, cell_html in enumerate(tds):
-            alt_m = re.search(r'(?:alt|title)=["\']([^"\']+)["\']', cell_html, re.I)
-            candidate_txt = (alt_m.group(1) if alt_m else "") + " " + joined[i]
-            for cname, ccode in NAME_TO_CODE.items():
-                if cname in candidate_txt:
-                    char_code = ccode
-                    char_idx = i
-                    break
-            if char_code is not None:
-                break
-        if char_code is None:
+        alt_m = re.search(r'(?:alt|title)=["\']([^"\']+)["\']', tds[1], re.I)
+        candidate = html.unescape(alt_m.group(1)) if alt_m else ""
+        cname = next((name for name in NAME_TO_CODE if joined[1].startswith(name)), None)
+        if cname is None:
+            cname = next((name for name in NAME_TO_CODE if name in candidate), None)
+        if cname is None:
             continue
-        # Extract user id (non-numeric cell distinct from char name)
-        uid = ""
-        for i, txt in enumerate(joined):
-            if i == 0:
-                continue
-            cleaned = txt
-            for cname in NAME_TO_CODE:
-                cleaned = cleaned.replace(cname, "").strip()
-            if cleaned and not re.fullmatch(r"[\d,]+", cleaned) and len(cleaned) <= 24:
-                uid = cleaned
-                break
-        nums = [_parse_int(t) for t in joined[1:] if re.search(r"\d", t)]
-        if not uid or uid in seen_ids or len(nums) < 2:
+        char_code = NAME_TO_CODE[cname]
+        uid = joined[1][len(cname):].strip() if joined[1].startswith(cname) else joined[1]
+        if not uid or uid in seen_ids:
             continue
-        lv = nums[0]
-        ess = nums[1]
+        lv = _parse_int(joined[-2])
+        ess = _parse_int(joined[-1])
         if 1 <= lv <= 100:
             rows.append([rank, uid, char_code, lv, ess])
             seen_ids.add(uid)
@@ -413,12 +395,12 @@ def save_snapshot(server: str, date_str: str, rows: list[list]) -> Path:
 
 def fetch_nexon_server(server: str, max_pages: int = 400, delay_sec: float = 0.25) -> list[list]:
     """Fetch all available ranking pages for a single server from tales.nexon.com."""
-    server_code = SERVER_CODES.get(server, "2")
+    server_code = SERVER_CODES[server]
     all_rows: list[list] = []
     seen_ids: set[str] = set()
 
     for page in range(1, max_pages + 1):
-        params = urllib.parse.urlencode({"server": server_code, "page": page})
+        params = urllib.parse.urlencode({"sc": server_code, "pagesize": 50, "page": page})
         url = f"{RANKING_URL}?{params}"
         req = urllib.request.Request(url, headers=HEADERS)
         try:
@@ -449,13 +431,40 @@ def fetch_nexon_server(server: str, max_pages: int = 400, delay_sec: float = 0.2
     return all_rows
 
 
+def fetch_nexon_server_playwright(server: str, max_pages: int = 400) -> list[list]:
+    """Fetch ranking pages in a browser after allowing the initial challenge to run."""
+    from playwright.sync_api import sync_playwright
+
+    rows: list[list] = []
+    seen: set[str] = set()
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page(locale="ko-KR", user_agent=HEADERS["User-Agent"])
+            page.goto(RANKING_URL, wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(5000)
+            for number in range(1, max_pages + 1):
+                params = urllib.parse.urlencode({"sc": SERVER_CODES[server], "pagesize": 50, "page": number})
+                page.goto(f"{RANKING_URL}?{params}", wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_timeout(1500)
+                parsed = parse_ranking_html(page.content())
+                fresh = [row for row in parsed if row[1] not in seen]
+                if not fresh:
+                    break
+                rows.extend(fresh)
+                seen.update(row[1] for row in fresh)
+        finally:
+            browser.close()
+    return sorted(rows, key=lambda row: row[0])
+
+
 def load_hub_template() -> dict:
     if HUB_PATH.exists():
         return json.loads(HUB_PATH.read_text(encoding="utf-8"))
     raise FileNotFoundError(f"Missing seed file {HUB_PATH}; run scripts/generate_eta_seed.py first.")
 
 
-def recompute_hub(source_tag: str | None = None) -> bool:
+def recompute_hub(source_tag: str | None = None, top_n: int = 500) -> bool:
     """Rebuild data/eta-hub.json from snapshots in data/eta/snapshots/.
     If no snapshot files exist, preserves the existing seed data untouched.
     """
@@ -489,8 +498,8 @@ def recompute_hub(source_tag: str | None = None) -> bool:
     hub["breakthroughs"] = {s: {} for s in SERVERS}
     hub["lapisDaily"] = {s: {} for s in SERVERS}
 
-    # Keep full ranking arrays only for the most recent 14 dates to keep eta-hub.json fast
-    full_rank_dates = set(all_dates[-14:])
+    # Limit stored rankings without limiting the rows used for aggregates.
+    full_rank_dates = set(all_dates[-2:])
 
     for server in SERVERS:
         s_dates = sorted(by_server_dates[server])
@@ -502,7 +511,7 @@ def recompute_hub(source_tag: str | None = None) -> bool:
             if prev_rows:
                 diff = compute_day_diff(prev_rows, rows, d, prev_date, server)
                 if d in full_rank_dates:
-                    hub["rankings"][server][d] = diff["rankings"]
+                    hub["rankings"][server][d] = diff["rankings"][:top_n] if top_n else diff["rankings"]
                 hub["population"][server][d] = diff["population"]
                 hub["movements"][server][d] = diff["movements"]
                 hub["breakthroughs"][server][d] = diff["breakthroughs"]
@@ -516,7 +525,7 @@ def recompute_hub(source_tag: str | None = None) -> bool:
                             "rankDelta": 0, "levelDelta": 0, "essenceDelta": 0, "gain": 0,
                         }
                         for r in rows
-                    ]
+                    ][:top_n or None]
                 hub["population"][server][d] = compute_population(rows)
                 hub["lapisDaily"][server][d] = {"lapis": 0, "ring": 0}
             prev_rows = rows
@@ -542,6 +551,8 @@ def recompute_hub(source_tag: str | None = None) -> bool:
 
 
 def run_self_test() -> int:
+    fixture = "".join(f"<tr><td>{rank}</td><td>루시안 {uid}</td><td>{lv}</td><td>{ess:,}</td></tr>" for rank, uid, lv, ess in [(1, "9범", 99, 1234), (2, "스팟츠mk2", 88, 567), (3, "아린0", 77, 890)])
+    assert parse_ranking_html(fixture) == [[1, "9범", 0, 99, 1234], [2, "스팟츠mk2", 0, 88, 567], [3, "아린0", 0, 77, 890]]
     # 1. Exact cumulative essence check (1 -> 100 == 23,000)
     assert cum_essence(1) == 0
     assert cum_essence(21) == 2000, f"got {cum_essence(21)}"
@@ -598,6 +609,8 @@ def run_self_test() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="TalesWeaver Eta ranking collector & diff builder")
     parser.add_argument("--fetch-nexon", action="store_true", help="Fetch live rankings from tales.nexon.com")
+    parser.add_argument("--use-playwright", action="store_true", help="Fetch with Playwright (also the default for --fetch-nexon)")
+    parser.add_argument("--top-n", type=int, default=500, help="Maximum stored rankings per date; 0 means all")
     parser.add_argument("--import-csv", type=Path, help="Import ranking snapshot from CSV file")
     parser.add_argument("--import-html", type=Path, help="Import ranking snapshot from HTML file")
     parser.add_argument("--server", choices=SERVERS, default="하이아칸")
@@ -607,6 +620,8 @@ def main() -> int:
     parser.add_argument("--run-sync", action="store_true", help="Run scripts/sync_data_js.py after updating")
     parser.add_argument("--self-test", action="store_true", help="Run unit self-tests")
     args = parser.parse_args()
+    if args.top_n < 0:
+        parser.error("--top-n must be non-negative")
 
     if args.self_test:
         return run_self_test()
@@ -635,10 +650,17 @@ def main() -> int:
         changed = True
         source_tag = "snapshot"
 
-    if args.fetch_nexon:
+    if args.fetch_nexon or args.use_playwright:
         fetched_any = False
         for server in SERVERS:
-            rows = fetch_nexon_server(server, max_pages=args.max_pages)
+            try:
+                rows = fetch_nexon_server_playwright(server, max_pages=args.max_pages)
+            except Exception as exc:
+                print(f"WARN: [{server}] Playwright failed ({exc}); trying urllib.", file=sys.stderr)
+                rows = []
+            if not rows:
+                print(f"WARN: [{server}] Playwright returned 0 rows; trying urllib.", file=sys.stderr)
+                rows = fetch_nexon_server(server, max_pages=args.max_pages)
             if rows:
                 out = save_snapshot(server, args.date, rows)
                 print(f"OK: Fetched [{server}] {len(rows)} rows -> {out}")
@@ -652,9 +674,9 @@ def main() -> int:
             print("WARN: Nexon live fetch yielded no rows. Existing data/eta-hub.json left untouched.")
 
     if changed or args.recompute:
-        recompute_hub(source_tag=source_tag)
+        recompute_hub(source_tag=source_tag, top_n=args.top_n)
 
-    if args.run_sync:
+    if args.run_sync and (changed or args.recompute):
         res = subprocess.run([sys.executable, str(ROOT_DIR / "scripts" / "sync_data_js.py")])
         if res.returncode != 0:
             return res.returncode

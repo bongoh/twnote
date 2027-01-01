@@ -2003,74 +2003,97 @@ body:has(#view-quests:not([hidden])) {
  * 4. Items DB, Abilities, Official Bonus Options & 3-Slot Tray (Mockup 2)
  * ============================================================================ */
 
-.items-subtabs-wrap {
+.catalog-navigation {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
   padding: 14px 20px 0;
   flex-shrink: 0;
+  display: grid;
+  gap: 8px;
 }
 
-.items-subtabs {
-  max-width: 1240px;
-  margin: 0 auto;
+.catalog-domains,
+.catalog-groups,
+.catalog-pages {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+
+.catalog-domains {
   padding: 6px;
   background: var(--surface);
   border: 1.5px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-xs);
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.items-subtabs::-webkit-scrollbar {
-  display: none;
+.catalog-pages {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
 }
 
-.sub-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.catalog-navigation > .catalog-pages:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.catalog-button {
+  min-height: 36px;
   padding: 7px 14px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid transparent;
-  background: transparent;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  white-space: nowrap;
-  transition: all var(--ease);
 }
 
-.sub-tab:hover {
+.catalog-domains .catalog-button {
+  border-color: transparent;
+  background: transparent;
+}
+
+.catalog-button:hover {
   background: var(--surface-2);
   color: var(--text);
 }
 
-.sub-tab.active {
+.catalog-navigation .catalog-button[aria-current] {
   background: var(--sky-bg);
   color: var(--sky-deep);
   border-color: var(--sky-border);
 }
 
-:root[data-theme="dark"] .sub-tab.active {
+:root[data-theme="dark"] .catalog-navigation .catalog-button[aria-current] {
   color: var(--sky);
 }
 
-.sub-tab-count {
-  font-family: var(--font-num);
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  color: var(--text-muted);
+.catalog-navigation .catalog-group-select {
+  display: none;
 }
 
-.sub-tab.active .sub-tab-count {
-  background: var(--surface);
-  color: var(--sky);
+@media (max-width: 1024px) {
+  .catalog-navigation .catalog-groups {
+    display: none;
+  }
+
+  .catalog-navigation .catalog-group-select {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    font-size: 16px;
+  }
+}
+
+#view-items [role="region"][tabindex]:focus-visible,
+#view-info [role="region"][tabindex]:focus-visible,
+#compareModal [role="region"][tabindex]:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
 }
 
 .items-workspace {
@@ -2102,12 +2125,19 @@ body:has(#view-quests:not([hidden])) {
   margin-left: auto;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 8px;
 }
 
 .items-scroll-area {
   flex: 1;
-  padding: 12px 20px 104px;
+  min-width: 0;
+  padding: 12px 20px 28px;
+}
+
+#view-items:has(.compare-dock.open) .items-scroll-area {
+  padding-bottom: 104px;
 }
 
 .items-scroll-area>* {
@@ -3762,8 +3792,12 @@ body:has(#view-quests:not([hidden])) {
     flex-shrink: 0;
   }
 
-  .items-subtabs-wrap {
+  .catalog-navigation {
     padding: 10px 12px 0;
+  }
+
+  .catalog-domains .catalog-button {
+    flex: 1 1 0;
   }
 
   .items-toolbar {
@@ -3789,21 +3823,23 @@ body:has(#view-quests:not([hidden])) {
   .items-toolbar-right {
     margin-left: 0;
     width: 100%;
-    justify-content: space-between;
   }
 
-  .items-toolbar .cat-chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
+  .items-toolbar-right #itemsResultCount {
+    flex-basis: 100%;
   }
 
-  .items-toolbar .cat-chips::-webkit-scrollbar {
-    display: none;
+  #view-items .cos-filter-row .select-input {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .items-scroll-area {
-    padding: 10px 12px 150px;
+    padding: 10px 12px 28px;
+  }
+
+  #view-items:has(.compare-dock.open) .items-scroll-area {
+    padding-bottom: 150px;
   }
 
   .home-content,
@@ -3833,17 +3869,15 @@ body:has(#view-quests:not([hidden])) {
   }
 
   .compare-tray-slots {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .compare-tray-slots::-webkit-scrollbar {
-    display: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
   }
 
   .tray-slot {
-    min-width: 126px;
-    flex: 1;
+    min-width: 0;
+    padding-inline: 4px;
+    gap: 4px;
   }
 
   .compare-dock-actions {

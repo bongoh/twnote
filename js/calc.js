@@ -18,6 +18,8 @@
   var SLOTS = ["무기", "갑옷", "손목", "투구", "머리", "몸", "손", "다리", "효과", "아티팩트"];
   var SET_SLOTS = ["투구", "머리", "몸", "손", "다리"];
 
+  var PLANNER_TABS = ["weapon", "encrypt", "inherit", "eta", "equipment", "inner", "farming"];
+
   var SUB_TABS = [
     {
       key: "hit",
@@ -379,7 +381,7 @@
 
   function getActiveSubTab() {
     var key = getCalc().activeSubTab;
-    return SUB_TABS.some(function (t) { return t.key === key; }) ? key : "hit";
+    return PLANNER_TABS.indexOf(key) >= 0 ? key : "weapon";
   }
 
   function setActiveSubTab(tabKey, options) {
@@ -1219,16 +1221,14 @@
     var container = $("calcSubTabs");
     if (!container) return;
     var active = getActiveSubTab();
-    var primaryKeys = ["weapon", "encrypt", "inherit", "eta", "equipment", "inner", "farming"];
-    var detailKeys = ["hit", "damage", "onekill", "exp", "rare"];
     var mapByKey = {};
     SUB_TABS.forEach(function (t) { mapByKey[t.key] = t; });
 
-    function btnHtml(key, isDetail) {
+    function btnHtml(key) {
       var tab = mapByKey[key];
       if (!tab) return "";
       var isAct = tab.key === active;
-      var cls = "calc-subtab" + (isAct ? " is-active" : "") + (isDetail ? " is-detail" : "") + (tab.ready ? "" : " is-soon");
+      var cls = "calc-subtab" + (isAct ? " is-active" : "") + (tab.ready ? "" : " is-soon");
       var badge = tab.ready ? "" : ('<span class="calc-subtab-badge">예정</span>');
       return (
         '<button type="button" class="' + cls + '" data-calc-subtab="' + esc(tab.key) + '" aria-pressed="' + String(isAct) + '">' +
@@ -1237,10 +1237,7 @@
       );
     }
 
-    container.innerHTML =
-      primaryKeys.map(function (k) { return btnHtml(k, false); }).join("") +
-      '<span class="calc-subtab-sep" aria-hidden="true">HUD 통합 (상세)</span>' +
-      detailKeys.map(function (k) { return btnHtml(k, true); }).join("");
+    container.innerHTML = PLANNER_TABS.map(btnHtml).join("");
   }
 
   function renderComingSoon(tab) {
@@ -1631,7 +1628,7 @@
               "<summary>계산 공식 · 수정 위치 안내 (CALC_FORMULAS.md)</summary>" +
               '<div class="calc-formula-body">' +
                 "<p><strong>최종 명중</strong> = 최종 DEX + 활성 장비 명중 + 어빌·부가·시에나 + 렐릭·칭호·아바타·기타 + 버프/내실 보정</p>" +
-                "<p><strong>버프 DEX</strong> = 내림(내림(내림(기본 DEX × 기운 1.1) × 능력강화 1.2) × (1 + DEX% 합/100)) + 고정 DEX 합</p>" +
+                "<p><strong>버프 DEX</strong> = 내림(내림(기본 DEX × 기운 1.1) × 능력강화 1.2) + 내림(기본 DEX × DEX% 합/100) + 고정 DEX 합</p>" +
                 "<p><strong>최종 크리티컬</strong> = ((도핑 AGI + 민첩 비약) × 2) + ((장비·내실·스탯 크리) × 3) + (최종 크리 고정 × 1)</p>" +
                 "<p>상수 수정: <code>data/calc-hit.json</code> 편집 후 <code>python3 scripts/sync_data_js.py</code> 실행</p>" +
               "</div>" +
@@ -1695,21 +1692,11 @@
       "</div>";
   }
 
-  function renderMonsterPicker(tabKey) {
+  function renderMonsterPicker() {
     var picker = $("calcMonsterPicker");
     if (picker) {
-      picker.hidden = !["damage", "onekill"].includes(tabKey);
+      picker.hidden = true;
       picker.innerHTML = "";
-      if (!picker.hidden && global.TWBuild) {
-        var target = global.TWBuild.calculatorTarget(tabKey, getCalc());
-        if (target) {
-          picker.innerHTML = target.html;
-          if (!target.mapped) {
-            $("calcWorkspace").innerHTML = '<p class="mb-empty-note">기믹/장비 기준 · 대상별 대미지 계산 기준 미등록</p>';
-            return false;
-          }
-        }
-      }
     }
     return true;
   }
@@ -1719,7 +1706,7 @@
     renderSyncBar();
     var activeKey = getActiveSubTab();
     var tab = SUB_TABS.find(function (t) { return t.key === activeKey; }) || SUB_TABS[0];
-    if (tab.key !== "damage" && tab.key !== "onekill") renderMonsterPicker(tab.key);
+    renderMonsterPicker();
     if (tab.ready && tab.key === "hit") {
       renderHitCalculator();
     } else if (tab.ready && (tab.key === "exp" || tab.key === "rare") && global.TWCalcBuff) {

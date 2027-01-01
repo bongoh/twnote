@@ -103,21 +103,21 @@
       tagline: "장비·어빌·외형 카탈로그 및 핵심 시스템 백과",
       sections: [
         {
-          title: "장비 · 외형 DB",
+          title: "장비·외형 DB",
           items: [
-            { id: "db-equipment", label: "장비 DB", desc: "501종 스탯·한계작·최대 3종 비교", view: "items", subTab: "equipment", status: "ready" },
-            { id: "db-ability", label: "어빌리티 DB", desc: "부위·계열별 어빌리티 효과 검색", view: "items", subTab: "ability", status: "ready" },
-            { id: "db-options", label: "공식 부가옵션 DB", desc: "부위·등급별 옵션 및 이솔렛 예외", view: "items", subTab: "options", status: "ready" },
-            { id: "db-avatar", label: "외형 DB (아바타·무기·의상·헤어)", desc: "4,130종 통합 카탈로그 · 60개 페이징", view: "items", subTab: "avatar", status: "ready" }
+            { id: "db-equipment", label: "장비 DB", catalogLabel: "장비", desc: "501종 스탯·한계작·최대 3종 비교", view: "items", subTab: "equipment", status: "ready" },
+            { id: "db-ability", label: "어빌리티 DB", catalogLabel: "어빌리티", desc: "부위·계열별 어빌리티 효과 검색", view: "items", subTab: "ability", status: "ready" },
+            { id: "db-options", label: "공식 부가옵션 DB", catalogLabel: "공식 부가옵션", desc: "부위·등급별 옵션 및 이솔렛 예외", view: "items", subTab: "options", status: "ready" },
+            { id: "db-avatar", label: "외형 DB (아바타·무기·의상·헤어)", catalogLabel: "외형", children: ["db-avatar", "db-ext-weapon", "db-ext-costume", "db-hair"], desc: "4,130종 통합 카탈로그 · 60개 페이징", view: "items", subTab: "avatar", status: "ready" }
           ]
         },
         {
           title: "시스템 백과",
           items: [
-            { id: "info-seed", label: "주간 시드 · 크라운 · 소울링크", desc: "일반 66억·루비 28억 한도 계산", view: "info", subTab: "seed", status: "ready" },
-            { id: "info-battle-buff", label: "전투 · 경험치 · 레어 버프", desc: "버프 한도 및 중복 불가 규칙표", view: "info", subTab: "battle_buff", status: "ready" },
-            { id: "info-special-title-pet", label: "스페셜 · 칭호 · 펫 도감", desc: "연마류·명예의 서·N-펫 10종·S스킬", view: "info", subTab: "special_title_pet", status: "ready" },
-            { id: "info-basic-systems", label: "기초 · 최신 시스템 · 에타", desc: "재분배·8속성·상속·버프 연구·改-세크리드", view: "info", subTab: "basic_systems", status: "ready" }
+            { id: "info-seed", label: "주간 보상·성장", catalogLabel: "주간 보상·성장", children: ["info-seed", "info-crown", "info-soul"], desc: "주간 시드 한도 · 크라운 · 소울 링크", view: "info", subTab: "seed", status: "ready" },
+            { id: "info-battle-buff", label: "전투 · 경험치 · 레어 버프", catalogLabel: "버프", children: ["info-battle-buff", "info-exp-buff", "info-rare-buff"], desc: "버프 한도 및 중복 불가 규칙표", view: "info", subTab: "battle_buff", status: "ready" },
+            { id: "info-special-title-pet", label: "스페셜 · 칭호 · 펫 도감", catalogLabel: "스페셜·칭호·펫", desc: "연마류·명예의 서·N-펫 10종·S스킬", view: "info", subTab: "special_title_pet", status: "ready" },
+            { id: "info-basic-systems", label: "기초 · 최신 시스템 · 에타", catalogLabel: "기초·최신 시스템", children: ["info-basic-systems", "info-latest-systems", "info-eta"], desc: "재분배·8속성·상속·버프 연구·改-세크리드", view: "info", subTab: "basic_systems", status: "ready" }
           ]
         }
       ]
@@ -164,8 +164,8 @@
     "info-rare-buff": { id: "info-rare-buff", activeItemId: "info-battle-buff", groupKey: "db", label: "레어 버프", view: "info", subTab: "rare_buff" },
     "info-eta": { id: "info-eta", activeItemId: "info-basic-systems", groupKey: "db", label: "에타 정보", view: "info", subTab: "eta" },
     "info-latest-systems": { id: "info-latest-systems", activeItemId: "info-basic-systems", groupKey: "db", label: "최신 시스템", view: "info", subTab: "latest_systems" },
-    "info-soul": { id: "info-soul", activeItemId: "info-seed", groupKey: "db", label: "소울 링크", view: "info", subTab: "soul_link" },
     "info-crown": { id: "info-crown", activeItemId: "info-seed", groupKey: "db", label: "크라운", view: "info", subTab: "crown" },
+    "info-soul": { id: "info-soul", activeItemId: "info-seed", groupKey: "db", label: "소울 링크", view: "info", subTab: "soul_link" },
     "market-appraise": { id: "market-appraise", activeItemId: "market-prices", groupKey: "live", label: "장비 적정가 · 직작", view: "market", subTab: "appraise" },
     "calc-acc": { id: "calc-acc", activeItemId: "build-loadout", groupKey: "tools", label: "명중 · 크리티컬 (상세)", view: "calc", subTab: "hit" },
     "calc-damage": { id: "calc-damage", activeItemId: "build-loadout", groupKey: "tools", label: "계수 · 대미지 (상세)", view: "calc", subTab: "damage" },
@@ -210,6 +210,8 @@
   var _closeTimer = null;
   var _onNavigate = function () {};
   var _bound = false;
+  var _catalogRoutes = {};
+  var _catalogMarkup = new WeakMap();
 
   function $(id) {
     return document.getElementById(id);
@@ -258,6 +260,92 @@
       }
     }
     return null;
+  }
+
+  function catalogButton(routeId, label, active, level) {
+    return '<button type="button" class="catalog-button" data-catalog-route="' + esc(routeId) +
+      '" data-catalog-focus="' + esc(level + "-" + routeId) + '"' + (active ? ' aria-current="true"' : "") +
+      ">" + esc(label) + "</button>";
+  }
+
+  function renderCatalogNavigation(mount, view, activeTab, tabs) {
+    if (!mount) return;
+    var sections = findGroup("db").sections;
+    var section = sections.find(function (entry) { return entry.items[0].view === view; });
+    var groups = section.items.filter(function (item) { return item.catalogLabel; });
+    var selected = groups.find(function (group) {
+      return (group.children || [group.id]).some(function (id) { return findItem(id).item.subTab === activeTab; });
+    });
+    var markup;
+
+    function pageButton(item) {
+      var tab = tabs.find(function (entry) { return entry.key === item.subTab; });
+      return catalogButton(item.id, tab.navLabel || tab.label, item.subTab === activeTab, "page");
+    }
+
+    if (selected) {
+      var activeId = (selected.children || [selected.id]).find(function (id) {
+        return findItem(id).item.subTab === activeTab;
+      });
+      _catalogRoutes[view] = activeId;
+      markup = '<div class="catalog-domains" role="group" aria-label="도감 · DB">' + sections.map(function (entry) {
+        var first = entry.items[0];
+        var isActive = first.view === view;
+        return '<button type="button" class="catalog-button" data-catalog-domain="' + esc(first.view) +
+          '" data-catalog-focus="domain-' + esc(first.view) + '"' + (isActive ? ' aria-current="true"' : "") +
+          ">" + esc(entry.title) + "</button>";
+      }).join("") + "</div>" +
+        '<div class="catalog-groups" role="group" aria-label="' + esc(section.title) + ' 분류">' +
+        groups.map(function (group) {
+          return catalogButton(group.id, group.catalogLabel, group === selected, "group");
+        }).join("") + "</div>" +
+        '<select class="catalog-group-select select-input" aria-label="' + esc(section.title) +
+        ' 분류" data-catalog-focus="group-select">' + groups.map(function (group) {
+          return '<option value="' + esc(group.id) + '"' + (group === selected ? " selected" : "") +
+            ">" + esc(group.catalogLabel) + "</option>";
+        }).join("") + "</select>";
+      if (selected.children) {
+        markup += '<div class="catalog-pages" role="group" aria-label="' + esc(selected.catalogLabel) + ' 항목">' +
+          selected.children.map(function (id) { return pageButton(findItem(id).item); }).join("") + "</div>";
+      }
+    } else {
+      // Info also hosts pages reached from the live and character menus.
+      var area = ["live", "build"].map(findGroup).find(function (group) {
+        return group.sections.some(function (entry) {
+          return entry.items.some(function (item) { return item.view === view && item.subTab === activeTab; });
+        });
+      });
+      markup = area ? '<div class="catalog-pages" role="group" aria-label="' + esc(area.label) + '">' +
+        area.sections.map(function (entry) {
+          return entry.items.filter(function (item) { return item.view === view; }).map(pageButton).join("");
+        }).join("") + "</div>" : "";
+    }
+
+    if (_catalogMarkup.get(mount) === markup) return;
+    var focused = mount.contains(document.activeElement) && document.activeElement.dataset.catalogFocus;
+    mount.innerHTML = markup;
+    _catalogMarkup.set(mount, markup);
+    if (focused) {
+      var replacement = mount.querySelector('[data-catalog-focus="' + focused + '"]');
+      if (replacement) replacement.focus({ preventScroll: true });
+    }
+  }
+
+  function bindCatalogNavigation(mount) {
+    mount.addEventListener("click", function (e) {
+      var button = e.target.closest("[data-catalog-route], [data-catalog-domain]");
+      if (!button || button.hasAttribute("aria-current")) return;
+      if (button.dataset.catalogRoute) {
+        triggerRouteById(button.dataset.catalogRoute, button);
+      } else {
+        var view = button.dataset.catalogDomain;
+        var section = findGroup("db").sections.find(function (entry) { return entry.items[0].view === view; });
+        triggerRouteById(_catalogRoutes[view] || section.items[0].id, button);
+      }
+    });
+    mount.addEventListener("change", function (e) {
+      if (e.target.matches(".catalog-group-select")) triggerRouteById(e.target.value, e.target);
+    });
   }
 
   function renderDesktopNav() {
@@ -465,13 +553,29 @@
     closeDrawer();
   }
 
-  function triggerRouteById(itemId) {
+  function triggerRouteById(itemId, source) {
     var found = findItem(itemId);
     if (!found) return false;
     var route = Object.assign({ groupKey: found.group.key }, found.item);
+    var origin = source || document.activeElement;
+    var previousCatalog = origin && origin.closest(".catalog-navigation");
+    var fromOverlay = origin && origin.closest("#megaMenuPanel, #mobileDrawer, #mobileBottomNav");
     closeAll();
     setActiveRoute({ groupKey: found.group.key, itemId: found.activeItemId || found.item.id });
     _onNavigate(route);
+    var catalog = document.querySelector("#view-" + route.view + " .catalog-navigation");
+    if (catalog) {
+      if (route.groupKey === "db") global.scrollTo(0, 0);
+      if ((previousCatalog || fromOverlay) && !catalog.contains(document.activeElement)) {
+        var target = previousCatalog && previousCatalog !== catalog && catalog.querySelector(".catalog-domains [aria-current]");
+        if (!target) target = catalog.querySelector(".catalog-pages [aria-current]");
+        if (!target) {
+          var select = catalog.querySelector(".catalog-group-select");
+          target = select && select.getClientRects().length ? select : catalog.querySelector(".catalog-groups [aria-current]");
+        }
+        if (target) target.focus({ preventScroll: true });
+      }
+    }
     return true;
   }
 
@@ -497,6 +601,8 @@
   function bindEvents() {
     if (_bound) return;
     _bound = true;
+
+    document.querySelectorAll(".catalog-navigation").forEach(bindCatalogNavigation);
 
     var shell = document.querySelector(".header-shell");
     var desktopNav = $("desktopNav");
@@ -556,7 +662,7 @@
         }
         var link = e.target.closest("[data-nav-item]");
         if (!link) return;
-        triggerRouteById(link.dataset.navItem);
+        triggerRouteById(link.dataset.navItem, link);
       });
     }
 
@@ -582,7 +688,7 @@
         }
         var link = e.target.closest("[data-drawer-item]");
         if (link) {
-          triggerRouteById(link.dataset.drawerItem);
+          triggerRouteById(link.dataset.drawerItem, link);
         }
       });
     }
@@ -598,7 +704,7 @@
           return;
         }
         if (btn.dataset.bottomItem) {
-          triggerRouteById(btn.dataset.bottomItem);
+          triggerRouteById(btn.dataset.bottomItem, btn);
         }
       });
     }
@@ -629,6 +735,7 @@
     init: init,
     setActiveRoute: setActiveRoute,
     triggerRouteById: triggerRouteById,
+    renderCatalogNavigation: renderCatalogNavigation,
     openMegaMenu: openMegaMenu,
     closeMegaMenu: closeMegaMenu,
     openDrawer: openDrawer,

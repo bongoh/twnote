@@ -118,6 +118,8 @@
     var hasEventAquilus = false;
     var buffWarnings = [];
     var buffLimits = null;
+    var hitBaseDex = Number(preset && preset.stats && preset.stats.DEX) || 0;
+    var hitBaseAgi = Number(preset && preset.stats && preset.stats.AGI) || 0;
     var equippedCount = 0;
     var slotTiers = {};
 
@@ -130,6 +132,9 @@
         equipP = Math.round((ev.totals && ev.totals.equipP) || 0);
         townStat = Math.round(equipP + ((ev.totals && ev.totals.charPrimaryStat) || 0));
         hp = Math.round((ev.totals && (ev.totals.hp || ev.totals.totalHp)) || 0);
+        var options = ev.optTotals || {};
+        hitBaseDex += Number(options.allStats) || 0;
+        hitBaseAgi += (Number(options.allStats) || 0) + (Number(options.agi) || 0);
         buffLimits = ev.buffLimits || null;
         buffWarnings = (ev.buffLimits && Array.isArray(ev.buffLimits.warnings)) ? ev.buffLimits.warnings : [];
       } catch (_) {}
@@ -204,6 +209,8 @@
       slotTiers: slotTiers,
       hasEventAquilus: hasEventAquilus,
       buffWarnings: buffWarnings,
+      hitBaseDex: hitBaseDex,
+      hitBaseAgi: hitBaseAgi,
       buffLimits: buffLimits,
       doneQuests: doneQuests,
       farming: farming,
@@ -232,27 +239,50 @@
     var defs = getData().defaultCostsEok || {};
     var out = {};
     var synced = false;
-    var hasMarket = Boolean(global.TWMarket && typeof global.TWMarket.getEffectivePrice === "function");
+    var market = global.TWMarket;
+    var hasItemPrices = Boolean(market && typeof market.getEffectivePrice === "function");
+    var hasGearPrices = Boolean(market && typeof market.getGearBenchmarkPriceEok === "function");
+    var gearMap = {
+      eclipse_armor: ["이클립스", "갑옷", "max"],
+      eclipse_helm: ["이클립스", "투구", "max"],
+      eclipse_wrist: ["이클립스", "손목", "max"],
+      eclipse_weapon: ["이클립스", "무기", "base"],
+      sacred_weapon: ["세크리드", "무기", "max"]
+    };
     var scaleMap = {
       aquilus_5set: "mat_aquilus_mat",
       shinjo_relic: "mat_shinjo_relic",
       core_master: "enh_core_up",
       eclipse_weapon: "mat_eclipse_stone"
     };
-    Object.keys(defs).forEach(function (k) {
-      var baseVal = Number(defs[k]) || 0;
-      if (customCostsEok && customCostsEok[k] != null) {
-        out[k] = Math.max(0, Number(customCostsEok[k]) || 0);
+    var keys = Object.keys(defs);
+    ["eclipse_helm", "eclipse_wrist"].forEach(function (key) {
+      if (keys.indexOf(key) < 0) keys.push(key);
+    });
+    keys.forEach(function (k) {
+      var baseVal = Number(k === "eclipse_helm" && defs[k] == null ? defs.eclipse_armor : defs[k]) || 0;
+      var custom = customCostsEok && customCostsEok[k];
+      if (custom == null && k === "eclipse_helm" && customCostsEok) custom = customCostsEok.eclipse_armor;
+      if (custom != null) {
+        out[k] = Math.max(0, Number(custom) || 0);
         return;
       }
-      if (hasMarket && scaleMap[k]) {
+      if (hasGearPrices && gearMap[k]) {
+        var benchmark = market.getGearBenchmarkPriceEok.apply(market, gearMap[k]);
+        if (typeof benchmark === "number" && isFinite(benchmark) && benchmark >= 0) {
+          out[k] = benchmark;
+          synced = true;
+          return;
+        }
+      }
+      if (hasItemPrices && scaleMap[k]) {
         var r = getMarketRatio(scaleMap[k]);
         if (Math.abs(r - 1) > 0.001) {
           out[k] = Math.max(1, Math.round(baseVal * r));
           synced = true;
           return;
         }
-      } else if (hasMarket && k === "siena_set") {
+      } else if (hasItemPrices && k === "siena_set") {
         var rS = (getMarketRatio("enh_siena_aura") + getMarketRatio("enh_siena_amp")) / 2;
         if (Math.abs(rS - 1) > 0.001) {
           out[k] = Math.max(1, Math.round(baseVal * rS));
@@ -263,7 +293,7 @@
       out[k] = baseVal;
     });
     out._marketSynced = synced;
-    out._hasMarket = hasMarket;
+    out._hasMarket = hasItemPrices || hasGearPrices;
     return out;
   }
 
@@ -610,7 +640,9 @@
         severity: "high",
         slot: "버프 상한",
         title: "버프 상한(CAP) 초과 낭비 " + snap.buffWarnings.length + "건",
-        detail: snap.buffWarnings.slice(0, 2).join(" / "),
+        detail: snap.buffWarnings.slice(0, 2).map(function (w) {
+          return typeof w === "string" ? w : (w.label + " " + w.raw + "%/" + w.cap + "% (+" + w.over + "%)");
+        }).join(" / "),
         route: "build-loadout"
       });
     }
@@ -647,24 +679,29 @@
     var coverCrit = 0;
 
     var calcState = (global.TWState && global.TWState.getCalcState) ? global.TWState.getCalcState() : null;
-    var activeHitBuffs = (calcState && calcState.hitBuffs) || {};
-    var activeBonuses = (calcState && calcState.bonuses) || {};
-
+    var preset = diag.snapshot.preset;
+    var inner = (preset && preset.inner) || {};
+    var activeHitBuffs = (preset && preset.doping && preset.doping.hitBuffs) || (calcState && calcState.hitBuffs) || {};
+    var excavationOn = preset ? inner.excavation : calcState && calcState.bonuses && calcState.bonuses.excavation;
+    var baseDex = preset ? diag.snapshot.hitBaseDex : Number(calcState && calcState.baseDex) || 310;
+    var baseAgi = preset ? diag.snapshot.hitBaseAgi : Number(calcState && calcState.baseAgi) || 310;
     var pool = [
       { id: "excavation", bonusKey: "excavation", hitBuffId: "excavation", name: "발굴지 중앙 비석", acc: 140, crit: 140, critScale: "final", cost: "무료(일퀘)", tier: 1 },
       { id: "runeHit", hitBuffId: "runeHit", name: "룬 스킬 · 예리한 눈", acc: 30, crit: 0, critScale: "stat", cost: "무료(룬)", tier: 1 },
-      { id: "crown", hitBuffId: "crown", name: "주간 크라운 DEX/AGI", acc: 100, crit: 200, critScale: "final", cost: "어비스 훈장", tier: 1 },
+      { id: "crown", hitBuffId: "crown", name: "크라운 내실 (DEX +20)", acc: 20, crit: 0, critScale: "stat", cost: "어비스 훈장", tier: 1 },
       { id: "isabelHitSpecial", hitBuffId: "isabelHitSpecial", name: "이자벨의 특선 묘약 · 명중", acc: 80, crit: 0, critScale: "stat", cost: "저가 도핑", tier: 2 },
-      { id: "insightXL", hitBuffId: "insightXL", name: "통찰의 비약 · 특 (DEX +40)", acc: 40, crit: 0, critScale: "stat", cost: "저가 도핑", tier: 2 },
+      { id: "insightXL", hitBuffId: "insightXL", name: "통찰의 비약 · 특대 (DEX +200)", acc: 200, crit: 0, critScale: "stat", cost: "저가 도핑", tier: 2 },
       { id: "trust", hitBuffId: "trust", name: "改-신뢰의 물약 (올스탯 +34)", acc: 34, crit: 68, critScale: "final", cost: "신뢰작", tier: 2 },
-      { id: "isabelBless", hitBuffId: "isabelBless", name: "이자벨의 비법 · 축복 (DEX +15%)", acc: 65, crit: 0, critScale: "stat", cost: "저가 도핑", tier: 2 },
-      { id: "avatarTitle", bonusKey: "avatarTitle", name: "아바타 · 칭호 · 룬 보정", acc: 60, crit: 180, critScale: "stat", cost: "내실", tier: 2 },
-      { id: "optionBuff", bonusKey: "optionBuff", name: "부가옵션 · 어빌 명중/크리", acc: 35, crit: 105, critScale: "stat", cost: "장비옵션", tier: 3 }
+      { id: "isabelBless", hitBuffId: "isabelBless", name: "이자벨의 비법 · 비율 능력치 (DEX/AGI +10%)", acc: Math.floor(baseDex * 0.1), crit: Math.floor(baseAgi * 0.1) * 2, critScale: "final", cost: "저가 도핑", tier: 2 },
+      { id: "isabelRatioSpecial", hitBuffId: "isabelRatioSpecial", name: "이자벨의 특선 묘약 · 비율 능력치 (DEX/AGI +50%)", acc: Math.floor(baseDex * 0.5), crit: Math.floor(baseAgi * 0.5) * 2, critScale: "final", cost: "도핑", tier: 3 },
+      { id: "isabelStatSpecial", hitBuffId: "isabelStatSpecial", name: "이자벨의 특선 묘약 · 고정 능력치 (올스탯 +100)", acc: 100, crit: 200, critScale: "final", cost: "도핑", tier: 3 }
     ];
 
     for (var i = 0; i < pool.length; i++) {
       var item = pool[i];
-      var isOn = Boolean((item.hitBuffId && activeHitBuffs[item.hitBuffId]) || (item.bonusKey && activeBonuses[item.bonusKey]));
+      var isOn = activeHitBuffs[item.hitBuffId] ||
+        (item.id === "excavation" && excavationOn) ||
+        (item.id === "crown" && Number(inner.crownStat) > 0);
       if (isOn) {
         alreadyOn.push(item);
         continue;
@@ -795,7 +832,7 @@
       candidates.push({
         id: "upg_eclipse_helm_mr",
         title: "이클립스 헬름(투구) 우선 제작 (MR 계열 1순위)",
-        costEok: Number(costs.eclipse_armor) || 110,
+        costEok: costs.eclipse_helm,
         gainText: "마방(MR) +100 이상 대폭 상승 · 아페테리아 컷 직결",
         score: 92,
         tag: "MR 최우선",
@@ -808,7 +845,7 @@
       candidates.push({
         id: "upg_hybrid_weapon",
         title: (snap.style === "MBLADE" ? "마검" : "물복") + " 상위 무기(이클립스/세크리드) 떡작 우선",
-        costEok: Number(costs.eclipse_weapon) || 140,
+        costEok: costs.eclipse_weapon,
         gainText: "복합 4.2/4.2 가중치로 무기 업그레이드 딜 체감 최상",
         score: 91,
         tag: "복합 1순위",
@@ -854,7 +891,7 @@
       candidates.push({
         id: "upg_fast_sacred_coin",
         title: "세크리드 완제/주화 구매 (에타 41+ 주화단 가속)",
-        costEok: Number(costs.sacred_weapon) || 250,
+        costEok: costs.sacred_weapon,
         gainText: "주화 50개 대기 없이 즉시 세크리드 구간 진입",
         score: 89,
         tag: "빠른 진입",

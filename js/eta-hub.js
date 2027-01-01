@@ -778,7 +778,7 @@
 
   function renderSyncBanner(extraNote) {
     var d = getData();
-    var srcLabel = d.source === "nexon_live" ? "GitHub Actions 자동 수집" : "스냅샷 시드 (2026-12-22)";
+    var srcLabel = d.source === "nexon_live" ? "넥슨 공식 랭킹 자동 수집" : "스냅샷";
     var badgeCls = d.source === "nexon_live" ? "is-live" : "is-snap";
     return (
       '<div class="eta-sync-banner">' +
