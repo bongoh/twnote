@@ -3,9 +3,11 @@
    TW 디자인 토큰(--surface, --surface-2, --sky, --mint, --butter, --coral) 완전 통일
    ========================================================= */
 #view-inner-guide {
+  width: 100%;
   max-width: 1180px;
   margin: 0 auto;
   padding: 20px 16px 64px;
+  overflow-y: auto;
 }
 
 .ig-root {

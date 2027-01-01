@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const listeners = {};
-const pureStatWarning = { hidden: true };
+const pureStatWarning = { hidden: true, scrollCount: 0, scrollIntoView() { this.scrollCount++; } };
 const host = {
   innerHTML: "",
   addEventListener(type, callback) { (listeners[type] ||= []).push(callback); },
@@ -30,7 +30,7 @@ state.load(db.quests);
 build.init(db);
 const current = () => state.getBuildState().presets[state.getBuildState().activePreset];
 function event(type, attribute, value, dataset = {}) {
-  const el = { dataset, value, closest: selector => selector.includes("["+attribute+"]") || (dataset.mbStat && selector === "#mbSideDrawer") ? el : null,
+  const el = { dataset, value, closest: selector => dataset.mbStat && selector === "#mbSideDrawer" ? host : selector.includes("["+attribute+"]") ? el : null,
     hasAttribute: name => name === attribute, matches: selector => selector.includes("["+attribute+"]") };
   listeners[type].forEach(handler => handler({type, target:el}));
 }
@@ -222,6 +222,7 @@ event("change", "data-mb-stat", "310", { mbStat: "DEX" });
 assert(host.innerHTML.includes("data-mb-pure-stat-warning hidden"));
 event("input", "data-mb-stat", "311", { mbStat: "DEX" });
 assert.equal(pureStatWarning.hidden, false);
+assert.equal(pureStatWarning.scrollCount, 1);
 assert.equal(current().stats.DEX, 311);
 event("change", "data-mb-stat", "311", { mbStat: "DEX" });
 assert(host.innerHTML.includes('data-mb-pure-stat-warning><p class="meta-hint"><strong>' + warningText));

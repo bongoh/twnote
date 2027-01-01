@@ -3640,15 +3640,13 @@
     );
   }
 
-  function hudCutBadge(check, primary) {
+  function hudCutBadge(check) {
     var minimum = check.min != null ? check.min : check.cut;
     if (minimum == null) return tierToPillHtml(check);
     var text = check.tier === "red" ? fmtSigned(check.gap) + " 부족" : check.label;
-    var minimumText = "최소 " + fmtNum(minimum);
-    var showMinimum = primary && check.tier === "red";
-    var detail = showMinimum ? text : minimumText;
+    var detail = "최소 " + fmtNum(minimum);
     if (check.rec != null && check.rec > minimum) detail += " · 쾌적 " + fmtNum(check.rec);
-    return tierToPillHtml(check, showMinimum ? minimumText : text) +
+    return tierToPillHtml(check, text) +
       '<span class="mb-hud-threshold">' + esc(detail) + '</span>';
   }
 
@@ -3769,7 +3767,7 @@
         ? '<span class="mb-pill is-ok">관통 달성</span>'
         : (pierceStatus === "warn" ? '<span class="mb-pill is-warn">부분 관통</span>' : '<span class="mb-pill is-bad">관통 부족</span>'));
     var primBadge = monChk
-      ? hudCutBadge(monChk.primaryStat, true)
+      ? hudCutBadge(monChk.primaryStat)
       : ('<span class="mb-hud-subk">' + esc(displayEv.typeCfg.primaryKey) + "</span>");
     var targetCut = resolveBossCutline(ab, displayEv.cutlineChecks, displayEv.totals.acc, displayEv.totals.crit);
     var activeGround = resolveHuntingGround(p.groundId);
@@ -4895,7 +4893,7 @@
                 '<label><span>스킬 계수%</span><input type="number" min="1" data-mb-field="skillPct" value="' + esc(p.skillPct) + '" /></label>' +
                 '<label><span>크리 배율%</span><input type="number" min="1" data-mb-field="critPct" value="' + esc(p.critPct) + '" /></label>' +
                 '<label><span>타수</span><input type="number" min="1" max="50" data-mb-field="hits" value="' + esc(p.hits) + '" /></label>' +
-                '<label><span>(연격) 시에나 중딜 감소</span><select class="mb-select" data-mb-field="sienaDelayPct">' +
+                '<label class="is-span2"><span>(연격) 시에나 중딜 감소</span><select class="mb-select" data-mb-field="sienaDelayPct">' +
                   [0, 2, 6, 12, 16].map(function (pct) {
                     return '<option value="' + pct + '"' + (Number(p.sienaDelayPct) === pct ? " selected" : "") + ">" + pct + "%</option>";
                   }).join("") + "</select></label>" +
@@ -5832,7 +5830,7 @@
     renderSubTabs();
     var host = $("buildWorkspace");
     if (!host) return;
-    var prevDrawer = $("mbSideDrawer");
+    var prevDrawer = host.querySelector(".mb-side-drawer-body");
     var prevDrawerScroll = prevDrawer ? (prevDrawer.scrollTop || 0) : 0;
     var prevSlotDrawer = $("mbSlotDrawer");
     var prevSlotScroll = prevSlotDrawer ? (prevSlotDrawer.scrollTop || 0) : 0;
@@ -5858,7 +5856,7 @@
       renderDopingModal(p, displayEv) +
       renderBreakdownModal(p, displayEv) +
       renderSpecModal(p, displayEv);
-    var nextDrawer = $("mbSideDrawer");
+    var nextDrawer = host.querySelector(".mb-side-drawer-body");
     if (nextDrawer && prevDrawerScroll > 0) nextDrawer.scrollTop = prevDrawerScroll;
     var nextSlotDrawer = $("mbSlotDrawer");
     if (nextSlotDrawer && prevSlotScroll > 0) nextSlotDrawer.scrollTop = prevSlotScroll;
@@ -6645,6 +6643,13 @@
       var touched = false;
       if (el.dataset.mbStat) {
         p.stats[el.dataset.mbStat] = Math.max(0, Number(raw) || 0);
+        var pureWarning = inScope.querySelector("[data-mb-pure-stat-warning]");
+        if (pureWarning) {
+          var overCap = hasPureStatOverCap(p.stats);
+          var revealWarning = overCap && pureWarning.hidden;
+          pureWarning.hidden = !overCap;
+          if (revealWarning) pureWarning.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
         touched = true;
       } else if (el.dataset.mbSb) {
         p.statBuffs[el.dataset.mbSb] = Number(raw) || 0;
@@ -6698,8 +6703,6 @@
         var sStats = wsEl.querySelector("[data-mb-sum-stats]");
         if (sStats) sStats.textContent = evNow.keyMap.pChar + " " + fmtNum(evNow.effStats[evNow.keyMap.pChar]) + " · DEX " + fmtNum(evNow.effStats.DEX);
         var sPure = wsEl.querySelector("[data-mb-sum-pure-total]");
-        var pureWarning = wsEl.querySelector("[data-mb-pure-stat-warning]");
-        if (pureWarning) pureWarning.hidden = !hasPureStatOverCap(p.stats);
         if (sPure) {
           var newSum = STAT_META.reduce(function (accS, smI) { return accS + (Number(p.stats[smI.key]) || 0); }, 0);
           sPure.textContent = fmtNum(newSum);

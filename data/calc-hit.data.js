@@ -440,28 +440,28 @@ window.TW_FALLBACK_DATA.calcHit = {
     {
       "id": "relic_sanc_7_10",
       "group": "고대 렐릭의 성소",
-      "name": "7~10단계",
+      "name": "렐릭 성소 7~10단계",
       "minAcc": 1700,
       "maxAcc": 1700
     },
     {
       "id": "relic_sanc_11_13",
       "group": "고대 렐릭의 성소",
-      "name": "11~13단계",
+      "name": "렐릭 성소 11~13단계",
       "minAcc": 2400,
       "maxAcc": 2450
     },
     {
       "id": "relic_sanc_14_16",
       "group": "고대 렐릭의 성소",
-      "name": "14~16단계",
+      "name": "렐릭 성소 14~16단계",
       "minAcc": 2450,
       "maxAcc": 2500
     },
     {
       "id": "relic_sanc_17_20",
       "group": "고대 렐릭의 성소",
-      "name": "17~20단계",
+      "name": "렐릭 성소 17~20단계",
       "minAcc": 2450,
       "maxAcc": 2500
     },
@@ -496,14 +496,14 @@ window.TW_FALLBACK_DATA.calcHit = {
     {
       "id": "relic_sanc_1_3",
       "group": "고대 렐릭의 성소",
-      "name": "1~3단계",
+      "name": "렐릭 성소 1~3단계",
       "minAcc": 1480,
       "maxAcc": 1480
     },
     {
       "id": "relic_sanc_4_6",
       "group": "고대 렐릭의 성소",
-      "name": "4~6단계",
+      "name": "렐릭 성소 4~6단계",
       "minAcc": 1550,
       "maxAcc": 1550
     }

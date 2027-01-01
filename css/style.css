@@ -22754,6 +22754,17 @@ body.is-devtools-locked > *:not(#dtGuardOverlay) {
   flex-direction: column;
   gap: 14px;
 }
+.mb-breakdown-modal .mb-modal-head {
+  padding-inline-end: 24px;
+}
+.mb-breakdown-modal [data-mb-action="close-breakdown"] {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.mb-breakdown-modal .mb-modal-body {
+  min-height: 0;
+  scrollbar-gutter: stable;
+}
 
 /* Doping Cards */
 .mb-doping-group-sec {
@@ -23276,6 +23287,14 @@ body.is-devtools-locked > *:not(#dtGuardOverlay) {
   flex-direction: column;
   gap: 8px;
   background: var(--surface);
+}
+[data-mb-pure-stat-warning] .meta-hint {
+  padding: 8px 10px;
+  border: 1px solid var(--coral-border);
+  border-radius: 8px;
+  background: var(--coral-bg);
+  color: var(--text);
+  font-size: 12px;
 }
 .mb-side-subacc {
   border: 1px dashed var(--border);
