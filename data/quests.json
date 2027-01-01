@@ -178,7 +178,7 @@
     "cycleType": "once",
     "cycleLabel": "1회성",
     "minLevel": 200,
-    "name": "에피소드 3 챕터 7 (망각의 카타콤 진입)",
+    "name": "에피소드 3 챕터 7 (Resonance)",
     "npc": "에밀 뮈에 · 줄리앙 · 세사 · 마샤",
     "requires": [],
     "requiredItems": [
@@ -197,17 +197,14 @@
     ],
     "rewardItemIds": [],
     "guideUrl": "https://blog.naver.com/little_wish/221344575832",
-    "patchNote": "2026.12 기준: 망각의 카타콤(금관장식 교환 추가) 입장을 위한 필수 선행 챕터입니다.",
-    "conditions": [
-      "망각의 카타콤 입장을 위한 필수 선행 챕터"
-    ],
+    "patchNote": "2026.11.05 패치로 카타콤 입장 퀘스트의 선행 조건에서 제외되었습니다.",
+    "conditions": [],
     "tips": [
       "[빈틈없는 준비] 줄리앙(체리 컵케익/녹차 무스/레인보우 마카롱) · 세사(만병통치약 3) · 마샤(수선 도구 3) 구매",
       "불길한 마법진 / 꿈틀거리는 씨앗 1~3: 몬스터가 완전히 생성되기 전에 너무 빨리 잡으면 재도전해야 합니다.",
-      "[영매와 열쇠] 좌측 포탈 순서: 잿빛 초상화 → 꽃병 → 책과 잉크병 → 보석함 → 소녀 → 기억 저장 장치 R(우)·기억 결정 R(좌)·연구 기록 A(6시)",
-      "실전 카타콤 입장 시 계승자의 토템으로 MR+200 버프를 켜고, 독 장판(이속 저하)을 피하세요."
+      "[영매와 열쇠] 좌측 포탈 순서: 잿빛 초상화 → 꽃병 → 책과 잉크병 → 보석함 → 소녀 → 기억 저장 장치 R(우)·기억 결정 R(좌)·연구 기록 A(6시)"
     ],
-    "reward": "켈티카 광장 '망각의 카타콤' 입장 해금",
+    "reward": "에피소드 3 챕터 7 진행 완료",
     "route": [
       {
         "step": 1,
@@ -261,9 +258,9 @@
         "warp": "네냐플 → 달의 섬",
         "location": "네냐플 → 달의 섬 → 이공간",
         "npc": "-",
-        "action": "달의 섬 이동 및 이공간 괴물 처치 후 챕터 클리어 (켈티카 광장 카타콤 해금)",
+        "action": "달의 섬 이동 및 이공간 괴물 처치 후 챕터 클리어",
         "items": [],
-        "checkpoint": "망각의 카타콤 입장 해금"
+        "checkpoint": "에피소드 3 챕터 7 완료"
       }
     ],
     "startLocation": "카타콤 황무지 → 켈티카 상점가 → 달의 섬 · 이공간",
@@ -276,9 +273,9 @@
       "달의 섬·이공간 클리어"
     ],
     "images": [],
-    "guideLabel": "망각의 카타콤 입장 퀘스트 공략 (네이버 블로그)",
+    "guideLabel": "에피소드 3 챕터 7 공략 (네이버 블로그)",
     "source": {
-      "label": "EP3 Ch.7 망각의 카타콤 진입 공략 (네이버 블로그)",
+      "label": "EP3 Ch.7 공략 (네이버 블로그)",
       "url": "https://blog.naver.com/little_wish/221344575832"
     },
     "combatSpec": {
@@ -2111,24 +2108,46 @@
     }
   },
   {
+    "id": "catacomb_entry",
+    "tier": 0,
+    "category": "dungeon",
+    "priority": "recommended",
+    "cycleType": "once",
+    "cycleLabel": "1회성",
+    "minLevel": 310,
+    "name": "망각의 카타콤 입장 퀘스트",
+    "requires": [],
+    "requiredItems": [],
+    "rewardItemIds": [],
+    "guideUrl": "https://tales.nexon.com/News/Update/862",
+    "conditions": [
+      "Lv.310 이상"
+    ],
+    "reward": "망각의 카타콤 입장",
+    "verification": {
+      "entry": "official",
+      "sourceUrl": "https://tales.nexon.com/News/Update/862"
+    }
+  },
+  {
     "id": "catacomb",
     "tier": 1,
     "category": "dungeon",
     "priority": "recommended",
     "cycleType": "weekly",
     "cycleLabel": "주간 숙제",
-    "minLevel": 290,
+    "minLevel": 310,
     "name": "망각의 카타콤 (2026.10 금관장식 교환 추가)",
     "npc": "망각의 카타콤 입구 포탈 · 훈장 상점 (켈티카 광장)",
     "requires": [
-      "ep3_ch7"
+      "catacomb_entry"
     ],
     "requiredItems": [],
     "rewardItemIds": [],
     "guideUrl": "",
-    "patchNote": "2026.10.29 패치: 카타콤 훈장으로 아카드 아티팩트 재료 '금관장식' 교환 경로가 추가되었습니다.",
+    "patchNote": "2026.11.05 패치: 입장 퀘스트 수락 레벨이 310으로 변경되고 선행 퀘스트 조건이 제거되었습니다. 금관장식 교환은 2026.10.29 추가되었습니다.",
     "conditions": [
-      "에피소드 3 챕터 7 클리어 필수",
+      "Lv.310부터 수락 가능한 망각의 카타콤 입장 퀘스트 완료",
       "[2026.10.29 패치] 카타콤 훈장으로 아카드 아티팩트 재료 '금관장식' 교환 가능"
     ],
     "tips": [
@@ -2142,7 +2161,7 @@
         "warp": "Shift+M → 켈티카 광장",
         "location": "망각의 카타콤 입구",
         "npc": "망각의 카타콤 입구 포탈",
-        "action": "EP3 Ch.7 완료 확인 후 망각의 카타콤 입장 (주 5회)",
+        "action": "입장 퀘스트 완료 후 망각의 카타콤 입장 (주 5회)",
         "items": []
       },
       {
@@ -2174,9 +2193,9 @@
       }
     ],
     "startLocation": "켈티카 광장 → 망각의 카타콤",
-    "startWarp": "Shift+M → 켈티카 광장 (EP3 Ch.7 선행)",
+    "startWarp": "Shift+M → 켈티카 광장",
     "orderSummary": [
-      "EP3 Ch.7 완료 확인",
+      "Lv.310 · 카타콤 입장 퀘스트 완료 확인",
       "켈티카 광장 카타콤 입장(주5)",
       "맹독의 주시자·헤카테·모로스",
       "훈장으로 금관장식 교환"
@@ -2196,6 +2215,11 @@
         "계승자의 토템"
       ],
       "bypassTip": ""
+    },
+    "verification": {
+      "entry": "official",
+      "combat": "community",
+      "sourceUrl": "https://tales.nexon.com/News/Update/862"
     }
   },
   {
@@ -4966,9 +4990,7 @@
     "name": "감정 격리실 (2026.11 신규 최상위 1인 보스)",
     "npc": "일루전 그레이브 포탈 (루비코나 뒤틀린 마을)",
     "requires": [
-      "gaiden_6_p2",
-      "eta_unlock",
-      "core_master"
+      "gaiden_6_p2"
     ],
     "requiredItems": [],
     "rewardItemIds": [],
@@ -5054,6 +5076,11 @@
         "최상위 풀도핑"
       ],
       "bypassTip": ""
+    },
+    "verification": {
+      "entry": "official",
+      "combat": "community",
+      "sourceUrl": "https://tales.nexon.com/News/Update/866"
     }
   }
 ]

@@ -1,0 +1,170 @@
+.mb-view-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.mb-view-segments {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mb-view-segments button {
+  min-height: 38px;
+  padding: 6px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mb-view-segments button[aria-pressed="true"] {
+  border-color: var(--sky-border);
+  background: var(--sky-bg);
+  color: var(--text);
+}
+
+.mb-view-segments button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.mb-simple-grid {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mb-simple-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mb-simple-card > :is(h3, p, dl) {
+  margin: 0;
+}
+
+.mb-simple-card h3 {
+  font-size: 1rem;
+}
+
+.mb-simple-fields,
+.mb-simple-tier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+}
+
+.mb-simple-card label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.mb-simple-fields label,
+.mb-simple-tier label {
+  flex: 1 1 8rem;
+}
+
+.mb-simple-card :is(.mb-select, .text-input) {
+  width: 100%;
+  min-width: 0;
+}
+
+.mb-simple-recommend-slot {
+  width: min(12rem, 100%);
+}
+
+.mb-simple-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-simple-metrics > div {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.mb-simple-metrics dt,
+.mb-simple-recs small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.mb-simple-metrics dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.mb-simple-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mb-simple-status {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+.mb-simple-status[data-entry-status="solo_ready"] {
+  border-color: #22845c;
+}
+
+.mb-simple-status:is([data-entry-status="party_recommended"], [data-entry-status="prereq_needed"], .mb-simple-burning) {
+  border-color: #b2801f;
+}
+
+.mb-simple-status[data-entry-status="entry_blocked"] {
+  border-color: #bb4550;
+}
+
+.mb-simple-recs {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 1.4rem;
+}
+
+.mb-simple-recs li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.mb-simple-recs li div {
+  display: inline-grid;
+  gap: 2px;
+  margin-inline-end: 8px;
+  vertical-align: middle;
+}
+
+.mb-simple-card > button {
+  justify-self: start;
+}
+
+@media (max-width: 800px) {
+  .mb-simple-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

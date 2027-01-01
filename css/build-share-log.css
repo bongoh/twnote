@@ -1,0 +1,67 @@
+.tw-phase4-dialog {
+  width: min(700px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  padding: clamp(14px, 3vw, 26px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+}
+
+.tw-phase4-dialog::backdrop { background: rgba(10, 17, 31, .68); }
+
+.tw-phase4-heading,
+.tw-phase4-actions,
+.tw-phase4-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.tw-phase4-heading { justify-content: space-between; margin-bottom: 12px; }
+.tw-phase4-heading h2,
+.tw-phase4-heading h3 { margin: 0; }
+.tw-phase4-fields { align-items: end; }
+.tw-phase4-dialog form,
+.tw-phase4-dialog textarea,
+.tw-phase4-dialog .tw-phase4-actions { margin-block: 8px; }
+
+.tw-phase4-dialog label { display: block; min-width: 0; }
+.tw-phase4-dialog textarea,
+.tw-phase4-dialog select,
+.tw-phase4-dialog input:not([type="checkbox"]) {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 7px 8px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.tw-phase4-dialog textarea,
+.tw-phase4-dialog [name="memo"] { width: 100%; }
+
+.tw-phase4-dialog [hidden] { display: none; }
+.tw-phase4-dialog [role="status"]:empty { display: none; }
+
+.tw-phase4-card {
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.tw-phase4-card p { margin-block: 6px; }
+.tw-phase4-summary { white-space: pre-wrap; }
+.tw-combat-list { display: grid; gap: 8px; padding: 0; list-style: none; }
+.tw-combat-change { color: var(--text-secondary); }
+.tw-shared-comparison { margin-bottom: 12px; }
+.tw-shared-comparison .mb-table-wrap { overflow-x: auto; }
+.mb-view-toolbar:has([data-mb-share]) { flex-wrap: wrap; gap: 8px; }

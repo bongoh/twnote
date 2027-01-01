@@ -204,8 +204,14 @@
             var label = typeof it.qty === "number"
               ? esc(it.name) + " × " + esc(it.qty)
               : esc(it.name) + (it.qty ? " (" + esc(it.qty) + ")" : "");
-            return '<span class="item-tag">' + label + "</span>";
+            return global.TWItemEncyclopedia && global.TWItemCatalog.find(it.name)
+              ? global.TWItemEncyclopedia.itemLink(it.name, it.name + (it.qty ? " × " + it.qty : "")) +
+                " " + esc(global.TWItemEncyclopedia.quantityLabel(it.name, it.qty, profile, node))
+              : '<span class="item-tag">' + label + "</span>";
           }).join("") +
+          (global.TWItemCatalog && global.TWItemCatalog.target("quest:" + node.id) ?
+            '<button type="button" class="btn btn-sm" data-item-nav="add-plan" data-item-target="' +
+            esc("quest:" + node.id) + '">전체 준비물 목표 추가</button>' : "") +
         "</div>")
       : '<span class="meta-empty-pill">사전 필요 재료 없음</span>';
 
@@ -360,9 +366,10 @@
           );
         }).join("");
 
-    var patchBannerHtml = patchNote
-      ? '<div class="quest-patch-banner"><strong>최신 기준</strong><span>' + esc(patchNote) + "</span></div>"
-      : "";
+    var verification = (node.verification || {}).entry;
+    var verificationLabel = global.TWRoutine ? global.TWRoutine.verificationLabel(verification) : "재검증 필요";
+    var patchBannerHtml = '<div class="quest-patch-banner"><strong>' + esc(verificationLabel) +
+      '</strong>' + (patchNote ? '<span>' + esc(patchNote) + '</span>' : '') + '</div>';
 
     var images = Array.isArray(node.images) ? node.images : [];
     var sourceObj = node.source && typeof node.source === "object" ? node.source : null;

@@ -824,6 +824,9 @@ def main() -> int:
     )
     (DATA_DIR / "field-boss-timer.data.js").write_text(field_boss_timer_js, encoding="utf-8")
 
+    from build_item_catalog import build as build_item_catalog
+    build_item_catalog()
+
     monsters_js = (
         "// Auto-generated from data/monsters.json by scripts/sync_data_js.py for file:// fallback\n"
         "window.TW_FALLBACK_DATA = window.TW_FALLBACK_DATA || {};\n"

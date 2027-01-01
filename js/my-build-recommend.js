@@ -283,7 +283,7 @@
     return Math.max(0, cut - before) - Math.max(0, cut - after);
   }
 
-  function getSlotRecommendations(preset, slotKey) {
+  function getSlotRecommendations(preset, slotKey, options) {
     if (!preset || engine.SLOTS.indexOf(slotKey) < 0) return [];
     var d = engine.getDmgData();
     var types = Array.isArray(d.calcTypes) ? d.calcTypes : [];
@@ -396,7 +396,7 @@
     // 4. Ability upgrade (empty or lower ability slot -> best compatible ability)
     var abSlots = Array.isArray(curSlot.abilities) ? curSlot.abilities : [{ id: "", addIdx: -1, addVal: 0 }, { id: "", addIdx: -1, addVal: 0 }];
     var abRankIdx = !abSlots[0] || !abSlots[0].id ? 0 : (!abSlots[1] || !abSlots[1].id ? 1 : 0);
-    var abRanked = rankAbilitiesForSlot(preset, slotKey, abRankIdx, { addMode: "bestDmg", groupFilter: "전체", sortBy: "dmgPct" });
+    var abRanked = options && options.equipmentOnly ? { rows: [] } : rankAbilitiesForSlot(preset, slotKey, abRankIdx, { addMode: "bestDmg", groupFilter: "전체", sortBy: "dmgPct" });
     abRanked.rows.forEach(function (row) {
       if (row.isCurrent || (row.coeffDelta <= 0 && row.dmgPctDelta <= 0.1 && row.accDelta <= 0 && row.critDelta <= 0)) return;
       var simAb = engine.clone(preset);

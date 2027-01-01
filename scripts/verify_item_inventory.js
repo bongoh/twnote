@@ -1,0 +1,44 @@
+const { assert, win, data, catalog, planner, state, store } = require("./item-test-fixture");
+const id = catalog.find("융합된 기운").id;
+const main = state.getActiveProfile();
+main.itemPlan = planner.normalize({
+  group: "R", goals: { "quest:awakening_4": 1 }, allocations: { [id]: 1 },
+  inventory: { [id]: { bag: 0, favorite: true, locked: true, note: "QA" } }
+});
+const sub = state.duplicateProfile(main.id);
+assert.equal(sub.itemPlan.inventory[id], undefined);
+sub.itemPlan = planner.normalize({ group: "R", goals: { "quest:awakening_5": 1 }, allocations: { [id]: 3 }, inventory: { [id]: { bag: 0 } } });
+state.getState().itemShared = { R: { [id]: 2 } };
+let allocated = planner.allocate(state.getState(), catalog, "R").get(id);
+assert.equal(allocated.assigned.get(main.id), 1);
+assert.equal(allocated.assigned.get(sub.id), 1);
+assert.equal(allocated.available, 0);
+const bad = planner.previewBulk("융합된 기운,2\n융합된 기운,3", catalog, main, {}, "bag");
+assert.equal(planner.applyBulk(bad, main.itemPlan, {}, "bag", "2027-01-01"), false);
+assert.equal(main.itemPlan.inventory[id].bag, 0);
+const ready = planner.previewBulk("융합된 기운,3", catalog, main, {}, "bag");
+assert(planner.applyBulk(ready, main.itemPlan, {}, "bag", "2027-01-01"));
+main.completedIds.push("awakening_3");
+const oldProfile = JSON.parse(JSON.stringify(main));
+delete oldProfile.itemPlan;
+win.TWMarket.importBackup({ overrides: { mat_exp_essence: 88 }, ledger: [{ id: "L" }] });
+const backup = JSON.parse(JSON.stringify(state.exportBackup()));
+store.clear();
+win.TWMarket.importBackup({});
+state.importBackup(backup);
+const restored = state.getProfiles().find(p => p.id === main.id);
+assert.equal(restored.itemPlan.inventory[id].bag, 3);
+assert(restored.itemPlan.inventory[id].favorite && restored.itemPlan.inventory[id].locked);
+assert.equal(restored.itemPlan.inventory[id].note, "QA");
+assert.equal(restored.itemPlan.history[0].quantity, 3);
+assert.equal(restored.itemPlan.goals["quest:awakening_4"], 1);
+assert.equal(restored.itemPlan.group, "R");
+assert.equal(state.getState().itemShared.R[id], 2);
+assert.equal(win.TWMarket.exportBackup().ledger[0].id, "L");
+state.importBackup({ schemaVersion: backup.schemaVersion, profiles: [oldProfile] });
+const legacy = state.getActiveProfile();
+assert(legacy.completedIds.includes("awakening_3"));
+assert.equal(JSON.stringify(legacy.calc), JSON.stringify(restored.calc));
+assert.equal(JSON.stringify(legacy.build), JSON.stringify(restored.build));
+assert.equal(win.TWMarket.exportBackup().overrides.mat_exp_essence, 88);
+console.log("PASS CASE 6–7, shared allocation, bulk rejection, inventory/history and legacy market backup");

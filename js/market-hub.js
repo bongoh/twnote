@@ -110,11 +110,11 @@
     };
   }
 
-  function loadState() {
+  function loadState(backup) {
     try {
       var raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultState();
-      var p = JSON.parse(raw);
+      if (!backup && !raw) return defaultState();
+      var p = backup || JSON.parse(raw);
       var overrides = readOverrides(p && p.overrides);
       return {
         overrides: overrides,
@@ -1330,6 +1330,31 @@
     setActiveSubTab: setActiveSubTab,
     focusItem: focusItem,
     getEffectivePrice: getEffectivePrice,
+    exportBackup: function () { return JSON.parse(JSON.stringify(getState())); },
+    importBackup: function (backup) {
+      if (!backup || typeof backup !== "object" || Array.isArray(backup)) return;
+      _state = loadState(backup);
+      saveState();
+    },
+    focusLedger: function (id) {
+      var item = getItemById(id);
+      _ui.ledgerSearch = item ? item.name : "";
+      _ui.ledgerType = "all";
+      setActiveSubTab("ledger", { silent: true });
+    },
+    getRecordedTrades: function (id) {
+      return getState().ledger.filter(function (trade) {
+        return trade.itemId === id && Number.isFinite(Number(trade.priceEok)) && Number(trade.priceEok) > 0;
+      }).slice().sort(function (a, b) {
+        return String(b.date || "").localeCompare(a.date || "");
+      }).slice(0, 5);
+    },
+    getPriceInfo: function (id) {
+      var item = getItemById(id);
+      var raw = getState().overrides[id];
+      var override = raw != null && raw !== "" && Number.isFinite(Number(raw)) && Number(raw) >= 0;
+      return { value: override ? Number(raw) : (item ? item.avgEok : null), override: override };
+    },
     getGearBenchmarkPriceEok: getGearBenchmarkPriceEok,
     getUpgradeCostEok: getUpgradeCostEok,
     getDiscordSyncMeta: getDiscordSyncMeta,

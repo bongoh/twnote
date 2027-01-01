@@ -15,7 +15,14 @@
   <link rel="stylesheet" href="./css/avatar-atlas-sim.css?v=20270101f" />
   <link rel="stylesheet" href="./css/guide-inner.css?v=20270101f" />
   <link rel="stylesheet" href="./css/routine-checklist.css?v=20270101a" />
-  <link rel="stylesheet" href="./css/advisor-v2.css?v=20270101a" />
+  <link rel="stylesheet" href="./css/item-encyclopedia.css?v=20270102-item-intel" />
+  <link rel="stylesheet" href="./css/item-detail.css?v=20270101-item-ui" />
+  <link rel="stylesheet" href="./css/advisor-v2.css?v=20270101-phase2" />
+  <link rel="stylesheet" href="./css/home-nav.css?v=20270101-phase2" />
+  <link rel="stylesheet" href="./css/burning-expiry.css?v=20270101-phase2" />
+  <link rel="stylesheet" href="./css/multi-char.css?v=20270101-phase3a" />
+  <link rel="stylesheet" href="./css/my-build-modes.css?v=20270101-phase3b" />
+  <link rel="stylesheet" href="./css/build-share-log.css?v=20270101-phase4" />
   <link rel="stylesheet" href="./css/my-build-modals.css?v=20270101i" />
 </head>
 <body class="is-auth-locked">
@@ -160,6 +167,10 @@
     <div class="home-content" id="homeContent"></div>
   </section>
 
+  <section class="app-view" id="view-multi-char" hidden aria-label="다캐릭터 통합 관리">
+    <div id="multiCharDashboard" class="mc-dashboard"></div>
+  </section>
+
   <!-- Module 0.5: My Character Build Storage & Ability Efficiency Comparator -->
   <section class="app-view" id="view-build" hidden aria-label="내 캐릭터 스펙 및 효율 비교">
     <nav class="calc-subtabs-wrap mb-subtabs-legacy-wrap" aria-label="내 캐릭터 하위 탭" hidden>
@@ -211,7 +222,7 @@
         <div class="compact-routine-pills">
           <button type="button" class="stat-pill stat-pill-btn" id="statDailyBtn" title="클릭하여 일일 숙제만 필터링">일일 <strong id="statDaily">0/0</strong></button>
           <button type="button" class="stat-pill stat-pill-btn" id="statWeeklyBtn" title="클릭하여 주간 숙제만 필터링">주간 <strong id="statWeekly">0/0</strong></button>
-          <span class="stat-pill stat-ready" title="입장 가능한 던전 수">입장 <strong id="statReadyDungeons">0</strong></span>
+          <span class="stat-pill stat-ready" title="자력 도전 권장 던전 수">자력 <strong id="statReadyDungeons">0</strong></span>
           <button type="button" class="btn btn-sm btn-soft" id="openEpisodesBtn" title="에피소드 1~4 · 외전 1~6 전체 도감 열기">에피소드 도감</button>
           <span class="reset-hint visually-hidden" id="resetHint">KST 00:00 리셋</span>
         </div>
@@ -257,6 +268,8 @@
   </section>
 
   <!-- Module 2: Items, Abilities, Official Bonus Options & Appearance DB -->
+  <section class="app-view" id="view-item-catalog" hidden aria-label="아이템 백과사전"><div id="itemEncyclopedia"></div></section>
+
   <section class="app-view" id="view-items" hidden aria-label="아이템 및 공식 부가옵션 DB">
     <nav class="catalog-navigation" id="itemsSubTabs" aria-label="장비·외형 DB 메뉴"></nav>
     <input type="file" id="itemDbImportInput" accept=".json" class="visually-hidden" />
@@ -394,7 +407,7 @@
 
   <!-- Plain scripts in exact load order for 100% file:// compatibility -->
   <script src="./js/asset-config.js?v=20270101a"></script>
-  <script src="./data/quests.data.js?v=20270101d"></script>
+  <script src="./data/quests.data.js?v=20270101r"></script>
   <script src="./data/items.data.js?v=20270101a"></script>
   <script src="./data/calc-hit.data.js?v=20270101e"></script>
   <script src="./data/calc-buffs.data.js?v=20270101a"></script>
@@ -406,7 +419,7 @@
   <script src="./data/info-mastery.data.js?v=20270101a"></script>
   <script src="./data/info-pages.data.js?v=20270101d"></script>
   <script src="./data/sim-data.data.js?v=20270101a"></script>
-  <script src="./data/guide-data.data.js?v=20270101d"></script>
+  <script src="./data/guide-data.data.js?v=20270101r"></script>
   <script src="./data/newbie-guide.data.js?v=20270101d"></script>
   <script>
     if (window.location && window.location.protocol === "file:") {
@@ -420,55 +433,65 @@
   <script src="./data/glossary-drops.data.js?v=20270101a"></script>
   <script src="./data/eta-hub.data.js?v=20270101a"></script>
   <script src="./data/calc-farming.data.js?v=20270101a"></script>
-  <script src="./data/advisor-targets.data.js?v=20270101d"></script>
-  <script src="./data/monsters.data.js?v=20270101d"></script>
+  <script src="./data/advisor-targets.data.js?v=20270101r"></script>
+  <script src="./data/monsters.data.js?v=20270101r"></script>
   <script src="./assets/images/calc/manifest.js"></script>
   <script src="./js/icons.js?v=20270101a"></script>
   <script src="./js/char-rules.js?v=20270101a"></script>
-  <script src="./js/state.js?v=20270101d"></script>
+  <script src="./data/item-catalog.data.js?v=20270102-item-intel"></script>
+  <script src="./js/item-catalog.js?v=20270102-item-intel"></script>
+  <script src="./js/item-planner.js?v=20270101-item-audit"></script>
+  <script src="./js/item-detail.js?v=20270102-item-intel"></script>
+  <script src="./js/item-inventory.js?v=20270101-item-ui"></script>
+  <script src="./js/item-encyclopedia.js?v=20270102-item-intel"></script>
+  <script src="./js/state.js?v=20270101-phase4"></script>
   <script src="./js/quests-graph.js?v=20270101a"></script>
-  <script src="./js/quests-detail.js?v=20270101f"></script>
+  <script src="./js/quests-detail.js?v=20270101r-item-audit"></script>
   <script src="./data/quest-episodes.data.js?v=20270101d"></script>
   <script src="./js/quests-episodes.js?v=20270101a"></script>
-  <script src="./js/items-db.js?v=20270101g"></script>
+  <script src="./js/items-db.js?v=20270102-item-intel"></script>
   <script src="./js/calc.js?v=20270101f"></script>
   <script src="./js/calc-buff.js?v=20270101a"></script>
   <script src="./js/calc-phase-a.js?v=20270101a"></script>
-  <script src="./js/calc-phase-b.js?v=20270101a"></script>
+  <script src="./js/calc-phase-b.js?v=20270101-item-audit"></script>
   <script src="./js/calc-damage.js?v=20270101f"></script>
-  <script src="./js/calc-inner.js?v=20270101a"></script>
+  <script src="./js/calc-inner.js?v=20270101-itemplan"></script>
   <script src="./js/calc-farming.js?v=20270101f"></script>
   <script src="./js/info-events-updates.js?v=20270101a"></script>
   <script src="./data/char-compare.data.js?v=20270101a"></script>
   <script src="./js/char-compare.js?v=20270101a"></script>
   <script src="./data/field-boss-timer.data.js?v=20270101a"></script>
   <script src="./js/boss-timer.js?v=20270101f"></script>
-  <script src="./js/info-hub.js?v=20270101g"></script>
+  <script src="./js/info-hub.js?v=20270101-itemdb2"></script>
   <script src="./js/dye-engine.js?v=20270101a"></script>
   <script src="./js/tw-compose.js?v=20270101a"></script>
   <script src="./js/sim-avatar.js?v=20270101a"></script>
   <script src="./js/avatar-atlas-sim.js?v=20270101a"></script>
   <script src="./js/sim-hub.js?v=20270101f"></script>
   <script src="./js/guide-moncard.js?v=20270101a"></script>
-  <script src="./js/guide-beginner.js?v=20270101f"></script>
+  <script src="./js/guide-beginner.js?v=20270101-phase4"></script>
   <script src="./js/guide-newbie.js?v=20270101a"></script>
-  <script src="./js/guide-hub.js?v=20270101f"></script>
-  <script src="./js/my-build-engine.js?v=20270101g"></script>
-  <script src="./js/my-build-recommend.js?v=20270101g"></script>
+  <script src="./js/guide-hub.js?v=20270101-phase4"></script>
+  <script src="./js/my-build-engine.js?v=20270101-phase3b"></script>
+  <script src="./js/my-build-recommend.js?v=20270101-phase3b"></script>
   <script src="./js/my-build-modals.js?v=20270101i"></script>
-  <script src="./js/my-build.js?v=20270101i"></script>
-  <script src="./js/routine-tracker.js?v=20270101a"></script>
-  <script src="./js/nav.js?v=20270101g"></script>
+  <script src="./js/burning-expiry.js?v=20270101-phase2"></script>
+  <script src="./js/my-build.js?v=20270101-phase4"></script>
+  <script src="./js/build-share.js?v=20270101-phase4"></script>
+  <script src="./js/boss-combat-log.js?v=20270101-phase4"></script>
+  <script src="./js/routine-tracker.js?v=20270101r"></script>
+  <script src="./js/nav.js?v=20270101-phase3a"></script>
   <script src="./js/profile-manager.js?v=20270101a"></script>
-  <script src="./js/market-hub.js?v=20270101a"></script>
+  <script src="./js/market-hub.js?v=20270101-item-audit"></script>
   <script src="./js/eta-hub.js?v=20270101a"></script>
-  <script src="./js/global-search.js?v=20270101a"></script>
+  <script src="./js/global-search.js?v=20270101-phase2"></script>
   <script src="./js/auth-gate.js?v=20270101a"></script>
-  <script src="./js/advisor-engine.js?v=20270101a"></script>
-  <script src="./js/advisor-chat.js?v=20270101f"></script>
+  <script src="./js/advisor-engine.js?v=20270101-phase2"></script>
+  <script src="./js/advisor-chat.js?v=20270101-phase2"></script>
   <script src="./data/inner-guide.data.js?v=20270101d"></script>
   <script src="./js/guide-inner.js?v=20270101f"></script>
-  <script src="./js/routine-checklist.js?v=20270101a"></script>
-  <script src="./js/app.js?v=20270101f"></script>
+  <script src="./js/routine-checklist.js?v=20270101-phase3a"></script>
+  <script src="./js/multi-char-dashboard.js?v=20270101-phase3a"></script>
+  <script src="./js/app.js?v=20270101-phase4"></script>
 </body>
 </html>

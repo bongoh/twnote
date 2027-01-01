@@ -120,3 +120,93 @@
 | PASS | AS-IS·TO-BE 드로어의 검색·그룹·등급·효과 부분 갱신, 장착·수치 수정·해제, ESC 후 드로어 유지와 전체 목록 셀렉트 |
 | PASS | 수정 JS 3개 구문 검사, 저장소 감사 14 PASS · 0 FAIL · 2 INFO, 계산기 회귀 20 PASS |
 | MANUAL REQUIRED | 실제 브라우저의 한글 IME·포커스와 모바일 라이트·다크 바텀시트. 브라우저 자동화에서 로컬 파일 URL 접근 제한 |
+
+## 아이템 통합 DB
+
+- PASS · 검색·관계·입력·목표 재료·백업 검증. 퀘스트 완료 후 융합된 기운 잔여 요구량 재계산 및 제작 계산기 구매비 검증.
+- PASS · 로컬 HTTP 브라우저에서 검색, 상세, 보유량 저장, 목표 및 퀘스트·제작 연결 확인. 아이템 상세 320~1920px 확인.
+- PASS · 기존 저장소 감사 14 PASS · 0 FAIL · 2 INFO, 계산기 회귀 23 PASS, 변경 JS 문법 검사와 diff 검사.
+- MANUAL REQUIRED · 배포 로그인 이후 동선과 브라우저 파일 직접 실행.
+- REPORT REVIEW · 적용한 데이터 범위와 후속 항목은 [아이템 백과사전 QA](ITEM-ENCYCLOPEDIA-QA.md)를 참고한다.
+- ENVIRONMENT BLOCKED · 정적 프로젝트라 pnpm 계약 검사·통합 검사·빌드 스크립트 미정의.
+
+### 아이템 백과사전 후속
+
+- PASS · 공식 NPC·드랍 참조, 내실 계산 결과 저장과 에타 중복 제거, 룬 그룹별 배분, 일괄 입력 검증 및 기존 저장소 감사 14 PASS · 0 FAIL · 2 INFO, 계산기 회귀 23 PASS.
+- PASS · 로컬 HTTP에서 말콤 교환 정보, CSV 미리보기·적용, 재고 한도 배분, 내실 계획 저장·새로고침 및 목표 표 320·390·768·1440px 확인.
+- MANUAL REQUIRED · 배포 로그인 후 전체 동선, 브라우저 파일 실행, 최신 게임 내 거래·귀속 대조. [상세 QA](ITEM-ENCYCLOPEDIA-QA.md)
+
+### 아이템 통합 연결 전수 감사
+
+- PASS · 원문 검색 54/54 제작 재료, 32/32 퀘스트 준비물, 92/92 어빌리티, 503/503 스킬명, 85/85 몬스터. 실제 스킬 ID 597개와 필수 검색어 15개 확인.
+- PASS · 신규 검증 5종, 카탈로그 반복 생성, 기존 감사 14 PASS · 0 FAIL, 계산기 회귀, 변경 JS 문법 및 diff 검사.
+- MANUAL REQUIRED · 배포 로그인 후 새 아이콘과 이동 동선, 최신 인게임 정보 대조. [아이템 백과사전 QA](ITEM-ENCYCLOPEDIA-QA.md)
+
+### 아이템 아이콘 보강
+- PASS · 아이콘 자동 매핑 및 카탈로그 생성 2회 해시 일치. 14종 SVG 폴백, 목록·상세·검색·아이템 연결 표시, 관련 검색 및 보유·플래너·어드바이저 검사.
+- PASS · 저장소 감사 14 PASS · 0 FAIL · 2 INFO, 계산기 회귀 23 PASS, 변경 JS 문법 및 diff 확인.
+- MANUAL REQUIRED · 이번 변경의 7개 해상도·다크모드·키보드·어드바이저 가림 및 CASE 8 브라우저 동선 확인.
+- ENVIRONMENT BLOCKED · 브라우저 파일 URL 접근 정책에 따라 실제 file 실행은 수동 확인이 필요하다. 기존 구조는 item-catalog.json 하나에 아이템·NPC·획득처를 포함한다.
+
+### 데이터 집계 및 문서 정리
+
+- PASS · 기존 data.js 기반 Node VM 초기화와 미확인 단가 사례 확인. 런타임 카탈로그 1968개.
+- REPORT REVIEW · 미확인 처리 전수 실행 및 fetch 실패 시뮬레이션은 추가 검증 필요. 상세는 ITEM-ENCYCLOPEDIA-QA.md.
+- ENVIRONMENT BLOCKED · 브라우저 file URL 접근 제한.
+
+### 2027-01-01 콘텐츠 입장·숙제 신뢰성
+
+- PASS — `node scripts/verify_p0_reliability.js` 6건. 아나이스 재현 24건은 자력 0, 파티 0, 선행 확인 필요 23, 공식 조건 미달 1, 데이터 부족 0. 감정 격리실 3/3 양방향 반영, 크라운 30,000점 복원, KST 자동 리셋, 에타 41 추천 제외, 카타콤 선행 교정.
+- PASS — 변경 JavaScript 구문, `sync_data_js.py`, `audit_all.py` 14 PASS·0 FAIL·2 INFO, `verify_calc_audit_all.js`, 기존 `verify_item_*.js`, `git diff --check`.
+- MANUAL REQUIRED — 실제 브라우저 화면 검증. [콘텐츠 신뢰성 QA](CONTENT-RELIABILITY-QA.md)
+
+### Phase 2 개인 목표·버닝 만료·어드바이저 도킹
+
+- PASS · `verify_phase2_nav_burning.js` 3건, `verify_p0_reliability.js` 6건, `verify_calc_audit_all.js` 23건. Phase 1 공통 입장 5단계와 TWState 숙제·수익 경로를 유지했다.
+- PASS · 변경 JS 구문, `sync_data_js.py`, `audit_all.py` 14 PASS·0 FAIL·2 INFO, `git diff --check`.
+- MANUAL REQUIRED · 실제 브라우저 레이아웃·모바일 ESC 및 스크롤·직접 파일 실행. [상세 QA](PHASE2-NAV-BURNING-QA.md)
+
+### Phase 3A 다캐릭터 통합 관리
+
+- PASS · `verify_phase3a_multichar.js` 3건. 4캐릭터 집계, KST 주간 초기화, 그룹 중복 제거, ELSO 기록, 부캐 홈·수익 동기화와 미완료 필터를 확인했다.
+- PASS · 변경 JS 구문, `sync_data_js.py`, `audit_all.py` 14 PASS·0 FAIL·2 INFO, 계산기 23건, Phase 1 6건, Phase 2 3건, 아이템 백과사전·룬 창고 배분 검증 5종, `git diff --check`.
+- MANUAL REQUIRED · 브라우저 레이아웃·메뉴 이동·직접 파일 실행. [상세 QA](PHASE3A-MULTICHAR-QA.md)
+
+### Phase 3B 내 캐릭터 보기 모드 (구현 완료)
+
+- PASS · `verify_phase3b_build_modes.js` 5건. 간편 화면 6요소, 보기 전환 무손실, 목표 변경과 어드바이저 동기화, 장비 교체 시 어빌·부옵 유지, 백업 호환, 간편 보정과 전문가 TO-BE 연결을 확인했다.
+- PASS · 변경 JS 구문, `sync_data_js.py`, `audit_all.py` 14 PASS·0 FAIL·2 INFO, 계산기 감사, Phase 1 6건, Phase 2 3건, Phase 3A 3건, `git diff --check`.
+- MANUAL REQUIRED · 실제 브라우저에서 직접 파일 실행과 데스크톱·모바일 배치 확인.
+- ENVIRONMENT BLOCKED · `package.json`이 없는 정적 프로젝트여서 pnpm의 `verify:api-contract`, `verify:all`, `build` 스크립트를 실행할 수 없다. [상세 QA](PHASE3B-BUILD-MODES-QA.md)
+
+### Phase 4 세팅 공유 · 보스 실전 전투 기록
+
+| 상태 | 실행 및 결과 |
+| --- | --- |
+| PASS | 변경 JS 8개 `node --check`, `python3 scripts/sync_data_js.py`, `python3 scripts/audit_all.py` 14 PASS · 0 FAIL · 2 INFO, `git diff --check`. |
+| PASS | `verify_p0_reliability.js` 6건. 공통 입장 5단계, TWState 숙제·수익과 KST 일·주 자동 리셋. |
+| PASS | `verify_phase2_nav_burning.js` 3건. 홈 내비·버닝 만료·도킹·HUD 대상 동기화. |
+| PASS | `verify_phase3a_multichar.js` 3건. 다캐릭터 집계·계정 제한·홈/수익 동기화. |
+| PASS | `verify_phase3b_build_modes.js` 5건. 간편·전문가 모드, 데이터 보존, 정적 백업 복원. |
+| PASS | `verify_phase4_share_log.js` 4건. 익명 공유, 손상·변조·길이·스키마 가드, P1 바이트 일치, 보스 기록 경계·CRUD·복원. |
+| PASS | `verify_calc_audit_all.js` 23건, 기존 `verify_item_*.js` 5종. 계산·도감·재고·검색·장비 추천 및 구매 계획. |
+| PASS | Chrome `file://` 390px 테스트 페이지. 실제 공유·가이드·빌드 모듈로 폴백 복사, 라이트/다크 PNG 생성, P2·가상 P3, 해시 새 로드, 양쪽 보스 기록 연결 확인. |
+| MANUAL REQUIRED | 배포 URL과 전체 앱 로그인 이후 실제 저장 대화상자까지 확인하는 테스트는 남아 있다. |
+| ENVIRONMENT BLOCKED | 정적 저장소에 pnpm 매니페스트가 없어 `verify:api-contract`, `verify:all`, `build` 실행 시 `ERR_PNPM_NO_IMPORTER_MANIFEST_FOUND`. |
+
+[Phase 4 상세 QA](PHASE4-SHARE-LOG-QA.md)
+
+### 창고·백과사전 상세 및 아이콘 개선
+
+- PASS · 파일 및 HTTP 독립 Chrome 화면에서 카탈로그 분리, 9개 필터, 검색 결과 0건 동기화, 3×3 명시 상태, 일괄 등록 미리보기·중복 보류와 적용 확인.
+- PASS · 카탈로그 생성 2회 및 데이터 동기화, 로컬 아이콘 1,215→1,235건, 통합 검색 5개 분류 100%, 보유·룬 배분·목표·어드바이저, Phase 1~4와 계산기 회귀, 저장소 감사 14 PASS·0 FAIL·2 INFO.
+- MANUAL REQUIRED · 로그인 후 실제 페이지 전체 동선. [아이템 백과사전 QA](ITEM-ENCYCLOPEDIA-QA.md)
+
+### 아이템 근거 검수와 외형 도감
+
+- PASS · 실전 783→862건, 장비 501건, 비아이템 1,185건, 외형 별도 4,130건. 공식 26·실측 576·커뮤니티 0·미확인 260. 거래·창고·처분 중 확인 속성 보유 5→110건, 재획득 0→0건.
+- PASS · `verify_item_intel_pipeline.py`, 정적 카탈로그 2회 SHA-256 일치, 폴백 동기화, JS 45개 문법, 카탈로그 검증, 아이템 5종 회귀와 통합 검색 5개 분류 100%.
+- PASS · `audit_all.py` 14 PASS·0 FAIL·2 INFO, 계산기 23건, Phase 1~4 총 21건, `git diff --check`.
+- PASS · 로컬 Chrome `file://`·HTTP 독립 화면에서 외형 검색·페이지 이동·로컬 썸네일·기존 상세와 착용 콜백 검증.
+- MANUAL REQUIRED · 배포 URL 로그인 후 전체 시뮬레이터 렌더링.
+- ENVIRONMENT BLOCKED · pnpm 명령은 매니페스트 없음으로 실행 불가. [실행 가이드](ITEM-DATA-PIPELINE.md) · [상세 QA](ITEM-ENCYCLOPEDIA-QA.md)

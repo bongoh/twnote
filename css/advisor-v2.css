@@ -825,3 +825,44 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Reserve a separate column for the dock and a small rail for the closed launcher. */
+.adv-dock-toggle { display: none; }
+body.adv-drawer-open .adv-fab-btn { visibility: hidden; }
+.adv-drawer { overscroll-behavior: contain; }
+.adv-messages { overscroll-behavior: contain; }
+
+@media (min-width: 1024px) {
+  body { --adv-dock-space: clamp(320px, 31vw, 420px); }
+  .adv-dock-toggle { display: inline-flex; }
+  .adv-dock-toggle[aria-pressed="true"] {
+    color: var(--sky);
+    background: var(--sky-bg);
+    border-color: var(--sky-border);
+  }
+  .adv-drawer.is-docked {
+    inset: 64px 0 0 auto;
+    width: var(--adv-dock-space);
+    height: calc(100dvh - 64px);
+    max-height: none;
+    border-radius: 0;
+  }
+  body.adv-docked > :is(.app-view, .app-footer) { margin-right: var(--adv-dock-space); }
+  body:not(.adv-drawer-open) #view-build:not([hidden]) { margin-right: 104px; }
+  body.adv-docked .mb-main-col { container-type: inline-size; }
+  body.adv-docked .mb-slot-drawer { right: var(--adv-dock-space); }
+  body:has(#view-build:not([hidden])) .adv-fab-btn { right: 8px; padding-inline: 10px; }
+}
+@media (max-width: 768px) {
+  body.adv-sheet-lock { touch-action: auto; }
+}
+
+@container (max-width: 685px) {
+  .adv-docked .mb-sim3-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adv-docked .mb-sim-col.is-analytics { grid-column: 1 / -1; }
+}
+@container (max-width: 480px) {
+  .adv-docked .mb-sim3-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+#advWideBtn[hidden] { display: none; }

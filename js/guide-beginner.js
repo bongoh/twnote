@@ -223,13 +223,21 @@
     var fr = (data && data.fastRoute) || {};
     var spec = getActiveSpec();
     var milestones = fr.milestones || [];
-    var reachableCount = milestones.filter(function (m) { return spec.acc >= (Number(m.minAcc) || 0); }).length;
+    var reachableCount = 0;
+    var tracker = global.TWRoutine;
+    var profile = global.TWState && global.TWState.getActiveProfile();
+    var buildSpec = tracker && tracker.getActiveSpec(profile);
+    if (buildSpec && spec.isManual) buildSpec.acc = spec.acc;
+    var bosses = (data && data.bosses) || [];
 
     var msCards = milestones.map(function (m) {
-      var reqAcc = Number(m.minAcc) || 0;
-      var diff = spec.acc - reqAcc;
-      var ok = diff >= 0;
-      var statusText = ok ? "진입 가능" : ("명중 -" + fmtNum(Math.abs(diff)) + " 필요");
+      var boss = bosses.filter(function (b) { return b.id === m.targetBossId; })[0] || {};
+      var content = tracker && tracker.getContent(m.targetBossId);
+      if (content && !content.monster) content = tracker.getContent(boss.advisorTargetId || boss.questId || m.targetBossId);
+      var entry = tracker && tracker.evaluateContentEntry(content, profile, buildSpec);
+      var ok = entry && entry.status === "solo_ready";
+      if (ok) reachableCount++;
+      var statusText = entry ? entry.badge : "판정 데이터 부족";
       var listHtml = (m.contents || []).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("");
       return (
         '<article class="guide-milestone-card' + (ok ? " is-reachable" : "") + '">' +
@@ -275,7 +283,7 @@
         '<section class="guide-spec-banner">' +
           '<div class="guide-spec-left">' +
             '<span class="calc-eyebrow">' + esc(fr.sourceCredit || "초보자 실전 성장 루트") + " · " + esc(spec.sourceLabel) + "</span>" +
-            "<h3>내 스펙으로 지금 갈 수 있는 콘텐츠: <strong>" + reachableCount + " / " + milestones.length + "단계 점등</strong></h3>" +
+            "<h3>자력 도전 가능: <strong>" + reachableCount + " / " + milestones.length + "단계</strong></h3>" +
             '<p class="muted-note">현재 적용 명중 <strong>' + fmtNum(spec.acc) + "</strong> · 에타 <strong>" + (spec.etaLevel > 0 ? ("Lv." + fmtNum(spec.etaLevel)) : "Lv.0 (미개방)") + "</strong>" + (spec.isManual ? ' (내 캐릭터 명중: ' + fmtNum(spec.rawAcc) + ')' : "") + "</p>" +
           "</div>" +
           '<div class="guide-spec-controls">' +
@@ -345,9 +353,17 @@
       } catch (_) {}
     }
 
-    var ready = accGap === 0 && critGap === 0 && etaGap === 0 && missingQuests.length === 0;
-    var status = ready ? "ok" : ((etaGap === 0 && missingQuests.length === 0 && accGap <= 300 && critGap <= 400) ? "warn" : "short");
-    var label = status === "ok" ? "입장 가능" : (status === "warn" ? "도핑·보강 필요" : "스펙·에타·선행 부족");
+    var tracker = global.TWRoutine;
+    var profile = global.TWState && global.TWState.getActiveProfile();
+    var buildSpec = tracker && tracker.getActiveSpec(profile);
+    if (buildSpec && spec.isManual) buildSpec.acc = spec.acc;
+    var content = tracker && tracker.getContent(b.id);
+    if (content && !content.monster) content = tracker.getContent(b.advisorTargetId || b.questId || b.id);
+    var entry = tracker && tracker.evaluateContentEntry(content, profile, buildSpec);
+    var ready = Boolean(entry && entry.status === "solo_ready");
+    var status = ready ? "ok" : (entry && entry.status === "party_recommended" ? "warn" : "short");
+    var label = entry ? entry.badge : "판정 데이터 부족";
+    if (entry) missingQuests = entry.missingQuests;
 
     var pills = [];
     if (reqAcc > 0) {
@@ -364,6 +380,7 @@
 
     return {
       ready: ready,
+      verification: tracker ? tracker.verificationLabel(entry && entry.verification) : "재검증 필요",
       status: status,
       label: label,
       pills: pills,
@@ -401,7 +418,7 @@
     essential: { label: "필수", cls: "is-essential" }
   };
 
-  function renderBossViewHtml(data) {
+  function renderBossViewHtml(data, renderCombatButtons) {
     resetRegistry();
     var bosses = (data && data.bosses) || [];
     var spec = getActiveSpec();
@@ -472,6 +489,7 @@
                   "</div>" +
                   '<div class="gb-compact-right">' +
                     '<span class="guide-ms-status ' + (ev.ready ? "is-ok" : "is-short") + '">' + esc(ev.label) + "</span>" +
+                    '<span class="tier-pill">' + esc(ev.verification) + "</span>" +
                     '<span class="gb-compact-chevron">▾</span>' +
                   "</div>" +
                 "</div>" +
@@ -534,8 +552,10 @@
                       '<div class="gb-drop-row">' +
                         '<div class="gb-drop-main">' +
                           '<span class="gb-grade-pill ' + gm.cls + '">' + esc(gm.label) + "</span>" +
-                          '<strong>' + esc(d.name) + "</strong>" +
+                          '<strong>' + (global.TWItemEncyclopedia ? global.TWItemEncyclopedia.itemLink(d.name) : esc(d.name)) + "</strong>" +
                           '<span class="gb-action-tag">' + esc(d.action || "") + "</span>" +
+                          (global.TWItemEncyclopedia && global.TWItemEncyclopedia.isGoalDrop(d.name) ?
+                            '<span class="gb-action-tag">목표 필요</span>' : "") +
                           priceBtn +
                         "</div>" +
                         (d.note ? '<small class="gb-drop-note">' + esc(d.note) + "</small>" : "") +
@@ -553,6 +573,7 @@
                   '<div class="guide-boss-tags">' +
                     '<span class="tier-pill">' + esc(b.tierTag) + "</span>" +
                     '<span class="guide-ms-status ' + (ev.ready ? "is-ok" : "is-short") + '">' + esc(ev.label) + "</span>" +
+                    '<span class="tier-pill">' + esc(ev.verification) + "</span>" +
                   "</div>" +
                   "<h3>" + esc(b.name) + "</h3>" +
                 "</div>" +
@@ -591,6 +612,7 @@
                 : "") +
 
               '<div class="guide-link-row">' +
+                (renderCombatButtons ? renderCombatButtons(b) : "") +
                 '<button type="button" class="btn btn-sm btn-soft" data-guide-action="open-calc" data-calc-tab="hit">명중 컷라인 확인</button>' +
                 '<button type="button" class="btn btn-sm btn-soft" data-guide-action="open-calc" data-calc-tab="damage">대미지 관통 점검</button>' +
                 (b.questId ? '<button type="button" class="btn btn-sm btn-ghost" data-guide-action="jump-quest" data-quest-id="' + esc(b.questId) + '">선행 퀘스트</button>' : "") +

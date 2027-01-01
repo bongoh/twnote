@@ -292,7 +292,7 @@
     if (_state.activeSubTab === "newbie" && global.TWGuideNewbie) {
       ws.innerHTML = global.TWGuideNewbie.renderHtml(checks);
     } else if (_state.activeSubTab === "boss" && global.TWGuideBeginner) {
-      ws.innerHTML = global.TWGuideBeginner.renderBossViewHtml(data);
+      ws.innerHTML = global.TWGuideBeginner.renderBossViewHtml(data, global.TWBossCombatLog && global.TWBossCombatLog.guideButtons);
     } else if (_state.activeSubTab === "eclipse_craft" && global.TWGuideBeginner) {
       ws.innerHTML = global.TWGuideBeginner.renderEclipseCraftHtml(data, checks);
     } else if (_state.activeSubTab === "moncard" && global.TWMonCard) {

@@ -55,7 +55,7 @@ function load(path) { vm.runInContext(fs.readFileSync(path,"utf8"),sandbox,{file
 for (const file of ["items","monsters","quests","calc-damage","calc-phase-b","calc-hit","calc-buffs","advisor-targets","market-data"]) load("data/"+file+".data.js");
 for (const file of [
   "char-rules", "state", "calc-phase-b", "calc-damage", "calc",
-  "my-build-engine", "my-build-recommend", "my-build-modals", "my-build", "nav", "advisor-engine", "advisor-chat"
+  "my-build-engine", "my-build-recommend", "my-build-modals", "my-build", "nav", "routine-tracker", "advisor-engine", "advisor-chat"
 ]) load("js/"+file+".js");
 const { TWBuild: build, TWState: state, TW_FALLBACK_DATA: db } = sandbox;
 state.load(db.quests);

@@ -12,7 +12,7 @@
     { id: "market", label: "거래·시세" },
     { id: "quest", label: "퀘스트" },
     { id: "boss", label: "보스" },
-    { id: "item", label: "장비" },
+    { id: "item", label: "장비·아이템" },
     { id: "guide", label: "가이드" }
   ];
 
@@ -23,6 +23,7 @@
     quest: "퀘스트",
     boss: "보스",
     item: "장비",
+    catalog: "도감",
     guide: "가이드"
   };
 
@@ -58,7 +59,8 @@
     onOpenItem: function () {},
     onOpenMarketItem: function () {},
     onOpenGuideTab: function () {},
-    onOpenEtaTab: function () {}
+    onOpenEtaTab: function () {},
+    onClose: function () {}
   };
 
   var _ui = {
@@ -92,23 +94,23 @@
     if (!qNorm) return 0;
     var tNorm = norm(title);
     var score = 0;
-    if (tNorm === qNorm) score = 120;
-    else if (tNorm.indexOf(qNorm) === 0) score = 95;
-    else if (tNorm.indexOf(qNorm) >= 0) score = 75;
+    if (tNorm === qNorm) score = 170;
+    else if (tNorm.indexOf(qNorm) === 0) score = 113;
+    else if (tNorm.indexOf(qNorm) >= 0) score = 95;
 
     if (Array.isArray(aliases)) {
       for (var i = 0; i < aliases.length; i++) {
         var aNorm = norm(aliases[i]);
         if (!aNorm) continue;
-        if (aNorm === qNorm) score = Math.max(score, 115);
-        else if (aNorm.indexOf(qNorm) === 0) score = Math.max(score, 88);
-        else if (aNorm.indexOf(qNorm) >= 0) score = Math.max(score, 68);
+        if (aNorm === qNorm) score = Math.max(score, 145);
+        else if (aNorm.indexOf(qNorm) === 0) score = Math.max(score, 112);
+        else if (aNorm.indexOf(qNorm) >= 0) score = Math.max(score, 94);
       }
     }
     if (score === 0 && norm(body).indexOf(qNorm) >= 0) {
-      score = 40;
+      score = 30;
     }
-    return score > 0 ? score + (baseBoost || 0) : 0;
+    return score > 0 ? score + (baseBoost || 0) / 100 : 0;
   }
 
   function fmtEok(val) {
@@ -224,14 +226,28 @@
       });
     }
 
+    if ((cat === "all" || cat === "item" || cat === "drop" || cat === "boss") && global.TWItemCatalog) {
+      global.TWItemCatalog.search(query).forEach(function (r) {
+        var entry = r.entry;
+        if (cat !== "all" && ((cat === "item" && entry.category === "몬스터") ||
+            (cat === "boss" && entry.category !== "몬스터") || (cat === "drop" && !entry.sources.length))) return;
+        if (entry.original && entry.original.type === "gear") return;
+        out.push({
+          cat: cat === "all" || cat === "item" ? (entry.category === "몬스터" ? "boss" : "catalog") : cat,
+          title: entry.name, score: r.score, badge: entry.category, actionLabel: "상세 보기",
+          sub: entry.original && entry.original.character ? entry.original.character.charName
+            : (entry.sources[0] ? entry.sources[0].name : entry.category),
+          action: { type: "catalog", target: entry.id }
+        });
+      });
+    }
+
     if (cat === "all" || cat === "item") {
-      var itemMatches = 0;
       var allItems = _sources.items || [];
-      for (var i = 0; i < allItems.length && itemMatches < 12; i++) {
+      for (var i = 0; i < allItems.length; i++) {
         var eq = allItems[i];
         var s = scoreEntry(qNorm, eq.name, [], (eq.slot || "") + " " + (eq.subType || "") + " " + (eq.tier || ""), 0);
         if (s > 0) {
-          itemMatches++;
           out.push({
             cat: "item",
             score: s,
@@ -277,13 +293,14 @@
     }
 
     out.sort(function (a, b) { return b.score - a.score; });
-    return out.slice(0, 30);
+    return out.slice(0, Math.max(30, out.filter(function (r) { return r.score >= 145; }).length));
   }
 
   function runAction(action) {
     if (!action) return;
     close();
-    if (action.type === "route") _cbs.onNavigateRoute(action.target);
+    if (action.type === "catalog" && global.TWItemEncyclopedia) global.TWItemEncyclopedia.open(action.target);
+    else if (action.type === "route") _cbs.onNavigateRoute(action.target);
     else if (action.type === "quest") _cbs.onSelectQuest(action.target);
     else if (action.type === "boss") _cbs.onOpenBoss(action.target);
     else if (action.type === "item") _cbs.onOpenItem(action.target);
@@ -351,6 +368,7 @@
         : "";
       return (
         '<button type="button" class="gs-result-item' + selCls + '" data-gs-idx="' + idx + '">' +
+          (global.TWItemEncyclopedia && global.TWItemCatalog && r.action.type === "catalog" ? global.TWItemEncyclopedia.iconHtml(global.TWItemCatalog.get(r.action.target)) : "") +
           '<div class="gs-res-main">' +
             '<div class="gs-res-top">' +
               '<span class="gs-cat-badge is-' + esc(r.cat) + '">' + esc(CAT_LABEL[r.cat] || r.cat) + "</span>" +
@@ -454,7 +472,11 @@
 
   function close() {
     var modal = $("globalSearchModal");
-    if (modal) modal.classList.remove("open");
+    if (modal && modal.classList.contains("open")) {
+      if (global.TWState) global.TWState.recordHomeHistory("search", _ui.query);
+      modal.classList.remove("open");
+      _cbs.onClose();
+    }
   }
 
   function isOpen() {
@@ -477,6 +499,7 @@
     if (typeof c.onOpenMarketItem === "function") _cbs.onOpenMarketItem = c.onOpenMarketItem;
     if (typeof c.onOpenGuideTab === "function") _cbs.onOpenGuideTab = c.onOpenGuideTab;
     if (typeof c.onOpenEtaTab === "function") _cbs.onOpenEtaTab = c.onOpenEtaTab;
+    if (typeof c.onClose === "function") _cbs.onClose = c.onClose;
     bindEvents();
   }
 
@@ -485,6 +508,7 @@
     open: open,
     close: close,
     isOpen: isOpen,
+    runAction: runAction,
     search: search
   };
 })(window);

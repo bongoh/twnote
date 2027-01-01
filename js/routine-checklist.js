@@ -5,14 +5,13 @@
 (function (global) {
   "use strict";
 
-  var STORAGE_KEY = "tw_db_home_checklist_v1";
 
   var DEFAULT_TASKS = [
     // 1) 일일 / 수시 (daily)
     { id: "d_eta_lapis", group: "daily", name: "에타 라피스 일퀘", sub: "기억의 숲 모르페우스 · 필요 시 의뢰서(TP 1,000)", badge: "필수" },
     { id: "d_abyss_vault", group: "daily", name: "어비스 심연의 보물창고", sub: "아르카디아 중심부 리라 · 매일 기본 보상 상자", badge: "필수" },
     { id: "d_excavation", group: "daily", name: "발굴지 일퀘 (커프 0~140)", sub: "아르카디아 2시 포탈 · 커프 조합 조각 수급", badge: "내실" },
-    { id: "d_mining", group: "daily", name: "설계자의 채굴장 (커프 141~200)", sub: "외전 6-1 + 커프 140+ 달성 시 · 상위 커프 재료", badge: "내실" },
+    { id: "d_mining", group: "daily", name: "설계자의 채굴장 (커프 141~200)", sub: "외전 6-1 + 커프 140+ 달성 시 · 상위 커프 재료", badge: "내실", accountShared: true },
     { id: "d_supply", group: "daily", name: "보급품 탈환", sub: "데스포이나 · 3,000만 시드 + 경험의 정수 1개", badge: "시드/정수" },
     { id: "d_taskforce", group: "daily", name: "별동대 토벌", sub: "평타 콘텐츠 · 금화주머니 80개(4,000만 시드)", badge: "시드" },
     { id: "d_apple_island", group: "daily", name: "사과섬 (머큐·이터널·허상·루미너스)", sub: "머큐리얼 케이브 · 이터널 케이브 · 프시키의 허상", badge: "파밍" },
@@ -71,7 +70,7 @@
         { key: "t17_20", label: "17~20단", acc: 2500, etaMin: 21, sub: "명중 2,450~2,500 · 최상위 성소 파밍", badge: "상위" }
       ]
     },
-    { id: "w_lumina", group: "weekly", name: "루미나의 회랑", sub: "룬 계정 단위 · 5각+2극+에타1+룬40 · 주간 보상", badge: "룬공유" },
+    { id: "w_lumina", group: "weekly", name: "루미나의 회랑", sub: "룬 계정 단위 · 5각+2극+에타1+룬40 · 주간 보상", badge: "룬공유", accountShared: true },
     {
       id: "w_apeteria",
       group: "weekly",
@@ -169,17 +168,11 @@
   }
 
   function getKstDayKey() {
-    var now = new Date(Date.now() + 9 * 3600 * 1000);
-    return now.toISOString().slice(0, 10);
+    return global.TWState.getKstDailyKey();
   }
 
   function getKstWeekKey() {
-    var d = new Date(Date.now() + 9 * 3600 * 1000);
-    var day = d.getUTCDay() || 7;
-    d.setUTCDate(d.getUTCDate() + 4 - day);
-    var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-    var weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-    return d.getUTCFullYear() + "-W" + String(weekNo).padStart(2, "0");
+    return global.TWState.getKstWeeklyKey();
   }
 
   function getActiveProfileMeta() {
@@ -193,25 +186,6 @@
       }
     }
     return { id: "default", label: "기본 프로필" };
-  }
-
-  function loadAllStore() {
-    try {
-      var raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") return parsed;
-      }
-    } catch (_) {}
-    return { version: 1, profiles: {} };
-  }
-
-  function saveAllStore(store) {
-    try {
-      if (global.localStorage) {
-        global.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-      }
-    } catch (_) {}
   }
 
   function defaultProfileData() {
@@ -275,23 +249,13 @@
   }
 
   function getProfileData(profileId) {
-    var store = loadAllStore();
-    var p = store.profiles[profileId];
-    var changed = false;
-    if (!p || typeof p !== "object") {
-      p = defaultProfileData();
-      store.profiles[profileId] = p;
-      changed = true;
-    }
-    if (migrateProfileData(p)) changed = true;
-    if (changed) saveAllStore(store);
-    return p;
+    var home = global.TWState.getHomeRoutine(profileId);
+    if (migrateProfileData(home)) saveProfileData(profileId, home);
+    return home;
   }
 
   function saveProfileData(profileId, pdata) {
-    var store = loadAllStore();
-    store.profiles[profileId] = pdata;
-    saveAllStore(store);
+    return global.TWState.saveHomeRoutine(profileId, pdata);
   }
 
   function getAllTasks(pdata) {
@@ -303,6 +267,15 @@
       return (Number(pdata.counts[task.id]) || 0) >= task.maxCount || Boolean(pdata.done[task.id]);
     }
     return Boolean(pdata.done[task.id]);
+  }
+
+  function setTaskDone(profileId, taskId, checked) {
+    var pdata = getProfileData(profileId);
+    var task = getAllTasks(pdata).find(function (entry) { return entry.id === taskId; });
+    if (!task) return false;
+    pdata.done[taskId] = Boolean(checked);
+    if (!checked || task.maxCount > 1) pdata.counts[taskId] = checked ? task.maxCount : 0;
+    return saveProfileData(profileId, pdata);
   }
 
   function getCrownStats(pdata) {
@@ -369,13 +342,7 @@
   }
 
   function getActiveCharSpec() {
-    if (global.TWRoutine && typeof global.TWRoutine.getActiveSpec === "function") {
-      var sp = global.TWRoutine.getActiveSpec();
-      if (sp && typeof sp === "object") {
-        return { acc: Number(sp.acc) || 0, etaLevel: Number.isFinite(Number(sp.etaLevel)) ? Math.max(0, Math.round(Number(sp.etaLevel))) : 0 };
-      }
-    }
-    return { acc: 0, etaLevel: 0 };
+    return global.TWRoutine ? global.TWRoutine.getActiveSpec() : { acc: 0, etaLevel: 0 };
   }
 
   function resolveTaskDifficulty(task, pdata, spec) {
@@ -402,10 +369,33 @@
     return picked;
   }
 
+  var TASK_ENTRY_IDS = {
+    d_eta_lapis: "eta_system", d_abyss_vault: "abyss_treasure", d_excavation: "excavation",
+    d_mining: "architect_mine", w_coremaster: "abyss_coremaster", w_eclipse6: "eclipse_lokagos",
+    w_eclipse_raid: "eclipse_raid", w_vestige: "vestige_bigteddy", w_army_train: "army_training",
+    w_siokahn_boss: "siokahn_boss_subjugation", w_siokahn_odin: "siokahn_odin", w_lumina: "lumina_normal",
+    w_void_realm: "void_realm_mob", w_emotion_chamber: "emotion_chamber",
+    w_abandon: "abandon_road", o_final_battle: "final_battle"
+  };
+
+  var TASK_DIFFICULTY_ENTRY_IDS = {
+    w_abyss_deep: { normal: "abyss_normal_boss", hard: "abyss_hard_apostle2", hell: "abyss_hell_apostle2", ex: "abyss_ex_mob" },
+    w_orly: { normal: "orly_normal_boss", hell: "orly_hell_boss" },
+    w_shinjo: { normal: "shinjo_normal", hard: "shinjo_hard" },
+    w_apeteria: { normal: "apeteria_normal", hard: "apeteria_hard", ex: "apeteria_ex" },
+    w_rubicona_joy: { normal: "joy_normal_boss", hard: "joy_hard_boss" },
+    w_rubicona_sorrow: { normal: "sorrow_normal_boss", hard: "sorrow_hard_boss" },
+    o_catacomb: { hell: "catacomb_hekate" }
+  };
+
   function renderTaskRow(task, pdata, spec) {
     var done = isTaskDone(task, pdata);
     var cnt = Number(pdata.counts[task.id]) || (done && task.maxCount ? task.maxCount : 0);
     var activeDiff = resolveTaskDifficulty(task, pdata, spec);
+    var tracker = global.TWRoutine;
+    var byDifficulty = TASK_DIFFICULTY_ENTRY_IDS[task.id] || {};
+    var entryId = (activeDiff && byDifficulty[activeDiff.key]) || TASK_ENTRY_IDS[task.id];
+    var eligibility = tracker && entryId && tracker.evaluateContentEntry(tracker.getContent(entryId), null, spec);
     var dispBadge = (activeDiff && activeDiff.badge) ? activeDiff.badge : task.badge;
     var dispWarn = activeDiff ? Boolean(activeDiff.warn) : Boolean(task.warn);
     var dispSub = (activeDiff && activeDiff.sub) ? activeDiff.sub : task.sub;
@@ -441,6 +431,8 @@
                 (dispBadge ? '<span class="' + badgeCls + '">' + esc(dispBadge) + "</span>" : "") +
               "</span>" +
               (dispSub ? '<small class="hw-task-sub">' + esc(dispSub) + "</small>" : "") +
+              (eligibility ? '<small class="hw-task-sub" data-entry-status="' + esc(eligibility.status) +
+                '" title="' + esc(eligibility.reason) + '">' + esc(eligibility.badge) + '</small>' : "") +
             "</span>" +
           "</label>" +
           '<div class="hw-task-right">' +
@@ -760,7 +752,6 @@
         var next = Math.max(0, Math.min(maxC, cur + delta));
         pdata.counts[sid] = next;
         pdata.done[sid] = next >= maxC;
-        pdata.weekKey = getKstWeekKey();
         saveProfileData(prof.id, pdata);
         notify();
         return;
@@ -802,14 +793,12 @@
         } else {
           pdata.crown.content = 30000; pdata.crown.item = 10000; pdata.crown.exp = 10000;
         }
-        pdata.weekKey = getKstWeekKey();
         saveProfileData(prof.id, pdata);
         notify();
       } else if (act === "reset-daily") {
         getAllTasks(pdata).forEach(function (t) {
           if (t.group === "daily") { delete pdata.done[t.id]; delete pdata.counts[t.id]; }
         });
-        pdata.dayKey = getKstDayKey();
         saveProfileData(prof.id, pdata);
         notify();
       } else if (act === "reset-weekly") {
@@ -821,7 +810,6 @@
         });
         pdata.crown = defaultProfileData().crown;
         pdata.closing.elsoCap = false;
-        pdata.weekKey = getKstWeekKey();
         saveProfileData(prof.id, pdata);
         notify();
       } else if (act === "add-custom") {
@@ -849,8 +837,6 @@
       var target = e.target;
       if (!target || !target.dataset) return;
       var prof = getActiveProfileMeta();
-      var pdata = getProfileData(prof.id);
-
       if (target.dataset.hwUi === "onlyUndone") {
         _ui.onlyUndone = Boolean(target.checked);
         notify();
@@ -858,25 +844,16 @@
       }
 
       if (target.dataset.hwToggle) {
-        var tid = target.dataset.hwToggle;
-        var task = getAllTasks(pdata).find(function (t) { return t.id === tid; });
-        var checked = Boolean(target.checked);
-        pdata.done[tid] = checked;
-        if (task && task.maxCount && task.maxCount > 1) {
-          pdata.counts[tid] = checked ? task.maxCount : 0;
-        }
-        if (task && task.group === "daily") pdata.dayKey = getKstDayKey();
-        else pdata.weekKey = getKstWeekKey();
-        saveProfileData(prof.id, pdata);
+        setTaskDone(prof.id, target.dataset.hwToggle, target.checked);
         notify();
         return;
       }
 
+      var pdata = getProfileData(prof.id);
       if (target.dataset.hwCrownMax) {
         var field = target.dataset.hwCrownMax;
         var maxV = field === "content" ? 30000 : 10000;
         pdata.crown[field] = target.checked ? maxV : 0;
-        pdata.weekKey = getKstWeekKey();
         saveProfileData(prof.id, pdata);
         notify();
         return;
@@ -884,7 +861,6 @@
 
       if (target.dataset.hwCrownExtra) {
         pdata.crown[target.dataset.hwCrownExtra] = Boolean(target.checked);
-        pdata.weekKey = getKstWeekKey();
         saveProfileData(prof.id, pdata);
         notify();
         return;
@@ -892,7 +868,6 @@
 
       if (target.dataset.hwClosing) {
         pdata.closing[target.dataset.hwClosing] = Boolean(target.checked);
-        pdata.weekKey = getKstWeekKey();
         saveProfileData(prof.id, pdata);
         notify();
         return;
@@ -904,7 +879,6 @@
         var nVal = Math.max(0, Math.min(nMax, Math.round(Number(target.value) || 0)));
         if (String(target.value) !== String(nVal)) target.value = String(nVal);
         pdata.crown[nField] = nVal;
-        pdata.weekKey = getKstWeekKey();
         saveProfileData(prof.id, pdata);
         var rowEl = target.closest(".hw-crown-row");
         if (rowEl) {
@@ -925,7 +899,6 @@
       var maxV = field === "content" ? 30000 : 10000;
       var val = Math.max(0, Math.min(maxV, Math.round(Number(target.value) || 0)));
       pdata.crown[field] = val;
-      pdata.weekKey = getKstWeekKey();
       saveProfileData(prof.id, pdata);
       var rowEl = target.closest(".hw-crown-row");
       if (rowEl) {
@@ -976,6 +949,9 @@
     refresh: refresh,
     ensureMounted: ensureMounted,
     getProfileData: getProfileData,
+    getAllTasks: getAllTasks,
+    isTaskDone: isTaskDone,
+    setTaskDone: setTaskDone,
     getCrownStats: getCrownStats,
     computeProgress: computeProgress,
     resolveTaskDifficulty: resolveTaskDifficulty

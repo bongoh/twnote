@@ -243,22 +243,6 @@
     return qid;
   }
 
-  function getCompletedQuestSet() {
-    var set = {};
-    var prof = global.TWState && typeof global.TWState.getActiveProfile === "function" ? global.TWState.getActiveProfile() : null;
-    if (prof) {
-      var lists = [prof.completedIds, prof.achievedIds];
-      for (var li = 0; li < lists.length; li++) {
-        var arr = lists[li];
-        if (!Array.isArray(arr)) continue;
-        for (var j = 0; j < arr.length; j++) {
-          if (arr[j]) set[String(arr[j])] = true;
-        }
-      }
-    }
-    return set;
-  }
-
   function getMonsterById(id) {
     if (!id) return null;
     var list = getMonstersData().monsters || [];
@@ -297,7 +281,22 @@
     return getMonsterById("eclipse_lokagos") || list[0];
   }
 
-  function selectTargetMonster(monsterId, fromCalculator) {
+  function updateWeaponAddForPreview(preset) {
+    var weapon = preset.slots["무기"];
+    preset.weaponAdd = 0;
+    if (!weapon || !weapon.itemId || !global.TWCalcPhaseA || !global.TWCalcPhaseA.calculateWeapon) return;
+    var groups = { STAB: "stab", HACK: "hack", PHYSICAL_HYBRID: "phys_hybrid", MBLADE: "magic_hack", MATK: "matk", MR: "mr" };
+    var result = global.TWCalcPhaseA.calculateWeapon({ weapon: {
+      groupKey: groups[preset.calcType] || "stab",
+      level: Number(weapon.enhanceLevel) || 0,
+      stat1: (Number(weapon.baseP) || 0) + (Number(weapon.enchP) || 0),
+      stat2: (Number(weapon.baseS) || 0) + (Number(weapon.enchS) || 0),
+      myDamage: ""
+    } });
+    if (result) preset.weaponAdd = Math.round(result.expectedDamage || result.fixedDamage || 0);
+  }
+
+  function selectTargetMonster(monsterId, fromCalculator, options) {
     var m = getMonsterById(monsterId);
     if (!m) return null;
     var b = getBuildState();
@@ -321,8 +320,9 @@
       if (m.hitGroundId) calc.selectedGroundId = m.hitGroundId;
       global.TWState.saveCalcState(calc);
     } else {
-      saveBuildState(b);
+      saveBuildState(b, options);
     }
+    if (global.TWAdvisorChat && !(options && options.keepAdvisorTarget)) global.TWAdvisorChat.syncHudTarget(m.id);
     ctx.view.render();
     return m;
   }
@@ -390,11 +390,16 @@
         : { tier: "green", label: "에타 충족", min: etaReq, val: etaVal })
       : { tier: "neutral", label: "제한 없음", min: 0, val: etaVal };
 
-    var doneSet = getCompletedQuestSet();
-    var questItems = (Array.isArray(reqs.reqQuests) ? reqs.reqQuests : []).map(function (qid) {
-      return { id: qid, name: getQuestNameById(qid), done: Boolean(doneSet[qid]) };
+    var tracker = global.TWRoutine;
+    var profile = global.TWState && global.TWState.getActiveProfile();
+    var entrySpec = tracker && tracker.getActiveSpec(profile, p, ev || null);
+    var content = tracker && tracker.getContent(monster && monster.id);
+    if (content) content.monster = monster;
+    var eligibility = tracker ? tracker.evaluateContentEntry(content, profile, entrySpec) :
+      { badge: "판정 데이터 부족", reason: "", status: "data_missing", questIds: [], missingQuests: [] };
+    var questItems = eligibility.questIds.map(function (qid) {
+      return { id: qid, name: getQuestNameById(qid), done: eligibility.missingQuests.indexOf(qid) < 0 };
     });
-    var allQuestsDone = questItems.every(function (q) { return q.done; });
     var runeReq = Number(reqs.runeLv) || 0;
     var runeOk = !runeReq || runeVal >= runeReq;
     var coreReq = Number(reqs.coreSum) || 0;
@@ -415,7 +420,10 @@
       crit: crit,
       eta: eta,
       entry: {
-        allDone: allQuestsDone && eta.tier !== "red" && runeOk && (!coreReq || Number((p.inner || {}).coreSum) >= coreReq),
+        allDone: eligibility.entryMet === true,
+        eligibility: eligibility,
+        levelReq: Number(reqs.minLevel) || 0,
+        coreVal: entrySpec && entrySpec.coreSum,
         quests: questItems,
         etaReq: etaReq,
         etaOk: eta.tier !== "red",
@@ -681,7 +689,7 @@
       ? global.TWState.saveBuildState(next)
       : next;
     if (!(opts && opts.skipSync) && !ctx.isSyncing) {
-      syncAllCalculatorsSilent();
+      syncAllCalculatorsSilent(opts);
       if (typeof ctx.callbacks.onBuildChange === "function") {
         ctx.callbacks.onBuildChange();
       }
@@ -1896,8 +1904,8 @@
    * ========================================================================== */
   function pushToHitCalc(opts) {
     var o = opts || {};
-    var b = getBuildState();
-    var p = b.presets[String(b.activePreset)];
+    var b = o.preset ? null : getBuildState();
+    var p = o.preset || b.presets[String(b.activePreset)];
     var ev = evaluateBuild(p);
     var calc = o.calcObj || global.TWState.getCalcState();
 
@@ -1985,8 +1993,8 @@
 
   function pushToDamageCalc(opts) {
     var o = opts || {};
-    var b = getBuildState();
-    var p = b.presets[String(b.activePreset)];
+    var b = o.preset ? null : getBuildState();
+    var p = o.preset || b.presets[String(b.activePreset)];
     var ev = evaluateBuild(p);
     var calc = o.calcObj || global.TWState.getCalcState();
     if (!calc.damage || !calc.damage.presets) {
@@ -2067,20 +2075,24 @@
     MR: "mr"
   };
 
-  function syncAllCalculatorsSilent() {
+  function syncAllCalculatorsSilent(opts) {
     if (ctx.isSyncing) return false;
     if (!global.TWState || !global.TWState.getCalcState || !global.TWState.saveCalcState) return false;
     ctx.isSyncing = true;
     try {
       var b = getBuildState();
       var p = b && b.presets && b.presets[String(b.activePreset)];
+      // Evaluation may repair legacy event slots. Keep those repairs on the copy
+      // while syncing calculators after a view-scoped edit.
+      var preserveBuild = opts && opts.preserveBuild && p;
+      if (preserveBuild) p = clone(p);
       var ev = p ? evaluateBuild(p) : null;
       var calc = global.TWState.getCalcState();
 
       // #1 Hit & Critical
-      pushToHitCalc({ silent: true, calcObj: calc });
+      pushToHitCalc({ silent: true, calcObj: calc, preset: preserveBuild ? p : null });
       // #10 Damage & Coeff
-      pushToDamageCalc({ silent: true, calcObj: calc });
+      pushToDamageCalc({ silent: true, calcObj: calc, preset: preserveBuild ? p : null });
 
       if (p && ev) {
         var etaLv = parseEtaLevel(p.etaLevel, 0);
@@ -2881,6 +2893,7 @@
     getMonsterById: getMonsterById,
     resolveSelectedMonster: resolveSelectedMonster,
     selectTargetMonster: selectTargetMonster,
+    updateWeaponAddForPreview: updateWeaponAddForPreview,
     evaluateMonsterChecks: evaluateMonsterChecks,
     syncTargetMonsterFromLegacyFields: syncTargetMonsterFromLegacyFields,
     esc: esc,

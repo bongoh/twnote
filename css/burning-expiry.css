@@ -1,0 +1,23 @@
+.burning-expiry {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.burning-expiry h3, .burning-expiry h4 { margin: 0 0 .55rem; }
+.burning-expiry h3 span { color: var(--sky); font-size: .85em; }
+.burning-expiry label { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.burning-forecast { display: grid; gap: .65rem; margin-top: .65rem; justify-items: start; }
+.burning-forecast :is(p, ul, ol, dl) { margin-block: 0; }
+.burning-forecast :is(ul, ol) { padding-inline-start: 1.4rem; }
+.burning-metrics, .burning-slots {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: .4rem .8rem;
+}
+.burning-metrics dt { font-weight: 700; }
+.burning-metrics dd { margin: 0; font-variant-numeric: tabular-nums; }
+.burning-slots select { min-width: 0; width: 100%; }
+.burning-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }
+.burning-cost summary { cursor: pointer; }

@@ -569,7 +569,7 @@
           '<strong class="calc-hero-ground">' + sum.steps.length + "단계 진화 합산</strong>" +
         "</div>" +
         '<div class="calc-hero-metric buff-hero-metric">' +
-          '<span class="calc-hero-value">' + esc(fmtSeedMan(sum.totalCostMan)) + "</span>" +
+          '<span class="calc-hero-value">' + esc(fmtSeedMan(sum.totalCostMan)) + "</span><small>전체 제작 비용</small>" +
           '<span class="calc-hero-unit">' + (sum.unpricedCount > 0 ? ("미입력 " + sum.unpricedCount + "종 제외") : "모든 재료 입력됨") + "</span>" +
         "</div>" +
       "</div>" +
@@ -648,7 +648,7 @@
             '<div class="eq-mat-row is-fixed">' +
               '<div class="eq-mat-name">' +
                 iconHtml +
-                '<strong>' + esc(m.name) + '</strong>' +
+                '<strong>' + (global.TWItemEncyclopedia ? global.TWItemEncyclopedia.itemLink(m.name) : esc(m.name)) + '</strong>' +
                 '<span class="eq-mat-qty">×' + fmtNum(m.count) + "</span>" +
                 (m.haggleAllowed
                   ? ('<label class="eq-haggle-chip"><input type="checkbox" data-pb-check="eq-haggle" data-mat-name="' + esc(m.name) + '"' + (m.haggleOn ? " checked" : "") + ' /><span>흥정 -' + sum.hagglePct + "%</span></label>")
@@ -665,7 +665,7 @@
           '<div class="eq-mat-row">' +
             '<div class="eq-mat-name">' +
               iconHtml +
-              '<strong>' + esc(m.name) + '</strong>' +
+              '<strong>' + (global.TWItemEncyclopedia ? global.TWItemEncyclopedia.itemLink(m.name) : esc(m.name)) + '</strong>' +
               '<span class="eq-mat-qty">×' + fmtNum(m.count) + "</span>" +
             "</div>" +
             '<div class="eq-mat-right">' +
@@ -724,7 +724,7 @@
 
           '<aside class="calc-result-col">' +
             '<section class="calc-hero-card buff-hero-card" id="eqHeroCard">' +
-              buildEquipmentHeroHtml(sum) +
+              buildEquipmentHeroHtml(sum) + (global.TWItemEncyclopedia ? global.TWItemEncyclopedia.equipment(sum) : "") +
             "</section>" +
             '<section class="calc-step-card">' +
               '<div class="calc-step-head">' +
@@ -1265,7 +1265,7 @@
     if (mode === "equipment") {
       var eq = calculateEquipment();
       var eqHero = $("eqHeroCard");
-      if (eqHero) eqHero.innerHTML = buildEquipmentHeroHtml(eq);
+      if (eqHero) eqHero.innerHTML = buildEquipmentHeroHtml(eq) + (global.TWItemEncyclopedia ? global.TWItemEncyclopedia.equipment(eq) : "");
       var eqSplit = $("eqSplitBar");
       if (eqSplit) eqSplit.innerHTML = buildEquipmentSplitHtml(eq);
       var ws = $("calcWorkspace");

@@ -12,7 +12,12 @@
     { key: "compare", label: "세팅 비교 (P1 vs P2/P3)" }
   ];
 
+  var QUICK_TIERS = ["어비스", "이클립스", "세크리드"];
+  var SET_SLOTS = ["투구", "머리", "몸", "손", "다리"];
+  var CORE_SLOTS = ["무기", "갑옷", "손목"];
+
   var DRAWER_STORAGE_KEY = "tw_mb_drawer_open";
+  var sharedComparison = null;
 
   function loadInitialDrawerOpen() {
     try {
@@ -34,6 +39,10 @@
 
   function syncDrawerBodyLock() {
     if (!global.document || !global.document.body || !global.document.body.classList) return;
+    if (global.TWState.getBuildViewMode() === "simple") {
+      global.document.body.classList.remove("mb-drawer-lock");
+      return;
+    }
     var w = typeof global.innerWidth === "number" ? global.innerWidth : 1600;
     var lockRight = Boolean(_ui.slotDrawer && _ui.slotDrawer.open && w <= 768);
     var lockModal = w <= 768 && (_ui.specModal.open || _ui.presetTryOnModal.open || _ui.extPickerModal.open);
@@ -43,6 +52,7 @@
   // Runtime UI-only state (never persisted in localStorage except drawer toggle key)
   var _ui = ctx.ui = {
     wsTab: "loadout",
+    simpleRecSlot: "무기",
     sideDrawerOpen: loadInitialDrawerOpen(),
     sideAcc: {
       char: true,
@@ -160,6 +170,10 @@
     }
   }
 
+  function showExpertMode() {
+    if (global.TWState.getBuildViewMode() === "simple") global.TWState.setBuildViewMode("expert");
+  }
+
   function setWorkspaceTab(wsKey, options) {
     var b = engine.getBuildState();
     var scrollId = "";
@@ -186,6 +200,7 @@
     } else {
       return false;
     }
+    if ((wsKey !== "loadout" && wsKey !== "equip") || (options && options.expert)) showExpertMode();
     syncDrawerBodyLock();
     engine.saveBuildState(b, { skipSync: true });
     render();
@@ -249,24 +264,7 @@
       var sk = changed[i];
       sim.slots[sk] = engine.clone(_ui.tobe.slots[sk]);
     }
-    if (changed.indexOf("무기") >= 0 && global.TWCalcPhaseA && global.TWCalcPhaseA.calculateWeapon) {
-      var ws = sim.slots["무기"];
-      if (ws && ws.itemId) {
-        var grpMap = { STAB: "stab", HACK: "hack", PHYSICAL_HYBRID: "phys_hybrid", MBLADE: "magic_hack", MATK: "matk", MR: "mr" };
-        var est = global.TWCalcPhaseA.calculateWeapon({
-          weapon: {
-            groupKey: grpMap[sim.calcType] || "stab",
-            level: Number(ws.enhanceLevel) || 0,
-            stat1: (Number(ws.baseP) || 0) + (Number(ws.enchP) || 0),
-            stat2: (Number(ws.baseS) || 0) + (Number(ws.enchS) || 0),
-            myDamage: ""
-          }
-        });
-        if (est && (est.expectedDamage || est.fixedDamage) > 0) {
-          sim.weaponAdd = Math.round(est.expectedDamage || est.fixedDamage);
-        }
-      }
-    }
+    if (changed.indexOf("무기") >= 0) engine.updateWeaponAddForPreview(sim);
     return sim;
   }
 
@@ -366,8 +364,7 @@
       delete _ui.tobe.slots[slotKey];
       delete _ui.tobe.costBySlot[slotKey];
     } else {
-      _ui.tobe.slots = {};
-      _ui.tobe.costBySlot = {};
+      _ui.tobe = { slots: {}, costBySlot: {} };
     }
     syncTryOnMirror(p);
     render();
@@ -385,8 +382,7 @@
     if (appliedPreset) {
       b.presets[pKey] = appliedPreset;
     }
-    _ui.tobe.slots = {};
-    _ui.tobe.costBySlot = {};
+    _ui.tobe = { slots: {}, costBySlot: {} };
     syncTryOnMirror(b.presets[pKey]);
     engine.saveBuildState(b);
     render();
@@ -395,6 +391,7 @@
   }
 
   function openSlotDrawer(mode, slotKey) {
+    showExpertMode();
     var m = mode === "asis" ? "asis" : "tobe";
     var sk = engine.SLOTS.indexOf(slotKey) >= 0 ? slotKey : (_ui.selectedSlot || "무기");
     _ui.selectedSlot = sk;
@@ -417,6 +414,7 @@
     var targetSlot = slotKey || _ui.selectedSlot || "무기";
     var vSlot = virtualPreset.slots && virtualPreset.slots[targetSlot];
     if (vSlot) {
+      showExpertMode();
       setToBeSlot(targetSlot, vSlot, typeof m.costEok === "number" ? m.costEok : undefined);
       if (label) _ui.tryOn.label = label;
       if (costNote) _ui.tryOn.costNote = costNote;
@@ -424,6 +422,25 @@
       return true;
     }
     return false;
+  }
+
+  function previewBurningExpiry() {
+    var profile = global.TWState.getActiveProfile();
+    var preset = profile.build.presets[String(profile.build.activePreset)];
+    var result = global.TWBurningExpiry.simulate(profile, preset);
+    if (!result || !result.slots.length) return false;
+    _ui.tobe = { slots: {}, costBySlot: {}, expiryOwner: profile };
+    result.slots.forEach(function (slot) {
+      _ui.tobe.slots[slot.key] = engine.clone(result.preset.slots[slot.key]);
+      _ui.tobe.costBySlot[slot.key] = 0;
+    });
+    _ui.selectedSlot = result.priorities.length ? result.priorities[0].key : result.slots[0].key;
+    syncTryOnMirror(preset);
+    _ui.tryOn.label = "만료 후 세팅";
+    render();
+    var hud = $("mbStickyHudSlot");
+    if (hud && hud.scrollIntoView) hud.scrollIntoView({ block: "start" });
+    return true;
   }
 
   function rebuildTryOnVirtual(itemId, enchMode, keepExt) {
@@ -482,10 +499,9 @@
   /* ==========================================================================
    * Rendering Helpers
    * ========================================================================== */
-  function renderSubTabs() {
+  function renderSubTabs(active) {
     var host = $("buildSubTabs");
     if (!host) return;
-    var active = getActiveWorkspaceTab();
     host.innerHTML = SUB_TABS.map(function (t) {
       return (
         '<button type="button" class="calc-subtab mb-subtab-btn' + (t.key === active ? " active" : "") + '" data-build-subtab="' + engine.esc(t.key) + '">' +
@@ -601,7 +617,13 @@
       var entry = monChk.entry;
       var reqChips = hudLevelChip("에타", entry.etaReq, monChk.eta.val, entry.etaOk) +
         hudLevelChip("룬", entry.runeReq, Number(p.runeLevel) || 0, entry.runeOk);
-      if (monChk.entry.coreReq > 0) reqChips += hudLevelChip("코어 합", entry.coreReq, Number((p.inner || {}).coreSum) || 0, Number((p.inner || {}).coreSum) >= entry.coreReq);
+      if (entry.levelReq > 0) reqChips += hudLevelChip("캐릭터", entry.levelReq, Number(p.level) || 0, Number(p.level) >= entry.levelReq);
+      if (entry.coreReq > 0) reqChips += hudLevelChip("코어 합", entry.coreReq, entry.coreVal, entry.coreVal >= entry.coreReq);
+      var e = entry.eligibility;
+      var badge = '<span class="mb-entry-req" data-entry-status="' + engine.esc(e.status) +
+        '" title="' + engine.esc(e.reason) + '">' + engine.esc(e.badge) + '</span>';
+      if (global.TWRoutine) badge += '<span class="mb-entry-req">' +
+        engine.esc(global.TWRoutine.verificationLabel(e.verification)) + '</span>';
       var hzHtml = (Array.isArray(selMon.hazardTags) ? selMon.hazardTags : []).map(function (tk) {
         var meta = engine.HAZARD_TAG_META[tk] || { label: tk, cls: "" };
         return '<span class="mb-hazard-pill ' + meta.cls + '">' + engine.esc(meta.label) + "</span>";
@@ -611,7 +633,7 @@
         (hp % 10000 === 0 ? engine.fmtNum(hp / 10000) + "만" : engine.fmtNum(hp)) + '+</span>' : "";
       gimmickBarHtml =
         '<div class="mb-target-gimmick-bar">' +
-          '<div class="mb-condition-row"><b>입장 조건</b><div>' + qChips + reqChips + '</div></div>' +
+          '<div class="mb-condition-row"><b>입장 조건</b><div>' + badge + qChips + reqChips + '</div></div>' +
           '<div class="mb-condition-row"><b>생존·기믹</b><div>' + survival + hzHtml +
             '<span class="mb-gimmick-text">' + engine.esc(selMon.gimmickOneLiner || (!survival && !hzHtml ? "등록된 정보 없음" : "")) + '</span>' +
           '</div></div>' +
@@ -775,6 +797,7 @@
       '<div class="mb-sticky-hud' + (isTryOn ? " is-tryon" : "") + '">' +
         '<div class="mb-target-picker">' + targetPicker(selMon) +
           '<div class="mb-target-selects">' + guideBtnHtml +
+            (global.TWBossCombatLog ? global.TWBossCombatLog.button(selMon) : "") +
             '<button type="button" class="btn btn-sm mb-hud-matrix-btn" data-mb-action="open-breakdown" data-bd-tab="matrix">전체 보스·몬스터 검색 표</button>' +
           "</div>" +
         "</div>" +
@@ -892,7 +915,7 @@
   }
 
   function renderPresetBar(b, p) {
-    var activeTab = getActiveWorkspaceTab();
+    var activeTab = b.activeSubTab;
     var presetBtns = [1, 2, 3].map(function (idx) {
       var pr = b.presets[String(idx)];
       var act = b.activePreset === idx;
@@ -978,19 +1001,31 @@
     );
   }
 
+  function buildIdentityOptions(p, d) {
+    var chars = Array.isArray(d.characters) ? d.characters : [];
+    var types = Array.isArray(d.calcTypes) ? d.calcTypes : [];
+    var charOpts = chars.map(function (c) {
+      return '<option value="' + engine.esc(c.name) + '"' + (c.name === p.character ? " selected" : "") + ">" + engine.esc(c.name) + "</option>";
+    }).join("");
+    var allowedStyleIds = (global.TWCharRules && typeof global.TWCharRules.getAllowedStyles === "function")
+      ? global.TWCharRules.getAllowedStyles(p.character)
+      : types.map(function (t) { return t.id; });
+    var visibleTypes = types.filter(function (t) { return allowedStyleIds.indexOf(t.id) >= 0 || t.id === p.calcType; });
+    var typeOpts = visibleTypes.map(function (t) {
+      return '<option value="' + engine.esc(t.id) + '"' + (t.id === p.calcType ? " selected" : "") + ">" + engine.esc(t.label) + " (" + engine.esc(t.stat1Label) + "/" + engine.esc(t.stat2Label) + ")</option>";
+    }).join("");
+    return { characters: charOpts, types: typeOpts };
+  }
+
   function renderLoadoutView(b, p, ev, displayEv, isTryOn, diffObj) {
     var d = engine.getDmgData();
     var hd = engine.getHitData();
-    var chars = Array.isArray(d.characters) ? d.characters : [];
-    var types = Array.isArray(d.calcTypes) ? d.calcTypes : [];
     var bosses = Array.isArray(d.bosses) ? d.bosses : [];
     var titles = Array.isArray(hd.titles) ? hd.titles : [];
     var passivesMeta = Array.isArray(d.passives) ? d.passives : [];
     var partyMeta = Array.isArray(d.partySynergies) ? d.partySynergies : [];
 
-    var charOpts = chars.map(function (c) {
-      return '<option value="' + engine.esc(c.name) + '"' + (c.name === p.character ? " selected" : "") + ">" + engine.esc(c.name) + "</option>";
-    }).join("");
+    var identity = buildIdentityOptions(p, d);
     var curSkills = Array.isArray(ev.charCfg.skills) ? ev.charCfg.skills : [];
     var indexedSkills = curSkills.map(function (skItem, idx) { return { sk: skItem, idx: idx }; });
     var typeSkills = indexedSkills.filter(function (x) { return !x.sk.calcType || x.sk.calcType === p.calcType; });
@@ -1002,13 +1037,6 @@
           return '<option value="' + entry.idx + '"' + (Number(p.skillIdx) === entry.idx ? " selected" : "") + ">" + engine.esc(roleTag + skItem.name) + " (" + skItem.skillPct + "% / " + skItem.hits + "타)</option>";
         }).join("")
       : '<option value="0">기본 스킬</option>';
-    var allowedStyleIds = (global.TWCharRules && typeof global.TWCharRules.getAllowedStyles === "function")
-      ? global.TWCharRules.getAllowedStyles(p.character)
-      : types.map(function (t) { return t.id; });
-    var visibleTypes = types.filter(function (t) { return allowedStyleIds.indexOf(t.id) >= 0 || t.id === p.calcType; });
-    var typeOpts = visibleTypes.map(function (t) {
-      return '<option value="' + engine.esc(t.id) + '"' + (t.id === p.calcType ? " selected" : "") + ">" + engine.esc(t.label) + " (" + engine.esc(t.stat1Label) + "/" + engine.esc(t.stat2Label) + ")</option>";
-    }).join("");
     var bossOpts = buildBossOptionsHtml(bosses, p.bossId);
     var titleOpts = titles.map(function (t) {
       return '<option value="' + engine.esc(t.id) + '"' + (t.id === p.inner.titleId ? " selected" : "") + ">" + engine.esc(t.name) + " (명중+" + (t.acc || 0) + "/크리+" + (t.crit || 0) + ")</option>";
@@ -1782,8 +1810,8 @@
             '<summary><span>① 캐릭터 · 주력 스킬 · 에타</span><span class="mb-pill is-cur" data-mb-sum-char="1">' + engine.esc(p.character) + " · 에타 " + engine.esc(p.etaLevel) + "</span></summary>" +
             '<div class="mb-side-acc-body">' +
               '<div class="mb-side-grid-2">' +
-                '<label><span>캐릭터</span><select class="mb-select" data-mb-field="character">' + charOpts + "</select></label>" +
-                '<label><span>공격 타입</span><select class="mb-select" data-mb-field="calcType">' + typeOpts + "</select></label>" +
+                '<label><span>캐릭터</span><select class="mb-select" data-mb-field="character">' + identity.characters + "</select></label>" +
+                '<label><span>공격 타입</span><select class="mb-select" data-mb-field="calcType">' + identity.types + "</select></label>" +
                 '<label class="is-span2"><span>주력 스킬</span><select class="mb-select" data-mb-field="skillIdx">' + skillOpts + "</select></label>" +
                 '<label><span>에타 Lv (0=미개방)</span><input type="number" min="0" max="100" data-mb-field="etaLevel" value="' + engine.esc(p.etaLevel) + '" /></label>' +
                 '<label><span>룬 Lv</span><input type="number" min="1" max="100" data-mb-field="runeLevel" value="' + engine.esc(p.runeLevel) + '" /></label>' +
@@ -1858,6 +1886,7 @@
         '<div class="mb-main-col">' +
           '<div id="mbStickyHudSlot">' + renderStickyHud(ev, displayEv || ev, p, Boolean(isTryOn), diffObj || null) + "</div>" +
           equipCardHtml +
+          (global.TWBurningExpiry ? global.TWBurningExpiry.render(global.TWBurningExpiry.simulate(global.TWState.getActiveProfile(), p, ev)) : "") +
         "</div>" +
         slotDrawerHtml +
       "</div>"
@@ -2052,11 +2081,26 @@
 
     var pA = b.presets[String(b.compareA)];
     var pB = b.presets[String(b.compareB)];
-    var evA = engine.evaluateBuild(pA);
-    var evB = engine.evaluateBuild(pB);
     var pOptsA = [1, 2, 3].map(function (i) { return '<option value="' + i + '"' + (b.compareA === i ? " selected" : "") + ">P" + i + " · " + engine.esc(b.presets[String(i)].name) + "</option>"; }).join("");
     var pOptsB = [1, 2, 3].map(function (i) { return '<option value="' + i + '"' + (b.compareB === i ? " selected" : "") + ">P" + i + " · " + engine.esc(b.presets[String(i)].name) + "</option>"; }).join("");
 
+    return (
+      modals.renderLimitBanner(ev) +
+      '<div class="mb-section-card">' + modeBar + renderCompareModeTable(b, p) + "</div>" +
+      '<div class="mb-section-card">' +
+        '<div class="mb-section-head"><h3>프리셋 비교 (A vs B)</h3><span class="meta-hint">장비·7스탯·어빌·부가옵션·펫·버프가 다른 두 세팅을 나란히 비교합니다.</span></div>' +
+        '<div class="mb-filter-bar">' +
+          '<label><span>기준 세팅 A</span><select class="mb-select" data-mb-rank="compareA">' + pOptsA + "</select></label>" +
+          '<label><span>비교 세팅 B</span><select class="mb-select" data-mb-rank="compareB">' + pOptsB + "</select></label>" +
+        "</div>" +
+        renderPresetComparisonTable(pA, pB, "A", "B") +
+      "</div>"
+    );
+  }
+
+  function renderPresetComparisonTable(pA, pB, labelA, labelB) {
+    var evA = engine.evaluateBuild(engine.clone(pA));
+    var evB = engine.evaluateBuild(engine.clone(pB));
     var rawPctAB = evA.damage.rawTotalSkillDmg > 0 ? ((evB.damage.rawTotalSkillDmg - evA.damage.rawTotalSkillDmg) / evA.damage.rawTotalSkillDmg) * 100 : 0;
     var diffMetrics = [
       { label: "총 계수", a: engine.fmtNum(evA.totals.totalCoeff), b: engine.fmtNum(evB.totals.totalCoeff), d: engine.fmtSigned(evB.totals.totalCoeff - evA.totals.totalCoeff) },
@@ -2072,27 +2116,225 @@
       return "<tr><td><strong>" + m.label + "</strong></td><td>" + m.a + "</td><td>" + m.b + '</td><td class="' + cls + '"><strong>' + m.d + "</strong></td></tr>";
     }).join("");
 
-    return (
-      modals.renderLimitBanner(ev) +
-      '<div class="mb-section-card">' +
-        modeBar +
-        renderCompareModeTable(b, p) +
-      "</div>" +
-      '<div class="mb-section-card">' +
-        '<div class="mb-section-head"><h3>프리셋 비교 (A vs B)</h3><span class="meta-hint">장비·7스탯·어빌·부가옵션·펫·버프가 다른 두 세팅을 나란히 비교합니다.</span></div>' +
-        '<div class="mb-filter-bar">' +
-          '<label><span>기준 세팅 A</span><select class="mb-select" data-mb-rank="compareA">' + pOptsA + "</select></label>" +
-          '<label><span>비교 세팅 B</span><select class="mb-select" data-mb-rank="compareB">' + pOptsB + "</select></label>" +
-        "</div>" +
-        '<div class="mb-table-wrap"><table class="mb-table"><thead><tr><th>항목</th><th>A · ' + engine.esc(pA.name) + "</th><th>B · " + engine.esc(pB.name) + "</th><th>변화 (B - A)</th></tr></thead><tbody>" +
-          diffMetrics +
-        "</tbody></table></div>" +
-      "</div>"
-    );
+    return '<div class="mb-table-wrap"><table class="mb-table"><thead><tr><th>항목</th><th>' +
+      engine.esc(labelA + " · " + pA.name) + "</th><th>" + engine.esc(labelB + " · " + pB.name) +
+      "</th><th>변화 (B - A)</th></tr></thead><tbody>" + diffMetrics + "</tbody></table></div>";
+  }
+
+  function showSharedComparison(preset) {
+    sharedComparison = { profile: global.TWState.getActiveProfile(), preset: preset };
+    render();
+    var heading = $("mbSharedComparison");
+    if (heading) {
+      heading.focus();
+      scrollToSideAccordion("mbSharedComparison");
+    }
+  }
+
+  function renderBuildViewModes(active) {
+    return '<div class="mb-view-toolbar"><div class="mb-view-segments" role="group" aria-label="내 캐릭터 보기 모드">' +
+      [["simple", "간편 모드"], ["expert", "전문가 모드"]].map(function (mode) {
+        return '<button type="button" data-mb-view-mode="' + engine.esc(mode[0]) + '" aria-pressed="' +
+          (mode[0] === active) + '">' + engine.esc(mode[1]) + '</button>';
+      }).join("") + '</div>' +
+      (global.TWBuildShare ? '<button type="button" class="btn btn-sm" data-mb-share>세팅 공유 · 불러오기</button>' : "") + '</div>';
+  }
+
+  function simpleCard(id, title, content) {
+    return '<section class="mb-simple-card" aria-labelledby="' + engine.esc(id) + '">' +
+      '<h3 id="' + engine.esc(id) + '">' + engine.esc(title) + '</h3>' + content + '</section>';
+  }
+
+  function simpleOption(value, label, selected) {
+    return '<option value="' + engine.esc(value) + '"' + (selected ? ' selected' : '') + '>' + engine.esc(label) + '</option>';
+  }
+
+  function renderSimpleGear(p) {
+    var fields = CORE_SLOTS.concat(["투구"]).map(function (sk) {
+      var current = p.slots[sk];
+      var items = engine.getItemsForSlot(sk, p, true);
+      var missing = current.itemId && !items.some(function (item) { return item.id === current.itemId; });
+      var options = simpleOption("", "장착 안 함", !current.itemId);
+      if (missing) {
+        var equipped = engine.getItemById(current.itemId);
+        options += simpleOption(current.itemId, (equipped ? equipped.name : current.itemId) + " (현재 장비)", true);
+      }
+      options += items.map(function (item) {
+        return simpleOption(item.id, item.name, current.itemId === item.id);
+      }).join("");
+      return '<label>' + engine.esc(sk) + '<select class="mb-select" data-mb-quick-slot="' + engine.esc(sk) + '">' + options + '</select></label>';
+    }).join("");
+    return '<div class="mb-simple-tier"><label>장비 세트 (핵심 부위 포함 8부위)' +
+      '<select class="mb-select" data-mb-quick-tier>' + simpleOption("", "티어를 선택하세요", true) +
+      QUICK_TIERS.map(function (tier) { return simpleOption(tier, tier, false); }).join("") +
+      '</select></label><button type="button" class="btn btn-primary" data-mb-simple-action="equip-tier" disabled>현재 장비에 적용</button></div>' +
+      '<div class="mb-simple-fields">' + fields + '</div><p class="meta-hint">장비를 바꿔도 어빌리티와 부가옵션은 유지됩니다.</p>';
+  }
+
+  function renderSimpleMetrics(p, ev) {
+    var totals = [["최종 명중", ev.totals.acc], ["최종 크리", ev.totals.crit], ["총 계수", ev.totals.totalCoeff]];
+    return '<dl class="mb-simple-metrics">' + totals.map(function (metric) {
+      return '<div><dt>' + engine.esc(metric[0]) + '</dt><dd>' + engine.esc(engine.fmtNum(metric[1])) + '</dd></div>';
+    }).join("") + '</dl><div class="mb-simple-fields">' +
+      '<label>에타 Lv<input class="text-input" type="number" min="0" max="100" data-mb-field="etaLevel" value="' + engine.esc(p.etaLevel) + '"></label>' +
+      '<label>추가 명중<input class="text-input" type="number" step="any" data-mb-inner="extraAcc" value="' + engine.esc(p.inner.extraAcc) + '"></label>' +
+      '<label>추가 크리<input class="text-input" type="number" step="any" data-mb-inner="extraCrit" value="' + engine.esc(p.inner.extraCrit) + '"></label></div>';
+  }
+
+  function renderSimpleEntry(p, ev, monster, profile) {
+    var checks = engine.evaluateMonsterChecks(ev, p, monster);
+    var entry = checks.entry.eligibility;
+    var deadline = global.TWBurningExpiry && global.TWBurningExpiry.getDeadline(profile);
+    var gaps = [["명중", checks.acc], ["크리", checks.crit], ["관통", checks.pierce]];
+    return '<div class="mb-simple-badges"><strong class="mb-simple-status" data-entry-status="' + engine.esc(entry.status) + '">' +
+      engine.esc(entry.badge) + '</strong>' + (deadline ? '<span class="mb-simple-status mb-simple-burning">버닝 · ' +
+      engine.esc(deadline.label) + '</span>' : '') + '</div>' +
+      (entry.reason ? '<p class="meta-hint">' + engine.esc(entry.reason) + '</p>' : '') +
+      '<dl class="mb-simple-metrics">' + gaps.map(function (metric) {
+        var check = metric[1];
+        var recommendedOnly = check.min === null && check.rec !== null;
+        var gap = recommendedOnly ? check.val - check.rec : check.gap;
+        var met = recommendedOnly ? "권장 기준 충족" : "최소 기준 충족";
+        var label = gap === null ? "기준 미확인" : gap < 0 ? engine.fmtNum(Math.ceil(-gap)) + " 부족" : met;
+        return '<div><dt>' + engine.esc(metric[0]) + '</dt><dd>' + engine.esc(label) + '</dd></div>';
+      }).join("") + '</dl>';
+  }
+
+  function renderSimpleRecommendations(p) {
+    var sk = _ui.simpleRecSlot;
+    _ui.simpleRecs = recommend.getSlotRecommendations(p, sk, { equipmentOnly: true });
+    return '<label class="mb-simple-recommend-slot">추천 부위<select class="mb-select" data-mb-simple-rec-slot>' +
+      engine.SLOTS.map(function (key) { return simpleOption(key, key, sk === key); }).join("") +
+      '</select></label>' + (_ui.simpleRecs.length ? '<ol class="mb-simple-recs">' + _ui.simpleRecs.map(function (rec) {
+        return '<li><div><strong>' + engine.esc(rec.title) + '</strong><small>' + engine.esc(rec.role) +
+          ' · 명중 ' + engine.esc(engine.fmtSigned(rec.deltaAcc)) + ' · 크리 ' +
+          engine.esc(engine.fmtSigned(rec.deltaCrit)) + ' · 계수 ' + engine.esc(engine.fmtSigned(rec.deltaCoeff)) +
+          '</small></div><button type="button" class="btn btn-sm btn-soft" data-mb-simple-action="tryon" data-rec-id="' +
+          engine.esc(rec.id) + '">대보기</button></li>';
+      }).join("") + '</ol>' : '<p class="meta-hint">이 부위에 표시할 장비 추천이 없습니다.</p>') +
+      '<button type="button" class="btn btn-sm" data-mb-simple-action="edit">세부 수치 편집 → 전문가 모드</button>';
+  }
+
+  function renderSimpleView(p, ev, profile) {
+    var identity = buildIdentityOptions(p, engine.getDmgData());
+    var monster = engine.resolveSelectedMonster(p);
+    return '<div class="mb-simple-grid">' +
+      simpleCard("mbSimpleIdentity", "캐릭터 · 공격 계열", '<div class="mb-simple-fields">' +
+        '<label>캐릭터<select class="mb-select" aria-describedby="mbSimpleIdentityNote" data-mb-field="character">' + identity.characters + '</select></label>' +
+        '<label>공격 계열<select class="mb-select" aria-describedby="mbSimpleIdentityNote" data-mb-field="calcType">' + identity.types + '</select></label></div>' +
+        '<p class="meta-hint" id="mbSimpleIdentityNote">캐릭터·계열 변경 시 비호환 무기·스킬이 직업 규칙에 맞게 자동 조정됩니다</p>') +
+      simpleCard("mbSimpleGear", "현재 장비 빠른 선택", renderSimpleGear(p)) +
+      simpleCard("mbSimpleMetrics", "핵심 스펙과 보정", renderSimpleMetrics(p, ev)) +
+      simpleCard("mbSimpleTarget", "목표 던전", '<div class="mb-target-picker">' + targetPicker(monster) +
+        (global.TWBossCombatLog ? global.TWBossCombatLog.button(monster) : "") + '</div>') +
+      simpleCard("mbSimpleEntry", "입장 판정과 부족 스펙", renderSimpleEntry(p, ev, monster, profile)) +
+      simpleCard("mbSimpleRecommendations", "추천 장비 TOP 3", renderSimpleRecommendations(p)) + '</div>';
+  }
+
+  function getQuickTierItem(sk, preset, tier) {
+    // The job-filtered list ranks TWCharRules style preferences first.
+    return engine.getItemsForSlot(sk, preset, true).filter(function (item) {
+      return item.tier === tier && !engine.isEventLikeItem(item) && String(item.name || "").indexOf("改-") !== 0;
+    })[0];
+  }
+
+  function applyItemKeepingExtensions(slot, item, typeCfg, mode, useSelectedEnchant) {
+    var equip = Object.create(item);
+    if (useSelectedEnchant) equip.defaultEnchantMode = "";
+    equip.defaultAbilities = null;
+    equip.defaultOptions = null;
+    slot.enabled = true;
+    engine.applyItemToBuildSlot(slot, equip, typeCfg, mode);
+  }
+
+  function saveQuickGear(b, p, slots) {
+    if (slots.indexOf("무기") >= 0) engine.updateWeaponAddForPreview(p);
+    engine.saveBuildState(b, { preserveBuild: true });
+    render();
+  }
+
+  function applyQuickTier(tier) {
+    if (QUICK_TIERS.indexOf(tier) < 0) return;
+    var b = engine.getBuildState();
+    var p = b.presets[String(b.activePreset)];
+    var typeCfg = engine.evaluateBuild(engine.clone(p)).typeCfg;
+    var slots = CORE_SLOTS.concat(SET_SLOTS);
+    var updated = slots.filter(function (sk) {
+      var picked = getQuickTierItem(sk, p, tier);
+      if (!picked) return false;
+      applyItemKeepingExtensions(p.slots[sk], picked, typeCfg, "primary_max", true);
+      return true;
+    });
+    if (updated.length) saveQuickGear(b, p, updated);
+    ctx.callbacks.onToast(tier + " " + updated.length + "/" + slots.length + "부위를 현재 장비에 적용했습니다.", updated.length === slots.length ? "success" : "warn");
+  }
+
+  function applyQuickSlot(sk, id) {
+    if (CORE_SLOTS.indexOf(sk) < 0 && sk !== "투구") return;
+    var b = engine.getBuildState();
+    var p = b.presets[String(b.activePreset)];
+    var slot = p.slots[sk];
+    if (slot.itemId === id && slot.enabled !== false) return;
+    var picked = engine.getItemsForSlot(sk, p, true).filter(function (item) { return item.id === id; })[0];
+    if (id && !picked) return;
+    if (picked) {
+      var typeCfg = engine.evaluateBuild(engine.clone(p)).typeCfg;
+      applyItemKeepingExtensions(slot, picked, typeCfg, slot.enchantMode === "custom" ? "primary_max" : slot.enchantMode);
+    } else {
+      clearItemKeepingExtensions(p, sk);
+    }
+    saveQuickGear(b, p, [sk]);
+  }
+
+  function clearItemKeepingExtensions(p, sk) {
+    var old = p.slots[sk];
+    var blank = global.TWState.createDefaultBuildPreset(p.name, p.character, p.calcType).slots[sk];
+    blank.abilities = old.abilities;
+    blank.options = old.options;
+    blank.optionId = old.optionId;
+    blank.optionVal = old.optionVal;
+    p.slots[sk] = blank;
+  }
+
+  function adjustSimpleIdentity(b, previousIdentity, types) {
+    Object.keys(b.presets).forEach(function (key) {
+      var preset = b.presets[key];
+      var previous = previousIdentity[key];
+      preset.stats = previous.stats;
+      if (preset.character === previous.character && preset.calcType === previous.calcType) return;
+      var typeCfg = types.filter(function (type) { return type.id === preset.calcType; })[0];
+      var incompatible = engine.getIncompatibleSlots(preset, preset.character);
+      incompatible.forEach(function (entry) {
+        var oldItem = engine.getItemById(entry.itemId);
+        var replacement = oldItem && getQuickTierItem(entry.slot, preset, oldItem.tier);
+        if (replacement && typeCfg) {
+          applyItemKeepingExtensions(preset.slots[entry.slot], replacement, typeCfg, "primary_max", true);
+        } else {
+          clearItemKeepingExtensions(preset, entry.slot);
+        }
+      });
+      if (incompatible.some(function (entry) { return entry.slot === "무기"; })) engine.updateWeaponAddForPreview(preset);
+    });
+  }
+
+  function handleSimpleAction(button, host) {
+    var action = button.dataset.mbSimpleAction;
+    if (action === "equip-tier") {
+      applyQuickTier(host.querySelector("[data-mb-quick-tier]").value);
+    } else if (action === "edit") {
+      _ui.slotDrawer.open = false;
+      setWorkspaceTab("stats");
+    } else if (action === "tryon") {
+      var picked = _ui.simpleRecs.filter(function (rec) { return rec.id === button.dataset.recId; })[0];
+      if (!picked) return;
+      var sk = _ui.simpleRecSlot;
+      setToBeSlot(sk, picked.virtualPreset.slots[sk], picked.costEok);
+      _ui.slotDrawer = { open: true, mode: "tobe", slot: sk };
+      setWorkspaceTab("loadout", { expert: true });
+    }
   }
 
   function render() {
-    renderSubTabs();
     var host = $("buildWorkspace");
     if (!host) return;
     var prevMain = host.querySelector(".mb-main-col");
@@ -2103,15 +2345,36 @@
     var prevSlotScroll = prevSlotDrawer ? (prevSlotDrawer.scrollTop || 0) : 0;
     var prevSpecBody = $("mbSpecModalBody");
     var prevSpecScroll = prevSpecBody ? (prevSpecBody.scrollTop || 0) : 0;
-    var b = engine.getBuildState();
+    var profile = global.TWState.getActiveProfile();
+    var b = engine.clone(profile.build || engine.getBuildState());
     var p = b.presets[String(b.activePreset)];
+    var mode = global.TWState.getBuildViewMode();
+    var modeBar = renderBuildViewModes(mode);
+    if (sharedComparison && sharedComparison.profile !== profile) sharedComparison = null;
+    if (sharedComparison) {
+      modeBar += '<section class="mb-section-card tw-shared-comparison" aria-labelledby="mbSharedComparison">' +
+        '<div class="tw-phase4-heading"><h3 id="mbSharedComparison" tabindex="-1">내 P1과 공유 세팅 비교</h3>' +
+        '<button type="button" class="btn btn-sm" data-mb-close-shared>비교 닫기</button></div>' +
+        '<p class="meta-hint">가상 P3는 공유에 포함된 장비·스탯·내실로 계산합니다.</p>' +
+        renderPresetComparisonTable(b.presets["1"], sharedComparison.preset, "내 P1", "가상 P3") + '</section>';
+    }
+    renderSubTabs(b.activeSubTab);
+    if (mode === "simple") {
+      syncDrawerBodyLock();
+      host.innerHTML = modeBar + renderSimpleView(p, engine.evaluateBuild(p), profile);
+      return;
+    }
+    if (_ui.tobe.expiryOwner && _ui.tobe.expiryOwner !== global.TWState.getActiveProfile()) {
+      _ui.tobe = { slots: {}, costBySlot: {} };
+      syncTryOnMirror(p);
+    }
     var baseEv = engine.evaluateBuild(p);
     var tobePreset = buildToBePreset(p);
     var isTryOn = Boolean(tobePreset);
     var displayEv = isTryOn ? engine.evaluateBuild(tobePreset) : baseEv;
     var diffObj = isTryOn ? engine.computeTryOnDiff(baseEv, displayEv, p.etaLevel, tobePreset.etaLevel, p.hudMode) : null;
     syncDrawerBodyLock();
-    var mainHtml = renderPresetBar(b, p) + (b.activeSubTab === "compare"
+    var mainHtml = modeBar + renderPresetBar(b, p) + (b.activeSubTab === "compare"
       ? (
           '<div id="mbStickyHudSlot">' + renderStickyHud(baseEv, displayEv, p, isTryOn, diffObj) + "</div>" +
           renderCompareView(b, p, baseEv)
@@ -2137,14 +2400,10 @@
 
   function applyPresetToBe(p, typeCfg) {
     var picker = _ui.presetTryOnModal;
-    var slots = ["투구", "머리", "몸", "손", "다리"];
-    if (picker.includeCore) slots = ["무기", "갑옷", "손목"].concat(slots);
+    var slots = picker.includeCore ? CORE_SLOTS.concat(SET_SLOTS) : SET_SLOTS;
     var applied = 0;
     slots.forEach(function (sk) {
-      // The job-filtered list already ranks TWCharRules style preferences first.
-      var picked = engine.getItemsForSlot(sk, p, true).filter(function (it) {
-        return it.tier === picker.tier && !engine.isEventLikeItem(it) && String(it.name || "").indexOf("改-") !== 0;
-      })[0];
+      var picked = getQuickTierItem(sk, p, picker.tier);
       if (!picked) return;
       var sObj = engine.clone(p.slots[sk]);
       sObj.enabled = true;
@@ -2154,12 +2413,7 @@
         sObj.optionId = "";
         sObj.optionVal = 0;
       }
-      // Apply the selected mode and preserve the selected extension policy despite item defaults.
-      var equip = Object.create(picked);
-      equip.defaultEnchantMode = "";
-      equip.defaultAbilities = null;
-      equip.defaultOptions = null;
-      engine.applyItemToBuildSlot(sObj, equip, typeCfg, picker.enchantMode);
+      applyItemKeepingExtensions(sObj, picked, typeCfg, picker.enchantMode, true);
       setToBeSlot(sk, sObj, recommend.estimateItemCostEok(sk, picked, sObj.enchantMode));
       applied++;
     });
@@ -2243,7 +2497,9 @@
     if (_bound || !$("buildWorkspace")) return;
     _bound = true;
 
-    bindTargetPicker($("buildWorkspace"), engine.selectTargetMonster);
+    bindTargetPicker($("buildWorkspace"), function (id) {
+      engine.selectTargetMonster(id, false, { preserveBuild: global.TWState.getBuildViewMode() === "simple" });
+    });
     $("buildWorkspace").addEventListener("error", function (e) {
       if (e.target && e.target.tagName === "IMG" && e.target.parentElement) {
         e.target.parentElement.classList.add("is-fb");
@@ -2251,6 +2507,46 @@
     }, true);
 
     $("buildWorkspace").addEventListener("click", function (e) {
+      if (e.target.closest("[data-mb-share]") && global.TWBuildShare) {
+        global.TWBuildShare.open();
+        return;
+      }
+      if (e.target.closest("[data-mb-close-shared]")) {
+        sharedComparison = null;
+        render();
+        var shareButton = $("buildWorkspace").querySelector("[data-mb-share]");
+        if (shareButton) shareButton.focus();
+        return;
+      }
+      var mode = e.target.closest("[data-mb-view-mode]");
+      if (mode) {
+        var next = mode.dataset.mbViewMode;
+        if (next !== global.TWState.getBuildViewMode() && global.TWState.setBuildViewMode(next)) {
+          render();
+          var activeMode = $("buildWorkspace").querySelector('[data-mb-view-mode][aria-pressed="true"]');
+          if (activeMode) activeMode.focus();
+        }
+        return;
+      }
+      var simpleAction = e.target.closest("[data-mb-simple-action]");
+      if (simpleAction) {
+        handleSimpleAction(simpleAction, $("buildWorkspace"));
+        return;
+      }
+      if (e.target.closest("[data-burning-preview]")) {
+        previewBurningExpiry();
+        return;
+      }
+      var burningRoute = e.target.closest("[data-burning-route]");
+      if (burningRoute && global.TWNav) {
+        global.TWNav.triggerRouteById(burningRoute.getAttribute("data-burning-route"));
+        return;
+      }
+      var burningRecipe = e.target.closest("[data-burning-recipe]");
+      if (burningRecipe && global.TWItemEncyclopedia) {
+        global.TWItemEncyclopedia.openRecipe(burningRecipe.getAttribute("data-burning-recipe"));
+        return;
+      }
       if (e.target && e.target.dataset && e.target.dataset.mbModalClose) {
         var mKind = e.target.dataset.mbModalClose;
         if (mKind === "doping") { _ui.dopingModal.open = false; render(); }
@@ -2488,6 +2784,8 @@
         _ui.tryOn = { active: false, slot: "", label: "", costNote: "", costEok: 0, itemId: "", enchantMode: "primary_max", virtualPreset: null };
         b.activePreset = Number(btn.dataset.preset) || 1;
         engine.saveBuildState(b);
+        var presetTarget = engine.resolveSelectedMonster(b.presets[String(b.activePreset)]);
+        if (presetTarget && global.TWAdvisorChat) global.TWAdvisorChat.syncHudTarget(presetTarget.id);
         render();
       } else if (action === "set-compare-mode") {
         b.compareMode = btn.dataset.mode || "ability";
@@ -2645,6 +2943,39 @@
 
     $("buildWorkspace").addEventListener("change", function (e) {
       var el = e.target;
+      var simple = global.TWState.getBuildViewMode() === "simple";
+      if (simple && el.hasAttribute("data-mb-quick-tier")) {
+        $("buildWorkspace").querySelector('[data-mb-simple-action="equip-tier"]').disabled = QUICK_TIERS.indexOf(el.value) < 0;
+        return;
+      }
+      if (simple && el.dataset.mbQuickSlot) {
+        applyQuickSlot(el.dataset.mbQuickSlot, el.value);
+        return;
+      }
+      if (simple && el.hasAttribute("data-mb-simple-rec-slot")) {
+        if (engine.SLOTS.indexOf(el.value) >= 0) {
+          _ui.simpleRecSlot = el.value;
+          render();
+          $("buildWorkspace").querySelector("[data-mb-simple-rec-slot]").focus();
+        }
+        return;
+      }
+      if (el.hasAttribute("data-burning-date") || el.hasAttribute("data-burning-slot")) {
+        var expiry = global.TWState.getActiveProfile().burningExpiry || { date: "", replacements: {} };
+        var burningSlot = el.getAttribute("data-burning-slot");
+        if (burningSlot) expiry.replacements[burningSlot] = el.value;
+        else expiry.date = el.value;
+        global.TWState.saveBurningExpiry(expiry);
+        render();
+        var panel = $("burningExpiryPanel");
+        var controls = panel.querySelectorAll("[data-burning-date], [data-burning-slot]");
+        Array.prototype.some.call(controls, function (control) {
+          if (control.getAttribute("data-burning-slot") !== burningSlot) return false;
+          control.focus({ preventScroll: true });
+          return true;
+        });
+        return;
+      }
       if (el.hasAttribute("data-mb-pt-keep")) {
         _ui.presetTryOnModal.keepExt = Boolean(el.checked);
         return;
@@ -2680,8 +3011,16 @@
       var typeCfg = types.find(function (t) { return t.id === p.calcType; }) || types[0];
       var changed = false;
       var beforeEditSnap = null;
+      var previousIdentity = null;
+      if (simple && (el.dataset.mbField === "character" || el.dataset.mbField === "calcType")) {
+        previousIdentity = {};
+        Object.keys(b.presets).forEach(function (key) {
+          var original = b.presets[key];
+          previousIdentity[key] = { stats: original.stats, character: original.character, calcType: original.calcType };
+        });
+      }
       if (!el.dataset.mbRank && !el.dataset.mbRankBool) {
-        beforeEditSnap = engine.evaluateBuild(p);
+        beforeEditSnap = engine.evaluateBuild(simple ? engine.clone(p) : p);
       }
 
       if (el.dataset.mbRankBool) {
@@ -3002,7 +3341,8 @@
       if (changed) {
         if (beforeEditSnap) _ui.prevEvalSnap = beforeEditSnap;
         var isUiOnlyChange = Boolean(el.dataset.mbRank || el.dataset.mbRankBool);
-        engine.saveBuildState(b, isUiOnlyChange ? { skipSync: true } : undefined);
+        if (previousIdentity) adjustSimpleIdentity(b, previousIdentity, types);
+        engine.saveBuildState(b, { skipSync: isUiOnlyChange, preserveBuild: simple });
         render();
       }
     });
@@ -3134,7 +3474,7 @@
     if (!_escBound) {
       _escBound = true;
       document.addEventListener("keydown", function (e) {
-        if (e.key !== "Escape") return;
+        if (e.key !== "Escape" || global.TWState.getBuildViewMode() === "simple") return;
         if (e.isComposing || e.keyCode === 229) return;
         if (_ui.extPickerModal.open || _ui.presetTryOnModal.open) {
           e.preventDefault();
@@ -3171,6 +3511,7 @@
   }
 
   function openDopingModal(tab) {
+    showExpertMode();
     var b = engine.getBuildState();
     var p = b.presets[String(b.activePreset)];
     var snap = engine.evaluateBuild(p);
@@ -3234,6 +3575,7 @@
   };
 
   global.TWBuild = {
+    showSharedComparison: showSharedComparison,
     CHAR_EQUIP_RULES: engine.CHAR_EQUIP_RULES,
     ARTIFACT_TYPE_RULES: engine.ARTIFACT_TYPE_RULES,
     BATTLE_BUFF_ITEMS: engine.BATTLE_BUFF_ITEMS,
@@ -3264,7 +3606,9 @@
     getIncompatibleSlots: engine.getIncompatibleSlots,
     applyItemToBuildSlot: engine.applyItemToBuildSlot,
     compareEnchantStagesForSlot: recommend.compareEnchantStagesForSlot,
-    evaluateBuild: engine.evaluateBuild,
+    evaluateBuild: function (preset) {
+      return engine.evaluateBuild(preset && global.TWState.getBuildViewMode() === "simple" ? engine.clone(preset) : preset);
+    },
     rankAbilitiesForSlot: recommend.rankAbilitiesForSlot,
     rankItemsForSlot: recommend.rankItemsForSlot,
     rankOptionsForSlot: recommend.rankOptionsForSlot,

@@ -118,6 +118,7 @@
   }
 
   var _state = null;
+  var _routineQuests = [];
   var _wasFreshLoad = false;
   var LOCAL_BACKUP_API = "/api/local-backup";
   var IDB_NAME = "tw_db_local_backup_v1";
@@ -639,10 +640,27 @@
       rankGroupFilter: typeof b.rankGroupFilter === "string" && b.rankGroupFilter.trim() ? b.rankGroupFilter.trim() : "전체",
       presets: {
         "1": normalizeBuildPreset(prRaw["1"], "보스 세팅", job, savedVersion),
-        "2": normalizeBuildPreset(prRaw["2"], "사냥 세팅", job, savedVersion),
-        "3": normalizeBuildPreset(prRaw["3"], "비교용 세팅", job, savedVersion)
+        "2": normalizeReferencePreset(prRaw["2"], "사냥 세팅", job, savedVersion),
+        "3": normalizeReferencePreset(prRaw["3"], "비교용 세팅", job, savedVersion)
       }
     };
+  }
+
+  function normalizeReferencePreset(raw, label, job, savedVersion) {
+    var reference = raw && raw.sharedReference === true && raw.character !== "미지정" && TW_CHARACTERS.indexOf(raw.character) >= 0;
+    var preset = normalizeBuildPreset(raw, label, reference ? raw.character : job, savedVersion);
+    if (reference) preset.sharedReference = true;
+    return preset;
+  }
+
+  function saveReferencePreset(key, raw) {
+    if ((key !== "2" && key !== "3") || !raw || raw.character === "미지정" || TW_CHARACTERS.indexOf(raw.character) < 0) return false;
+    var profile = getActiveProfile();
+    var preset = normalizeBuildPreset(raw, "참고 세팅", raw.character);
+    preset.sharedReference = true;
+    profile.build.presets[key] = preset;
+    save();
+    return true;
   }
 
   function createDefaultDamagePreset() {
@@ -1384,6 +1402,7 @@
       burningMode: "burning",
       spendStyle: "value",
       pinnedAt: "",
+      homeTargetId: "",
       customCostsEok: {},
       customCuts: {},
       manualDoneIds: []
@@ -1399,6 +1418,7 @@
       budgetEok: Math.max(0, toFiniteNumber(r.budgetEok, def.budgetEok)),
       burningMode: r.burningMode === "noburning" ? "noburning" : "burning",
       spendStyle: allowedSpend.indexOf(r.spendStyle) >= 0 ? r.spendStyle : "value",
+      homeTargetId: typeof r.homeTargetId === "string" ? r.homeTargetId.slice(0, 120) : "",
       pinnedAt: typeof r.pinnedAt === "string" ? r.pinnedAt : "",
       customCostsEok: r.customCostsEok && typeof r.customCostsEok === "object" ? r.customCostsEok : {},
       customCuts: r.customCuts && typeof r.customCuts === "object" ? r.customCuts : {},
@@ -1546,7 +1566,7 @@
       var activeKey = String(profile.build.activePreset || 1);
       ["1", "2", "3"].forEach(function (pk) {
         var pr = profile.build.presets[pk];
-        if (!pr) return;
+        if (!pr || (pk !== "1" && pr.sharedReference)) return;
         if (safeJob !== "미지정") setBuildCharacter(pr, safeJob);
         if (pk === activeKey || o.jobChanged || o.syncAllPresets) {
           setBuildCalcType(pr, safeCalcType);
@@ -1563,6 +1583,51 @@
     return profile;
   }
 
+  function normalizeBurningExpiry(raw) {
+    var r = raw || {};
+    var date = typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : "";
+    if (date) {
+      var parsed = new Date(date + "T00:00:00Z");
+      if (!isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) date = "";
+    }
+    var replacements = {};
+    CALC_SLOTS.forEach(function (slot) {
+      var id = r.replacements && r.replacements[slot];
+      if (typeof id === "string" && id.length <= 120 && id) replacements[slot] = id;
+    });
+    return { date: date, replacements: replacements };
+  }
+
+  function saveBurningExpiry(value) {
+    var profile = getActiveProfile();
+    profile.burningExpiry = normalizeBurningExpiry(value);
+    save();
+    return profile.burningExpiry;
+  }
+
+  function getHomeHistory(profile) {
+    var raw = profile.homeHistory || {};
+    var result = {};
+    ["search", "tool"].forEach(function (kind) {
+      result[kind] = uniqueArray(raw[kind]).filter(function (value) {
+        return typeof value === "string" && value.trim() && value.length <= 120;
+      }).slice(0, 5);
+    });
+    return result;
+  }
+
+  function recordHomeHistory(kind, value) {
+    if (kind !== "search" && kind !== "tool") return;
+    var entry = String(value || "").trim().slice(0, 120);
+    if (!entry) return;
+    var profile = getActiveProfile();
+    var history = getHomeHistory(profile);
+    if (history[kind][0] === entry) return;
+    history[kind] = [entry].concat(history[kind].filter(function (previous) { return previous !== entry; })).slice(0, 5);
+    profile.homeHistory = history;
+    save();
+  }
+
   function createProfile(id, name, job, now, extra) {
     var safeJob = TW_CHARACTERS.indexOf(job) >= 0 ? job : "미지정";
     var ex = extra && typeof extra === "object" ? extra : {};
@@ -1576,6 +1641,7 @@
       job: safeJob,
       role: safeRole,
       pinned: Boolean(ex.pinned),
+      buildViewMode: "expert",
       calcType: "",
       attackStyle: "",
       buildSpec: "",
@@ -1593,6 +1659,8 @@
       calc: initCalc,
       build: build,
       routine: createDefaultRoutineState(),
+      burningExpiry: normalizeBurningExpiry(),
+      bossCombatLogs: [],
       plan: createDefaultPlanState()
     };
     syncProfileStyle(prof, { job: safeJob, buildSpec: ex.buildSpec, attackStyle: ex.attackStyle, calcType: rawStyle, syncAllPresets: true });
@@ -1666,6 +1734,7 @@
       job: safeJob,
       role: safeRole,
       pinned: Boolean(p.pinned),
+      buildViewMode: p.buildViewMode === "simple" ? "simple" : "expert",
       calcType: ALLOWED_BUILD_CALC_TYPES.indexOf(p.calcType) >= 0 ? p.calcType : fallbackCalcType,
       attackStyle: rawNormStyle || fallbackCalcType,
       buildSpec: typeof p.buildSpec === "string" ? p.buildSpec : "",
@@ -1683,6 +1752,11 @@
       calc: normalizeCalcState(p.calc),
       build: build,
       routine: normalizeRoutineState(p.routine),
+      homeRoutine: p.homeRoutine ? normalizeHomeRoutine(p.homeRoutine) : undefined,
+      burningExpiry: normalizeBurningExpiry(p.burningExpiry),
+      bossCombatLogs: normalizeBossCombatLogs(p.bossCombatLogs),
+      homeHistory: getHomeHistory(p),
+      itemPlan: global.TWItemPlanner ? global.TWItemPlanner.normalize(p.itemPlan) : p.itemPlan,
       plan: normalizePlanState(p.plan)
     };
     syncProfileStyle(prof, {
@@ -1692,6 +1766,93 @@
       calcType: prof.calcType
     });
     return prof;
+  }
+
+  function getCombatBosses() {
+    var data = global.TW_FALLBACK_DATA || {};
+    return ((data.monsters || {}).monsters || []).filter(function (monster) {
+      return monster.entityType === "boss";
+    });
+  }
+
+  function isCombatBossId(id) {
+    var data = global.TW_FALLBACK_DATA || {};
+    return typeof id === "string" && getCombatBosses().concat((data.guideData || {}).bosses || []).some(function (boss) {
+      return boss.id === id;
+    });
+  }
+
+  function normalizeBossCombatLog(raw, id) {
+    if (!raw || typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,80}$/.test(id) || !isCombatBossId(raw.bossId)) return null;
+    var date = raw.date;
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    var day = new Date(date + "T00:00:00Z");
+    if (!isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== date) return null;
+    if (typeof raw.cleared !== "boolean" || (raw.partyType !== "solo" && raw.partyType !== "party") ||
+        typeof raw.durationSec !== "number" || raw.durationSec % 1 !== 0 || raw.durationSec < 1 || raw.durationSec > 86400) return null;
+    var snapshot = {};
+    if (!raw.specSnapshot || !["acc", "crit", "totalCoeff", "etaLevel"].every(function (key) {
+      var value = raw.specSnapshot[key];
+      if (typeof value !== "number" || !isFinite(value)) return false;
+      snapshot[key] = value;
+      return true;
+    })) return null;
+    return {
+      id: id,
+      bossId: raw.bossId,
+      date: date,
+      cleared: raw.cleared,
+      durationSec: raw.durationSec,
+      partyType: raw.partyType,
+      specSnapshot: snapshot,
+      memo: typeof raw.memo === "string" ? raw.memo.replace(/[\r\n\u2028\u2029]+/g, " ").trim().slice(0, 120) : ""
+    };
+  }
+
+  function normalizeBossCombatLogs(raw) {
+    var seen = Object.create(null);
+    return (Array.isArray(raw) ? raw : []).map(function (entry) {
+      var log = normalizeBossCombatLog(entry, entry && entry.id);
+      if (!log || seen[log.id]) return null;
+      seen[log.id] = true;
+      return log;
+    }).filter(Boolean);
+  }
+
+  function getBossCombatLogs(bossId) {
+    var logs = getActiveProfile().bossCombatLogs || [];
+    return JSON.parse(JSON.stringify(logs.filter(function (log) { return !bossId || log.bossId === bossId; })));
+  }
+
+  function saveBossCombatLog(raw, id) {
+    var profile = getActiveProfile();
+    var logs = profile.bossCombatLogs || [];
+    var index = -1;
+    if (id !== undefined) {
+      index = logs.map(function (log) { return log.id; }).indexOf(id);
+      if (index < 0 || !raw || raw.bossId !== logs[index].bossId) return null;
+    } else {
+      var prefix = "combat_" + Date.now() + "_";
+      var suffix = logs.length;
+      do { id = prefix + suffix++; } while (logs.some(function (log) { return log.id === id; }));
+    }
+    var log = normalizeBossCombatLog(raw, id);
+    if (!log) return null;
+    if (index < 0) logs.push(log);
+    else logs[index] = log;
+    profile.bossCombatLogs = logs;
+    save();
+    return JSON.parse(JSON.stringify(log));
+  }
+
+  function deleteBossCombatLog(id) {
+    var profile = getActiveProfile();
+    var logs = profile.bossCombatLogs || [];
+    var remaining = logs.filter(function (log) { return log.id !== id; });
+    if (remaining.length === logs.length) return false;
+    profile.bossCombatLogs = remaining;
+    save();
+    return true;
   }
 
   function safeParseJson(str) {
@@ -1775,6 +1936,7 @@
       _state = {
         schemaVersion: SCHEMA_VERSION,
         updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
+        itemShared: global.TWItemPlanner ? global.TWItemPlanner.normalizeGroups(raw.itemShared) : raw.itemShared,
         activeProfileId: activeExists ? raw.activeProfileId : profiles[0].id,
         theme: raw.theme === "dark" ? "dark" : "light",
         profiles: profiles
@@ -1786,6 +1948,9 @@
       save({ preserveTimestamp: true });
     }
 
+    if (questsDb && questsDb.length) _routineQuests = questsDb;
+    checkAutoReset(questsDb, refDate);
+    migrateHomeRoutines(refDate);
     return _state;
   }
 
@@ -1850,6 +2015,8 @@
   function checkAutoReset(questsDb, now) {
     var st = getState();
     var refDate = now instanceof Date ? now : new Date();
+    if (questsDb && questsDb.length) _routineQuests = questsDb;
+    var availableQuests = _routineQuests.length ? _routineQuests : ((global.TW_FALLBACK_DATA || {}).quests || []);
     var currentDailyKey = getKstDailyKey(refDate);
     var currentWeeklyKey = getKstWeeklyKey(refDate);
     var activeId = st.activeProfileId;
@@ -1862,7 +2029,8 @@
       if (p.lastDailyKey !== currentDailyKey) {
         if (p.dailyDoneIds.length > 0 && p.id === activeId) activeDailyReset = true;
         p.dailyDoneIds = [];
-        clearStepsForCycle(p, questsDb, "daily");
+        clearHomeRoutineCycle(p.homeRoutine, true);
+        clearStepsForCycle(p, availableQuests, "daily");
         p.lastDailyKey = currentDailyKey;
         changed = true;
       }
@@ -1872,7 +2040,8 @@
         p.routine = normalizeRoutineState(p.routine);
         p.routine.dailyDays = {};
         p.routine.weeklyCounts = {};
-        clearStepsForCycle(p, questsDb, "weekly");
+        clearHomeRoutineCycle(p.homeRoutine, false);
+        clearStepsForCycle(p, availableQuests, "weekly");
         p.lastWeeklyKey = currentWeeklyKey;
         changed = true;
       }
@@ -1913,8 +2082,10 @@
   function isDoneNow(quest, profile) {
     if (!quest) return false;
     var p = profile || getActiveProfile();
-    if (quest.cycleType === "daily") return p.dailyDoneIds.indexOf(quest.id) >= 0;
-    if (quest.cycleType === "weekly") return p.weeklyDoneIds.indexOf(quest.id) >= 0;
+    if (quest.cycleType === "daily" || quest.cycleType === "weekly") {
+      checkAutoReset();
+      return (quest.cycleType === "daily" ? p.dailyDoneIds : p.weeklyDoneIds).indexOf(quest.id) >= 0;
+    }
     return p.completedIds.indexOf(quest.id) >= 0;
   }
 
@@ -1961,8 +2132,9 @@
       addUnique(profile.dailyDoneIds, quest.id);
       addUnique(profile.achievedIds, quest.id);
     } else if (quest.cycleType === "weekly") {
-      addUnique(profile.weeklyDoneIds, quest.id);
-      addUnique(profile.achievedIds, quest.id);
+      var meta = global.TWRoutine && global.TWRoutine.getMeta(quest.id);
+      var max = meta ? meta.weeklyMax : 1;
+      applyRoutineWeeklyCount(profile, quest.id, max, max);
     } else {
       addUnique(profile.completedIds, quest.id);
     }
@@ -1970,6 +2142,7 @@
   }
 
   function toggleComplete(quest) {
+    checkAutoReset(null);
     if (!quest) return false;
     var p = getActiveProfile();
     var nowDone = false;
@@ -1995,7 +2168,7 @@
       }
     } else if (quest.cycleType === "weekly") {
       if (p.weeklyDoneIds.indexOf(quest.id) >= 0) {
-        removeValue(p.weeklyDoneIds, quest.id);
+        applyRoutineWeeklyCount(p, quest.id, 0, 1);
         // Keep achievedIds so downstream unlocks do NOT re-lock!
         nowDone = false;
       } else {
@@ -2034,6 +2207,7 @@
 
   function toggleStep(quest, stepNum) {
     if (!quest) return;
+    checkAutoReset();
     var p = getActiveProfile();
     var key = getStepKey(quest.id, stepNum);
     if (p.completedSteps.indexOf(key) >= 0) {
@@ -2050,6 +2224,7 @@
 
   function toggleAllSteps(quest) {
     if (!quest) return;
+    checkAutoReset();
     var p = getActiveProfile();
     var prog = getStepProgress(quest, p);
     if (prog.total > 0 && prog.done === prog.total) {
@@ -2061,6 +2236,7 @@
   }
 
   function completeWithAncestors(quest, ancestors) {
+    checkAutoReset(null);
     if (!quest) return;
     var p = getActiveProfile();
     if (Array.isArray(ancestors)) {
@@ -2092,12 +2268,14 @@
         if (nextArr.length > 0) p.routine.dailyDays[qid] = nextArr;
         else delete p.routine.dailyDays[qid];
       });
+      clearHomeRoutineCycle(p.homeRoutine, true);
       clearStepsForCycle(p, questsDb, "daily");
       p.lastDailyKey = getKstDailyKey(refDate);
     } else if (type === "weekly") {
       p.weeklyDoneIds = [];
       p.routine.dailyDays = {};
       p.routine.weeklyCounts = {};
+      clearHomeRoutineCycle(p.homeRoutine, false);
       clearStepsForCycle(p, questsDb, "weekly");
       p.lastWeeklyKey = getKstWeeklyKey(refDate);
     } else if (type === "all") {
@@ -2107,13 +2285,157 @@
       p.weeklyDoneIds = [];
       p.completedSteps = [];
       p.routine = createDefaultRoutineState();
+      clearHomeRoutineCycle(p.homeRoutine, true);
+      clearHomeRoutineCycle(p.homeRoutine, false);
       p.lastDailyKey = getKstDailyKey(refDate);
       p.lastWeeklyKey = getKstWeeklyKey(refDate);
     }
     save();
   }
 
+  // Only bind home rows that represent the same completion or counter.
+  var HOME_ROUTINE_LINKS = {
+    d_eta_lapis: ["eta_system", 1, true],
+    d_excavation: ["excavation", 1, true],
+    d_mining: ["architect_mine", 1, true],
+    w_army_train: ["army_training", 7],
+    w_siokahn_odin: ["shiokan_odin", 7],
+    w_eclipse_raid: ["eclipse_raid", 7],
+    w_shinjo: ["shinjo_nest", 7],
+    w_lumina: ["lumina_corridor", 1],
+    w_emotion_chamber: ["emotion_chamber", 3],
+    w_abandon: ["abandon_road", 30],
+    o_agnes: ["rune_agnes", 7],
+    o_catacomb: ["catacomb", 5],
+    o_final_battle: ["final_battle", 1]
+  };
+
+  function normalizeHomeRoutine(raw) {
+    var home = raw && typeof raw === "object" ? raw : {};
+    var result = {};
+    ["done", "counts", "hidden", "difficulties", "closing", "crown"].forEach(function (key) {
+      result[key] = home[key] && typeof home[key] === "object" && !Array.isArray(home[key])
+        ? JSON.parse(JSON.stringify(home[key])) : {};
+    });
+    result.customTasks = Array.isArray(home.customTasks) ? JSON.parse(JSON.stringify(home.customTasks)) : [];
+    ["content", "item", "exp"].forEach(function (key) {
+      result.crown[key] = Math.min(key === "content" ? 30000 : 10000, Math.max(0, toFiniteNumber(result.crown[key], 0)));
+    });
+    result.crown.apeteriaHard = Boolean(result.crown.apeteriaHard);
+    result.crown.finalBattle = Boolean(result.crown.finalBattle);
+    result.closing.elsoCap = Boolean(result.closing.elsoCap);
+    result.closing.essenceBuff = Boolean(result.closing.essenceBuff);
+    return result;
+  }
+
+  function clearHomeRoutineCycle(home, daily) {
+    if (!home) return;
+    var dailyIds = home.customTasks.filter(function (task) { return task.group === "daily"; }).map(function (task) { return task.id; });
+    ["done", "counts"].forEach(function (key) {
+      Object.keys(home[key]).forEach(function (id) {
+        if ((id.indexOf("d_") === 0 || dailyIds.indexOf(id) >= 0) === daily) delete home[key][id];
+      });
+    });
+    if (!daily) {
+      home.crown = normalizeHomeRoutine().crown;
+      home.closing.elsoCap = false;
+      delete home.closing.elsoProgress;
+    }
+  }
+
+  function legacyHomeWeekKey(now) {
+    var d = new Date(now.getTime() + 9 * 3600000);
+    d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+    var start = Date.UTC(d.getUTCFullYear(), 0, 1);
+    return d.getUTCFullYear() + "-W" + pad2(Math.ceil(((d - start) / 86400000 + 1) / 7));
+  }
+
+  function readLinkedHomeCount(p, link, today) {
+    if (link[2]) {
+      return p.dailyDoneIds.indexOf(link[0]) >= 0 || (p.routine.dailyDays[link[0]] || []).indexOf(today) >= 0 ? 1 : 0;
+    }
+    return p.weeklyDoneIds.indexOf(link[0]) >= 0 ? link[1] : Math.min(link[1], p.routine.weeklyCounts[link[0]] || 0);
+  }
+
+  function applyLinkedHomeCount(p, link, count, today) {
+    var id = link[0];
+    if (link[2]) {
+      var days = p.routine.dailyDays[id] || [];
+      if (count) {
+        addUnique(days, today);
+        days.sort(function (a, b) { return a - b; });
+        p.routine.dailyDays[id] = days;
+        addUnique(p.dailyDoneIds, id);
+      } else {
+        removeValue(days, today);
+        if (!days.length) delete p.routine.dailyDays[id];
+        removeValue(p.dailyDoneIds, id);
+      }
+    } else {
+      applyRoutineWeeklyCount(p, id, count, link[1]);
+    }
+    if (count) addUnique(p.achievedIds, id);
+  }
+
+  function migrateHomeRoutines(now) {
+    var store = safeParseJson(global.localStorage.getItem("tw_db_home_checklist_v1"));
+    var changed = false;
+    _state.profiles.forEach(function (p) {
+      if (p.homeRoutine) return;
+      var raw = store && store.profiles && store.profiles[p.id];
+      if (!raw) return;
+      var home = normalizeHomeRoutine(raw);
+      if (raw.dayKey && raw.dayKey !== getKstDailyKey(now)) clearHomeRoutineCycle(home, true);
+      if (raw.weekKey && raw.weekKey !== legacyHomeWeekKey(now)) clearHomeRoutineCycle(home, false);
+      var today = getKstWeekdayIndex(now);
+      Object.keys(HOME_ROUTINE_LINKS).forEach(function (id) {
+        var link = HOME_ROUTINE_LINKS[id];
+        var count = home.done[id] ? link[1] : Math.min(link[1], Math.max(0, Number(home.counts[id]) || 0));
+        if (count > readLinkedHomeCount(p, link, today)) applyLinkedHomeCount(p, link, count, today);
+        delete home.done[id];
+        delete home.counts[id];
+      });
+      p.homeRoutine = home;
+      changed = true;
+    });
+    if (changed) save();
+  }
+
+  function getHomeRoutine(profileId) {
+    checkAutoReset();
+    var p = getProfiles().filter(function (profile) { return profile.id === profileId; })[0] || getActiveProfile();
+    var home = normalizeHomeRoutine(p.homeRoutine);
+    home.dayKey = p.lastDailyKey;
+    home.weekKey = p.lastWeeklyKey;
+    var today = getKstWeekdayIndex();
+    Object.keys(HOME_ROUTINE_LINKS).forEach(function (id) {
+      var link = HOME_ROUTINE_LINKS[id];
+      home.counts[id] = readLinkedHomeCount(p, link, today);
+      home.done[id] = home.counts[id] >= link[1];
+    });
+    return home;
+  }
+
+  function saveHomeRoutine(profileId, home) {
+    checkAutoReset();
+    var p = getProfiles().filter(function (profile) { return profile.id === profileId; })[0] || getActiveProfile();
+    if (home.dayKey !== p.lastDailyKey || home.weekKey !== p.lastWeeklyKey) return false;
+    var next = normalizeHomeRoutine(home);
+    var today = getKstWeekdayIndex();
+    Object.keys(HOME_ROUTINE_LINKS).forEach(function (id) {
+      var link = HOME_ROUTINE_LINKS[id];
+      var count = next.done[id] ? link[1] : Math.min(link[1], Math.max(0, Number(next.counts[id]) || 0));
+      if (count !== readLinkedHomeCount(p, link, today)) applyLinkedHomeCount(p, link, count, today);
+      delete next.done[id];
+      delete next.counts[id];
+    });
+    p.homeRoutine = next;
+    save();
+    return true;
+  }
+
   function getRoutineState(profile) {
+    checkAutoReset(null);
     var p = profile || getActiveProfile();
     p.routine = normalizeRoutineState(p.routine);
     return p.routine;
@@ -2134,6 +2456,7 @@
   }
 
   function toggleRoutineDailyDay(quest, dayIdx, now) {
+    checkAutoReset(null, now);
     if (!quest) return false;
     var p = getActiveProfile();
     p.routine = normalizeRoutineState(p.routine);
@@ -2168,23 +2491,33 @@
   }
 
   function setRoutineWeeklyCount(quest, count, maxCount) {
+    return updateRoutineWeeklyCount(quest, maxCount, function () { return count; });
+  }
+
+  function adjustRoutineWeeklyCount(quest, delta, maxCount) {
+    return updateRoutineWeeklyCount(quest, maxCount, function (current, max) {
+      return delta === null ? (current >= max ? 0 : max) : current + delta;
+    });
+  }
+
+  function updateRoutineWeeklyCount(quest, maxCount, nextCount) {
+    checkAutoReset();
     if (!quest) return 0;
     var p = getActiveProfile();
-    p.routine = normalizeRoutineState(p.routine);
     var maxC = Math.max(1, Math.round(Number(maxCount) || 1));
-    var nextC = Math.max(0, Math.min(maxC, Math.round(Number(count) || 0)));
-    if (nextC > 0) p.routine.weeklyCounts[quest.id] = nextC;
-    else delete p.routine.weeklyCounts[quest.id];
-
-    if (nextC >= maxC) {
-      addUnique(p.weeklyDoneIds, quest.id);
-      addUnique(p.achievedIds, quest.id);
-    } else {
-      removeValue(p.weeklyDoneIds, quest.id);
-      if (nextC > 0) addUnique(p.achievedIds, quest.id);
-    }
+    var current = p.weeklyDoneIds.indexOf(quest.id) >= 0 ? maxC : (p.routine.weeklyCounts[quest.id] || 0);
+    var nextC = Math.max(0, Math.min(maxC, Math.round(Number(nextCount(current, maxC)) || 0)));
+    applyRoutineWeeklyCount(p, quest.id, nextC, maxC);
     save();
     return nextC;
+  }
+
+  function applyRoutineWeeklyCount(p, id, count, maxCount) {
+    if (count > 0) p.routine.weeklyCounts[id] = count;
+    else delete p.routine.weeklyCounts[id];
+    if (count >= maxCount) addUnique(p.weeklyDoneIds, id);
+    else removeValue(p.weeklyDoneIds, id);
+    if (count > 0) addUnique(p.achievedIds, id);
   }
 
   function generateProfileId() {
@@ -2296,6 +2629,7 @@
     cloned.name = ((src.name || "캐릭터") + " (복사)").slice(0, 24);
     cloned.role = src.role === "main" ? "sub" : src.role;
     cloned.pinned = false;
+    delete cloned.itemPlan;
     var normalized = normalizeProfile(cloned, refDate);
     st.profiles.splice(srcIdx + 1, 0, normalized);
     st.activeProfileId = normalized.id;
@@ -2486,6 +2820,7 @@
   }
 
   function exportBackup() {
+    checkAutoReset(null);
     var st = getState();
     return {
       app: "tw-db",
@@ -2493,6 +2828,8 @@
       schemaVersion: SCHEMA_VERSION,
       activeProfileId: st.activeProfileId,
       theme: st.theme,
+      itemShared: st.itemShared,
+      market: global.TWMarket && global.TWMarket.exportBackup ? global.TWMarket.exportBackup() : undefined,
       profiles: JSON.parse(JSON.stringify(st.profiles))
     };
   }
@@ -2512,10 +2849,12 @@
     _state = {
       schemaVersion: SCHEMA_VERSION,
       updatedAt: typeof jsonObj.exportedAt === "string" && jsonObj.exportedAt ? jsonObj.exportedAt : new Date().toISOString(),
+      itemShared: global.TWItemPlanner ? global.TWItemPlanner.normalizeGroups(jsonObj.itemShared) : jsonObj.itemShared,
       activeProfileId: activeExists ? jsonObj.activeProfileId : profiles[0].id,
       theme: jsonObj.theme === "dark" ? "dark" : "light",
       profiles: profiles
     };
+    if (jsonObj.market && global.TWMarket && global.TWMarket.importBackup) global.TWMarket.importBackup(jsonObj.market);
     save({ preserveTimestamp: true });
     return _state;
   }
@@ -2681,7 +3020,26 @@
     return { restored: true, source: best.source, exportedAt: best.data.exportedAt || "" };
   }
 
+  function getBuildViewMode() {
+    return getActiveProfile().buildViewMode === "simple" ? "simple" : "expert";
+  }
+
+  function setBuildViewMode(mode) {
+    if (mode !== "simple" && mode !== "expert") return false;
+    getActiveProfile().buildViewMode = mode;
+    save();
+    return true;
+  }
+
   global.TWState = {
+    getCombatBosses: getCombatBosses,
+    isCombatBossId: isCombatBossId,
+    getBossCombatLogs: getBossCombatLogs,
+    saveBossCombatLog: saveBossCombatLog,
+    deleteBossCombatLog: deleteBossCombatLog,
+    saveReferencePreset: saveReferencePreset,
+    getBuildViewMode: getBuildViewMode,
+    setBuildViewMode: setBuildViewMode,
     STORAGE_KEY: STORAGE_KEY,
     TW_CHARACTERS: TW_CHARACTERS,
     TW_PROFILE_ROLES: TW_PROFILE_ROLES,
@@ -2708,6 +3066,9 @@
     saveBuildState: saveBuildState,
     resetBuildState: resetBuildState,
     getPlanState: getPlanState,
+    saveBurningExpiry: saveBurningExpiry,
+    getHomeHistory: getHomeHistory,
+    recordHomeHistory: recordHomeHistory,
     savePlanState: savePlanState,
     resetPlanState: resetPlanState,
     getKstDateParts: getKstDateParts,
@@ -2716,6 +3077,9 @@
     getKstWeeklyKey: getKstWeeklyKey,
     getNextResetSummary: getNextResetSummary,
     getRoutineState: getRoutineState,
+    adjustRoutineWeeklyCount: adjustRoutineWeeklyCount,
+    getHomeRoutine: getHomeRoutine,
+    saveHomeRoutine: saveHomeRoutine,
     saveRoutineOptions: saveRoutineOptions,
     toggleRoutineDailyDay: toggleRoutineDailyDay,
     setRoutineWeeklyCount: setRoutineWeeklyCount,

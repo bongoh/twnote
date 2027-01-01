@@ -967,6 +967,11 @@
     setActiveSubTab: setActiveSubTab,
     getActiveSubTab: getActiveSubTab,
     setSkillChar: setSkillChar,
+    focusSkill: function (charId, name) {
+      _state.skillSearch = name;
+      _state.onlyWithTable = false;
+      setSkillChar(charId);
+    },
     calculateSeedSummary: calculateSeedSummary,
     fmtSeedMan: fmtSeedMan
   };

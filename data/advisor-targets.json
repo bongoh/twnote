@@ -64,7 +64,12 @@
         "mr": 900,
         "hybrid": 1100
       },
-      "note": "주 5회 · 카타콤 훈장(금관장식 교환)"
+      "note": "주 5회 · 카타콤 훈장(금관장식 교환) · Lv.310 입장 퀘스트 완료",
+      "verification": {
+        "entry": "official",
+        "combat": "community",
+        "sourceUrl": "https://tales.nexon.com/News/Update/862"
+      }
     },
     {
       "id": "abyss_normal",
@@ -538,7 +543,12 @@
         "mr": 4310,
         "hybrid": 6080
       },
-      "note": "에타 65+ · 테시스 코어 합 210+ · 주 3회 완주"
+      "note": "에타 65+ · 테시스 코어 합 210+ · 주 3회 완주",
+      "verification": {
+        "entry": "official",
+        "combat": "community",
+        "sourceUrl": "https://tales.nexon.com/News/Update/866"
+      }
     }
   ]
 }

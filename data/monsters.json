@@ -710,11 +710,12 @@
       "questId": "catacomb",
       "entryReqs": {
         "reqQuests": [
-          "catacomb"
+          "catacomb_entry"
         ],
         "etaLv": null,
         "runeLv": null,
-        "coreSum": null
+        "coreSum": null,
+        "minLevel": 310
       },
       "cuts": {
         "effDef": 7000,
@@ -737,7 +738,12 @@
       },
       "hazardTags": [],
       "isNewbieWall": false,
-      "gimmickOneLiner": "카타콤 지옥 공통 컷(명중 1,050 / 크리 1,800) · 장판 회피 및 금관 장식 파밍."
+      "gimmickOneLiner": "카타콤 지옥 공통 컷(명중 1,050 / 크리 1,800) · 장판 회피 및 금관 장식 파밍.",
+      "verification": {
+        "entry": "official",
+        "combat": "community",
+        "sourceUrl": "https://tales.nexon.com/News/Update/862"
+      }
     },
     {
       "id": "catacomb_moros",
@@ -757,11 +763,12 @@
       "questId": "catacomb",
       "entryReqs": {
         "reqQuests": [
-          "catacomb"
+          "catacomb_entry"
         ],
         "etaLv": null,
         "runeLv": null,
-        "coreSum": null
+        "coreSum": null,
+        "minLevel": 310
       },
       "cuts": {
         "effDef": 7000,
@@ -784,7 +791,12 @@
       },
       "hazardTags": [],
       "isNewbieWall": false,
-      "gimmickOneLiner": "카타콤 지옥 공통 컷(명중 1,050 / 크리 1,800) · 연속 장판만 피하면 무난."
+      "gimmickOneLiner": "카타콤 지옥 공통 컷(명중 1,050 / 크리 1,800) · 연속 장판만 피하면 무난.",
+      "verification": {
+        "entry": "official",
+        "combat": "community",
+        "sourceUrl": "https://tales.nexon.com/News/Update/862"
+      }
     },
     {
       "id": "catacomb_nyx",
@@ -804,11 +816,12 @@
       "questId": "catacomb",
       "entryReqs": {
         "reqQuests": [
-          "catacomb"
+          "catacomb_entry"
         ],
         "etaLv": null,
         "runeLv": null,
-        "coreSum": null
+        "coreSum": null,
+        "minLevel": 310
       },
       "cuts": {
         "effDef": 7000,
@@ -831,7 +844,12 @@
       },
       "hazardTags": [],
       "isNewbieWall": false,
-      "gimmickOneLiner": "카타콤 지옥 최종 보스 · 공통 컷 상속 (세부 개별 패턴 수치 비공개)."
+      "gimmickOneLiner": "카타콤 지옥 최종 보스 · 공통 컷 상속 (세부 개별 패턴 수치 비공개).",
+      "verification": {
+        "entry": "official",
+        "combat": "community",
+        "sourceUrl": "https://tales.nexon.com/News/Update/862"
+      }
     },
     {
       "id": "alecto_rage",
@@ -3311,7 +3329,13 @@
         ],
         "etaLv": 65,
         "runeLv": null,
-        "coreSum": 210
+        "coreSum": 210,
+        "minLevel": 310,
+        "statCut": {
+          "single": 3900,
+          "mr": 4310,
+          "hybrid": 6080
+        }
       },
       "cuts": {
         "effDef": 24500,
@@ -3338,7 +3362,13 @@
         "spec_wall"
       ],
       "isNewbieWall": true,
-      "gimmickOneLiner": "에타 65+ · 코어합 210+ · 주 3회 · 주화단과 주간 SEED 한도 공유!"
+      "gimmickOneLiner": "에타 65+ · 코어합 210+ · 주 3회 · 주화단과 주간 SEED 한도 공유!",
+      "soloOnly": true,
+      "verification": {
+        "entry": "official",
+        "combat": "community",
+        "sourceUrl": "https://tales.nexon.com/News/Update/866"
+      }
     },
     {
       "id": "fb_golon",

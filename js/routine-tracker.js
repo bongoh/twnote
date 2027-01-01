@@ -219,46 +219,31 @@
     return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : fallback;
   }
 
-  function getActiveSpec(profile) {
-    var p = profile || (global.TWState && global.TWState.getActiveProfile ? global.TWState.getActiveProfile() : null);
-    var level = 310, etaLevel = 0, runeLevel = 1;
-    var buildAcc = 0, buildCrit = 0, totalCoeff = 0;
-    if (p && p.build && p.build.presets) {
-      var preset = p.build.presets[String(p.build.activePreset || 1)];
-      if (preset) {
-        level = Number(preset.level) || 310;
-        etaLevel = parseEtaLevel(preset.etaLevel, 0);
-        runeLevel = Number(preset.runeLevel) || 1;
-        if (global.TWBuild && typeof global.TWBuild.evaluateBuild === "function") {
-          var ev = global.TWBuild.evaluateBuild(preset);
-          buildAcc = Math.round(ev.totals.acc || 0);
-          buildCrit = Math.round(ev.totals.crit || 0);
-          totalCoeff = Math.round(ev.totals.totalCoeff || 0);
-        }
-      }
-    }
-    var qs = p && p.quickSpec && typeof p.quickSpec === "object" ? p.quickSpec : null;
-    if (qs && qs.useOverride) {
-      return {
-        level: level,
-        etaLevel: etaLevel,
-        runeLevel: runeLevel,
-        acc: Math.round(Number(qs.acc) || 0),
-        crit: Math.round(Number(qs.crit) || 0),
-        totalCoeff: totalCoeff,
-        specSource: "빠른 입력",
-        buildAcc: buildAcc,
-        buildCrit: buildCrit
-      };
-    }
+  function getActiveSpec(profile, presetOverride, evaluated) {
+    var p = profile || (global.TWState && global.TWState.getActiveProfile());
+    var build = p && p.build;
+    var preset = presetOverride || (build && build.presets && build.presets[String(build.activePreset || 1)]);
+    if (evaluated === undefined && preset && global.TWBuild && typeof global.TWBuild.evaluateBuild === "function") evaluated = global.TWBuild.evaluateBuild(preset);
+    var totals = (evaluated && evaluated.totals) || {};
+    var inner = preset && preset.inner;
+    var calcType = preset && preset.calcType;
+    var quick = p && p.quickSpec;
+    var override = Boolean(quick && quick.useOverride);
+    var buildAcc = totals.acc == null ? null : Math.round(totals.acc);
+    var buildCrit = totals.crit == null ? null : Math.round(totals.crit);
     return {
-      level: level,
-      etaLevel: etaLevel,
-      runeLevel: runeLevel,
-      acc: buildAcc,
-      crit: buildCrit,
-      totalCoeff: totalCoeff,
-      specSource: "내 캐릭터",
+      level: preset && preset.level != null ? Number(preset.level) : null,
+      etaLevel: preset && preset.etaLevel != null ? parseEtaLevel(preset.etaLevel, null) : null,
+      runeLevel: preset && preset.runeLevel != null ? Number(preset.runeLevel) : null,
+      acc: override ? Math.round(Number(quick.acc) || 0) : buildAcc,
+      crit: override ? Math.round(Number(quick.crit) || 0) : buildCrit,
+      totalCoeff: totals.totalCoeff == null ? null : Math.round(totals.totalCoeff),
+      townStat: totals.equipP == null || totals.charPrimaryStat == null ? null :
+        Math.round(Number(totals.equipP) + Number(totals.charPrimaryStat)),
+      coreSum: inner ? Number(inner.coreSum) || ((Number(inner.abyssCore) || 0) +
+        (Number(inner.eclipseCore) || 0) + (Number(inner.tesisCore) || 0)) : null,
+      isMr: calcType === "MR", isHybrid: calcType === "PHYSICAL_HYBRID" || calcType === "MBLADE",
+      specSource: override ? "빠른 입력" : "내 캐릭터",
       buildAcc: buildAcc,
       buildCrit: buildCrit
     };
@@ -272,67 +257,127 @@
     };
   }
 
-  function evaluateEligibility(meta, spec, allowCarry) {
-    var entryMissing = [];
-    if (meta.minLevel && spec.level < meta.minLevel) entryMissing.push("Lv." + meta.minLevel);
-    if (meta.minEta && spec.etaLevel < meta.minEta) entryMissing.push("에타 Lv." + meta.minEta);
-    if (meta.minRune && spec.runeLevel < meta.minRune) entryMissing.push("룬 Lv." + meta.minRune);
+  var ENTRY_LABELS = {
+    solo_ready: "자력 도전 가능",
+    party_recommended: "파티 도움 권장",
+    prereq_needed: "선행 퀘스트 확인 필요",
+    entry_blocked: "입장 조건 부족",
+    data_missing: "판정 데이터 부족"
+  };
 
-    if (entryMissing.length > 0) {
-      return {
-        status: "locked",
-        isLit: false,
-        badge: "입장 불가",
-        reason: "필요: " + entryMissing.join(" · "),
-        entryMissing: entryMissing,
-        combatMissing: []
-      };
+  var VERIFICATION_LABELS = {
+    official: "공식 확인", measured: "실측 확인", community: "커뮤니티 권장",
+    estimated: "추정값", reverify: "재검증 필요"
+  };
+
+  function verificationLabel(status) {
+    return VERIFICATION_LABELS[status] || VERIFICATION_LABELS.reverify;
+  }
+
+  function getContent(id, quest, meta) {
+    var data = global.TW_FALLBACK_DATA || {};
+    var quests = data.quests || [];
+    var monsters = (data.monsters || {}).monsters || [];
+    var monster = monsters.filter(function (m) { return m.id === id; })[0];
+    if (!monster && !quest) {
+      monster = monsters.filter(function (m) { return m.advisorTargetId === id; })[0];
     }
-
-    var combatMissing = [];
-    if (meta.minAcc && spec.acc < meta.minAcc) combatMissing.push("명중 -" + (meta.minAcc - spec.acc));
-    if (meta.minCrit && spec.crit < meta.minCrit) combatMissing.push("크리 -" + (meta.minCrit - spec.crit));
-
-    if (combatMissing.length === 0) {
-      return {
-        status: "ready",
-        isLit: true,
-        badge: "자력 가능",
-        reason: meta.soloOnly ? "1인 전용 스펙 충족" : "입장·전투 컷 충족",
-        entryMissing: [],
-        combatMissing: []
-      };
+    if (!quest) {
+      quest = quests.filter(function (q) { return q.id === (monster && monster.questId || id); })[0];
     }
-
-    if (meta.soloOnly) {
-      return {
-        status: "solo_short",
-        isLit: false,
-        badge: "1인 전용 부족",
-        reason: "클팟·쩔 불가 · " + combatMissing.join(" / "),
-        entryMissing: [],
-        combatMissing: combatMissing
+    if (!monster && quest) {
+      var preferred = {
+        mercurial: "mercurial_selion", abyss_treasure: "abyss_hell_apostle2",
+        shinjo_nest: "shinjo_hard", orly_hell_vestige: "orly_hell_boss", eclipse_boss: "eclipse_lokagos",
+        rubicona_end: "joy_normal_boss"
       };
+      monster = monsters.filter(function (m) {
+        return m.id === preferred[quest.id] || (!preferred[quest.id] && m.questId === quest.id);
+      })[0];
     }
+    return { monster: monster, quest: quest, meta: meta || {} };
+  }
 
-    if (allowCarry) {
-      return {
-        status: "carry_ready",
-        isLit: true,
-        badge: "클팟·쩔 가능",
-        reason: "입장 컷 충족 (" + combatMissing.join(" / ") + ")",
-        entryMissing: [],
-        combatMissing: combatMissing
-      };
+  function evaluateContentEntry(content, profile, evalResult) {
+    var c = content || {};
+    if (c.entryReqs) {
+      var monsterRecord = c;
+      c = getContent(monsterRecord.id);
+      c.monster = monsterRecord;
     }
-
+    var monster = c.monster || {};
+    var quest = c.quest || {};
+    var meta = c.meta || {};
+    var p = profile || (global.TWState && global.TWState.getActiveProfile()) || {};
+    var spec = evalResult || getActiveSpec(p);
+    var source = monster.entryReqs || {};
+    var verified = (monster.verification || quest.verification || {}).entry;
+    var official = verified === "official";
+    var reqs = Array.isArray(source.reqQuests) ? source.reqQuests.slice() : (quest.requires || []).slice();
+    if (!official) {
+      // The guide may point at the routine itself. Its DAG dependencies are the actual prerequisites.
+      if (quest.cycleType === "weekly" || quest.cycleType === "daily") {
+        reqs = reqs.filter(function (id) { return id !== quest.id; });
+      }
+      (quest.requires || []).forEach(function (id) { if (reqs.indexOf(id) < 0) reqs.push(id); });
+    }
+    var completed = (p.completedIds || []).concat(p.achievedIds || [], p.dailyDoneIds || [], p.weeklyDoneIds || [], spec.doneQuests || []);
+    var missingQuests = reqs.filter(function (id) { return completed.indexOf(id) < 0; });
+    var cuts = monster.cuts || {};
+    var combat = {
+      acc: cuts.accMin || cuts.accRec || meta.minAcc || meta.acc,
+      crit: cuts.critMin || cuts.critRec || meta.minCrit || meta.crit,
+      totalCoeff: cuts.effCut || meta.pierceCut
+    };
+    var entryMissing = [], combatMissing = [], unknown = [], provisional = [];
+    function check(value, min, label, gaps, missing) {
+      if (!(Number(min) > 0)) return;
+      if (value == null || !isFinite(Number(value))) missing.push(label);
+      else if (Number(value) < Number(min)) gaps.push(label + " " + min + "+");
+    }
+    check(spec.level, source.minLevel || quest.minLevel, "레벨", official ? entryMissing : provisional, unknown);
+    check(spec.etaLevel, source.etaLv, "에타", official ? entryMissing : provisional, unknown);
+    check(spec.runeLevel, source.runeLv, "룬", official ? entryMissing : provisional, unknown);
+    check(spec.coreSum, source.coreSum, "테시스 코어 합계", official ? entryMissing : provisional, unknown);
+    if (source.statCut) {
+      var statKey = spec.isHybrid ? "hybrid" : (spec.isMr ? "mr" : "single");
+      check(spec.townStat, source.statCut[statKey], "계열 능력치", entryMissing, unknown);
+    }
+    var entryMet = official && !entryMissing.length && !missingQuests.length && !unknown.length;
+    check(spec.acc, combat.acc, "명중", combatMissing, unknown);
+    check(spec.crit, combat.crit, "크리", combatMissing, unknown);
+    check(spec.totalCoeff, combat.totalCoeff, "계수", combatMissing, unknown);
+    check(spec.townStat, combat.townStat, "마을 스탯", combatMissing, unknown);
+    var hasCombatCut = Object.keys(combat).some(function (key) { return Number(combat[key]) > 0; });
+    if (monster.entityType === "boss" && !hasCombatCut) unknown.push("전투 권장 스펙");
+    var soloOnly = monster.soloOnly === true || meta.soloOnly === true || (quest.combatSpec || {}).partyMode === "solo";
+    var status = "solo_ready";
+    var reason = "입장 조건 및 권장 스펙 충족";
+    if (entryMissing.length) {
+      status = "entry_blocked";
+      reason = "공식 조건: " + entryMissing.join(" · ");
+    } else if (missingQuests.length) {
+      status = "prereq_needed";
+      var quests = (global.TW_FALLBACK_DATA || {}).quests || [];
+      reason = missingQuests.map(function (id) {
+        var q = quests.filter(function (row) { return row.id === id; })[0];
+        return q ? q.name : id;
+      }).join(" · ");
+    } else if (unknown.length || provisional.length || !official) {
+      status = "data_missing";
+      reason = provisional.length ? "재검증 필요: " + provisional.join(" · ") :
+        (unknown.length ? "입력 확인: " + unknown.join(" · ") : "공식 입장 조건 재검증 필요");
+    } else if (combatMissing.length) {
+      status = soloOnly ? "data_missing" : "party_recommended";
+      reason = (soloOnly ? "1인 전용 · 자력 추천 보류: " : "커뮤니티 권장: ") + combatMissing.join(" · ");
+    }
     return {
-      status: "carry_hint",
-      isLit: false,
-      badge: "전투 스펙 부족",
-      reason: combatMissing.join(" / ") + " (클팟·쩔 시 가능)",
-      entryMissing: [],
-      combatMissing: combatMissing
+      status: status, badge: ENTRY_LABELS[status], reason: reason,
+      verification: verified || "reverify",
+      combatVerification: (monster.verification || {}).combat || (hasCombatCut ? "community" : "reverify"),
+      missingQuests: missingQuests, questIds: reqs, entryMissing: entryMissing, combatMissing: combatMissing,
+      entryMet: entryMet,
+      isLit: status === "solo_ready" || status === "party_recommended"
     };
   }
 
@@ -350,18 +395,15 @@
     var dailyWeekDoneDays = 0, dailyWeekMaxDays = 0;
     var weeklyTotalDoneRuns = 0, weeklyTotalMaxRuns = 0;
     var litCount = 0;
-    var readyCount = 0;
-    var carryCount = 0;
+    var statusCounts = { solo_ready: 0, party_recommended: 0, prereq_needed: 0, entry_blocked: 0, data_missing: 0 };
 
     (questsDb || []).forEach(function (q) {
       if (!q || (q.cycleType !== "daily" && q.cycleType !== "weekly")) return;
       var meta = getMeta(q.id);
-      var elig = evaluateEligibility(meta, spec, allowCarry);
-      if (elig.isLit) {
-        litCount++;
-        if (elig.status === "ready") readyCount++;
-        else if (elig.status === "carry_ready") carryCount++;
-      }
+      var elig = evaluateContentEntry(getContent(q.id, q, meta), p, spec);
+      statusCounts[elig.status]++;
+      if (elig.status === "party_recommended" && !allowCarry) elig.isLit = false;
+      if (elig.isLit) litCount++;
 
       var doneCount = 0;
       var maxCount = meta.weeklyMax || 1;
@@ -397,10 +439,6 @@
       earnedElso += rowEarnedElso;
       potentialElso += rowPotElso;
 
-      var prereqLocked = questsMap && global.TWState && global.TWState.getNodeState
-        ? (global.TWState.getNodeState(q, questsMap, p) === "locked")
-        : false;
-
       rows.push({
         quest: q,
         meta: meta,
@@ -409,7 +447,7 @@
         doneCount: doneCount,
         maxCount: maxCount,
         isDoneToday: meta.trackType === "daily" ? (days.indexOf(todayIdx) >= 0) : (doneCount >= maxCount),
-        prereqLocked: prereqLocked,
+        prereqLocked: elig.missingQuests.length > 0,
         earnedSeedMan: earnedSeedMan,
         earnedElso: rowEarnedElso,
         maxSeedMan: maxCount * meta.seedPerRunMan
@@ -427,8 +465,9 @@
       todayIdx: todayIdx,
       rows: rows,
       litCount: litCount,
-      readyCount: readyCount,
-      carryCount: carryCount,
+      readyCount: statusCounts.solo_ready,
+      carryCount: statusCounts.party_recommended,
+      statusCounts: statusCounts,
       dailyWeekDoneDays: dailyWeekDoneDays,
       dailyWeekMaxDays: dailyWeekMaxDays,
       weeklyTotalDoneRuns: weeklyTotalDoneRuns,
@@ -444,6 +483,13 @@
       genPct: Math.min(100, Math.round((earnedGeneralMan / GENERAL_CAP_MAN) * 100)),
       rubiPct: Math.min(100, Math.round((earnedRubiconaMan / RUBICONA_CAP_MAN) * 100))
     };
+  }
+
+  function statusClass(status) {
+    if (status === "solo_ready") return "ready";
+    if (status === "party_recommended") return "carry_ready";
+    if (status === "prereq_needed") return "carry_hint";
+    return status === "entry_blocked" ? "locked" : "";
   }
 
   function renderTrackerHtml(questsDb, questsMap, profile, opts) {
@@ -465,9 +511,9 @@
           var m = r.meta;
           var e = r.elig;
           var rowCls = "rt-row";
-          if (e.status === "ready") rowCls += " is-lit-ready";
-          else if (e.status === "carry_ready") rowCls += " is-lit-carry";
-          else if (e.status === "locked" || e.status === "solo_short") rowCls += " is-dim";
+          if (e.status === "solo_ready") rowCls += " is-lit-ready";
+          else if (e.status === "party_recommended") rowCls += " is-lit-carry";
+          else if (!e.isLit) rowCls += " is-dim";
           if (r.isDoneToday) rowCls += " is-done";
 
           var revChip = r.maxSeedMan > 0
@@ -501,13 +547,13 @@
             '<div class="' + rowCls + '">' +
               '<div class="rt-row-main">' +
                 '<div class="rt-row-top">' +
-                  '<span class="rt-light-dot is-' + esc(e.status) + '" aria-hidden="true"></span>' +
+                  '<span class="rt-light-dot is-' + esc(statusClass(e.status)) + '" aria-hidden="true"></span>' +
                   '<span class="cycle-badge cycle-' + esc(m.trackType === "daily" ? "daily" : "weekly") + '">' + (m.trackType === "daily" ? "일일" : "주간") + "</span>" +
                   '<strong class="rt-title">' + esc(q.name) + "</strong>" +
-                  '<span class="rt-status-pill is-' + esc(e.status) + '">' + esc(e.badge) + "</span>" +
+                  '<span class="rt-status-pill is-' + esc(statusClass(e.status)) + '" data-entry-status="' + esc(e.status) + '">' + esc(e.badge) + "</span>" +
                 "</div>" +
                 '<div class="rt-row-meta">' +
-                  '<span class="rt-reason">' + esc(e.reason) + (r.prereqLocked ? " · 선행 미체크" : "") + "</span>" +
+                  '<span class="rt-reason">' + esc(e.reason) + " · 입장 " + esc(verificationLabel(e.verification)) + " · 전투 " + esc(verificationLabel(e.combatVerification)) + "</span>" +
                   revChip + elsoChip +
                 "</div>" +
               "</div>" +
@@ -525,8 +571,8 @@
       ? (
         '<div class="rt-spec-bar is-compact">' +
           '<div class="rt-spec-toggles">' +
-            '<label class="rt-toggle-chip' + (opt.allowCarry ? " active" : "") + '"><input type="checkbox" data-rt-opt="allowCarry"' + (opt.allowCarry ? " checked" : "") + " /><span>클팟 · 쩔 예외 (명중컷 무시)</span></label>" +
-            '<label class="rt-toggle-chip' + (opt.onlyPlayable ? " active" : "") + '"><input type="checkbox" data-rt-opt="onlyPlayable"' + (opt.onlyPlayable ? " checked" : "") + " /><span>갈 수 있는 숙제만 (" + sum.litCount + ")</span></label>" +
+            '<label class="rt-toggle-chip' + (opt.allowCarry ? " active" : "") + '"><input type="checkbox" data-rt-opt="allowCarry"' + (opt.allowCarry ? " checked" : "") + " /><span>파티 권장 포함</span></label>" +
+            '<label class="rt-toggle-chip' + (opt.onlyPlayable ? " active" : "") + '"><input type="checkbox" data-rt-opt="onlyPlayable"' + (opt.onlyPlayable ? " checked" : "") + " /><span>자력·파티 추천만 (" + sum.litCount + ")</span></label>" +
             '<label class="rt-toggle-chip' + (opt.showExtendedRoutines ? " active" : "") + '"><input type="checkbox" data-rt-opt="showExtendedRoutines"' + (opt.showExtendedRoutines ? " checked" : "") + " /><span>확장 주간 숙제 (" + EXTENDED_ROUTINES.length + ")</span></label>" +
             '<label class="rt-toggle-chip' + (opt.showNewbieRoutines ? " active" : "") + '"><input type="checkbox" data-rt-opt="showNewbieRoutines"' + (opt.showNewbieRoutines ? " checked" : "") + " /><span>뉴비 육성·내실 (" + NEWBIE_ROUTINES.length + ")</span></label>" +
           "</div>" +
@@ -542,8 +588,8 @@
             '<button type="button" class="btn btn-sm" data-home-route="build-loadout">장비 세팅</button>' +
           "</div>" +
           '<div class="rt-spec-toggles">' +
-            '<label class="rt-toggle-chip' + (opt.allowCarry ? " active" : "") + '"><input type="checkbox" data-rt-opt="allowCarry"' + (opt.allowCarry ? " checked" : "") + " /><span>클팟 · 쩔 예외 (명중컷 무시)</span></label>" +
-            '<label class="rt-toggle-chip' + (opt.onlyPlayable ? " active" : "") + '"><input type="checkbox" data-rt-opt="onlyPlayable"' + (opt.onlyPlayable ? " checked" : "") + " /><span>갈 수 있는 숙제만 (" + sum.litCount + ")</span></label>" +
+            '<label class="rt-toggle-chip' + (opt.allowCarry ? " active" : "") + '"><input type="checkbox" data-rt-opt="allowCarry"' + (opt.allowCarry ? " checked" : "") + " /><span>파티 권장 포함</span></label>" +
+            '<label class="rt-toggle-chip' + (opt.onlyPlayable ? " active" : "") + '"><input type="checkbox" data-rt-opt="onlyPlayable"' + (opt.onlyPlayable ? " checked" : "") + " /><span>자력·파티 추천만 (" + sum.litCount + ")</span></label>" +
             '<label class="rt-toggle-chip' + (opt.showExtendedRoutines ? " active" : "") + '"><input type="checkbox" data-rt-opt="showExtendedRoutines"' + (opt.showExtendedRoutines ? " checked" : "") + " /><span>확장 주간 숙제 (" + EXTENDED_ROUTINES.length + ")</span></label>" +
             '<label class="rt-toggle-chip' + (opt.showNewbieRoutines ? " active" : "") + '"><input type="checkbox" data-rt-opt="showNewbieRoutines"' + (opt.showNewbieRoutines ? " checked" : "") + " /><span>뉴비 육성·내실 (" + NEWBIE_ROUTINES.length + ")</span></label>" +
           "</div>" +
@@ -559,7 +605,7 @@
           "</div>" +
           '<div class="rt-cap-meta">' +
             '<span class="rt-elso-sum">주간 획득 ELSO <b>' + fmtNum(sum.earnedElso) + "</b> / 최대 " + fmtNum(sum.potentialElso) + "</span>" +
-            '<span class="rt-elso-sum">자력 <b>' + sum.readyCount + "</b> · 클팟/쩔 <b>" + sum.carryCount + "</b></span>" +
+            '<span class="rt-elso-sum">자력 <b>' + sum.readyCount + "</b> · 파티 권장 <b>" + sum.carryCount + "</b></span>" +
             '<details class="rt-elso-details">' +
               '<summary>ELSO 구분 안내</summary>' +
               '<div class="rt-elso-types">' +
@@ -576,7 +622,7 @@
           '<div class="rt-rev-kpis">' +
             '<div><span>이번 주 획득 시드</span><strong>' + fmtEok(sum.totalEarnedSeedMan) + "</strong><small>가능 숙제 완주 시 약 " + fmtEok(sum.potentialSeedMan) + "</small></div>" +
             '<div><span>이번 주 획득 엘소</span><strong>' + fmtNum(sum.earnedElso) + "</strong><small>가능 숙제 완주 시 " + fmtNum(sum.potentialElso) + "</small></div>" +
-            '<div><span>주간 누적 진행</span><strong>일퀘 ' + sum.dailyWeekDoneDays + "/" + sum.dailyWeekMaxDays + "일 · 주간 " + sum.weeklyTotalDoneRuns + "/" + sum.weeklyTotalMaxRuns + "회</strong><small>자력 " + sum.readyCount + " · 클팟/쩔 " + sum.carryCount + "</small></div>" +
+            '<div><span>주간 누적 진행</span><strong>일퀘 ' + sum.dailyWeekDoneDays + "/" + sum.dailyWeekMaxDays + "일 · 주간 " + sum.weeklyTotalDoneRuns + "/" + sum.weeklyTotalMaxRuns + "회</strong><small>자력 " + sum.readyCount + " · 파티 권장 " + sum.carryCount + "</small></div>" +
           "</div>" +
           '<div class="rt-cap-bars">' +
             '<div class="rt-cap-item"><div><span>일반 지역 시드 한도</span><b>' + fmtEok(sum.earnedGeneralMan) + " / 66억</b></div><div class=\"rt-cap-track\"><div class=\"rt-cap-fill\" style=\"width:" + sum.genPct + '%"></div></div></div>' +
@@ -606,28 +652,29 @@
             '<button type="button" class="btn btn-sm ' + (opt.cycleFilter === "weekly" ? "btn-primary" : "") + '" data-rt-cycle="weekly">주간 횟수제</button>' +
           "</div>" +
           '<div class="rt-legend">' +
-            '<span><i class="rt-light-dot is-ready"></i>자력 가능</span>' +
-            '<span><i class="rt-light-dot is-carry_ready"></i>클팟·쩔</span>' +
-            '<span><i class="rt-light-dot is-solo_short"></i>1인 부족</span>' +
+            Object.keys(ENTRY_LABELS).map(function (status) {
+              return '<span><i class="rt-light-dot is-' + esc(statusClass(status)) + '"></i>' +
+                esc(ENTRY_LABELS[status]) + ' ' + sum.statusCounts[status] + '</span>';
+            }).join("") +
           "</div>" +
         "</div>" +
         elsoTypesHtml +
         '<div class="rt-list">' + rowsHtml + "</div>" +
-        (opt.showExtendedRoutines ? renderExtendedRoutinesHtml(opt, spec, opt.allowCarry !== false) : "") +
+        (opt.showExtendedRoutines ? renderExtendedRoutinesHtml(opt, spec) : "") +
         (opt.showNewbieRoutines ? renderNewbieRoutinesHtml(opt, sum.todayIdx) : "") +
       "</div>"
     );
   }
 
-  function renderExtendedRoutinesHtml(rtState, spec, allowCarry) {
+  function renderExtendedRoutinesHtml(rtState, spec) {
     var wc = (rtState && rtState.weeklyCounts) || {};
     var rows = EXTENDED_ROUTINES.map(function (er) {
       var doneCount = Math.min(er.weeklyMax, Math.max(0, Number(wc[er.id]) || 0));
-      var elig = evaluateEligibility({ minLevel: 310, minEta: er.minEta, minRune: 0, minAcc: er.minAcc, minCrit: 0, soloOnly: false }, spec, allowCarry);
+      var elig = evaluateContentEntry(getContent(er.id, null, er), null, spec);
       var rowCls = "rt-row is-extended";
-      if (elig.status === "ready") rowCls += " is-lit-ready";
-      else if (elig.status === "carry_ready") rowCls += " is-lit-carry";
-      else if (elig.status === "locked") rowCls += " is-dim";
+      if (elig.status === "solo_ready") rowCls += " is-lit-ready";
+      else if (elig.status === "party_recommended") rowCls += " is-lit-carry";
+      else if (!elig.isLit) rowCls += " is-dim";
       if (doneCount >= er.weeklyMax) rowCls += " is-done";
 
       var actionBtn = er.bossGuideId
@@ -638,10 +685,10 @@
         '<div class="' + rowCls + '">' +
           '<div class="rt-row-main">' +
             '<div class="rt-row-top">' +
-              '<span class="rt-light-dot is-' + esc(elig.status) + '" aria-hidden="true"></span>' +
+              '<span class="rt-light-dot is-' + esc(statusClass(elig.status)) + '" aria-hidden="true"></span>' +
               '<span class="cycle-badge cycle-weekly">확장</span>' +
               '<strong class="rt-title">' + esc(er.name) + "</strong>" +
-              '<span class="rt-status-pill is-' + esc(elig.status) + '">' + esc(elig.badge) + "</span>" +
+              '<span class="rt-status-pill is-' + esc(statusClass(elig.status)) + '">' + esc(elig.badge) + "</span>" +
             "</div>" +
             '<div class="rt-row-meta"><span class="rt-rev-chip is-mat">' + esc(er.rewardTag) + "</span></div>" +
           "</div>" +
@@ -711,7 +758,10 @@
     NEWBIE_ROUTINES: NEWBIE_ROUTINES,
     getMeta: getMeta,
     getActiveSpec: getActiveSpec,
-    evaluateEligibility: evaluateEligibility,
+    evaluateContentEntry: evaluateContentEntry,
+    getContent: getContent,
+    entryLabels: ENTRY_LABELS,
+    verificationLabel: verificationLabel,
     summarizeRoutines: summarizeRoutines,
     renderTrackerHtml: renderTrackerHtml
   };

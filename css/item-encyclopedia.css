@@ -1,0 +1,159 @@
+#itemEncyclopedia { max-width: 1380px; margin: 0 auto; padding: clamp(12px, 2vw, 28px); }
+#itemEncyclopedia h1, #itemEncyclopedia h2, #itemEncyclopedia h3 { margin: 0; }
+#itemEncyclopedia small { color: var(--text-secondary); }
+#itemEncyclopedia p { margin: .5rem 0; }
+.ic-head, .ic-controls, .ic-fields, .ic-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.ic-head { justify-content: space-between; margin-bottom: .75rem; }
+.ic-controls, .ic-fields, form.ic-actions { margin: .75rem 0; align-items: end; }
+#itemEncyclopedia label { display: grid; gap: .25rem; min-width: 0; color: var(--text-secondary); }
+#itemEncyclopedia label.ic-check { display: flex; align-items: center; }
+#itemEncyclopedia input:not([type="checkbox"]), #itemEncyclopedia select {
+  max-width: 100%; min-width: 0; min-height: 36px; padding: .35rem .5rem;
+  border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--text);
+}
+.ic-layout { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 1.6fr); align-items: start; gap: .85rem; }
+.ic-results, .ic-detail, #itemEncyclopedia > section { min-width: 0; padding: .85rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+#itemEncyclopedia > section { margin-top: .75rem; }
+.ic-detail { overflow-wrap: anywhere; }
+.ic-detail > section, .ic-stock { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--border); }
+.ic-detail .btn[aria-pressed="true"], .ic-list .btn[aria-pressed="true"], .ic-actions .btn[aria-current] { background: var(--surface-soft); border-color: var(--border-strong); }
+.ic-list, .ic-lines { margin: .45rem 0; padding: 0; list-style: none; }
+.ic-lines li { padding-block: .45rem; border-bottom: 1px solid var(--border); }
+.ic-lines small { display: block; margin: .2rem 0; }
+.ic-lines button { margin: .15rem .35rem .1rem 0; }
+.ic-table { overflow-x: auto; }
+.ic-table table { width: 100%; border-collapse: collapse; }
+.ic-table th, .ic-table td { padding: .5rem; border-bottom: 1px solid var(--border); text-align: start; }
+@media (max-width: 760px) {
+  .ic-layout { display: block; }
+  .ic-layout:not(.ic-detail-open):not(.ic-no-results) .ic-detail, .ic-layout.ic-detail-open .ic-results { display: none; }
+  .ic-layout.ic-no-results .ic-detail { margin-top: .75rem; }
+  .ic-controls label { flex: 1 1 120px; }
+  .ic-stock label { flex: 1 1 120px; }
+  .ic-detail { scroll-margin-top: 75px; }
+}
+@media (max-width: 360px) {
+  body:has(#view-item-catalog:not([hidden])) .topbar { gap: 4px; padding-inline: 6px; }
+  body:has(#view-item-catalog:not([hidden])) .topbar-right { gap: 4px; min-width: 0; }
+  body:has(#view-item-catalog:not([hidden])) .profile-pill { min-width: 0; gap: 2px; padding-inline: 4px; }
+  body:has(#view-item-catalog:not([hidden])) .profile-select { max-width: 49px; }
+  body:has(#view-item-catalog:not([hidden])) .source-pill { display: none; }
+}
+#itemEncyclopedia { position: relative; }
+#itemEncyclopedia > .ic-bulk {
+  position: absolute;
+  z-index: 5;
+  inset: 4rem clamp(12px, 2vw, 28px) auto auto;
+  width: min(34rem, calc(100% - 24px));
+  max-height: min(70vh, 40rem);
+  overflow: auto;
+  box-sizing: border-box;
+  box-shadow: 0 12px 35px #0003;
+}
+.ic-bulk[hidden] { display: none; }
+.ic-bulk form { display: grid; gap: .5rem; }
+.ic-bulk textarea { min-width: 0; width: 100%; resize: vertical; padding: .5rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; }
+.ic-bulk-result { overflow-wrap: anywhere; }
+#itemEncyclopedia { width: 100%; min-width: 0; box-sizing: border-box; }
+#itemEncyclopedia .ic-actions > label { max-width: 100%; }
+.link-btn .ic-icon { vertical-align: middle; margin-inline-end: .35rem; }
+.ic-page-head h1 { font-size: clamp(1.25rem, 2.2vw, 1.75rem); }
+.ic-page-head small { display: block; margin-top: .2rem; }
+.ic-group { display: flex; flex-wrap: wrap; gap: .35rem .65rem; align-items: end; margin-block: .75rem; }
+#itemEncyclopedia .ic-group input[name="group"] { width: 100%; min-width: 240px; box-sizing: border-box; }
+.ic-group label { flex: 0 1 260px; }
+.ic-group small { flex: 0 1 auto; overflow-wrap: anywhere; }
+.ic-search { margin-top: .8rem; }
+.ic-chip-bar { display: flex; gap: .45rem; overflow-x: auto; padding: .4rem .15rem .55rem; }
+.ic-chip-bar .btn { flex: 0 0 auto; white-space: nowrap; min-height: 32px; border-radius: 999px; }
+.ic-chip-bar [aria-pressed="true"], .ic-scopes [aria-pressed="true"] {
+  border-color: var(--ic-selected, #3367ae);
+  box-shadow: inset 0 0 0 1px var(--ic-selected, #3367ae);
+  background: var(--surface-2);
+}
+.ic-controls { margin-top: .25rem; }
+.ic-results > p { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ic-list { display: grid; gap: .4rem; }
+.ic-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) minmax(4.5rem, 28%);
+  align-items: center;
+  gap: .5rem;
+  min-height: 60px;
+  padding: .45rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ic-row:hover, .ic-row[aria-pressed="true"] { border-color: var(--ic-selected, #3367ae); background: var(--surface-2); }
+.ic-row:focus-visible { outline: 2px solid var(--ic-selected, #3367ae); outline-offset: 2px; }
+.ic-row .ic-icon { width: 36px; height: 36px; }
+.ic-row-main, .ic-row-meta { min-width: 0; overflow-wrap: anywhere; }
+.ic-row-main strong { font-size: .9rem; line-height: 1.25; }
+.ic-row-badges { display: flex; flex-wrap: wrap; gap: .2rem; margin-top: .25rem; }
+.ic-row-meta { font-size: .73rem; text-align: end; }
+.ic-row-meta small { display: block; font-size: inherit; font-variant-numeric: tabular-nums; }
+.ic-empty { padding: clamp(.25rem, 3vw, 1.25rem); }
+
+.ic-icon {
+  --ic-icon-ink: #58677e;
+  --ic-icon-accent: #bcc8d9;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ic-icon-ink) 15%, var(--surface-2));
+}
+.ic-icon > * { grid-area: 1 / 1; }
+.ic-icon img { object-fit: contain; width: 100%; height: 100%; }
+.ic-icon:has(img) .ic-icon-fallback { visibility: hidden; }
+.ic-icon-fallback { width: 75%; height: 75%; fill: var(--ic-icon-ink); }
+.ic-icon-accent { fill: var(--ic-icon-accent); }
+.ic-icon[data-icon-tone="awakening"], .ic-icon[data-icon-tone="aura"], .ic-icon[data-icon-tone="core"] { --ic-icon-ink: #8642bc; --ic-icon-accent: #e3b3ff; }
+.ic-icon[data-icon-tone="craft"], .ic-icon[data-icon-tone="shard"], .ic-icon[data-icon-tone="ore"] { --ic-icon-ink: #b95621; --ic-icon-accent: #ffc486; }
+.ic-icon[data-icon-tone="growth"] { --ic-icon-ink: #107a78; --ic-icon-accent: #a3ece3; }
+.ic-icon[data-icon-tone="buff"], .ic-icon[data-icon-tone="herb"], .ic-icon[data-icon-tone="potion"] { --ic-icon-ink: #238250; --ic-icon-accent: #a7ebad; }
+.ic-icon[data-icon-tone="quest"], .ic-icon[data-icon-tone="scroll"], .ic-icon[data-icon-tone="box"] { --ic-icon-ink: #a85d0e; --ic-icon-accent: #ffda81; }
+.ic-icon[data-icon-tone="currency"], .ic-icon[data-icon-tone="token"] { --ic-icon-ink: #917011; --ic-icon-accent: #ffdc65; }
+.ic-icon[data-icon-tone="gear"], .ic-icon[data-icon-tone="weapon"], .ic-icon[data-icon-tone="armor"], .ic-icon[data-icon-tone="ring"] { --ic-icon-ink: #326aac; --ic-icon-accent: #a4d9ff; }
+.ic-icon[data-icon-tone="ability"] { --ic-icon-ink: #5751b9; --ic-icon-accent: #c5c1ff; }
+[data-theme="dark"] .ic-icon { background: color-mix(in srgb, var(--ic-icon-ink) 25%, var(--surface-2)); }
+[data-theme="dark"] #itemEncyclopedia { --ic-selected: #8ab7f3; }
+
+.ic-cos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: .65rem;
+  margin: .75rem 0;
+  padding: 0;
+  list-style: none;
+}
+.ic-cos-grid li {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+.ic-cos-card {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  align-content: start;
+  gap: .35rem;
+  padding: .6rem;
+  border: 1px solid var(--line, currentColor);
+  border-radius: .65rem;
+  background: transparent;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.ic-cos-card strong { overflow-wrap: anywhere; }

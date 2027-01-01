@@ -80,6 +80,16 @@
     for (var i = 0; i < list.length; i++) {
       if (list[i].id === id) return list[i];
     }
+    var tracker = global.TWRoutine;
+    var content = tracker && tracker.getContent(id);
+    var monster = content && content.monster;
+    if (monster && monster.id === id) {
+      var cuts = monster.cuts || {};
+      var requirements = monster.entryReqs || {};
+      return { id: id, name: monster.name, tier: monster.groupId, questId: monster.questId,
+        acc: cuts.accMin || cuts.accRec, crit: cuts.critMin || cuts.critRec,
+        pierceCut: cuts.effCut, etaMin: requirements.etaLv, statCut: requirements.statCut };
+    }
     return null;
   }
 
@@ -192,6 +202,7 @@
     return {
       profile: prof,
       preset: preset,
+      entrySpec: global.TWRoutine && global.TWRoutine.getActiveSpec(prof, preset, ev || null),
       job: job,
       style: style,
       isMr: style === "MR",
@@ -363,6 +374,13 @@
     };
   }
 
+  function evaluateTargetEntry(id, snap, meta) {
+    var tracker = global.TWRoutine;
+    if (!tracker) return { status: "data_missing", badge: "판정 데이터 부족", reason: "입장 판정 모듈 미로드", missingQuests: [] };
+    var content = tracker.getContent(id, null, meta || tracker.getMeta(id));
+    return tracker.evaluateContentEntry(content, snap.profile, snap.entrySpec);
+  }
+
   function evaluateSingleTarget(t, snap, customCuts) {
     var cc = (customCuts && customCuts[t.id]) || {};
     var reqAcc = Number(cc.acc != null ? cc.acc : t.acc) || 0;
@@ -379,7 +397,7 @@
     var etaGap = Math.max(0, reqEta - snap.etaLv);
     var coeffGap = Math.max(0, reqCoeff - snap.totalCoeff);
     var statGap = Math.max(0, reqStat - snap.townStat);
-    var questMissing = Boolean(t.questId && snap.doneQuests.indexOf(t.questId) < 0);
+    var entry = evaluateTargetEntry(t.id, snap, t);
 
     return {
       id: t.id,
@@ -388,14 +406,15 @@
       note: t.note || "",
       questId: t.questId || "",
       req: { acc: reqAcc, crit: reqCrit, eta: reqEta, coeff: reqCoeff, stat: reqStat },
-      gaps: { acc: accGap, crit: critGap, eta: etaGap, coeff: coeffGap, stat: statGap, questMissing: questMissing },
-      ready: accGap === 0 && critGap === 0 && etaGap === 0 && !questMissing
+      gaps: { acc: accGap, crit: critGap, eta: etaGap, coeff: coeffGap, stat: statGap, questMissing: entry.missingQuests.length > 0 },
+      entry: entry,
+      ready: entry.status === "solo_ready"
     };
   }
 
   function diagnoseTarget(targetIdOrResolved, opts) {
     var options = opts || {};
-    var snap = getCharSnapshot(options.profile);
+    var snap = options.snapshot || getCharSnapshot(options.profile);
     var resolved = null;
     if (typeof targetIdOrResolved === "string") {
       var bundles = getData().bundleAliases || {};
@@ -434,7 +453,7 @@
       if (sub.req.eta > reqEta) reqEta = sub.req.eta;
       if (sub.req.coeff > reqCoeff) reqCoeff = sub.req.coeff;
       if (sub.req.stat > reqStat) reqStat = sub.req.stat;
-      if (t.questId && reqQuests.indexOf(t.questId) < 0) reqQuests.push(t.questId);
+      sub.entry.missingQuests.forEach(function (id) { if (reqQuests.indexOf(id) < 0) reqQuests.push(id); });
       if (t.note) notes.push(t.note);
     });
 
@@ -443,7 +462,7 @@
     var etaGap = Math.max(0, reqEta - snap.etaLv);
     var coeffGap = Math.max(0, reqCoeff - snap.totalCoeff);
     var statGap = Math.max(0, reqStat - snap.townStat);
-    var missingQuests = reqQuests.filter(function (qid) { return snap.doneQuests.indexOf(qid) < 0; });
+    var missingQuests = reqQuests;
 
     var accPct = reqAcc > 0 ? Math.min(100, Math.round((snap.acc / reqAcc) * 100)) : 100;
     var critPct = reqCrit > 0 ? Math.min(100, Math.round((snap.crit / reqCrit) * 100)) : 100;
@@ -463,7 +482,7 @@
       req: { acc: reqAcc, crit: reqCrit, eta: reqEta, coeff: reqCoeff, stat: reqStat },
       gaps: { acc: accGap, crit: critGap, eta: etaGap, coeff: coeffGap, stat: statGap, missingQuests: missingQuests },
       readiness: { accPct: accPct, critPct: critPct, etaPct: etaPct, statPct: statPct, coeffPct: coeffPct },
-      ready: accGap === 0 && critGap === 0 && etaGap === 0 && missingQuests.length === 0,
+      ready: subDiagnoses.every(function (sub) { return sub.ready; }),
       seedShareWarn: seedShareWarn,
       notes: notes
     };
@@ -471,11 +490,62 @@
 
   function detectNextTarget(profile) {
     var targets = getData().targets || [];
+    var snap = getCharSnapshot(profile);
     for (var i = 0; i < targets.length; i++) {
-      var diag = diagnoseTarget(targets[i].id, { profile: profile });
+      var diag = diagnoseTarget(targets[i].id, { snapshot: snap });
       if (diag && !diag.ready) return diag;
     }
-    return targets.length ? diagnoseTarget(targets[targets.length - 1].id, { profile: profile }) : null;
+    return targets.length ? diagnoseTarget(targets[targets.length - 1].id, { snapshot: snap }) : null;
+  }
+
+  function getHomeGoal(profile) {
+    var tracker = global.TWRoutine;
+    if (!tracker) return null;
+    var snap = getCharSnapshot(profile);
+    if (!snap.profile) return null;
+    var plan = snap.profile.plan || {};
+    var diag = diagnoseTarget(plan.homeTargetId, { snapshot: snap }) ||
+      diagnoseTarget(plan.targetId, { snapshot: snap });
+    var source = diag && diag.id === plan.homeTargetId ? "고정 목표" : diag ? "선택 목표" : "자동 목표";
+    var steps = [
+      { quest: "lost_island_p1", target: "lost_island_p1_lokagos", label: "상실의 조각" },
+      { quest: "eta_unlock", target: "lost_island_p1_lokagos", label: "에타 개방" },
+      { quest: "lost_island_p2", target: "lost_island_p2_peanut", label: "이클립스 진입 준비" }
+    ];
+    var pending = steps.filter(function (step) {
+      return snap.doneQuests.indexOf(step.quest) < 0;
+    });
+    var milestone = !diag && snap.entrySpec && snap.entrySpec.level >= 310 && pending[0];
+    if (milestone) diag = diagnoseTarget(milestone.target, { snapshot: snap });
+    if (!diag) diag = detectNextTarget(profile);
+    if (!diag) return null;
+    var sub = diag.subDiagnoses[0];
+    var content = tracker.getContent(sub.id);
+    var monster = content.monster;
+    var questIds = [];
+    diag.subDiagnoses.forEach(function (part) {
+      part.entry.questIds.forEach(function (id) {
+        if (questIds.indexOf(id) < 0) questIds.push(id);
+      });
+    });
+    var quests = (global.TW_FALLBACK_DATA || {}).quests || [];
+    return {
+      id: diag.id, monsterId: monster && monster.id, name: milestone ? milestone.label : diag.name,
+      source: source, badges: diag.subDiagnoses.map(function (part) { return part.entry.badge; }).filter(function (label, index, labels) {
+        return labels.indexOf(label) === index;
+      }),
+      questId: diag.gaps.missingQuests[0] || (milestone && milestone.quest) || sub.questId || (content.quest && content.quest.id),
+      quests: questIds.map(function (id) {
+        var quest = quests.filter(function (q) { return q.id === id; })[0];
+        return { name: quest ? quest.name : id, done: diag.gaps.missingQuests.indexOf(id) < 0 };
+      }),
+      conditions: sub.entry.entryMissing,
+      gimmick: monster && monster.gimmickOneLiner,
+      hitTarget: diag.req.acc,
+      steps: steps.map(function (step) {
+        return { label: step.label, done: pending.indexOf(step) < 0 };
+      })
+    };
   }
 
   function diagnoseWeakestSlots(profile) {
@@ -1174,49 +1244,76 @@
     else if (/2시간|풀숙제|풀\s*숙제|전체/.test(t)) focus = "full";
 
     var tiers = [
-      {
-        key: "30m",
-        title: "30분 압축 루트 (직장인 · 평일)",
-        est: "약 25~30분",
-        reward: "핵심 시드 · 정수 · 내실 일퀘 최단 효율",
-        items: [
-          "에타 라피스 일퀘 (기억의 숲) + 보물창고",
-          snap.acc >= 1650 ? "이클립스 6보스 (일 2.2억+ · 정수)" : "머큐리얼 케이브 (일 7,650만 · ELSO)",
-          "보급품 탈환 / 별동대 토벌 (빠른 시드)"
-        ]
-      },
-      {
-        key: "1h",
-        title: "1시간 표준 루트 (성장 · 시드 균형)",
-        est: "약 55~70분",
-        reward: "일반 시드 + ELSO + 코어/렐릭 재료",
-        items: [
-          "30분 압축 루트 전체 포함",
-          snap.acc >= 1350 ? "어비스 심층 · 신조의 둥지 (어려움)" : "어밴던로드 4~5단계 (마정석 10회 이내)",
-          snap.acc >= 2150 ? "아페테리아 (일반) · 오방베스" : "오방베스 / 시오칸 · 군대 훈련소"
-        ]
-      },
-      {
-        key: "full",
-        title: "풀숙제 · 주말 몰입 루트",
-        est: "2시간+",
-        reward: "주간 일반 66억 · 루비코나 28억 한도 극대화",
-        items: [
-          "주간 횟수제 완주 (오방베스 7회 · 시오칸 7회 · 훈련소 7회)",
-          "코어 마스터 3종 (주 21회 · 최대 21억 시드)",
-          snap.etaLv >= 41 ? "주화단 (환희·슬픔·공허) · 감정 격리실 (주 3회, SEED 공유)" : "크라운 5만점 마감 + 필드 ELSO 한도 소진"
-        ]
-      }
+      { key: "30m", title: "30분 압축 루트", est: "약 25~30분", reward: "일일 재료 · 시드",
+        candidates: [["eta_system", "에타 라피스 일퀘"], ["mercurial_selion", "머큐리얼 케이브"],
+          ["eclipse_lokagos", "이클립스 6보스"], ["excavation", "발굴지 일퀘"]] },
+      { key: "1h", title: "1시간 표준 루트", est: "약 55~70분", reward: "일일 재료 · 주간 보스",
+        candidates: [["catacomb_hekate", "망각의 카타콤"], ["abyss_deep_vi", "어비스 심층"],
+          ["shinjo_hard", "신조의 둥지 (어려움)"], ["orly_hell_boss", "오를리 방어전 (지옥)"],
+          ["army_training", "군대 훈련소"], ["apeteria_normal", "아페테리아 (일반)"]] },
+      { key: "full", title: "2시간 주간 루트", est: "약 2시간", reward: "주간 보상 · 코어 재료",
+        candidates: [["emotion_chamber", "감정 격리실"], ["siokahn_odin", "시오칸하임 오딘 토벌전"],
+          ["abyss_coremaster", "어비스 코어마스터"], ["joy_normal_boss", "추종하는 환희"],
+          ["sorrow_normal_boss", "응시하는 슬픔"], ["void_realm_mob", "공허의 영역"]] }
     ];
-    if (focus !== "all") {
-      tiers = tiers.filter(function (x) { return x.key === focus; });
-    }
+    var selected = [];
+    var recommendations = [];
+    var items = [];
+    var excluded = [];
+    tiers.some(function (tier) {
+      tier.candidates.forEach(function (candidate) {
+        var entry = evaluateTargetEntry(candidate[0], snap);
+        if (entry.status === "solo_ready" || entry.status === "party_recommended") {
+          var content = global.TWRoutine.getContent(candidate[0]);
+          recommendations.push({ id: candidate[0], questId: content.quest && content.quest.id,
+            name: candidate[1], status: entry.status, badge: entry.badge });
+          items.push(candidate[1] + (entry.status === "party_recommended" ? " (파티 도움 권장)" : ""));
+        } else {
+          excluded.push({ name: candidate[1], status: entry.status, badge: entry.badge, reason: entry.reason });
+        }
+      });
+      tier.items = items.slice();
+      tier.recommendations = recommendations.slice();
+      tier.excluded = excluded.slice();
+      if (focus === "all" || focus === tier.key) selected.push(tier);
+      return focus === tier.key;
+    });
+    tiers = selected;
     return {
       acc: snap.acc,
       etaLv: snap.etaLv,
       focus: focus,
       tiers: tiers
     };
+  }
+
+  function getHomeRoutine(text, profile, summary) {
+    var result = recommendTimeRoutine(text, profile);
+    var tier = result.tiers[result.tiers.length - 1];
+    var seen = {};
+    var rows = (summary && summary.rows) || [];
+    function isDone(id) {
+      if (!id) return false;
+      var row = rows.filter(function (candidate) { return candidate.quest.id === id; })[0];
+      if (row) return row.isDoneToday;
+      return (profile.dailyDoneIds || []).indexOf(id) >= 0 || (profile.weeklyDoneIds || []).indexOf(id) >= 0;
+    }
+    var picks = tier ? tier.recommendations.slice() : [];
+    if (result.focus === "full") {
+      rows.forEach(function (row) {
+        if (row.elig.status === "solo_ready" || row.elig.status === "party_recommended") {
+          picks.push({ id: row.quest.id, questId: row.quest.id, name: row.quest.name,
+            status: row.elig.status, badge: row.elig.badge });
+        }
+      });
+    }
+    var allowCarry = global.TWState.getRoutineState(profile).allowCarry !== false;
+    return picks.filter(function (pick) {
+      var id = pick.questId || pick.id;
+      if (seen[id] || isDone(id) || (!allowCarry && pick.status === "party_recommended")) return false;
+      seen[id] = true;
+      return true;
+    }).slice(0, 3);
   }
 
   function analyzeCrownFastRoute(profile) {
@@ -1326,6 +1423,8 @@
     diagnoseTarget: diagnoseTarget,
     diagnoseWeakestSlots: diagnoseWeakestSlots,
     detectNextTarget: detectNextTarget,
+    getHomeGoal: getHomeGoal,
+    getHomeRoutine: getHomeRoutine,
     recommendBuffsForTarget: recommendBuffsForTarget,
     recommendCostEffectiveUpgrades: recommendCostEffectiveUpgrades,
     recommendAbilitiesAndOptions: recommendAbilitiesAndOptions,

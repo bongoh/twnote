@@ -12,6 +12,8 @@
   var _bound = false;
   var _open = false;
   var _wide = false;
+  var _dock = true;
+  var _returnFocus = null;
   var _showCosts = false;
   var _showControls = true;
   var _vvHandler = null;
@@ -29,6 +31,46 @@
     onJumpRoute: function () {},
     onToast: function () {}
   };
+
+  function applyLayout() {
+    var dock = _open && _dock && global.innerWidth >= 1024;
+    var mobile = _open && isMobileViewport();
+    var drawer = $("advisorDrawer");
+    if (!drawer) return;
+    document.body.classList.toggle("adv-docked", dock);
+    document.body.classList.toggle("adv-sheet-lock", mobile);
+    document.body.classList.toggle("adv-drawer-open", _open);
+    drawer.classList.toggle("is-docked", dock);
+    $("advisorBackdrop").classList.toggle("open", mobile);
+    $("advisorFabBtn").setAttribute("aria-expanded", String(_open));
+    $("advDockBtn").setAttribute("aria-pressed", String(dock));
+    $("advWideBtn").hidden = dock;
+    drawer.setAttribute("role", mobile ? "dialog" : "complementary");
+    if (mobile) drawer.setAttribute("aria-modal", "true");
+    else drawer.removeAttribute("aria-modal");
+  }
+
+  function syncHudTarget(id) {
+    var engine = global.TWAdvisorEngine;
+    if (!engine || !engine.getTargetById(id)) return false;
+    var plan = getPlanStateSafe();
+    if (plan.targetId !== id) {
+      plan.targetId = id;
+      savePlanStateSafe(plan);
+    }
+    syncControlsFromState();
+    return true;
+  }
+
+  function pinHomeTarget(id) {
+    var engine = global.TWAdvisorEngine;
+    if (!engine || !engine.diagnoseTarget(id)) return false;
+    var plan = getPlanStateSafe();
+    plan.homeTargetId = id;
+    savePlanStateSafe(plan);
+    _callbacks.onPlanSaved();
+    return true;
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -292,22 +334,15 @@
 
   function renderDiagnoseCard(diag) {
     var r = diag.readiness;
-    var subHtml = "";
-    if (diag.isBundle && diag.subDiagnoses && diag.subDiagnoses.length > 1) {
-      subHtml =
-        '<div class="adv-phase-block"><div class="adv-phase-title">묶음 던전 개별 판정</div>' +
-        diag.subDiagnoses.map(function (sub) {
-          return (
-            '<div class="adv-step-line">' +
-              "<span><b>" + esc(sub.name) + "</b> (명 " + fmt(sub.req.acc) + " / 크 " + fmt(sub.req.crit) + ")</span>" +
-              '<span class="adv-sev-tag ' + (sub.ready ? "is-ok" : "is-high") + '">' +
-                (sub.ready ? "통과" : ("명−" + fmt(sub.gaps.acc) + " 크−" + fmt(sub.gaps.crit))) +
-              "</span>" +
-            "</div>"
-          );
-        }).join("") +
-        "</div>";
-    }
+    var subHtml = '<div class="adv-phase-block"><div class="adv-phase-title">콘텐츠 입장 판정</div>' +
+      (diag.subDiagnoses || []).map(function (sub) {
+        var e = sub.entry;
+        var label = global.TWRoutine && global.TWRoutine.verificationLabel;
+        return '<div class="adv-step-line"><span><b>' + esc(sub.name) + '</b> · ' + esc(e.badge) +
+          '</span><span>' + esc(e.reason) +
+          (label ? ' · 입장 ' + esc(label(e.verification)) + ' · 전투 ' + esc(label(e.combatVerification)) : '') +
+          '</span></div>';
+      }).join("") + '</div>';
     var notesHtml = (diag.notes || []).length
       ? '<div class="adv-audit-sub" style="margin-top:6px;">' + esc(diag.notes.join(" · ")) + "</div>"
       : "";
@@ -316,7 +351,7 @@
       '<div class="adv-card">' +
         '<div class="adv-card-head">' +
           "<strong>" + esc(diag.name) + " 진입 진단</strong>" +
-          '<span class="adv-score-badge ' + (diag.ready ? "is-ok" : "is-gap") + '">' + (diag.ready ? "진입 가능 ✓" : "보완 필요") + "</span>" +
+          '<span class="adv-score-badge ' + (diag.ready ? "is-ok" : "is-gap") + '">' + (diag.isBundle ? (diag.ready ? "모두 자력 도전 가능" : "개별 판정 확인") : esc(diag.subDiagnoses[0].entry.badge)) + "</span>" +
         "</div>" +
         '<div class="adv-gauges">' +
           renderGaugeRow("명중", diag.snapshot.acc, diag.req.acc, r.accPct) +
@@ -360,9 +395,14 @@
         '<div class="adv-phase-block">' +
           '<div class="adv-phase-title">' + esc(t.title) + " (" + esc(t.est) + ")</div>" +
           '<div class="adv-audit-sub" style="margin-bottom:4px;">' + esc(t.reward) + "</div>" +
-          (t.items || []).map(function (it) {
+          (t.items.length ? t.items.map(function (it) {
             return '<div class="adv-step-line"><span>· ' + esc(it) + "</span></div>";
-          }).join("") +
+          }).join("") : '<div class="adv-step-line">현재 정보로 추천할 수 있는 숙제가 없습니다.</div>') +
+          (t.excluded.length ? '<details><summary>추천 제외 사유 ' + t.excluded.length + '건</summary>' +
+            t.excluded.map(function (row) {
+              return '<div class="adv-step-line"><span>' + esc(row.name) + ' · ' + esc(row.badge) +
+                '</span><span>' + esc(row.reason) + '</span></div>';
+            }).join("") + '</details>' : "") +
         "</div>"
       );
     }).join("");
@@ -457,6 +497,10 @@
     var ps = getPlanStateSafe();
     var ov = overrideOpts || {};
     var intent = ov.intent || engine.classifyIntent(text);
+    if (!ov.intent && global.TWItemEncyclopedia && ["plan", "glossary_drop", "weakest", "farming_time", "budget"].indexOf(intent) >= 0) {
+      var itemReply = global.TWItemEncyclopedia.advisor(text);
+      if (itemReply) return itemReply;
+    }
     var budget = ov.budgetEok != null ? Number(ov.budgetEok) : parseBudgetEok(text);
     if (budget === null) budget = Number(ps.budgetEok) || 100;
     var burningMode = ov.burningMode || parseBurningMode(text, ps.burningMode);
@@ -560,6 +604,11 @@
       });
       html += "</optgroup>";
     });
+    if (selectedId && engine && !(data.targets || []).some(function (target) { return target.id === selectedId; }) &&
+        bKeys.indexOf(selectedId) < 0) {
+      var selected = engine.getTargetById(selectedId);
+      if (selected) html += '<option value="' + esc(selected.id) + '" selected>' + esc(selected.name) + "</option>";
+    }
     return html;
   }
 
@@ -602,6 +651,8 @@
     fab.id = "advisorFabBtn";
     fab.className = "adv-fab-btn";
     fab.setAttribute("aria-label", "로컬 스펙업 어드바이저 열기");
+    fab.setAttribute("aria-controls", "advisorDrawer");
+    fab.setAttribute("aria-expanded", "false");
     fab.textContent = "어드바이저";
     document.body.appendChild(fab);
 
@@ -624,6 +675,7 @@
         "</div>" +
         '<div class="adv-head-actions">' +
           '<button type="button" class="btn btn-sm" id="advToggleCtrlBtn" title="진단 조건 접기/펼치기">조건</button>' +
+          '<button type="button" class="btn btn-sm adv-dock-toggle" id="advDockBtn" aria-pressed="false">도킹</button>' +
           '<button type="button" class="btn btn-sm" id="advWideBtn" title="창 넓게 보기">↔</button>' +
           '<button type="button" class="btn btn-sm" id="advCostBtn" title="기준 시세 설정">시세</button>' +
           '<button type="button" class="btn btn-sm" id="advClearBtn" title="대화 초기화">초기화</button>' +
@@ -766,6 +818,7 @@
       }
       var actions = m.targetId
         ? '<div class="adv-msg-actions">' +
+            '<button type="button" class="btn btn-sm" data-adv-pin="' + idx + '">홈에 목표 고정</button>' +
             '<button type="button" class="btn btn-sm btn-primary" data-adv-save="' + idx + '">플랜 저장</button>' +
             '<button type="button" class="btn btn-sm" data-adv-apply-buff="' + idx + '">버프 적용</button>' +
             '<button type="button" class="btn btn-sm" data-adv-virtual-p3="' + idx + '">P3 가상장착</button>' +
@@ -870,6 +923,7 @@
           syncControlsFromState();
           return;
         }
+        if (e.target.closest("#advDockBtn")) { _dock = !_dock; applyLayout(); return; }
         if (e.target.closest("#advWideBtn")) { _wide = !_wide; syncControlsFromState(); return; }
         if (e.target.closest("#advCostBtn")) { _showCosts = !_showCosts; renderCostEditorHtml(); return; }
         if (e.target.closest("#advClearBtn")) { _messages = []; saveHistory(); renderMessages(); return; }
@@ -942,6 +996,13 @@
           return;
         }
 
+        var pinBtn = e.target.closest("[data-adv-pin]");
+        if (pinBtn) {
+          var message = _messages[Number(pinBtn.getAttribute("data-adv-pin"))];
+          if (message && pinHomeTarget(message.targetId)) _callbacks.onToast("홈에 목표를 고정했습니다.", "success");
+          return;
+        }
+
         var saveBtn = e.target.closest("[data-adv-save]");
         if (saveBtn) {
           var m = _messages[Number(saveBtn.getAttribute("data-adv-save"))];
@@ -996,6 +1057,12 @@
       });
     }
 
+    if (global.addEventListener) global.addEventListener("resize", function () {
+      if (!_open) return;
+      applyLayout();
+      if (Boolean(_vvHandler) !== Boolean(isMobileViewport() && global.visualViewport)) bindVisualViewport();
+    });
+
     if (form) {
       form.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -1048,39 +1115,34 @@
   }
 
   function open() {
+    if (_open) return;
     ensureDom();
     bindEvents();
-    var isMobile = isMobileViewport();
-    if (isMobile) {
-      _showControls = false;
-    }
+    _returnFocus = document.activeElement;
+    if (isMobileViewport()) _showControls = false;
     syncControlsFromState();
     renderMessages();
     _open = true;
-    var d = $("advisorDrawer");
-    var bd = $("advisorBackdrop");
-    if (d) d.classList.add("open");
-    if (bd && isMobile) bd.classList.add("open");
-    if (document.body && document.body.classList) {
-      document.body.classList.add("adv-drawer-open");
-      if (isMobile) document.body.classList.add("adv-sheet-lock");
-    }
+    $("advisorDrawer").classList.add("open");
+    applyLayout();
     bindVisualViewport();
-    var inp = $("advInput");
-    if (inp && !isMobile) inp.focus();
+    var focus = $(isMobileViewport() ? "advCloseBtn" : "advInput");
+    if (focus) focus.focus({ preventScroll: true });
   }
 
   function close() {
+    if (!_open) return false;
+    var drawer = $("advisorDrawer");
+    var shouldRestore = drawer.contains(document.activeElement);
     _open = false;
-    var d = $("advisorDrawer");
-    var bd = $("advisorBackdrop");
-    if (d) d.classList.remove("open");
-    if (bd) bd.classList.remove("open");
-    if (document.body && document.body.classList) {
-      document.body.classList.remove("adv-drawer-open");
-      document.body.classList.remove("adv-sheet-lock");
-    }
+    drawer.classList.remove("open");
+    applyLayout();
     unbindVisualViewport();
+    if (shouldRestore && _returnFocus && document.body.contains(_returnFocus)) {
+      _returnFocus.focus({ preventScroll: true });
+    }
+    _returnFocus = null;
+    return true;
   }
 
   function init(cfg) {
@@ -1100,6 +1162,7 @@
     init: init,
     open: open,
     close: close,
+    syncHudTarget: syncHudTarget,
     isOpen: function () { return _open; },
     sendPrompt: sendPrompt,
     refresh: syncControlsFromState,

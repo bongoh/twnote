@@ -1,0 +1,17 @@
+.home-nav-grid, .home-access { display: grid; gap: .75rem; }
+.home-nav-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.home-access { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.home-nav-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .65rem; }
+.home-nav-head span { color: var(--muted); font-size: .85em; }
+.home-nav-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.home-nav-actions button { white-space: normal; overflow-wrap: anywhere; }
+.home-nav-actions [aria-pressed="true"] { background: var(--sky-bg); border-color: var(--sky-border); color: var(--text); }
+.home-nav-grid :is(h3, h4), .home-access h3, .home-growth-brief h3 { margin: 0 0 .5rem; }
+.home-nav-grid :is(ol, ul) { margin: .4rem 0; padding-inline-start: 1.4rem; }
+.home-nav-grid li { margin-block: .2rem; }
+.home-priority .link-btn { white-space: normal; text-align: left; }
+.home-goal-steps { margin: .5rem 0; font-weight: 700; }
+.home-growth-brief .btn { margin: 0 .3rem .3rem 0; }
+@media (max-width: 768px) {
+  .home-nav-grid, .home-access { grid-template-columns: minmax(0, 1fr); }
+}

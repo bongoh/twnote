@@ -32,7 +32,10 @@
         {
           title: "세팅 · 분석",
           items: [
+            { id: "build-multi-char", label: "다캐릭터 통합 관리", desc: "모든 캐릭터의 숙제·수익·성장 목표", view: "multi-char", status: "ready" },
             { id: "build-loadout", label: "내 스펙 · 장비 세팅", desc: "스탯·장비·어빌리티·내실 통합 관리", view: "build", subTab: "loadout", status: "ready" },
+            { id: "build-inventory", label: "보유 아이템 · 창고", desc: "보유량과 창고 기록", view: "item-catalog", subTab: "inventory", status: "ready" },
+            { id: "build-item-plans", label: "목표 재료", desc: "각성·제작에 필요한 재료", view: "item-catalog", subTab: "plans", status: "ready" },
             { id: "build-compare", label: "어빌 · 세팅 효율 비교", desc: "교체 전후 딜·명중·크리 증감 비교", view: "build", subTab: "compare", status: "ready" }
           ]
         },
@@ -106,6 +109,7 @@
           title: "장비·외형 DB",
           items: [
             { id: "db-equipment", label: "장비 DB", catalogLabel: "장비", desc: "501종 스탯·한계작·최대 3종 비교", view: "items", subTab: "equipment", status: "ready" },
+            { id: "db-encyclopedia", label: "아이템 백과사전", catalogLabel: "아이템 백과사전", desc: "재료 획득처·사용처·보유량", view: "item-catalog", subTab: "catalog", status: "ready" },
             { id: "db-ability", label: "어빌리티 DB", catalogLabel: "어빌리티", desc: "부위·계열별 어빌리티 효과 검색", view: "items", subTab: "ability", status: "ready" },
             { id: "db-options", label: "공식 부가옵션 DB", catalogLabel: "공식 부가옵션", desc: "부위·등급별 옵션 및 이솔렛 예외", view: "items", subTab: "options", status: "ready" },
             { id: "db-avatar", label: "외형 DB (아바타·무기·의상·헤어)", catalogLabel: "외형", children: ["db-avatar", "db-ext-weapon", "db-ext-costume", "db-hair"], desc: "4,130종 통합 카탈로그 · 60개 페이징", view: "items", subTab: "avatar", status: "ready" }
@@ -735,6 +739,10 @@
     init: init,
     setActiveRoute: setActiveRoute,
     triggerRouteById: triggerRouteById,
+    getRouteLabel: function (id) {
+      var found = findItem(id);
+      return found ? found.item.label : "";
+    },
     renderCatalogNavigation: renderCatalogNavigation,
     openMegaMenu: openMegaMenu,
     closeMegaMenu: closeMegaMenu,

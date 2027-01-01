@@ -509,6 +509,54 @@
     };
   }
 
+  function makeItemGoal(overrideState) {
+    var state = overrideState || getInnerState();
+    var result = calculateAll(state);
+    var enabled = state.enabled || {};
+    var labels = [];
+    var materials = [];
+    function add(name, amount, estimated, priceKey) {
+      var quantity = Math.round(amount || 0);
+      if (quantity > 0) materials.push({
+        name: name, quantity: quantity, estimated: estimated,
+        unitMan: priceKey ? Number((state.pricesMan || {})[priceKey]) || null : null
+      });
+    }
+    if (enabled.core && result.core.attempts) labels.push("테시스 코어");
+    if (enabled.relic && result.relic.attempts) labels.push("렐릭");
+    if (enabled.siena && result.siena.attempts) labels.push("시에나");
+    if (enabled.soulLink && result.soulLink.attempts) {
+      labels.push("소울 링크 (기대 재료)");
+      MATERIAL_META.forEach(function (material) {
+        add(material.label, result.soulLink.mats[material.key], true, material.priceKey);
+      });
+    }
+    if (enabled.excavation && result.excavation.attempts) {
+      labels.push("발굴지 비석 · " + result.excavation.tier.label);
+      var approximate = Number(result.excavation.tier.avgGain) !== 1;
+      add("발굴지 조합 조각", result.excavation.comboPieces, approximate);
+      add("발굴지 색상 조각", result.excavation.colorPieces, approximate);
+    }
+    if (enabled.homework) {
+      if (result.homework.emoRem) {
+        labels.push("감정 격리실 재료");
+        add("감정의 코어 조각", state.homework.emotionTarget, false);
+      }
+      if (result.homework.crownRem) {
+        labels.push("카타콤 교환 재료");
+        add("금관장식", state.homework.crownTarget, false);
+      }
+    }
+    var etaFrom = enabled.eta ? result.eta.fromLv : 0;
+    var etaTo = enabled.eta ? result.eta.toLv : 0;
+    if (etaTo > etaFrom) labels.push("에타 Lv." + etaFrom + " → " + etaTo);
+    return {
+      materials: materials, labels: labels, etaFrom: etaFrom, etaTo: etaTo,
+      directSeedMan: result.totals.directSeedMan,
+      elso: Math.round(result.totals.totalElso)
+    };
+  }
+
   /* ==========================================================================
    * UI Rendering
    * ========================================================================== */
@@ -697,6 +745,9 @@
 
         '<section class="in-section">' +
           '<div class="in-sec-head"><h3>3. 종합 필요 재료 장바구니 &amp; 단가 환산</h3><span class="meta-hint">단가(만 시드)를 입력하면 총 예산에 자동 합산됩니다. (엘소 1만당 단가 포함)</span></div>' +
+          (global.TWItemEncyclopedia
+            ? '<div class="in-goal-actions"><button type="button" class="btn btn-sm btn-primary" data-in-action="save-item-goal">이 계산을 목표 재료에 저장</button><p class="meta-hint">선택한 범위를 저장합니다. 재료 보유량은 보유 아이템에서 관리합니다.</p></div>'
+            : "") +
           '<div class="in-elso-rate">' +
             '<label><span>엘소 1만당 환산 시드 (만 시드)</span><input type="number" class="in-price-input" min="0" step="10" data-in-price="elso_per_10k" value="' + (st.pricesMan && st.pricesMan.elso_per_10k ? st.pricesMan.elso_per_10k : "") + '" placeholder="예: 500" /></label>' +
             '<span>총 엘소 ' + fmtNum(res.totals.totalElso) + " → 환산 <b>" + fmtEokFromMan(res.totals.elsoSeedMan) + "</b></span>" +
@@ -733,6 +784,10 @@
           saveInnerState(global.TWState.createDefaultInnerCalcState());
           render(host);
           _callbacks.onToast("내실 계산기 설정을 초기화했습니다.", "warn");
+        }
+      } else if (act === "save-item-goal" && global.TWItemEncyclopedia) {
+        if (!global.TWItemEncyclopedia.saveInnerGoal(makeItemGoal(st))) {
+          _callbacks.onToast("먼저 내실 항목을 켜고 목표 범위를 입력하세요.", "warn");
         }
       } else if (act === "jump-quest") {
         _callbacks.onJumpToQuest(btn.dataset.questId);
@@ -853,6 +908,7 @@
     init: init,
     render: render,
     calculateAll: calculateAll,
+    makeItemGoal: makeItemGoal,
     calcCore: calcCore,
     calcRelic: calcRelic,
     calcSoulLink: calcSoulLink,

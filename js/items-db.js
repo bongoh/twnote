@@ -1156,6 +1156,11 @@
     return true;
   }
 
+  function tryCosmetic(tabKey, id) {
+    var item = (_data[tabKey] || []).find(function (row) { return row.id === id; });
+    if (item) _callbacks.onTryInAvatarSim(tabKey, item);
+  }
+
   function buildAppearanceBody(tabKey) {
     var tabMeta = SUB_TABS.find(function (t) { return t.key === tabKey; });
     var rows = Array.isArray(_data[tabKey]) ? _data[tabKey] : [];
@@ -1498,6 +1503,13 @@
       "</table>" +
       "</div>" +
       sourceHtml +
+      (global.TWItemCatalog && global.TWItemCatalog.recipeForGear(item)
+        ? '<button type="button" class="btn btn-sm" data-item-nav="recipe" data-item-target="' +
+            esc(global.TWItemCatalog.recipeForGear(item).id) + '">제작 재료 보기</button>' +
+          '<button type="button" class="btn btn-sm" data-item-nav="add-plan" data-item-target="' +
+          esc(global.TWItemCatalog.recipeForGear(item).id) + '">목표 장비 등록</button>' +
+          '<button type="button" class="btn btn-sm" data-item-nav="recipe-missing" data-item-target="' +
+          esc(global.TWItemCatalog.recipeForGear(item).id) + '">부족 재료 확인</button>'  : "") +
       "</div>" +
       '<div class="item-modal-col">' +
       ((recOptChips || recAbChips)
@@ -1781,8 +1793,7 @@
         } else if (action === "try-sim") {
           e.stopPropagation();
           var tKey = btn.dataset.tab || _state.activeSubTab;
-          var cItem = (_data[tKey] || []).find(function (x) { return x.id === btn.dataset.id; });
-          if (cItem) _callbacks.onTryInAvatarSim(tKey, cItem);
+          tryCosmetic(tKey, btn.dataset.id);
         } else if (action === "open-avatar-sim") {
           _callbacks.onTryInAvatarSim(_state.activeSubTab, null);
         }
@@ -1871,9 +1882,8 @@
         if (trySimBtn) {
           var tk = trySimBtn.dataset.tab;
           var cid = trySimBtn.dataset.id;
-          var found = (_data[tk] || []).find(function (x) { return x.id === cid; });
           closeItemModal();
-          if (found) _callbacks.onTryInAvatarSim(tk, found);
+          tryCosmetic(tk, cid);
         }
       });
     }
@@ -2033,6 +2043,12 @@
     getItemById: getItemById,
     openItemModalById: openItemModalById,
     openCosmeticModal: openCosmeticModal,
+    cosmeticRows: function (key) { return _data[key] || []; },
+    tryCosmetic: tryCosmetic,
+    cosmeticIconUrl: function (path) {
+      return /^(?:avatar|ext_weapon|hair|ext_costume)\/[^<>:"\\?#]+\.(?:png|webp|gif|jpe?g)$/i.test(path || "") ?
+        safeIconPath(path) : "";
+    },
     getFilteredCosmetics: getFilteredCosmetics,
     ensureCosmeticsLoaded: ensureCosmeticsLoaded,
     setCosmeticsData: setCosmeticsData,

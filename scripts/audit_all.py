@@ -71,7 +71,7 @@ def check_json_and_sync():
             if not match:
                 raise ValueError("assignment missing")
             generated, end = json.JSONDecoder().raw_decode(text[match.end():].lstrip())
-            if type(generated) is not type(data) or generated != data:
+            if type(generated) is not type(data) or generated != (dict(data, generatedIcons=generated.get("generatedIcons", {}), generatedIds=generated.get("generatedIds", {})) if key == "item-catalog" else data):
                 raise ValueError("content differs")
         except Exception as e:
             stale_js.append(f"{df} ({jf}): {e}")
