@@ -477,7 +477,7 @@
       var selCls = b.isSelected ? " is-selected" : "";
       return (
         '<div class="dmg-pierce-card is-' + b.status + selCls + '">' +
-          '<div class="dmg-pierce-head"><strong>' + (b.isSelected ? "⚔ " : "") + esc(b.name) + '</strong><span class="dmg-pierce-tag">' + lbl + "</span></div>" +
+          '<div class="dmg-pierce-head"><strong>' + esc(b.name) + '</strong><span class="dmg-pierce-tag">' + lbl + "</span></div>" +
           '<div class="dmg-pierce-meta">방어 ' + fmtNum(b.effDef) + " · 컷 " + fmtNum(b.effCut) + " (차이 " + gapStr + ")</div>" +
         "</div>"
       );
@@ -614,7 +614,7 @@
       var picked = s.itemId ? (Array.isArray(_items) ? _items.find(function (it) { return it && it.id === s.itemId; }) : null) : null;
       var extraKeepOpt = "";
       if (picked && !slotItems.some(function (it) { return it.id === picked.id; })) {
-        extraKeepOpt = '<option value="' + esc(picked.id) + '" selected>' + esc(picked.name) + " (⚠️ 계열 불일치)</option>";
+        extraKeepOpt = '<option value="' + esc(picked.id) + '" selected>' + esc(picked.name) + " (⚠ 계열 불일치)</option>";
       }
       var slotThumbHtml = (global.TWCalc && typeof global.TWCalc.renderItemThumb === "function")
         ? global.TWCalc.renderItemThumb(picked, sk, "dmg-slot-thumb")
@@ -704,7 +704,7 @@
           '<aside class="calc-result-col">' +
             '<section class="calc-step-card">' +
               '<div class="calc-step-head">' +
-                '<div class="calc-step-title"><span class="calc-step-no">⚔</span><h3>목표 보스 선택</h3></div>' +
+                '<div class="calc-step-title"><h3>목표 보스 선택</h3></div>' +
               "</div>" +
               '<select class="select-input" data-pc-select="boss">' + bossOpts + "</select>" +
             "</section>" +
@@ -718,7 +718,7 @@
             "</section>" +
 
             '<section class="calc-step-card">' +
-              '<div class="calc-step-head"><div class="calc-step-title"><span class="calc-step-no">🛡</span><h3>보스 방어 관통 점검 (7종)</h3></div></div>' +
+              '<div class="calc-step-head"><div class="calc-step-title"><h3>보스 방어 관통 점검 (7종)</h3></div></div>' +
               '<div class="dmg-pierce-grid" id="dmgPierceGrid">' + buildPierceGridHtml(sum) + "</div>" +
             "</section>" +
 

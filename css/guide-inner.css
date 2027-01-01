@@ -2,12 +2,11 @@
    테일즈위버 6대 내실 가이드 (css/guide-inner.css)
    TW 디자인 토큰(--surface, --surface-2, --sky, --mint, --butter, --coral) 완전 통일
    ========================================================= */
-#view-inner-guide {
+#innerGuideMount {
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
   padding: 20px 16px 64px;
-  overflow-y: auto;
 }
 
 .ig-root {
@@ -440,6 +439,27 @@
 .ig-efficiency-bar .is-warning {
   background: var(--ig-danger-bg);
   border-color: var(--coral-border);
+}
+.ig-efficiency-bar strong {
+  justify-self: start;
+  padding: 2px 8px;
+  border: 1px solid;
+  border-radius: var(--radius-pill);
+  background: var(--ig-card);
+  font-size: 0.78rem;
+}
+.ig-efficiency-bar .is-direct strong {
+  border-color: var(--mint-border);
+  background: var(--ig-tip-bg);
+}
+.ig-efficiency-bar .is-focus strong {
+  border-color: var(--butter-border);
+  background: var(--ig-warn-bg);
+}
+.ig-efficiency-bar .is-warning strong {
+  border-color: var(--coral-border);
+  color: var(--ig-text);
+  background: var(--ig-danger-bg);
 }
 .ig-step-flow strong {
   color: var(--ig-accent);

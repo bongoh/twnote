@@ -221,7 +221,7 @@
             '<span class="muted-note" style="margin-left:auto;">' + esc(c.priceNote || "") + "</span>" +
           "</div>" +
           '<ul class="guide-bullet-list">' + bullets + "</ul>" +
-          '<p class="guide-step-summary" style="margin-top:8px;">💡 ' + esc(c.reason) + "</p>" +
+          '<p class="guide-step-summary" style="margin-top:8px;">' + esc(c.reason) + "</p>" +
         "</article>"
       );
     }).join("");

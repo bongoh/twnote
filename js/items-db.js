@@ -55,8 +55,6 @@
   };
 
   var SLOT_EMBLEMS = {
-    "무기": "⚔",
-    "갑옷": "🛡",
     "손목": "◎",
     "투구": "⛨",
     "머리": "✦",
@@ -404,22 +402,22 @@
 
   function evaluateItemLimitCheck(item, statKey, rawVal) {
     if (!item || !statKey) {
-      return { status: "empty", cls: "is-empty", icon: "ℹ️", message: "스탯과 인게임 수치를 입력하세요." };
+      return { status: "empty", cls: "is-empty", icon: "", message: "스탯과 인게임 수치를 입력하세요." };
     }
     var trimmed = String(rawVal == null ? "" : rawVal).trim();
     if (trimmed === "") {
-      return { status: "empty", cls: "is-empty", icon: "ℹ️", message: "매물 스탯 수치를 입력하면 즉시 판별합니다." };
+      return { status: "empty", cls: "is-empty", icon: "", message: "매물 스탯 수치를 입력하면 즉시 판별합니다." };
     }
     var val = Number(trimmed);
     if (!Number.isFinite(val)) {
-      return { status: "empty", cls: "is-empty", icon: "⚠️", message: "유효한 숫자를 입력하세요." };
+      return { status: "empty", cls: "is-empty", icon: "⚠", message: "유효한 숫자를 입력하세요." };
     }
     var st = resolveItemStat(item, statKey, true);
     if (st.isUnverified || (!st.hasExplicitLimit && !item.fixedSpec && !item.isEvent)) {
       return {
         status: "unverified",
         cls: "is-unverified",
-        icon: "⚪",
+        icon: "",
         message: "공식 한계치 미공개 — 인게임 확인 필요"
       };
     }
@@ -428,7 +426,7 @@
       return {
         status: "max",
         cls: "is-max",
-        icon: "🟢",
+        icon: "",
         maxVal: maxVal,
         diff: 0,
         message: "한계작 완료! (" + statKey + " " + val + " / 한계치 " + maxVal + ")"
@@ -439,7 +437,7 @@
       return {
         status: "under",
         cls: "is-under",
-        icon: "🟡",
+        icon: "",
         maxVal: maxVal,
         diff: -lack,
         message: "한계 미달 (-" + lack + " 부족 · 한계치 " + maxVal + ")"
@@ -449,7 +447,7 @@
     return {
       status: "over",
       cls: "is-over",
-      icon: "🟣",
+      icon: "",
       maxVal: maxVal,
       diff: over,
       message: "한계치(" + maxVal + ")보다 +" + over + " 높음 — 어빌리티(+" + over + ")가 합산된 인게임 표기인지 확인하세요"
@@ -1502,7 +1500,7 @@
             }).join("") +
           "</select>" +
           '<input type="number" id="itemLimitCheckVal" class="text-input ilc-input" placeholder="인게임 매물 수치 입력" inputmode="numeric" />' +
-          '<div id="itemLimitCheckVerdict" class="item-limit-verdict is-empty">ℹ️ 매물 스탯 수치를 입력하면 즉시 판별합니다.</div>' +
+          '<div id="itemLimitCheckVerdict" class="item-limit-verdict is-empty">매물 스탯 수치를 입력하면 즉시 판별합니다.</div>' +
         "</div>" +
       "</div>" +
       '<div class="item-modal-grid">' +
@@ -1859,7 +1857,7 @@
         if (!curIt || !selEl || !inpEl || !outEl) return;
         var res = evaluateItemLimitCheck(curIt, selEl.value, inpEl.value);
         outEl.className = "item-limit-verdict " + res.cls;
-        outEl.textContent = res.icon + " " + res.message;
+        outEl.textContent = res.icon ? res.icon + " " + res.message : res.message;
       }
       detailModal.addEventListener("input", function (e) {
         if (e.target && e.target.id === "itemLimitCheckVal") updateLimitCheckerUi();

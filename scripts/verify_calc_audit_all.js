@@ -68,7 +68,7 @@ assert.equal(current().hudMode,"boss");
 ev=build.evaluateBuild(current());
 assert.equal(sandbox.TWCalcDamage.calculateDamage().damage.totalSkillDmg,ev.damage.totalSkillDmg);
 change("abandon_titan");
-assert(host.innerHTML.includes("🪞 반사·딜중지"));
+assert(host.innerHTML.includes('>반사·딜중지</span>'));
 assert.equal(mons.find(m=>m.id==="abandon_titan").cuts.effCut,null);
 assert.equal(mons.find(m=>m.id==="abandon_titan").cuts.accMin,null);
 change("lumina_normal");
@@ -204,7 +204,7 @@ try {
   assert.match(panel, /생존·기믹/);
   assert(panel.includes(lokagos.gimmickOneLiner));
   assert.match(panel, /예상딜<\/span>[^]*?기믹\/장비 기준/);
-  assert.match(host.innerHTML, /예상딜[^<]*<em[^>]*>[^<]*<\/em><\/span><span class="mb-pill is-neutral">기믹\/장비 기준/);
+  assert.match(host.innerHTML, /예상딜[^<]*<span class="mb-hud-zoom">상세<\/span><\/span><span class="mb-pill is-neutral">기믹\/장비 기준/);
   assert.doesNotMatch(panel, /컷 달성 게이지|is-gauge|mb-radar-svg/);
 } finally {
   Object.assign(lokagos, originalLokagos);
@@ -217,7 +217,7 @@ assert.doesNotMatch(panel, /오딘|is-gauge|mb-radar-svg/);
 assert.match(panel, /② [^<]*타이탄/);
 console.log("PASS ④ Odin → Lokagos (registered and unpublished fixture) and Titan panel target");
 
-const warningText = "⚠️ 순수 스탯 상한(310) 초과 — 버프·성물·크라운 스탯은 도핑/내실에 입력하세요";
+const warningText = "⚠ 순수 스탯 상한(310) 초과 — 버프·성물·크라운 스탯은 도핑/내실에 입력하세요";
 event("change", "data-mb-stat", "310", { mbStat: "DEX" });
 assert(host.innerHTML.includes("data-mb-pure-stat-warning hidden"));
 event("input", "data-mb-stat", "311", { mbStat: "DEX" });

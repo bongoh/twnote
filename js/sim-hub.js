@@ -510,7 +510,7 @@
       var isLk = Boolean(s.locked[i]);
       return (
         '<tr class="' + (isLk ? "is-locked-row" : "") + '">' +
-          '<td><button type="button" class="sim-lock-btn' + (isLk ? " is-locked" : "") + '" data-sim-action="hammer-lock" data-idx="' + i + '">' + (isLk ? "🔒 잠금" : "🔓 해제") + "</button></td>" +
+          '<td><button type="button" class="sim-lock-btn' + (isLk ? " is-locked" : "") + '" data-sim-action="hammer-lock" data-idx="' + i + '">' + (isLk ? "잠금" : "해제") + "</button></td>" +
           "<td><strong>" + (i + 1) + "단계</strong></td>" +
           "<td>" + (val > 0 ? ('<span class="sim-hammer-val">+' + val + "</span>") : '<span class="muted-note">비어 있음</span>') + "</td>" +
           '<td><input type="number" min="0" max="10" class="dmg-tbl-input" data-sim-input="hammer-val" data-idx="' + i + '" value="' + (val || "") + '" placeholder="0~10" /></td>' +

@@ -210,7 +210,7 @@
     return (
       '<details class="guide-traps-card">' +
         '<summary class="guide-traps-summary">' +
-          '<span>🚨 <strong>초보자 절대 금지 함정 TOP 8</strong></span>' +
+          '<span>⚠ <strong>초보자 절대 금지 함정 TOP 8</strong></span>' +
           '<span class="guide-traps-hint">클릭해서 펼치기</span>' +
         "</summary>" +
         '<ol class="guide-traps-list">' + rows + "</ol>" +
@@ -396,9 +396,9 @@
   }
 
   var GRADE_META = {
-    jackpot: { label: "대박", cls: "is-jackpot", icon: "🔥" },
-    steady: { label: "시드", cls: "is-steady", icon: "💵" },
-    essential: { label: "필수", cls: "is-essential", icon: "📦" }
+    jackpot: { label: "대박", cls: "is-jackpot" },
+    steady: { label: "시드", cls: "is-steady" },
+    essential: { label: "필수", cls: "is-essential" }
   };
 
   function renderBossViewHtml(data) {
@@ -442,7 +442,7 @@
 
     var extraFilterPills =
       '<button type="button" class="chip' + (_state.onlyReachable ? " active" : "") + '" data-gb-action="toggle-reachable">내 스펙 진입 가능만</button>' +
-      '<button type="button" class="chip' + (_state.onlyJackpot ? " active" : "") + '" data-gb-action="toggle-jackpot">🔥 대박 득템</button>' +
+      '<button type="button" class="chip' + (_state.onlyJackpot ? " active" : "") + '" data-gb-action="toggle-jackpot">대박 득템</button>' +
       '<button type="button" class="chip' + (_state.compactMode ? " active" : "") + '" data-gb-action="toggle-compact" aria-pressed="' + String(Boolean(_state.compactMode)) + '">' + (_state.compactMode ? "펼쳐 보기" : "콤팩트 보기") + "</button>";
 
     var cards = filtered.length === 0
@@ -458,7 +458,7 @@
             var topDrops = (Array.isArray(b.valuableDrops) ? b.valuableDrops : []).slice(0, 2);
             var topDropHtml = topDrops.map(function (d) {
               var gm0 = GRADE_META[d.grade] || GRADE_META.essential;
-              return '<span class="gb-grade-pill ' + gm0.cls + '">' + gm0.icon + " " + esc(d.name) + "</span>";
+              return '<span class="gb-grade-pill ' + gm0.cls + '">' + esc(gm0.label + " · " + d.name) + "</span>";
             }).join("");
             var tipOne = (Array.isArray(b.beginnerMustKnow) && b.beginnerMustKnow[0])
               ? b.beginnerMustKnow[0]
@@ -533,7 +533,7 @@
                     return (
                       '<div class="gb-drop-row">' +
                         '<div class="gb-drop-main">' +
-                          '<span class="gb-grade-pill ' + gm.cls + '">' + gm.icon + " " + esc(gm.label) + "</span>" +
+                          '<span class="gb-grade-pill ' + gm.cls + '">' + esc(gm.label) + "</span>" +
                           '<strong>' + esc(d.name) + "</strong>" +
                           '<span class="gb-action-tag">' + esc(d.action || "") + "</span>" +
                           priceBtn +

@@ -149,9 +149,23 @@
   padding: 0;
 }
 
-html,
-body {
-  height: 100%;
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+:root {
+  --scroll-thumb: rgba(107, 114, 128, 0.45);
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
 }
 
 body {
@@ -160,7 +174,8 @@ body {
   color: var(--text);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   line-height: 1.48;
 }
@@ -203,7 +218,8 @@ a:focus-visible,
  * ============================================================================ */
 
 .header-shell {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 40;
   flex-shrink: 0;
 }
@@ -773,9 +789,20 @@ a:focus-visible,
 
 /* App Views */
 .app-view {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+
+/* The quest graph keeps its pan/zoom canvas inside the viewport. */
+body:has(#view-quests:not([hidden])) {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#view-quests {
+  flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -2051,7 +2078,6 @@ a:focus-visible,
   display: flex;
   flex-direction: column;
   min-height: 0;
-  overflow: hidden;
 }
 
 .items-toolbar {
@@ -2081,7 +2107,6 @@ a:focus-visible,
 
 .items-scroll-area {
   flex: 1;
-  overflow-y: auto;
   padding: 12px 20px 104px;
 }
 
@@ -2758,11 +2783,10 @@ a:focus-visible,
  * 5. Home Dashboard & Upcoming Placeholder Views
  * ============================================================================ */
 
-.home-scroll,
+.home-content,
 .roadmap-view {
   flex: 1;
-  overflow-y: auto;
-  padding: 24px 20px 88px;
+  padding: 24px 20px 0;
 }
 
 .home-hero,
@@ -3782,9 +3806,9 @@ a:focus-visible,
     padding: 10px 12px 150px;
   }
 
-  .home-scroll,
+  .home-content,
   .roadmap-view {
-    padding: 14px 12px 92px;
+    padding: 14px 12px 0;
   }
 
   .home-hero {
@@ -3948,7 +3972,6 @@ a:focus-visible,
 /* Calculator Workspace */
 .calc-workspace {
   flex: 1;
-  overflow-y: auto;
   padding: 18px 20px 64px;
 }
 
@@ -7863,7 +7886,6 @@ a:focus-visible,
 
 .info-workspace {
   flex: 1;
-  overflow-y: auto;
   padding: 16px 20px 36px;
 }
 
@@ -8345,7 +8367,6 @@ a:focus-visible,
 .sim-workspace,
 .guide-workspace {
   flex: 1;
-  overflow-y: auto;
   padding: 16px 20px 36px;
 }
 
@@ -8884,7 +8905,6 @@ a:focus-visible,
 
 .build-workspace {
   flex: 1;
-  overflow-y: auto;
   padding: 16px 20px 80px;
   display: flex;
   flex-direction: column;
@@ -10630,8 +10650,6 @@ a:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 620px;
-  overflow-y: auto;
 }
 
 .upd-list-item {
@@ -11349,11 +11367,6 @@ a:focus-visible,
   min-width: 120px;
 }
 
-.av-parts-scroll {
-  max-height: 470px;
-  overflow-y: auto;
-}
-
 .av-part-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
@@ -12067,8 +12080,6 @@ a:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 5px;
-  max-height: 180px;
-  overflow-y: auto;
 }
 
 .av-layer-row {
@@ -14955,7 +14966,6 @@ body:not(.is-auth-locked) .auth-gate-backdrop {
   max-width: 1280px;
   margin: 0 auto;
   width: 100%;
-  overflow-y: auto;
 }
 
 .mk-wrap {
@@ -17017,6 +17027,7 @@ body:not(.is-auth-locked) .auth-gate-backdrop {
 
 /* === Step 8: Legal Footer & Conditional Privacy Modal === */
 .app-footer {
+  flex-shrink: 0;
   margin-top: 24px;
   padding: 18px 20px 26px;
   border-top: 1px solid var(--border, #e2e8f0);
@@ -17065,7 +17076,7 @@ body:not(.is-auth-locked) .auth-gate-backdrop {
   border-color: rgba(56, 189, 248, 0.45);
 }
 @media (max-width: 768px) {
-  .app-footer { padding-bottom: 84px; }
+  .app-footer { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
 
 
@@ -17711,7 +17722,6 @@ body:not(.is-auth-locked) .auth-gate-backdrop {
 .episodes-workspace {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
   padding: 20px 20px 104px;
 }
 
@@ -21617,9 +21627,6 @@ body.is-devtools-locked > *:not(#dtGuardOverlay) {
 
 /* Sticky Live Spec HUD */
 .mb-sticky-hud {
-  position: sticky;
-  top: 0;
-  z-index: 30;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -22180,7 +22187,6 @@ body.is-devtools-locked > *:not(#dtGuardOverlay) {
 
 @media (max-width: 768px) {
   .mb-sticky-hud {
-    top: 0;
     padding: 8px 10px;
   }
   .mb-hud-target-bar {
@@ -22666,7 +22672,8 @@ body.is-devtools-locked > *:not(#dtGuardOverlay) {
   display: flex;
   flex-direction: column;
   width: min(920px, 100%);
-  max-height: min(88dvh, 860px);
+  max-height: 85vh;
+  max-height: 85dvh;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
@@ -22683,6 +22690,10 @@ body.is-devtools-locked > *:not(#dtGuardOverlay) {
   border-bottom: 1px solid var(--border);
   background: var(--surface);
   flex-shrink: 0;
+}
+.mb-modal-head button {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .mb-modal-head h3 {
   margin: 0;
@@ -22747,23 +22758,15 @@ body.is-devtools-locked > *:not(#dtGuardOverlay) {
   border-bottom: 1px solid var(--surface);
 }
 .mb-modal-body {
+  flex: 1;
+  min-height: 0;
+  scrollbar-gutter: stable;
   padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-.mb-breakdown-modal .mb-modal-head {
-  padding-inline-end: 24px;
-}
-.mb-breakdown-modal [data-mb-action="close-breakdown"] {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-.mb-breakdown-modal .mb-modal-body {
-  min-height: 0;
-  scrollbar-gutter: stable;
 }
 
 /* Doping Cards */
@@ -22997,8 +23000,7 @@ body.is-devtools-locked > *:not(#dtGuardOverlay) {
   .mb-modal-dialog {
     width: 100%;
     max-width: 100%;
-    height: 90dvh;
-    max-height: 90dvh;
+    height: 85dvh;
     border-radius: 18px 18px 0 0;
     border-bottom: none;
   }
@@ -23215,9 +23217,6 @@ body.is-devtools-locked > *:not(#dtGuardOverlay) {
   min-width: 0;
   width: 100%;
 }
-.mb-side-backdrop {
-  display: none;
-}
 .mb-side-drawer {
   display: flex;
   flex-direction: column;
@@ -23249,8 +23248,6 @@ body.is-devtools-locked > *:not(#dtGuardOverlay) {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
 }
 .mb-side-acc {
   flex-shrink: 0;
@@ -23398,83 +23395,76 @@ body.is-devtools-locked > *:not(#dtGuardOverlay) {
   background: var(--accent, #2563eb);
   color: #fff;
 }
-body.mb-drawer-lock {
+body.mb-drawer-lock:has(#view-build:not([hidden])),
+body:has(#view-build:not([hidden]) .mb-modal-backdrop.open) {
   overflow: hidden;
 }
 
-/* Wide PC (>= 1440px): Docked 360px Left Drawer + Expanded 1680px Workspace */
-@media (min-width: 1440px) {
-  #view-build .build-workspace {
-    max-width: min(1680px, 96vw);
+.mb-side-drawer.is-collapsed,
+.mb-side-toggle-tab {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  body:has(#view-build:not([hidden])) {
+    height: 100dvh;
+    overflow: hidden;
   }
+
+  #view-build {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #view-build .build-workspace {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  #view-build .build-workspace:has(.mb-workspace-shell) {
+    overflow: hidden;
+  }
+
   .mb-workspace-shell {
     display: grid;
-    grid-template-columns: 360px minmax(0, 1fr);
-    align-items: start;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: 290px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     gap: 16px;
   }
+
   .mb-workspace-shell.is-drawer-collapsed {
     grid-template-columns: minmax(0, 1fr);
   }
-  .mb-side-drawer {
-    position: sticky;
-    top: 72px;
-    max-height: calc(100vh - 90px);
-    width: 360px;
-  }
-  .mb-side-drawer.is-collapsed {
-    display: none;
-  }
-  .mb-side-backdrop {
-    display: none !important;
-  }
-}
 
-/* Medium PC & Tablet (769px ~ 1439px): Fixed Left Slide-Over Drawer + Backdrop */
-@media (max-width: 1439px) {
-  .mb-side-backdrop.is-open {
+  .mb-main-col,
+  .mb-side-drawer-body {
+    overflow-y: auto;
+  }
+
+  .mb-main-col > * {
+    flex-shrink: 0;
+  }
+
+  .mb-side-toggle-tab {
     display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 1040;
-    background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
   }
-  .mb-side-drawer {
-    position: fixed;
-    left: 0;
+
+  #mbStickyHudSlot {
+    position: sticky;
     top: 0;
-    bottom: 0;
-    z-index: 1050;
-    width: 360px;
-    max-width: 92vw;
-    border-radius: 0 16px 16px 0;
-    border-left: none;
-    transform: translateX(0);
-    opacity: 1;
-  }
-  .mb-side-drawer.is-collapsed {
-    transform: translateX(-105%);
-    opacity: 0;
-    pointer-events: none;
+    z-index: 30;
   }
 }
 
-/* Mobile (<= 768px): 92vw Slide Sheet & 16px Inputs */
 @media (max-width: 768px) {
-  .mb-side-drawer {
-    width: min(92vw, 380px);
-    max-width: 92vw;
-  }
   .mb-side-grid-2 input[type="number"],
   .mb-side-grid-2 .mb-select,
   .mb-side-stat-grid .mb-stat-cell .mb-num-input {
     font-size: 16px;
     height: 36px;
-  }
-  .mb-side-toggle-tab {
-    display: none;
   }
 }
 
@@ -23798,9 +23788,6 @@ body.mb-drawer-lock {
   .mb-workspace-shell {
     grid-template-columns: 330px minmax(0, 1fr);
   }
-  .mb-side-drawer {
-    width: 330px;
-  }
 }
 @media (min-width: 1600px) {
   .mb-workspace-shell {
@@ -23856,25 +23843,20 @@ body.mb-drawer-lock {
 .mb-subtabs-legacy-wrap[hidden] {
   display: none !important;
 }
-#view-build {
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-}
 #view-build .build-workspace {
-  overflow-y: visible;
-  flex: 0 0 auto;
-  padding: 10px 18px 64px;
+  padding: 10px 18px 24px;
   gap: 10px;
 }
-#view-build .mb-sticky-hud {
-  top: 8px;
-}
-@media (min-width: 1440px) {
-  #view-build .mb-side-drawer {
-    top: 10px;
-    max-height: calc(100vh - 82px);
+
+@media (min-width: 1024px) {
+  #view-build .build-workspace {
+    padding-bottom: 10px;
   }
+}
+
+.app-view :is(.graph-scroll, .build-workspace, .mb-main-col, .mb-side-drawer-body, .mb-modal-body, .mb-slot-drawer-body) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
 }
 
 /* Unified 1-line header bar */
@@ -23921,15 +23903,7 @@ body.mb-drawer-lock {
   display: inline-flex;
   align-items: center;
 }
-.mb-preset-name-ico {
-  position: absolute;
-  left: 8px;
-  font-size: 11px;
-  pointer-events: none;
-  opacity: 0.72;
-}
 #view-build .mb-preset-name {
-  padding-left: 26px;
   width: 118px;
   height: 30px;
   font-size: 12px;
@@ -24231,7 +24205,6 @@ body.mb-drawer-lock {
 }
 .mb-spec-modal {
   width: min(880px, 100%);
-  max-height: min(88dvh, 88vh);
 }
 .mb-spec-modal-hud {
   gap: 8px 16px;
@@ -24321,13 +24294,6 @@ body.mb-drawer-lock {
 }
 
 @media (max-width: 768px) {
-  .mb-spec-modal {
-    width: 100%;
-    max-width: 100%;
-    height: 90dvh;
-    max-height: 90dvh;
-    border-radius: 18px 18px 0 0;
-  }
   .mb-spec-grid-2,
   .mb-spec-modal .mb-limit-grid {
     grid-template-columns: 1fr;

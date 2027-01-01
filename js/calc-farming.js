@@ -266,7 +266,7 @@
             '<label class="pa-field"><span>최상급 마정석 (5억 · 1,000주머니)</span><input type="number" min="0" class="text-input calc-num-input" data-fm-ab="top" value="' + ab.top + '" /></label>' +
             '<label class="pa-field"><span>누적 입장료 차감 (만 시드)</span><input type="number" min="0" step="100" class="text-input calc-num-input" data-fm-ab="feeMan" value="' + ab.feeMan + '" /></label>' +
           "</div>" +
-          '<p class="meta-hint" style="margin-top:8px;">💡 3개 지역(필멸·카디프·오를란느) 각 10회 기준 입장료를 직접 수정해 실제 순이익을 확인하세요. (11회차부터 입장료 급등 주의)</p>' +
+          '<p class="meta-hint" style="margin-top:8px;">3개 지역(필멸·카디프·오를란느) 각 10회 기준 입장료를 직접 수정해 실제 순이익을 확인하세요. (11회차부터 입장료 급등 주의)</p>' +
         "</div>" +
         '<div class="in-card">' +
           '<div class="in-card-head"><h4>실시간 마정석 → 시드 정산</h4><span class="in-sum-tag" id="fmAbPouches">주머니 ' + fmtNum(ab.pouches) + "개</span></div>" +
@@ -355,7 +355,7 @@
             '<label class="pa-field"><span>세크리드 주화 시세 (억)</span><input type="number" min="0" step="1" class="text-input calc-num-input" data-fm-cs="priceEok" value="' + cs.priceEok + '" /></label>' +
             '<label class="pa-field"><span>현재 보유 주화 (제작 50개)</span><input type="number" min="0" max="500" class="text-input calc-num-input" data-fm-cs="ownedCoins" value="' + cs.ownedCoins + '" /></label>' +
           "</div>" +
-          '<p class="meta-hint" style="margin-top:8px;">💡 진입 기준: <strong>에타 Lv.' + cs.entryCriteria.etaLv + "+</strong> · 마을 스탯 <strong>" + fmtNum(cs.entryCriteria.townStat) + " 수준</strong> · 공허 명중 " + fmtNum(cs.entryCriteria.voidAcc) + "+ · 환희/슬픔(일반) 명중 " + fmtNum(cs.entryCriteria.bossAcc) + "+ (계열·마갑·아뮬렛·렐릭·내실에 따라 최소 세팅 편차 큼)</p>" +
+          '<p class="meta-hint" style="margin-top:8px;">진입 기준: <strong>에타 Lv.' + cs.entryCriteria.etaLv + "+</strong> · 마을 스탯 <strong>" + fmtNum(cs.entryCriteria.townStat) + " 수준</strong> · 공허 명중 " + fmtNum(cs.entryCriteria.voidAcc) + "+ · 환희/슬픔(일반) 명중 " + fmtNum(cs.entryCriteria.bossAcc) + "+ (계열·마갑·아뮬렛·렐릭·내실에 따라 최소 세팅 편차 큼)</p>" +
         "</div>" +
         '<div class="in-card">' +
           '<div class="in-card-head"><h4>이항분포 기반 기대 수익 &amp; 편차 구간</h4><span class="in-sum-tag" id="fmCsCraft">' + (cs.remainCraft === 0 ? "세크리드 1부위 제작 가능!" : ("50주화까지 " + cs.remainCraft + "개 남음")) + "</span></div>" +
@@ -419,9 +419,9 @@
     _hostEl = host;
 
     var tabs = [
-      { key: "elso", label: "⚡ ELSO 주간 한계량 · 방구차" },
-      { key: "abandon", label: "💎 어밴던 마정석 시드 변환기" },
-      { key: "coinSquad", label: "🪙 주화단(에타 41+) 상자깡" }
+      { key: "elso", label: "ELSO 주간 한계량 · 방구차" },
+      { key: "abandon", label: "어밴던 마정석 시드 변환기" },
+      { key: "coinSquad", label: "주화단(에타 41+) 상자깡" }
     ];
     var tabHtml = tabs.map(function (t) {
       var act = _state.subTab === t.key;

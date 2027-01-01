@@ -390,7 +390,7 @@
     if (_settings.soundEnabled) playChime(_settings.volume);
     if (_settings.ttsEnabled) speakKorean("잠시 후 " + leadMin + "분 뒤, " + boss.location + " " + boss.name + "이 출현합니다.", _settings.volume);
     if (_settings.pushEnabled) sendPushNotification("필드보스 알림 · " + boss.name, msg);
-    _onToast("⏰ " + msg, "success");
+    _onToast(msg, "success");
   }
 
   function checkAndTriggerAlerts(sched) {
@@ -431,7 +431,7 @@
 
       var homeText = doc.getElementById("homeBossBannerText");
       if (homeText) {
-        homeText.textContent = "⏰ 다음 필드보스: " + sched.nextBoss.name + " " + sched.nextBoss.nextTime + " (" + sched.nextBoss.shortRemaining + ")";
+        homeText.textContent = "다음 필드보스: " + sched.nextBoss.name + " " + sched.nextBoss.nextTime + " (" + sched.nextBoss.shortRemaining + ")";
       }
     }
 
@@ -471,7 +471,7 @@
     return (
       '<button type="button" class="home-boss-banner" id="homeBossTimerBanner" data-home-route="info-boss-timer" aria-label="필드보스 알리미 열기">' +
         '<span class="home-boss-banner-dot" aria-hidden="true"></span>' +
-        '<span class="home-boss-banner-text" id="homeBossBannerText">⏰ 다음 필드보스: ' + esc(nb.name) + " " + esc(nb.nextTime) + " (" + esc(nb.shortRemaining) + ")</span>" +
+        '<span class="home-boss-banner-text" id="homeBossBannerText">다음 필드보스: ' + esc(nb.name) + " " + esc(nb.nextTime) + " (" + esc(nb.shortRemaining) + ")</span>" +
         '<span class="home-boss-banner-loc">' + esc(nb.location) + "</span>" +
         '<span class="home-boss-banner-go">알림 설정 →</span>' +
       "</button>"
@@ -483,7 +483,7 @@
     var activeJob = getActiveJobName();
     var list = _settings.bdaySort === "calendar" ? bday.byMonth : bday.upcoming;
     var todayBanner = bday.todayBirthdays.length
-      ? '<div class="bt-bday-today-banner">🎂 <strong>오늘 생일:</strong> ' + bday.todayBirthdays.map(function (x) { return esc(x.charName); }).join(", ") + " — 변신 망토 &amp; 머리 부가옵션 생일 버프 적용 중!</div>"
+      ? '<div class="bt-bday-today-banner"><strong>오늘 생일:</strong> ' + bday.todayBirthdays.map(function (x) { return esc(x.charName); }).join(", ") + " — 변신 망토 &amp; 머리 부가옵션 생일 버프 적용 중!</div>"
       : (bday.nextBirthday
           ? '<div class="bt-bday-next-bar">다음 생일: <strong>' + esc(bday.nextBirthday.charName) + "</strong> (" + bday.nextBirthday.month + "월 " + bday.nextBirthday.day + "일 · <b>" + esc(bday.nextBirthday.dDayLabel) + "</b>)</div>"
           : "");
@@ -516,9 +516,9 @@
         "</div>" +
         todayBanner +
         '<div class="bt-bday-notes">' +
-          (bday.meta.headOptionNote ? '<div class="bt-note-line">💡 ' + esc(bday.meta.headOptionNote) + "</div>" : "") +
-          (bday.meta.cakeOptionNote ? '<div class="bt-note-line">🍰 ' + esc(bday.meta.cakeOptionNote) + "</div>" : "") +
-          (bday.meta.eventNote ? '<div class="bt-note-line">🎁 ' + esc(bday.meta.eventNote) + "</div>" : "") +
+          (bday.meta.headOptionNote ? '<div class="bt-note-line">' + esc(bday.meta.headOptionNote) + "</div>" : "") +
+          (bday.meta.cakeOptionNote ? '<div class="bt-note-line">' + esc(bday.meta.cakeOptionNote) + "</div>" : "") +
+          (bday.meta.eventNote ? '<div class="bt-note-line">' + esc(bday.meta.eventNote) + "</div>" : "") +
         "</div>" +
         '<div class="bt-bday-grid">' + cards + "</div>" +
       "</section>"
@@ -641,7 +641,7 @@
             '<span class="bt-prava-next" id="bossTimerPravaCountdown">' + esc(sched.nextPrava.name + " " + sched.nextPrava.time + " (" + sched.nextPrava.countdownText + ")") + "</span>" +
           "</div>" +
           '<div class="bt-prava-list">' + pravaRows + "</div>" +
-          (sched.inGameNotice ? '<div class="bt-ingame-notice">ℹ️ ' + esc(sched.inGameNotice) + "</div>" : "") +
+          (sched.inGameNotice ? '<div class="bt-ingame-notice">' + esc(sched.inGameNotice) + "</div>" : "") +
         "</section>" +
         renderBirthdaySectionHtml(new Date()) +
       "</div>";

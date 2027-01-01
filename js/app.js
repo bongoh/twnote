@@ -623,6 +623,7 @@
   }
 
   function showView(viewKey) {
+    var viewChanged = _activeView !== viewKey;
     _activeView = viewKey;
     if (viewKey !== "sim" && global.TWAvatarSim && global.TWAvatarSim.unmount) {
       global.TWAvatarSim.unmount();
@@ -630,6 +631,7 @@
     document.querySelectorAll(".app-view").forEach(function (view) {
       view.hidden = view.id !== "view-" + viewKey;
     });
+    if (viewChanged) global.scrollTo(0, 0);
     if (viewKey !== "quests") {
       var panel = $("detailPanel");
       var backdrop = $("detailSheetBackdrop");

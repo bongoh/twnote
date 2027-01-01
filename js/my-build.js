@@ -141,8 +141,8 @@
   ];
 
   var SUB_TABS = [
-    { key: "loadout", label: "⚔️ 통합 스펙 세팅" },
-    { key: "compare", label: "⚖️ 세팅 비교 (P1 vs P2/P3)" }
+    { key: "loadout", label: "통합 스펙 세팅" },
+    { key: "compare", label: "세팅 비교 (P1 vs P2/P3)" }
   ];
 
   var DRAWER_STORAGE_KEY = "tw_mb_drawer_open";
@@ -154,7 +154,7 @@
       if (saved === "0" || saved === "false") return false;
     } catch (_) {}
     var w = typeof global.innerWidth === "number" ? global.innerWidth : 1600;
-    return w >= 1440;
+    return w >= 1024;
   }
 
   function persistDrawerOpen(val) {
@@ -168,11 +168,9 @@
   function syncDrawerBodyLock() {
     if (!global.document || !global.document.body || !global.document.body.classList) return;
     var w = typeof global.innerWidth === "number" ? global.innerWidth : 1600;
-    var isOverlay = w <= 1439;
-    var lockLeft = Boolean(_ui.sideDrawerOpen && isOverlay && getActiveSubTab() !== "compare");
     var lockRight = Boolean(_ui.slotDrawer && _ui.slotDrawer.open && w <= 768);
     var lockModal = Boolean(_ui.specModal && _ui.specModal.open && w <= 768);
-    global.document.body.classList.toggle("mb-drawer-lock", lockLeft || lockRight || lockModal);
+    global.document.body.classList.toggle("mb-drawer-lock", lockRight || lockModal);
   }
 
   // Runtime UI-only state (never persisted in localStorage except drawer toggle key)
@@ -293,11 +291,11 @@
   };
 
   var HAZARD_TAG_META = {
-    reflect: { label: "🪞 반사·딜중지", cls: "is-reflect" },
-    instakill: { label: "☠ 즉사 주의", cls: "is-instakill" },
-    puzzle: { label: "🧩 패턴 파훼", cls: "is-qte" },
-    prep: { label: "🎒 사전 준비", cls: "is-gimmick" },
-    spec_wall: { label: "🧱 스펙 벽", cls: "is-shield" }
+    reflect: { label: "반사·딜중지", cls: "is-reflect" },
+    instakill: { label: "⚠ 즉사 주의", cls: "is-instakill" },
+    puzzle: { label: "패턴 파훼", cls: "is-qte" },
+    prep: { label: "사전 준비", cls: "is-gimmick" },
+    spec_wall: { label: "스펙 벽", cls: "is-shield" }
   };
 
   function getMonstersData() {
@@ -509,8 +507,7 @@
   function tierToPillHtml(chk, overrideText) {
     if (!chk) return '<span class="mb-pill is-neutral">기믹/장비 기준</span>';
     var cls = chk.tier === "green" ? "is-ok" : (chk.tier === "yellow" ? "is-warn" : (chk.tier === "red" ? "is-bad" : "is-neutral"));
-    var icon = chk.tier === "green" ? "🟢 " : (chk.tier === "yellow" ? "🟡 " : (chk.tier === "red" ? "🔴 " : ""));
-    return '<span class="mb-pill ' + cls + '">' + icon + esc(overrideText || chk.label || "기믹/장비 기준") + "</span>";
+    return '<span class="mb-pill ' + cls + '">' + esc(overrideText || chk.label || "기믹/장비 기준") + "</span>";
   }
 
   function syncTargetMonsterFromLegacyFields(p, fieldKey) {
@@ -3027,9 +3024,9 @@
       var bOk = (beforeEv.totals.acc >= reqAcc) && (beforeEv.totals.crit >= reqCrit) && (bEta >= reqEta);
       var aOk = (afterEv.totals.acc >= reqAcc) && (afterEv.totals.crit >= reqCrit) && (aEta >= reqEta);
       if (!bOk && aOk) {
-        cutTransitions.push({ id: t.id, name: t.name, dir: "unlock", text: "🔓 " + t.name + " 진입 가능!" });
+        cutTransitions.push({ id: t.id, name: t.name, dir: "unlock", text: t.name + " 진입 가능!" });
       } else if (bOk && !aOk) {
-        cutTransitions.push({ id: t.id, name: t.name, dir: "lock", text: "🔒 " + t.name + " 미달 전환" });
+        cutTransitions.push({ id: t.id, name: t.name, dir: "lock", text: t.name + " 미달 전환" });
       }
     }
 
@@ -3042,18 +3039,18 @@
       var bOver = bl ? (Number(bl.over) || 0) : 0;
       var aOver = Number(al.over) || 0;
       if (aOver > 0 && aOver > bOver) {
-        capWarnings.push({ level: "warn", text: "⚠️ " + al.label + " 상한 초과 (+" + aOver + "% 낭비)" });
+        capWarnings.push({ level: "warn", text: "⚠ " + al.label + " 상한 초과 (+" + aOver + "% 낭비)" });
       }
     }
     var bRes = Number(beforeEv.totals.dmgResPct) || 0;
     var aRes = Number(afterEv.totals.dmgResPct) || 0;
     if (aRes < bRes) {
-      capWarnings.push({ level: "danger", text: "🛡 피해 저항 " + fmtSigned(aRes - bRes, "%") + " 하락" });
+      capWarnings.push({ level: "danger", text: "⚠ 피해 저항 " + fmtSigned(aRes - bRes, "%") + " 하락" });
     }
     var bMit = (beforeEv.buffLimits && beforeEv.buffLimits.dmgMitigation) ? Number(beforeEv.buffLimits.dmgMitigation.eff) || 0 : 0;
     var aMit = (afterEv.buffLimits && afterEv.buffLimits.dmgMitigation) ? Number(afterEv.buffLimits.dmgMitigation.eff) || 0 : 0;
     if (aMit < bMit) {
-      capWarnings.push({ level: "danger", text: "🛡 피해 완화 " + fmtSigned(aMit - bMit, "%") + " 하락" });
+      capWarnings.push({ level: "danger", text: "⚠ 피해 완화 " + fmtSigned(aMit - bMit, "%") + " 하락" });
     }
 
     return {
@@ -3687,8 +3684,8 @@
         (hp % 10000 === 0 ? fmtNum(hp / 10000) + "만" : fmtNum(hp)) + '+</span>' : "";
       gimmickBarHtml =
         '<div class="mb-target-gimmick-bar">' +
-          '<div class="mb-condition-row"><b>🔓 입장 조건</b><div>' + qChips + reqChips + '</div></div>' +
-          '<div class="mb-condition-row"><b>🛡️ 생존·기믹</b><div>' + survival + hzHtml +
+          '<div class="mb-condition-row"><b>입장 조건</b><div>' + qChips + reqChips + '</div></div>' +
+          '<div class="mb-condition-row"><b>생존·기믹</b><div>' + survival + hzHtml +
             '<span class="mb-gimmick-text">' + esc(selMon.gimmickOneLiner || (!survival && !hzHtml ? "등록된 정보 없음" : "")) + '</span>' +
           '</div></div>' +
         '</div>';
@@ -3698,7 +3695,7 @@
   }
 
   var targetFilter = "all";
-  var targetKinds = { all: "전체", boss: "👑 보스", mob: "⚔️ 사냥 몹", wall: "🧱 퀘스트·뉴비벽", field: "⏰ 필드보스" };
+  var targetKinds = { all: "전체", boss: "보스", mob: "사냥 몹", wall: "퀘스트·뉴비벽", field: "필드보스" };
 
   function matchesKind(m, kind) {
     if (kind === "wall") return m.isNewbieWall || m.groupId === "quest_gate";
@@ -3784,15 +3781,15 @@
       var gReq = gUse ? (Number(gUse.maxAcc) || 0) : 0;
       var gDiff = displayEv.totals.acc - gReq;
       accBadge = gReq > 0
-        ? (gDiff >= 0 ? '<span class="mb-pill is-ok">+' + fmtNum(gDiff) + " 통과 ✓</span>" : '<span class="mb-pill is-bad">' + fmtSigned(gDiff) + "</span>")
+        ? (gDiff >= 0 ? '<span class="mb-pill is-ok">+' + fmtNum(gDiff) + " 통과</span>" : '<span class="mb-pill is-bad">' + fmtSigned(gDiff) + " 부족</span>")
         : "";
       critBadge = '<span class="mb-pill is-cur">사냥 기준</span>';
     } else {
       accBadge = targetCut
-        ? (targetCut.accOk ? '<span class="mb-pill is-ok">+' + fmtNum(targetCut.accGap) + " 통과 ✓</span>" : '<span class="mb-pill is-bad">' + fmtSigned(targetCut.accGap) + "</span>")
+        ? (targetCut.accOk ? '<span class="mb-pill is-ok">+' + fmtNum(targetCut.accGap) + " 통과</span>" : '<span class="mb-pill is-bad">' + fmtSigned(targetCut.accGap) + " 부족</span>")
         : "";
       critBadge = targetCut
-        ? (targetCut.critOk ? '<span class="mb-pill is-ok">+' + fmtNum(targetCut.critGap) + " 통과 ✓</span>" : '<span class="mb-pill is-bad">' + fmtSigned(targetCut.critGap) + "</span>")
+        ? (targetCut.critOk ? '<span class="mb-pill is-ok">+' + fmtNum(targetCut.critGap) + " 통과</span>" : '<span class="mb-pill is-bad">' + fmtSigned(targetCut.critGap) + " 부족</span>")
         : "";
     }
 
@@ -3803,8 +3800,8 @@
     var okBadge = "";
     if (hudMode === "hunting" && okActive) {
       okBadge = okActive.isOneKill
-        ? '<span class="mb-pill is-ok">🟢 1킬 가능 ✓</span>'
-        : '<span class="mb-pill is-bad">🔴 ' + okActive.kills + "킬 (-" + Math.round(okActive.shortPct) + "%)</span>";
+        ? '<span class="mb-pill is-ok">1킬 가능</span>'
+        : '<span class="mb-pill is-bad">' + okActive.kills + "킬 (-" + Math.round(okActive.shortPct) + "%)</span>";
     }
 
     var ut = displayEv.utility || { expTotalMult: 1, rareAddPct: 0, weeklyElso: 280000, activeDopingCount: 0 };
@@ -3843,29 +3840,29 @@
       c4Body += critBadge;
     }
     var guideBtnHtml = (selMon && selMon.bossGuideId)
-      ? '<button type="button" class="btn btn-sm btn-soft" data-mb-action="open-target-guide" data-guide-id="' + esc(selMon.bossGuideId) + '">📖 공략 보기 ↗</button>'
+      ? '<button type="button" class="btn btn-sm btn-soft" data-mb-action="open-target-guide" data-guide-id="' + esc(selMon.bossGuideId) + '">공략 보기 ↗</button>'
       : "";
     if (!damageKnown) c5Body = '<span class="mb-pill is-neutral">' + NO_TARGET_DAMAGE + '</span>';
     return (
       '<div class="mb-sticky-hud' + (isTryOn ? " is-tryon" : "") + '">' +
         '<div class="mb-target-picker">' + targetPicker(selMon) +
           '<div class="mb-target-selects">' + guideBtnHtml +
-            '<button type="button" class="btn btn-sm mb-hud-matrix-btn" data-mb-action="open-breakdown" data-bd-tab="matrix">📊 전체 보스·몬스터 검색 표</button>' +
+            '<button type="button" class="btn btn-sm mb-hud-matrix-btn" data-mb-action="open-breakdown" data-bd-tab="matrix">전체 보스·몬스터 검색 표</button>' +
           "</div>" +
         "</div>" +
         gimmickBarHtml +
         '<div class="mb-hud-metrics">' +
-          '<button type="button" class="mb-hud-item is-clickable' + hudChgCls(dCoeff) + '" data-mb-action="open-breakdown" data-bd-tab="damage" title="클릭해 계수·관통 공식 분해 보기"><span class="mb-hud-k">총 계수 (관통) <em class="mb-hud-zoom">🔍</em></span>' + c1Body + "</button>" +
+          '<button type="button" class="mb-hud-item is-clickable' + hudChgCls(dCoeff) + '" data-mb-action="open-breakdown" data-bd-tab="damage" title="클릭해 계수·관통 공식 분해 보기"><span class="mb-hud-k">총 계수 (관통) <span class="mb-hud-zoom">상세</span></span>' + c1Body + "</button>" +
           '<div class="mb-hud-item' + hudChgCls(dPrim) + '"><span class="mb-hud-k">주스탯 (' + esc(p.calcType === "MR" ? "마방" : displayEv.typeCfg.primaryKey) + " 컷)</span>" + c2Body + "</div>" +
-          '<button type="button" class="mb-hud-item is-clickable' + hudChgCls(dAcc) + '" data-mb-action="open-breakdown" data-bd-tab="hit" title="클릭해 명중 단계별 계산 과정 보기"><span class="mb-hud-k">명중 <em class="mb-hud-zoom">🔍</em></span>' + c3Body + "</button>" +
-          '<button type="button" class="mb-hud-item is-clickable' + hudChgCls(dCrit) + '" data-mb-action="open-breakdown" data-bd-tab="hit" title="클릭해 크리티컬 단계별 계산 과정 보기"><span class="mb-hud-k">크리티컬 <em class="mb-hud-zoom">🔍</em></span>' + c4Body + "</button>" +
-          '<button type="button" class="mb-hud-item is-accent is-clickable' + hudChgCls(damageKnown ? dmgCardPct : 0) + '" ' + (damageKnown ? "" : "disabled ") + 'data-mb-action="open-breakdown" data-bd-tab="damage" title="클릭해 딜 분해 및 사냥터 1킬 표 보기"><span class="mb-hud-k">예상딜' + (damageKnown ? ' (' + dispDmgObj.hits + '타)' : '') + ' <em class="mb-hud-zoom">🔍</em></span>' + c5Body + "</button>" +
+          '<button type="button" class="mb-hud-item is-clickable' + hudChgCls(dAcc) + '" data-mb-action="open-breakdown" data-bd-tab="hit" title="클릭해 명중 단계별 계산 과정 보기"><span class="mb-hud-k">명중 <span class="mb-hud-zoom">상세</span></span>' + c3Body + "</button>" +
+          '<button type="button" class="mb-hud-item is-clickable' + hudChgCls(dCrit) + '" data-mb-action="open-breakdown" data-bd-tab="hit" title="클릭해 크리티컬 단계별 계산 과정 보기"><span class="mb-hud-k">크리티컬 <span class="mb-hud-zoom">상세</span></span>' + c4Body + "</button>" +
+          '<button type="button" class="mb-hud-item is-accent is-clickable' + hudChgCls(damageKnown ? dmgCardPct : 0) + '" ' + (damageKnown ? "" : "disabled ") + 'data-mb-action="open-breakdown" data-bd-tab="damage" title="클릭해 딜 분해 및 사냥터 1킬 표 보기"><span class="mb-hud-k">예상딜' + (damageKnown ? ' (' + dispDmgObj.hits + '타)' : '') + ' <span class="mb-hud-zoom">상세</span></span>' + c5Body + "</button>" +
         "</div>" +
         '<div class="mb-hud-util-bar">' +
-          '<button type="button" class="mb-util-chip is-doping" data-mb-action="open-doping" data-doping-tab="hit">🧪 도핑 선택 · <b>' + ut.activeDopingCount + "개</b></button>" +
-          '<button type="button" class="mb-util-chip is-exp" data-mb-action="open-doping" data-doping-tab="exp_rare">⚡ 경치 <b>×' + esc(expTxt) + "</b></button>" +
-          '<button type="button" class="mb-util-chip is-rare" data-mb-action="open-doping" data-doping-tab="exp_rare">🍀 레어 <b>+' + fmtNum(ut.rareAddPct) + "%</b>" + (ut.rareMultProd > 1 ? (" (×" + ut.rareMultProd.toFixed(1) + ")") : "") + "</button>" +
-          '<button type="button" class="mb-util-chip is-elso" data-mb-action="open-calc-tab" data-calc-tab="farming">💎 ELSO <b>' + esc(elsoManTxt) + "</b></button>" +
+          '<button type="button" class="mb-util-chip is-doping" data-mb-action="open-doping" data-doping-tab="hit">도핑 선택 · <b>' + ut.activeDopingCount + "개</b></button>" +
+          '<button type="button" class="mb-util-chip is-exp" data-mb-action="open-doping" data-doping-tab="exp_rare">경치 <b>×' + esc(expTxt) + "</b></button>" +
+          '<button type="button" class="mb-util-chip is-rare" data-mb-action="open-doping" data-doping-tab="exp_rare">레어 <b>+' + fmtNum(ut.rareAddPct) + "%</b>" + (ut.rareMultProd > 1 ? (" (×" + ut.rareMultProd.toFixed(1) + ")") : "") + "</button>" +
+          '<button type="button" class="mb-util-chip is-elso" data-mb-action="open-calc-tab" data-calc-tab="farming">ELSO <b>' + esc(elsoManTxt) + "</b></button>" +
         "</div>" +
       "</div>"
     );
@@ -3876,7 +3873,7 @@
     return (
       '<div class="mb-tryon-mobile-bar" role="region" aria-label="미리보기 적용 바">' +
         '<div class="mb-tryon-mob-info">' +
-          '<strong>✨ ' + esc(_ui.tryOn.label) + "</strong>" +
+          '<strong>' + esc(_ui.tryOn.label) + "</strong>" +
           "<span>Δ딜 " + fmtSigned(diffObj.deltaDmgPct, "%") + " · 명 " + fmtSigned(diffObj.deltaAcc) + " · 크 " + fmtSigned(diffObj.deltaCrit) + "</span>" +
         "</div>" +
         '<div class="mb-tryon-mob-btns">' +
@@ -3981,8 +3978,8 @@
       '<div class="mb-top-bar">' +
         '<div class="mb-top-left">' +
           '<div class="mb-top-mode-seg" role="tablist" aria-label="내 캐릭터 모드 전환">' +
-            '<button type="button" role="tab" aria-selected="' + String(activeTab === "loadout") + '" class="mb-top-mode-btn' + (activeTab === "loadout" ? " is-active" : "") + '" data-build-subtab="loadout">⚔️ 통합 스펙</button>' +
-            '<button type="button" role="tab" aria-selected="' + String(activeTab === "compare") + '" class="mb-top-mode-btn' + (activeTab === "compare" ? " is-active" : "") + '" data-build-subtab="compare">⚖️ 세팅 비교</button>' +
+            '<button type="button" role="tab" aria-selected="' + String(activeTab === "loadout") + '" class="mb-top-mode-btn' + (activeTab === "loadout" ? " is-active" : "") + '" data-build-subtab="loadout">통합 스펙</button>' +
+            '<button type="button" role="tab" aria-selected="' + String(activeTab === "compare") + '" class="mb-top-mode-btn' + (activeTab === "compare" ? " is-active" : "") + '" data-build-subtab="compare">세팅 비교</button>' +
           "</div>" +
           (activeTab !== "compare" && !_ui.sideDrawerOpen
             ? '<button type="button" class="btn btn-sm btn-primary mb-drawer-toolbar-btn" data-mb-action="toggle-side-drawer" aria-expanded="false">▶ 스탯 · 내실 펼치기</button>'
@@ -3991,7 +3988,6 @@
         '<div class="mb-preset-group">' +
           presetBtns +
           '<label class="mb-preset-name-wrap" title="현재 프리셋 이름 수정">' +
-            '<span class="mb-preset-name-ico" aria-hidden="true">✏️</span>' +
             '<input type="text" class="text-input mb-preset-name" data-mb-field="name" value="' + esc(p.name) + '" maxlength="24" aria-label="현재 프리셋 이름" placeholder="프리셋명" />' +
           "</label>" +
         "</div>" +
@@ -4011,10 +4007,10 @@
       : (ab.status === "warn" ? '<span class="mb-pill is-warn">부분 관통</span>' : '<span class="mb-pill is-bad">관통 부족</span>');
     var targetCut = ev.cutlineChecks.find(function (c) { return c.id === ab.id; }) || ev.cutlineChecks[0];
     var accBadge = targetCut
-      ? (targetCut.accOk ? '<span class="mb-pill is-ok">컷 달성</span>' : '<span class="mb-pill is-bad">' + fmtSigned(targetCut.accGap) + "</span>")
+      ? (targetCut.accOk ? '<span class="mb-pill is-ok">컷 달성</span>' : '<span class="mb-pill is-bad">' + fmtSigned(targetCut.accGap) + " 부족</span>")
       : "";
     var critBadge = targetCut
-      ? (targetCut.critOk ? '<span class="mb-pill is-ok">컷 달성</span>' : '<span class="mb-pill is-bad">' + fmtSigned(targetCut.critGap) + "</span>")
+      ? (targetCut.critOk ? '<span class="mb-pill is-ok">컷 달성</span>' : '<span class="mb-pill is-bad">' + fmtSigned(targetCut.critGap) + " 부족</span>")
       : "";
     var capNote = ev.damage.isCapped ? ' <span class="mb-pill is-warn">에타 캡</span>' : "";
     var overBadge = ev.buffLimits.warnings.length > 0
@@ -4062,7 +4058,7 @@
     }).join(" · ");
     return (
       '<div class="mb-limit-banner is-over">' +
-        '<strong>⚠️ 전투 버프 한도 초과 (' + warnings.length + "건)</strong>" +
+        '<strong>⚠ 전투 버프 한도 초과 (' + warnings.length + "건)</strong>" +
         "<span>" + esc(listText) + " — 실제 대미지 계산에는 상한치만 반영됩니다.</span>" +
       "</div>"
     );
@@ -4168,7 +4164,7 @@
       var tooltipInfo = buildIngameTooltipCheck(s, selItem, ee.typeCfg);
       var extraKeep = "";
       if (selItem && !slotItems.some(function (it) { return it.id === selItem.id; })) {
-        extraKeep = '<option value="' + esc(selItem.id) + '" selected>' + esc(selItem.name) + " (⚠️ 계열 불일치 · 타 계열 장비)</option>";
+        extraKeep = '<option value="' + esc(selItem.id) + '" selected>' + esc(selItem.name) + " (⚠ 계열 불일치 · 타 계열 장비)</option>";
       }
       var emptyOptLabel = sk === "효과" && slotItems.length === 0
         ? "— 직접 입력 전용 (커프 · 이펙트) —"
@@ -4257,13 +4253,13 @@
       }).join("");
 
       var quickMaxBtn = limSt.key === "under"
-        ? '<button type="button" class="btn btn-sm btn-soft" data-mb-action="quick-max-slot" data-slot="' + esc(sk) + '">⚡ 한계작 맞추기</button>'
+        ? '<button type="button" class="btn btn-sm btn-soft" data-mb-action="quick-max-slot" data-slot="' + esc(sk) + '">한계작 맞추기</button>'
         : "";
       var tryOnToolbar = isCompactDetail
         ? (
             '<div class="mb-tryon-controls">' +
               '<button type="button" class="btn btn-sm ' + (_ui.previewMode ? "btn-primary" : "") + '" data-mb-action="toggle-preview-mode" aria-pressed="' + String(_ui.previewMode) + '">' +
-                (_ui.previewMode ? "✨ 대보기 ON (미리보기)" : "✨ 대보기(미리보기)") +
+                (_ui.previewMode ? "대보기 ON (미리보기)" : "대보기(미리보기)") +
               "</button>" +
               '<label class="mb-chip-toggle' + (_ui.keepExtOnTryOn ? " active" : "") + '">' +
                 '<input type="checkbox" data-mb-ui-check="keepExtOnTryOn"' + (_ui.keepExtOnTryOn ? " checked" : "") + " />" +
@@ -4299,7 +4295,7 @@
                       "</div>" +
                       '<div class="mb-rec-foot">' +
                         '<span class="meta-hint">10억당 ' + (rc.effPer10Eok >= 0 ? "+" : "") + rc.effPer10Eok.toFixed(1) + "%</span>" +
-                        '<button type="button" class="btn btn-sm btn-soft" data-mb-action="tryon-rec" data-rec-id="' + esc(rc.id) + '" data-slot="' + esc(sk) + '">✨ 대보기</button>' +
+                        '<button type="button" class="btn btn-sm btn-soft" data-mb-action="tryon-rec" data-rec-id="' + esc(rc.id) + '" data-slot="' + esc(sk) + '">대보기</button>' +
                       "</div>" +
                     "</div>"
                   );
@@ -4317,8 +4313,8 @@
                 "</label>" +
                 renderThumb(selItem && selItem.icon, sk.slice(0, 1)) +
                 '<span class="limit-badge ' + limSt.badgeCls + '" title="' + esc(limSt.tooltip) + '">' + esc(limSt.shortLabel) + "</span>" +
-                (mmInfo.mismatch ? '<span class="mb-pill is-mismatch" title="' + esc(mmInfo.reason) + '">⚠️ 계열 불일치</span>' : "") +
-                (isTryOnThisSlot ? '<span class="mb-pill is-tryon-pill">✨ 미리보기</span>' : "") +
+                (mmInfo.mismatch ? '<span class="mb-pill is-mismatch" title="' + esc(mmInfo.reason) + '">⚠ 계열 불일치</span>' : "") +
+                (isTryOnThisSlot ? '<span class="mb-pill is-tryon-pill">미리보기</span>' : "") +
                 (selItem && selItem.specialEffect ? ('<span class="mb-pill is-ok">' + esc(selItem.specialEffect) + "</span>") : "") +
                 '<span class="mb-slot-sum">계수 ' + fmtNum(sb.coeff) + " · 명중 " + fmtNum(sb.acc) + " · 크리 " + fmtNum(sb.crit) + "</span>" +
               "</div>" +
@@ -4339,7 +4335,7 @@
               "</label>" +
               renderThumb(selItem && selItem.icon, sk.slice(0, 1)) +
               '<span class="limit-badge ' + limSt.badgeCls + '" title="' + esc(limSt.tooltip) + '">' + esc(limSt.shortLabel) + "</span>" +
-              (isTryOnThisSlot ? '<span class="mb-pill is-tryon-pill">✨ 미리보기</span>' : "") +
+              (isTryOnThisSlot ? '<span class="mb-pill is-tryon-pill">미리보기</span>' : "") +
               '<select class="mb-select mb-item-select" data-mb-slot="' + esc(sk) + '" data-mb-slot-field="itemId">' + itemOpts + "</select>" +
               (showEnhSel ? ('<select class="mb-select is-sm mb-enh-lv-select" title="장비 강화 단계 (+0~+15)" data-mb-slot="' + esc(sk) + '" data-mb-slot-field="enhanceLevel">' + enhLvOpts + "</select>") : "") +
               '<select class="mb-select is-sm mb-ench-select" title="작 단계 선택" data-mb-slot="' + esc(sk) + '" data-mb-slot-field="enchantMode">' + enchOpts + "</select>" +
@@ -4378,7 +4374,7 @@
             '<div class="mb-tryon-slot-head">' +
               '<strong>[선택 슬롯: ' + esc(sk) + ' · 가상 비교 중]</strong>' +
               '<div class="mb-tryon-actions">' +
-                '<button type="button" class="btn btn-sm btn-primary" data-mb-action="apply-tryon">✅ 적용</button>' +
+                '<button type="button" class="btn btn-sm btn-primary" data-mb-action="apply-tryon">적용</button>' +
                 '<button type="button" class="btn btn-sm" data-mb-action="cancel-tryon">↩ 취소</button>' +
               "</div>" +
             "</div>" +
@@ -4396,7 +4392,7 @@
 
       return (
         '<div class="mb-slot-card' + (s.enabled === false ? " is-disabled" : "") + (isCompactDetail ? " mb-slot-editor" : "") + (isTryOnThisSlot ? " is-tryon-slot" : "") + (mmInfo.mismatch ? " is-mismatch-slot" : "") + '">' +
-          (mmInfo.mismatch ? ('<div class="mb-mismatch-bar"><span>⚠️ ' + esc(mmInfo.reason) + '</span><button type="button" class="btn btn-sm" data-mb-action="fix-slot-mismatch" data-slot="' + esc(sk) + '">⚡ 정석 장비로 교체</button></div>') : "") +
+          (mmInfo.mismatch ? ('<div class="mb-mismatch-bar"><span>⚠ ' + esc(mmInfo.reason) + '</span><button type="button" class="btn btn-sm" data-mb-action="fix-slot-mismatch" data-slot="' + esc(sk) + '">정석 장비로 교체</button></div>') : "") +
           tryOnCompareCardHtml +
           (isCompactDetail ? '<div class="mb-tooltip-check">' + esc(tooltipInfo.text) + "</div>" : "") +
           headHtml +
@@ -4452,7 +4448,7 @@
           (isUnderHi ? " is-under-highlight" : "") +
           '" data-mb-action="open-slot-drawer" data-drawer-mode="asis" data-slot="' + esc(sk) + '" title="' + esc(limSt.tooltip || "") + '">' +
           '<div class="mb-mini-top"><span>' + esc(sk) + "</span>" +
-            (pdMm.mismatch ? '<span class="mb-mini-badge is-bad">⚠️</span>' : ('<span class="limit-badge ' + limSt.badgeCls + '">' + esc(limSt.shortLabel) + "</span>")) +
+            (pdMm.mismatch ? '<span class="mb-mini-badge is-bad">⚠</span>' : ('<span class="limit-badge ' + limSt.badgeCls + '">' + esc(limSt.shortLabel) + "</span>")) +
           "</div>" +
           '<div class="mb-mini-body">' +
             renderThumb(selItem && selItem.icon, sk.slice(0, 1), "mb-thumb is-sm") +
@@ -4496,7 +4492,7 @@
           (isChg ? " is-changed" : " is-unchanged") +
           (isSel ? " is-selected" : "") +
           '" data-mb-action="open-slot-drawer" data-drawer-mode="tobe" data-slot="' + esc(sk) + '"' + (cardTitle ? (' title="' + esc(cardTitle) + '"') : "") + ">" +
-          '<div class="mb-mini-top"><span>' + esc(sk) + (isChg ? " ✨" : "") + "</span>" + marginalHtml + "</div>" +
+          '<div class="mb-mini-top"><span>' + esc(sk) + (isChg ? " " : "") + "</span>" + marginalHtml + "</div>" +
           '<div class="mb-mini-body">' +
             renderThumb(selItem && selItem.icon, sk.slice(0, 1), "mb-thumb is-sm") +
             '<strong>' + esc(displayName) + "</strong>" +
@@ -4672,7 +4668,7 @@
 
     var analyticsColHtml =
       '<div class="mb-sim-col is-analytics">' +
-        '<div class="mb-sim-col-head"><strong>📊 변경 시 수치 분석 그래프</strong></div>' +
+        '<div class="mb-sim-col-head"><strong>변경 시 수치 분석 그래프</strong></div>' +
         '<div class="mb-an-block">' +
           '<div class="mb-an-title">① 스펙 변화량 막대 (Before / After)</div>' +
           specBarsHtml +
@@ -4685,12 +4681,12 @@
           '<div class="mb-an-title">③ 목표 진입 변화 &amp; 비용</div>' +
           (changedKeys.length === 0
             ? ('<p class="meta-hint mb-an-empty">TO-BE(변경안) 슬롯을 클릭해 장비를 대보면 변화량 그래프·던전 컷·가성비가 실시간 계산됩니다.</p>' +
-               '<button type="button" class="btn btn-sm btn-primary mb-side-doping-btn" data-mb-action="quick-tobe-best">✨ 추천 업그레이드 1순위 대보기</button>')
+               '<button type="button" class="btn btn-sm btn-primary mb-side-doping-btn" data-mb-action="quick-tobe-best">추천 업그레이드 1순위 대보기</button>')
             : (
                 (unlockChips ? ('<div class="mb-tryon-badges">' + unlockChips + "</div>") : '<p class="meta-hint">목표 진입 변화 없음</p>') +
                 '<div class="mb-an-cost-grid">' +
-                  '<div><span>💰 예상 비용</span><strong>약 ' + fmtNum(totalCostEok) + "억</strong></div>" +
-                  (damageKnown ? '<div><span>⚡ 10억당 딜</span><strong class="' + (effPer10 >= 0 ? "is-pos" : "is-neg") + '">' + (effPer10 >= 0 ? "+" : "") + effPer10.toFixed(1) + "%</strong></div>" : "") +
+                  '<div><span>예상 비용</span><strong>약 ' + fmtNum(totalCostEok) + "억</strong></div>" +
+                  (damageKnown ? '<div><span>10억당 딜</span><strong class="' + (effPer10 >= 0 ? "is-pos" : "is-neg") + '">' + (effPer10 >= 0 ? "+" : "") + effPer10.toFixed(1) + "%</strong></div>" : "") +
                 "</div>"
               )) +
         "</div>" +
@@ -4707,15 +4703,15 @@
     var sim3Html =
       '<div class="mb-sim3-grid">' +
         '<div class="mb-sim-col is-asis">' +
-          '<div class="mb-sim-col-head"><strong>🔵 AS-IS · 현장비</strong><span class="mb-pill is-cur">클릭 수정</span></div>' +
+          '<div class="mb-sim-col-head"><strong>AS-IS · 현장비</strong><span class="mb-pill is-cur">클릭 수정</span></div>' +
           '<div class="mb-mini-pd-grid">' + asisCardsHtml + "</div>" +
         "</div>" +
         '<div class="mb-sim-col is-tobe">' +
           '<div class="mb-sim-col-head">' +
-            '<strong>🟣 TO-BE · 변경안 (' + changedKeys.length + "부위)</strong>" +
+            '<strong>TO-BE · 변경안 (' + changedKeys.length + "부위)</strong>" +
             '<div class="mb-sim-col-btns">' +
               '<button type="button" class="btn btn-sm" data-mb-action="reset-tobe"' + (changedKeys.length ? "" : " disabled") + ">↺ 원복</button>" +
-              '<button type="button" class="btn btn-sm btn-primary" data-mb-action="commit-tobe"' + (changedKeys.length ? "" : " disabled") + ">✅ 확정적용</button>" +
+              '<button type="button" class="btn btn-sm btn-primary" data-mb-action="commit-tobe"' + (changedKeys.length ? "" : " disabled") + ">확정적용</button>" +
             "</div>" +
           "</div>" +
           '<div class="mb-mini-pd-grid">' + tobeCardsHtml + "</div>" +
@@ -4736,7 +4732,7 @@
           '<aside class="mb-slot-drawer is-' + drawerMode + '" id="mbSlotDrawer" role="dialog" aria-modal="true" aria-label="슬롯 상세 편집기">' +
             '<div class="mb-slot-drawer-head">' +
               '<div>' +
-                '<span class="mb-pill ' + (drawerMode === "tobe" ? "is-tryon-pill" : "is-cur") + '">' + (drawerMode === "tobe" ? "🟣 TO-BE 변경안" : "🔵 AS-IS 현장비") + "</span> " +
+                '<span class="mb-pill ' + (drawerMode === "tobe" ? "is-tryon-pill" : "is-cur") + '">' + (drawerMode === "tobe" ? "TO-BE 변경안" : "AS-IS 현장비") + "</span> " +
                 "<strong>" + esc(activeDrawerSlot) + " 상세 편집</strong>" +
               "</div>" +
               '<div class="mb-slot-drawer-actions">' +
@@ -4875,13 +4871,13 @@
     var sideDrawerHtml =
       '<aside class="mb-side-drawer' + (_ui.sideDrawerOpen ? "" : " is-collapsed") + '" id="mbSideDrawer" aria-label="스탯 · 스킬 · 내실 패널">' +
         '<div class="mb-side-drawer-head">' +
-          '<strong>👤 내 스펙 · 내실</strong>' +
+          '<strong>내 스펙 · 내실</strong>' +
           '<button type="button" class="btn btn-sm" data-mb-action="close-side-drawer" aria-label="패널 접기">◀ 접기</button>' +
         "</div>" +
         '<div class="mb-side-drawer-body">' +
           // Accordion 1: Character, Main Skill, Eta
           '<details class="mb-side-acc" id="mbSideAccChar" data-mb-acc="char"' + (sideAcc.char ? " open" : "") + ">" +
-            '<summary><span>① 👤 캐릭터 · 주력 스킬 · 에타</span><span class="mb-pill is-cur" data-mb-sum-char="1">' + esc(p.character) + " · 에타 " + esc(p.etaLevel) + "</span></summary>" +
+            '<summary><span>① 캐릭터 · 주력 스킬 · 에타</span><span class="mb-pill is-cur" data-mb-sum-char="1">' + esc(p.character) + " · 에타 " + esc(p.etaLevel) + "</span></summary>" +
             '<div class="mb-side-acc-body">' +
               '<div class="mb-side-grid-2">' +
                 '<label><span>캐릭터</span><select class="mb-select" data-mb-field="character">' + charOpts + "</select></label>" +
@@ -4905,24 +4901,24 @@
 
           // Accordion 2: 7 Pure Stats (+ 8th summary cell linking to modal)
           '<details class="mb-side-acc" id="mbSideAccStats" data-mb-acc="stats"' + (sideAcc.stats ? " open" : "") + ">" +
-            '<summary><span>② 📊 7대 순수 스탯</span><span class="mb-pill is-cur" data-mb-sum-stats="1">' + esc(ev.keyMap.pChar) + " " + fmtNum(ev.effStats[ev.keyMap.pChar]) + " · DEX " + fmtNum(ev.effStats.DEX) + "</span></summary>" +
+            '<summary><span>② 7대 순수 스탯</span><span class="mb-pill is-cur" data-mb-sum-stats="1">' + esc(ev.keyMap.pChar) + " " + fmtNum(ev.effStats[ev.keyMap.pChar]) + " · DEX " + fmtNum(ev.effStats.DEX) + "</span></summary>" +
             '<div class="mb-side-acc-body">' +
               '<div class="mb-side-stat-grid">' + statGridHtml + "</div>" +
-              '<div data-mb-pure-stat-warning' + (hasPureStatOverCap(p.stats) ? '' : ' hidden') + '><p class="meta-hint"><strong>⚠️ 순수 스탯 상한(310) 초과 — 버프·성물·크라운 스탯은 도핑/내실에 입력하세요</strong></p></div>' +
+              '<div data-mb-pure-stat-warning' + (hasPureStatOverCap(p.stats) ? '' : ' hidden') + '><p class="meta-hint"><strong>⚠ 순수 스탯 상한(310) 초과 — 버프·성물·크라운 스탯은 도핑/내실에 입력하세요</strong></p></div>' +
             "</div>" +
           "</details>" +
 
           // ③ ④ ⑤ Modal Launcher Buttons (replace <details> accordions)
           '<button type="button" class="mb-side-modal-trigger" data-spec-modal-tab="pet_inner">' +
-            '<span class="mb-side-trigger-lbl">③ 🐾 펫 · 영구 내실</span>' +
+            '<span class="mb-side-trigger-lbl">③ 펫 · 영구 내실</span>' +
             '<span class="mb-side-trigger-right"><span class="mb-pill is-cur" data-mb-sum-pet="1">' + esc(petSumTxt) + '</span><em class="mb-side-acc-ico" aria-hidden="true">↗</em></span>' +
           "</button>" +
           '<button type="button" class="mb-side-modal-trigger" data-spec-modal-tab="passive_cap">' +
-            '<span class="mb-side-trigger-lbl">④ ⚡ 패시브 · 시너지 · 6대 한도</span>' +
+            '<span class="mb-side-trigger-lbl">④ 패시브 · 시너지 · 6대 한도</span>' +
             '<span class="mb-side-trigger-right"><span class="mb-pill ' + (atkWarn ? "is-warn" : "is-cur") + '" data-mb-sum-atk="1">공피 ' + ev.buffLimits.atkGroup.raw.toFixed(0) + "/" + BUFF_CAPS.atkGroup + '%</span><em class="mb-side-acc-ico" aria-hidden="true">↗</em></span>' +
           "</button>" +
           '<button type="button" class="mb-side-modal-trigger" data-spec-modal-tab="diff_diag">' +
-            '<span class="mb-side-trigger-lbl">⑤ 🔍 인게임 능력치 오차 진단</span>' +
+            '<span class="mb-side-trigger-lbl">⑤ 인게임 능력치 오차 진단</span>' +
             '<span class="mb-side-trigger-right"><span class="mb-pill ' + (diagInfo.mismatchCnt > 0 ? "is-warn" : "is-cur") + '" data-mb-sum-diag="1">' + esc(diagInfo.summaryText) + '</span><em class="mb-side-acc-ico" aria-hidden="true">↗</em></span>' +
           "</button>" +
         "</div>" +
@@ -4943,7 +4939,7 @@
         "</div>" +
         '<div class="mb-ench-batch-bar">' +
           '<span class="mb-ench-batch-label is-asis-tag">현장비(AS-IS) 적용:</span>' +
-          '<button type="button" class="btn btn-sm btn-primary" data-mb-action="apply-support-aquilus" title="캐릭터·계열에 맞는 [E] 眞-아퀼루스 8부위 + 아카드 오브 + 초월/(上)/전설 어빌 + 부가옵션 3줄 자동 장착">⚡ 지원 아퀼 풀세트 장착</button>' +
+          '<button type="button" class="btn btn-sm btn-primary" data-mb-action="apply-support-aquilus" title="캐릭터·계열에 맞는 [E] 眞-아퀼루스 8부위 + 아카드 오브 + 초월/(上)/전설 어빌 + 부가옵션 3줄 자동 장착">지원 아퀼 풀세트 장착</button>' +
           '<button type="button" class="btn btn-sm" data-mb-action="apply-all-enchant" data-ench-mode="primary_max">전체 주스탯 한계작</button>' +
           '<button type="button" class="btn btn-sm" data-mb-action="apply-all-enchant" data-ench-mode="none">전체 떡작</button>' +
           '<button type="button" class="btn btn-sm ' + (_ui.highlightUnderLimit ? "btn-primary" : "") + '" data-mb-action="toggle-under-highlight">미달 부위 강조</button>' +
@@ -4954,7 +4950,6 @@
 
     return (
       '<div class="mb-workspace-shell' + (_ui.sideDrawerOpen ? "" : " is-drawer-collapsed") + '">' +
-        '<div class="mb-side-backdrop' + (_ui.sideDrawerOpen ? " is-open" : "") + '" data-mb-action="close-side-drawer" aria-hidden="true"></div>' +
         sideDrawerHtml +
         (!_ui.sideDrawerOpen ? '<button type="button" class="mb-side-toggle-tab" data-mb-action="toggle-side-drawer" aria-label="스탯·내실 패널 펼치기">▶ 스탯 · 내실 펼치기</button>' : "") +
         '<div class="mb-main-col">' +
@@ -5322,11 +5317,11 @@
     };
     return (
       '<div class="mb-doping-subgrp">' +
-        '<div class="mb-doping-subhead"><strong>🧪 소비 도핑 아이템</strong><span class="mb-pill is-cur">' + cntOn(consumables) + "/" + consumables.length + "</span></div>" +
+        '<div class="mb-doping-subhead"><strong>소비 도핑 아이템</strong><span class="mb-pill is-cur">' + cntOn(consumables) + "/" + consumables.length + "</span></div>" +
         '<div class="mb-doping-grid">' + consumables.map(function (bf) { return renderHitDopingCard(bf, p, doping, hb); }).join("") + "</div>" +
       "</div>" +
       '<div class="mb-doping-subgrp">' +
-        '<div class="mb-doping-subhead"><strong>🏛️ 상시 버프 · 내실 보정</strong><span class="mb-pill is-cur">' + cntOn(permanents) + "/" + permanents.length + "</span></div>" +
+        '<div class="mb-doping-subhead"><strong>상시 버프 · 내실 보정</strong><span class="mb-pill is-cur">' + cntOn(permanents) + "/" + permanents.length + "</span></div>" +
         '<div class="mb-doping-grid">' + permanents.map(function (bf) { return renderHitDopingCard(bf, p, doping, hb); }).join("") + "</div>" +
       "</div>"
     );
@@ -5376,7 +5371,7 @@
     var actDmgObj = getActiveDamageObj(ev, p);
     var cut = resolveBossCutline(ab, ev.cutlineChecks, ev.totals.acc, ev.totals.crit);
     var gUse = isHunt ? (resolveHuntingGround(p.groundId) || (getHitData().huntingGrounds || [])[0] || null) : null;
-    var targetLabel = isHunt ? ("🗺 " + (gUse ? gUse.name : "사냥터")) : ("🎯 " + (ab ? ab.name : "보스"));
+    var targetLabel = isHunt ? (gUse ? gUse.name : "사냥터") : (ab ? ab.name : "보스");
     var accReq = isHunt ? (gUse ? (Number(gUse.maxAcc) || 0) : 0) : (cut ? cut.accCut : 0);
     var critReq = isHunt ? 0 : (cut ? cut.critCut : 0);
     var curDmg = actDmgObj.totalSkillDmg;
@@ -5427,8 +5422,8 @@
         );
       };
       tabContent =
-        renderERList("exp", "⚡ 경험치 버프 (배타 그룹 자동 교체)", (bd.exp && bd.exp.buffs) || [], doping.expChecked, doping.expCustom) +
-        renderERList("rare", "🍀 레어 버프 (배타 그룹 자동 교체)", (bd.rare && bd.rare.buffs) || [], doping.rareChecked, doping.rareCustom);
+        renderERList("exp", "경험치 버프 (배타 그룹 자동 교체)", (bd.exp && bd.exp.buffs) || [], doping.expChecked, doping.expCustom) +
+        renderERList("rare", "레어 버프 (배타 그룹 자동 교체)", (bd.rare && bd.rare.buffs) || [], doping.rareChecked, doping.rareCustom);
     }
 
     var hitTotal = ut.hitBuffTotal || getAllHitBuffs().length;
@@ -5439,7 +5434,7 @@
       '<div class="mb-modal-backdrop open" data-mb-modal-close="doping">' +
         '<div class="mb-modal-dialog mb-doping-modal" role="dialog" aria-modal="true" aria-label="통합 도핑 선택">' +
           '<div class="mb-modal-head">' +
-            '<h3>🧪 통합 도핑 선택 <span class="mb-pill is-cur">' + ut.activeDopingCount + "개 활성</span></h3>" +
+            '<h3>통합 도핑 선택 <span class="mb-pill is-cur">' + ut.activeDopingCount + "개 활성</span></h3>" +
             '<button type="button" class="btn btn-sm" data-mb-action="close-doping" aria-label="닫기">닫기 ✕</button>' +
           "</div>" +
           '<div class="mb-doping-livebar">' +
@@ -5453,15 +5448,15 @@
             '<span>레어 <b>+' + fmtNum(ut.rareAddPct) + "%</b></span>" +
           "</div>" +
           '<div class="mb-doping-presets">' +
-            '<button type="button" class="btn btn-sm" data-mb-doping-preset="none">⚪ 노도핑</button>' +
-            '<button type="button" class="btn btn-sm" data-mb-doping-preset="basic">🟢 기본 도핑</button>' +
-            '<button type="button" class="btn btn-sm btn-soft" data-mb-doping-preset="boss_full">🔵 보스 풀도핑</button>' +
-            '<button type="button" class="btn btn-sm btn-primary" data-mb-doping-preset="auto_min">⚡ 목표 컷 최소 도핑 자동</button>' +
+            '<button type="button" class="btn btn-sm" data-mb-doping-preset="none">노도핑</button>' +
+            '<button type="button" class="btn btn-sm" data-mb-doping-preset="basic">기본 도핑</button>' +
+            '<button type="button" class="btn btn-sm btn-soft" data-mb-doping-preset="boss_full">보스 풀도핑</button>' +
+            '<button type="button" class="btn btn-sm btn-primary" data-mb-doping-preset="auto_min">목표 컷 최소 도핑 자동</button>' +
           "</div>" +
           '<div class="mb-modal-tabs">' +
-            '<button type="button" class="mb-modal-tab' + (tab === "hit" ? " is-active" : "") + '" data-mb-doping-tab="hit">🎯 명중 · 크리 · 스탯 (' + ut.hitBuffCount + "/" + hitTotal + ")</button>" +
-            '<button type="button" class="mb-modal-tab' + (tab === "battle" ? " is-active" : "") + '" data-mb-doping-tab="battle">⚔️ 전투 · 딜 · 생존 (' + ut.bbCount + "/" + bbTotal + ")</button>" +
-            '<button type="button" class="mb-modal-tab' + (tab === "exp_rare" ? " is-active" : "") + '" data-mb-doping-tab="exp_rare">✨ 경험치 · 레어 (' + (ut.expCount + ut.rareCount) + "/" + erTotal + ")</button>" +
+            '<button type="button" class="mb-modal-tab' + (tab === "hit" ? " is-active" : "") + '" data-mb-doping-tab="hit">명중 · 크리 · 스탯 (' + ut.hitBuffCount + "/" + hitTotal + ")</button>" +
+            '<button type="button" class="mb-modal-tab' + (tab === "battle" ? " is-active" : "") + '" data-mb-doping-tab="battle">전투 · 딜 · 생존 (' + ut.bbCount + "/" + bbTotal + ")</button>" +
+            '<button type="button" class="mb-modal-tab' + (tab === "exp_rare" ? " is-active" : "") + '" data-mb-doping-tab="exp_rare">경험치 · 레어 (' + (ut.expCount + ut.rareCount) + "/" + erTotal + ")</button>" +
           "</div>" +
           '<div class="mb-modal-body">' + tabContent + "</div>" +
         "</div>" +
@@ -5516,7 +5511,7 @@
           '<td class="num">' + cTxt + "</td>" +
           '<td class="num">' + stTxt + "</td>" +
           '<td class="num">' + tierToPillHtml({ tier: ck.overall }, ovTxt) + "</td>" +
-          '<td class="num"><button type="button" class="btn btn-sm ' + (isSel ? "btn-primary" : "btn-soft") + '" data-mb-action="select-matrix-monster" data-monster-id="' + esc(m.id) + '">' + (isSel ? "선택됨 ✓" : "🎯 대상으로 선택") + "</button></td>" +
+          '<td class="num"><button type="button" class="btn btn-sm ' + (isSel ? "btn-primary" : "btn-soft") + '" data-mb-action="select-matrix-monster" data-monster-id="' + esc(m.id) + '">' + (isSel ? "선택됨" : "대상으로 선택") + "</button></td>" +
         "</tr>"
       );
     }).join("");
@@ -5593,9 +5588,9 @@
             '<select id="mbMatrixGroupSel" class="mb-select is-sm" aria-label="지역/던전 필터">' + mGrpOpts + "</select>" +
             '<select id="mbMatrixStatusSel" class="mb-select is-sm" aria-label="판정 상태 필터">' +
               '<option value="all"' + (mf.status === "all" ? " selected" : "") + ">전체 판정</option>" +
-              '<option value="green"' + (mf.status === "green" ? " selected" : "") + ">🟢 여유</option>" +
-              '<option value="yellow"' + (mf.status === "yellow" ? " selected" : "") + ">🟡 최소</option>" +
-              '<option value="red"' + (mf.status === "red" ? " selected" : "") + ">🔴 미달</option>" +
+              '<option value="green"' + (mf.status === "green" ? " selected" : "") + ">여유</option>" +
+              '<option value="yellow"' + (mf.status === "yellow" ? " selected" : "") + ">최소</option>" +
+              '<option value="red"' + (mf.status === "red" ? " selected" : "") + ">미달</option>" +
               '<option value="neutral"' + (mf.status === "neutral" ? " selected" : "") + ">기믹 기준</option>" +
             "</select>" +
           "</div>" +
@@ -5607,13 +5602,13 @@
       '<div class="mb-modal-backdrop open" data-mb-modal-close="breakdown">' +
         '<div class="mb-modal-dialog mb-breakdown-modal" role="dialog" aria-modal="true" aria-label="상세 공식 분해 및 전체 비교">' +
           '<div class="mb-modal-head">' +
-            '<h3>📊 상세 공식 분해 · 전 던전 컷 표</h3>' +
+            '<h3>상세 공식 분해 · 전 던전 컷 표</h3>' +
             '<button type="button" class="btn btn-sm" data-mb-action="close-breakdown" aria-label="닫기">닫기 ✕</button>' +
           "</div>" +
           '<div class="mb-modal-tabs">' +
-            '<button type="button" class="mb-modal-tab' + (tab === "hit" ? " is-active" : "") + '" data-mb-bd-tab="hit">🎯 명중 · 크리 분해</button>' +
-            '<button type="button" class="mb-modal-tab' + (tab === "damage" ? " is-active" : "") + '" data-mb-bd-tab="damage">⚔️ 계수 · 딜 · 1킬 분해</button>' +
-            '<button type="button" class="mb-modal-tab' + (tab === "matrix" ? " is-active" : "") + '" data-mb-bd-tab="matrix">📊 전 던전 컷 표</button>' +
+            '<button type="button" class="mb-modal-tab' + (tab === "hit" ? " is-active" : "") + '" data-mb-bd-tab="hit">명중 · 크리 분해</button>' +
+            '<button type="button" class="mb-modal-tab' + (tab === "damage" ? " is-active" : "") + '" data-mb-bd-tab="damage">계수 · 딜 · 1킬 분해</button>' +
+            '<button type="button" class="mb-modal-tab' + (tab === "matrix" ? " is-active" : "") + '" data-mb-bd-tab="matrix">전 던전 컷 표</button>' +
           "</div>" +
           '<div class="mb-modal-body">' + body + "</div>" +
         "</div>" +
@@ -5697,7 +5692,7 @@
       }).join("");
       bodyHtml =
         '<div class="mb-spec-sec">' +
-          '<div class="mb-spec-sec-head"><strong>🐾 펫 프리셋 · 스킬 (8종) · 스탯</strong></div>' +
+          '<div class="mb-spec-sec-head"><strong>펫 프리셋 · 스킬 (8종) · 스탯</strong></div>' +
           '<div class="mb-pet-presets">' + petPresetBtns + "</div>" +
           '<div class="mb-spec-grid-4 mb-spec-chips">' + petSkillsHtml + "</div>" +
           '<div class="mb-spec-grid-5 mb-spec-inputs">' +
@@ -5709,7 +5704,7 @@
           "</div>" +
         "</div>" +
         '<div class="mb-spec-sec">' +
-          '<div class="mb-spec-sec-head"><strong>🏛 영구 내실 (렐릭 · 칭호 · 아바타 · 코어 · 발굴지)</strong></div>' +
+          '<div class="mb-spec-sec-head"><strong>영구 내실 (렐릭 · 칭호 · 아바타 · 코어 · 발굴지)</strong></div>' +
           '<div class="mb-spec-grid-4 mb-spec-inputs">' +
             '<label><span>렐릭 명중</span><input type="number" data-mb-inner="relicAcc" value="' + esc(p.inner.relicAcc) + '" /></label>' +
             '<label><span>렐릭 어빌 명중</span><input type="number" data-mb-inner="relicAbilAcc" value="' + esc(p.inner.relicAbilAcc) + '" /></label>' +
@@ -5727,7 +5722,7 @@
           "</div>" +
         "</div>" +
         '<div class="mb-spec-sec">' +
-          '<div class="mb-spec-sec-head"><strong>🔧 수동 보정 입력</strong><span class="meta-hint">도핑 모달 외 추가 보정치</span></div>' +
+          '<div class="mb-spec-sec-head"><strong>수동 보정 입력</strong><span class="meta-hint">도핑 모달 외 추가 보정치</span></div>' +
           '<div class="mb-spec-grid-4 mb-spec-inputs">' +
             '<label><span>DEX 버프%</span><input type="number" step="0.5" data-mb-sb="dexPct" value="' + esc(p.statBuffs.dexPct) + '" /></label>' +
             '<label><span>DEX 고정</span><input type="number" data-mb-sb="dexFlat" value="' + esc(p.statBuffs.dexFlat) + '" /></label>' +
@@ -5768,8 +5763,8 @@
       bodyHtml =
         '<div class="mb-spec-sec">' +
           '<div class="mb-spec-sec-head">' +
-            '<strong>⚡ 패시브 · 연마 · 룬 &amp; 파티 시너지</strong>' +
-            '<button type="button" class="btn btn-sm btn-primary" data-mb-action="switch-spec-to-doping">🧪 도핑 선택 모달 열기 (' + ut.activeDopingCount + "개 활성) ↗</button>" +
+            '<strong>패시브 · 연마 · 룬 &amp; 파티 시너지</strong>' +
+            '<button type="button" class="btn btn-sm btn-primary" data-mb-action="switch-spec-to-doping">도핑 선택 모달 열기 (' + ut.activeDopingCount + "개 활성) ↗</button>" +
           "</div>" +
           '<div class="mb-spec-grid-2">' +
             '<div class="mb-spec-subbox"><div class="mb-side-label">패시브 · 연마 · 룬</div><div class="mb-chip-wrap">' + passivesHtml + "</div></div>" +
@@ -5777,7 +5772,7 @@
           "</div>" +
         "</div>" +
         '<div class="mb-spec-sec">' +
-          '<div class="mb-spec-sec-head"><strong>➕ 추가 배율% 직접 입력</strong></div>' +
+          '<div class="mb-spec-sec-head"><strong>추가 배율% 직접 입력</strong></div>' +
           '<div class="mb-spec-grid-4 mb-spec-inputs">' +
             '<label><span>추가 공격피해%</span><input type="number" step="0.5" data-mb-extra="atk" value="' + esc(p.extra.atk) + '" /></label>' +
             '<label><span>추가 계열%</span><input type="number" step="0.5" data-mb-extra="series" value="' + esc(p.extra.series) + '" /></label>' +
@@ -5790,13 +5785,13 @@
           "</div>" +
         "</div>" +
         '<div class="mb-spec-sec">' +
-          '<div class="mb-spec-sec-head"><strong>📊 6대 버프 상한 모니터</strong></div>' +
+          '<div class="mb-spec-sec-head"><strong>6대 버프 상한 모니터</strong></div>' +
           '<div id="mbSpecLimitMonitor">' + renderLimitMonitor(ev) + "</div>" +
         "</div>";
     } else {
       bodyHtml =
         '<div class="mb-spec-sec">' +
-          '<div class="mb-spec-sec-head"><strong>🔍 인게임 장착 능력치 1:1 오차 진단</strong><span class="meta-hint">캐릭터 정보창(장착 능력치) 4개 숫자를 넣으면 부위별 합산 오차를 즉시 대조합니다.</span></div>' +
+          '<div class="mb-spec-sec-head"><strong>인게임 장착 능력치 1:1 오차 진단</strong><span class="meta-hint">캐릭터 정보창(장착 능력치) 4개 숫자를 넣으면 부위별 합산 오차를 즉시 대조합니다.</span></div>' +
           '<div class="mb-spec-grid-4 mb-spec-inputs">' +
             '<label><span>인게임 마방(장착)</span><input type="number" min="0" data-mb-diag="mr" value="' + esc(ig.mr || 0) + '" placeholder="예: 1568" /></label>' +
             '<label><span>인게임 물방(장착)</span><input type="number" min="0" data-mb-diag="def" value="' + esc(ig.def || 0) + '" placeholder="예: 701" /></label>' +
@@ -5811,14 +5806,14 @@
       '<div class="mb-modal-backdrop open mb-spec-modal-backdrop" data-mb-modal-close="spec">' +
         '<div class="mb-modal-dialog mb-spec-modal" id="mbSpecModal" role="dialog" aria-modal="true" aria-label="내실 · 패시브 · 오차 진단">' +
           '<div class="mb-modal-head">' +
-            '<h3>⚙️ 내실 · 패시브 · 오차 진단</h3>' +
+            '<h3>내실 · 패시브 · 오차 진단</h3>' +
             '<button type="button" class="btn btn-sm" data-mb-action="close-spec-modal" aria-label="닫기">닫기 ✕</button>' +
           "</div>" +
           '<div class="mb-doping-livebar mb-spec-modal-hud" id="mbSpecModalHud">' + renderSpecModalHudInner(ev, p) + "</div>" +
           '<div class="mb-modal-tabs">' +
-            '<button type="button" class="mb-modal-tab' + (tab === "pet_inner" ? " is-active" : "") + '" data-mb-spec-tab="pet_inner">🐾 펫 · 영구 내실</button>' +
-            '<button type="button" class="mb-modal-tab' + (tab === "passive_cap" ? " is-active" : "") + '" data-mb-spec-tab="passive_cap">⚡ 패시브 · 시너지 · 6대 한도</button>' +
-            '<button type="button" class="mb-modal-tab' + (tab === "diff_diag" ? " is-active" : "") + '" data-mb-spec-tab="diff_diag">🔍 인게임 능력치 오차 진단</button>' +
+            '<button type="button" class="mb-modal-tab' + (tab === "pet_inner" ? " is-active" : "") + '" data-mb-spec-tab="pet_inner">펫 · 영구 내실</button>' +
+            '<button type="button" class="mb-modal-tab' + (tab === "passive_cap" ? " is-active" : "") + '" data-mb-spec-tab="passive_cap">패시브 · 시너지 · 6대 한도</button>' +
+            '<button type="button" class="mb-modal-tab' + (tab === "diff_diag" ? " is-active" : "") + '" data-mb-spec-tab="diff_diag">인게임 능력치 오차 진단</button>' +
           "</div>" +
           '<div class="mb-modal-body" id="mbSpecModalBody">' + bodyHtml + "</div>" +
         "</div>" +
@@ -5830,6 +5825,8 @@
     renderSubTabs();
     var host = $("buildWorkspace");
     if (!host) return;
+    var prevMain = host.querySelector(".mb-main-col");
+    var prevMainScroll = prevMain ? prevMain.scrollTop : 0;
     var prevDrawer = host.querySelector(".mb-side-drawer-body");
     var prevDrawerScroll = prevDrawer ? (prevDrawer.scrollTop || 0) : 0;
     var prevSlotDrawer = $("mbSlotDrawer");
@@ -5856,6 +5853,8 @@
       renderDopingModal(p, displayEv) +
       renderBreakdownModal(p, displayEv) +
       renderSpecModal(p, displayEv);
+    var nextMain = host.querySelector(".mb-main-col");
+    if (nextMain && prevMainScroll > 0) nextMain.scrollTop = prevMainScroll;
     var nextDrawer = host.querySelector(".mb-side-drawer-body");
     if (nextDrawer && prevDrawerScroll > 0) nextDrawer.scrollTop = prevDrawerScroll;
     var nextSlotDrawer = $("mbSlotDrawer");

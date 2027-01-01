@@ -1126,7 +1126,7 @@
       var nonPrefTag = "";
       if (_filterByJob && ctx && ctx.job !== "미지정" && global.TWCharRules) {
         if (!global.TWCharRules.canEquipItem(it, ctx.job, ctx.style, { strictStyle: true, targetSlot: slot })) {
-          nonPrefTag = " [⚠️ 계열 불일치]";
+          nonPrefTag = " [⚠ 계열 불일치]";
         } else if ((slot === "갑옷" || slot === "손목") && !global.TWCharRules.isItemPreferredForStyle(it, ctx.job, ctx.style, slot)) {
           nonPrefTag = " (비추천 · 타 계열)";
         }
@@ -1593,7 +1593,7 @@
                 '<select id="calcGroundSelect" class="select-input">' + renderGroundSelectOptions(calc.selectedGroundId) + "</select>" +
               "</div>" +
               '<p class="calc-ground-note">대략적인 명중 요구치로 캐릭터 · 패치 상황에 따라 실제와 다를 수 있습니다.</p>' +
-              '<p class="calc-ground-note calc-passive-hint">💡 <strong>명중 패시브 참고:</strong> 막시민(적중검), 이자크(카운터 어택 +20%), 란지에(보정기) 등 자체 명중 패시브 보유 캐릭터는 체감 요구 명중이 다소 낮아집니다.</p>' +
+              '<p class="calc-ground-note calc-passive-hint"><strong>명중 패시브 참고:</strong> 막시민(적중검), 이자크(카운터 어택 +20%), 란지에(보정기) 등 자체 명중 패시브 보유 캐릭터는 체감 요구 명중이 다소 낮아집니다.</p>' +
             "</section>" +
 
             '<div class="calc-hero-card' + heroStatusCls + '" id="calcHeroCard" aria-live="polite">' +

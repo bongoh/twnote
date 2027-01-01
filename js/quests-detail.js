@@ -286,7 +286,7 @@
               ? '<div class="step-items">준비물: ' + esc(r.items.join(", ")) + "</div>"
               : "";
             var stepTip = r.tip
-              ? '<div class="step-tip">💡 ' + esc(r.tip) + "</div>"
+              ? '<div class="step-tip">' + esc(r.tip) + "</div>"
               : "";
             var warpTag = r.warp ? '<span class="warp-tag">' + esc(r.warp) + "</span>" : "";
             var subQuestTag = r.subQuest ? '<span class="step-subquest">' + esc(r.subQuest) + "</span>" : "";
@@ -401,7 +401,7 @@
       ? ('<div class="detail-box quest-tips-box">' +
           '<div class="detail-box-title"><h4>최신 진행 팁 &amp; 주의사항</h4></div>' +
           '<ul class="detail-list">' +
-            tips.map(function (t) { return "<li><span>💡</span><span>" + esc(t) + "</span></li>"; }).join("") +
+            tips.map(function (t) { return "<li><span>" + esc(t) + "</span></li>"; }).join("") +
           "</ul>" +
         "</div>")
       : "";

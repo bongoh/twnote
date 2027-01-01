@@ -165,7 +165,7 @@
     return (
       '<div class="adv-card">' +
         '<div class="adv-card-head">' +
-          "<strong>🎯 " + esc(d.name) + " 플랜</strong>" +
+          "<strong>" + esc(d.name) + " 플랜</strong>" +
           '<span class="adv-pill">' + (opts.burningMode === "burning" ? "버닝" : "노버닝") + " · " + styleLabel(opts.spendStyle) + " · " + fmt(opts.budgetEok) + "억</span>" +
         "</div>" +
         '<div class="adv-gauges">' +
@@ -174,7 +174,7 @@
           (d.req.eta > 0 ? renderGaugeRow("에타", d.snapshot.etaLv, d.req.eta, r.etaPct, "Lv") : "") +
           (d.req.stat > 0 ? renderGaugeRow("마을 스탯", d.snapshot.townStat, d.req.stat, r.statPct) : "") +
         "</div>" +
-        (d.seedShareWarn ? '<div class="adv-warn-strip">⚠️ 추종하는 환희 · 응시하는 슬픔 · 감정 격리실은 주간 SEED 한도를 공유합니다.</div>' : "") +
+        (d.seedShareWarn ? '<div class="adv-warn-strip">⚠ 추종하는 환희 · 응시하는 슬픔 · 감정 격리실은 주간 SEED 한도를 공유합니다.</div>' : "") +
         phaseHtml +
       "</div>"
     );
@@ -199,16 +199,16 @@
     if (buffRec && (buffRec.needAcc > 0 || buffRec.needCrit > 0)) {
       verdict = buffRec.solvableByBuffsOnly
         ? '<div class="adv-ok-box">✓ 위 ' + buffRec.buffs.length + '종 버프만 켜면 목표 컷에 도달합니다!</div>'
-        : '<div class="adv-warn-strip">⚠️ 버프 최대 적용 후에도 명중 −' + fmt(buffRec.remainingAcc) + " / 크리 −" + fmt(buffRec.remainingCrit) + " 부족 → <b>신조 렐릭 · 손 부위 한계작</b> 보완 권장</div>";
+        : '<div class="adv-warn-strip">⚠ 버프 최대 적용 후에도 명중 −' + fmt(buffRec.remainingAcc) + " / 크리 −" + fmt(buffRec.remainingCrit) + " 부족 → <b>신조 렐릭 · 손 부위 한계작</b> 보완 권장</div>";
     }
 
     var capWarn = (buffRec && buffRec.capWarnings && buffRec.capWarnings.length)
-      ? '<div class="adv-warn-strip">🚫 버프 상한 경고: ' + esc(buffRec.capWarnings.slice(0, 2).join(" / ")) + "</div>"
+      ? '<div class="adv-warn-strip">⚠ 버프 상한 경고: ' + esc(buffRec.capWarnings.slice(0, 2).join(" / ")) + "</div>"
       : "";
 
     return (
       '<div class="adv-card">' +
-        '<div class="adv-card-head"><strong>🧪 ' + esc(diag.name) + ' 최소 버프 시뮬레이션</strong>' +
+        '<div class="adv-card-head"><strong>' + esc(diag.name) + ' 최소 버프 시뮬레이션</strong>' +
           '<span class="adv-pill">부족 명중 ' + fmt(diag.gaps.acc) + " · 크리 " + fmt(diag.gaps.crit) + "</span></div>" +
         rowsHtml +
         verdict +
@@ -236,7 +236,7 @@
     return (
       '<div class="adv-card">' +
         '<div class="adv-card-head">' +
-          "<strong>🔎 내 세팅 10부위 · 내실 감사</strong>" +
+          "<strong>내 세팅 10부위 · 내실 감사</strong>" +
           '<span class="adv-score-badge ' + scoreCls + '">세팅 점수 ' + audit.healthScore + " / 100</span>" +
         "</div>" +
         '<div class="adv-audit-list">' + itemsHtml + "</div>" +
@@ -277,7 +277,7 @@
     return (
       '<div class="adv-card">' +
         '<div class="adv-card-head">' +
-          "<strong>💰 " + esc(diag.name) + " · " + fmt(upgRec.budgetEok) + "억 배분</strong>" +
+          "<strong>" + esc(diag.name) + " · " + fmt(upgRec.budgetEok) + "억 배분</strong>" +
           '<span class="adv-pill">' + styleLabel(upgRec.spendStyle) + " · 사용 " + fmt(upgRec.estimatedSpendEok) + "억 / 잔액 " + fmt(upgRec.remainingBudgetEok) + "억</span>" +
         "</div>" +
         (upgRec.budgetEok > 0 ? '<div class="adv-bar" style="margin-bottom:8px;"><div class="adv-bar-fill is-ok" style="width:' + pctUsed + '%"></div></div>' : "") +
@@ -306,13 +306,13 @@
         "</div>";
     }
     var notesHtml = (diag.notes || []).length
-      ? '<div class="adv-audit-sub" style="margin-top:6px;">💡 ' + esc(diag.notes.join(" · ")) + "</div>"
+      ? '<div class="adv-audit-sub" style="margin-top:6px;">' + esc(diag.notes.join(" · ")) + "</div>"
       : "";
 
     return (
       '<div class="adv-card">' +
         '<div class="adv-card-head">' +
-          "<strong>📊 " + esc(diag.name) + " 진입 진단</strong>" +
+          "<strong>" + esc(diag.name) + " 진입 진단</strong>" +
           '<span class="adv-score-badge ' + (diag.ready ? "is-ok" : "is-gap") + '">' + (diag.ready ? "진입 가능 ✓" : "보완 필요") + "</span>" +
         "</div>" +
         '<div class="adv-gauges">' +
@@ -323,7 +323,7 @@
           (diag.req.coeff > 0 ? renderGaugeRow("관통 계수", diag.snapshot.totalCoeff, diag.req.coeff, r.coeffPct) : "") +
         "</div>" +
         subHtml +
-        (diag.seedShareWarn ? '<div class="adv-warn-strip">⚠️ 환희 · 슬픔 · 감정 격리실은 주간 SEED 보상 한도를 공유합니다.</div>' : "") +
+        (diag.seedShareWarn ? '<div class="adv-warn-strip">⚠ 환희 · 슬픔 · 감정 격리실은 주간 SEED 보상 한도를 공유합니다.</div>' : "") +
         notesHtml +
       "</div>"
     );
@@ -599,7 +599,7 @@
     fab.id = "advisorFabBtn";
     fab.className = "adv-fab-btn";
     fab.setAttribute("aria-label", "로컬 스펙업 어드바이저 열기");
-    fab.textContent = "💬 어드바이저";
+    fab.textContent = "어드바이저";
     document.body.appendChild(fab);
 
     var backdrop = document.createElement("div");
@@ -616,7 +616,7 @@
       '<div class="adv-sheet-handle" aria-hidden="true"><span></span></div>' +
       '<div class="adv-drawer-head">' +
         '<div class="adv-head-title">' +
-          "<strong>💬 TW 로컬 스펙업 어드바이저</strong>" +
+          "<strong>TW 로컬 스펙업 어드바이저</strong>" +
           '<div class="adv-drawer-sub" id="advContextBadge">25보스 · 오방베스 · 주화단</div>' +
         "</div>" +
         '<div class="adv-head-actions">' +
@@ -729,7 +729,7 @@
       if (snap.job === "미지정" || snap.equippedCount < 3) {
         warnEl.hidden = false;
         warnEl.innerHTML =
-          '<span>⚠️ ' + (snap.job === "미지정" ? "직업 미지정" : ("장착 " + snap.equippedCount + "/10부위")) +
+          '<span>⚠ ' + (snap.job === "미지정" ? "직업 미지정" : ("장착 " + snap.equippedCount + "/10부위")) +
           " — 스펙을 채우면 추천 정확도가 크게 올라갑니다.</span>" +
           '<button type="button" class="adv-link-btn" data-adv-jump="build-loadout">내 스펙 입력</button>';
       } else {
@@ -763,9 +763,9 @@
       }
       var actions = m.targetId
         ? '<div class="adv-msg-actions">' +
-            '<button type="button" class="btn btn-sm btn-primary" data-adv-save="' + idx + '">📌 플랜 저장</button>' +
-            '<button type="button" class="btn btn-sm" data-adv-apply-buff="' + idx + '">⚡ 버프 적용</button>' +
-            '<button type="button" class="btn btn-sm" data-adv-virtual-p3="' + idx + '">🧪 P3 가상장착</button>' +
+            '<button type="button" class="btn btn-sm btn-primary" data-adv-save="' + idx + '">플랜 저장</button>' +
+            '<button type="button" class="btn btn-sm" data-adv-apply-buff="' + idx + '">버프 적용</button>' +
+            '<button type="button" class="btn btn-sm" data-adv-virtual-p3="' + idx + '">P3 가상장착</button>' +
           "</div>"
         : "";
       return '<div class="adv-msg is-bot">' + m.html + actions + "</div>";

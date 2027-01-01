@@ -72,13 +72,13 @@
       '<h3 class="ig-section-title">초보자 내실 절약 허브</h3>' +
       '<div class="ig-starter-grid">' +
         '<section class="ig-panel">' +
-          '<h4>💎 주간 ELSO 쇼핑 루틴</h4>' +
+          '<h4>주간 ELSO 쇼핑 루틴</h4>' +
           '<p class="ig-shopping-schedule">룬의 정원 NPC 투투 · 월 00시 초기화</p>' +
           '<ul class="ig-checklist">' + shoppingHtml + '</ul>' +
           '<p class="ig-note-bar"><strong>추천 순서</strong> ① 크라운(매주) → ② 성물(DEX·AGI 200) → ③ 커프(발굴지) → ④ 코어(4진4강) → ⑤ 에타 → ⑥ 렐릭</p>' +
         '</section>' +
         '<section class="ig-panel">' +
-          '<h4>🎁 출석 · 패스 · 다이어리 상자 — 처음부터 쓰면 손해인 5원칙</h4>' +
+          '<h4>출석 · 패스 · 다이어리 상자 — 처음부터 쓰면 손해인 5원칙</h4>' +
           '<ol class="ig-steps">' +
             '<li>강화권·상급 조각·1회권은 초반 저비용 구간을 건너뛰고 <strong>성물 150→200 / 커프 100→140 / 코어 3~4진화</strong>에 집중하세요. 기간제 [E]는 만료 3~7일 전에 꼭 소모하세요.</li>' +
             '<li>룬 창고에 넣을 수 없는 코어·강화권 상자는 반드시 <strong>본캐</strong>로 받으세요.</li>' +
@@ -99,13 +99,13 @@
     }).join("");
 
     return '<section class="ig-section">' +
-      '<h4 class="ig-section-title">🚦 구간별 효율 신호등</h4>' +
+      '<h4 class="ig-section-title">구간별 효율</h4>' +
       '<ul class="ig-efficiency-bar">' +
-        '<li class="is-direct"><strong>🟢 직접 진행</strong><span>' + esc(efficiency.direct) + '</span></li>' +
-        '<li class="is-focus"><strong>🟡 집중 구간</strong><span>' + esc(efficiency.focus) + '</span></li>' +
-        '<li class="is-warning"><strong>❌ 손해 주의</strong><span>' + esc(efficiency.warning) + '</span></li>' +
+        '<li class="is-direct"><strong>직접 진행</strong><span>' + esc(efficiency.direct) + '</span></li>' +
+        '<li class="is-focus"><strong>집중 구간</strong><span>' + esc(efficiency.focus) + '</span></li>' +
+        '<li class="is-warning"><strong>⚠ 손해 주의</strong><span>' + esc(efficiency.warning) + '</span></li>' +
       '</ul>' +
-      '<h4 class="ig-section-title">🎯 STEP 1~4 따라하기</h4>' +
+      '<h4 class="ig-section-title">STEP 1~4 따라하기</h4>' +
       '<ol class="ig-step-flow">' + stepsHtml + '</ol>' +
     '</section>';
   }
@@ -159,7 +159,7 @@
 
     return (
       '<details class="ig-overview-details">' +
-        '<summary>📊 6대 내실 한눈에 비교표 펼치기 (선행 조건 · 공유 여부 · 성장 방식 · 단축키)</summary>' +
+        '<summary>6대 내실 한눈에 비교표 펼치기 (선행 조건 · 공유 여부 · 성장 방식 · 단축키)</summary>' +
         '<div class="ig-table-wrap">' +
           '<table class="ig-table">' +
             '<thead><tr><th>내실명</th><th>선행 조건</th><th>공유 여부</th><th>성장 방식</th><th>진입 / 단축키</th></tr></thead>' +
@@ -178,7 +178,7 @@
     var actionsHtml = (item.quickLinks || []).map(function (lk, idx) {
       return (
         '<button type="button" class="ig-btn ' + esc(lk.style || "") + '" data-ig-link="' + idx + '">' +
-          '<span>🔗</span><span>' + esc(lk.label) + '</span>' +
+          '<span>' + esc(lk.label) + '</span>' +
         '</button>'
       );
     }).join("");
@@ -186,7 +186,7 @@
     var calloutsHtml = (item.highlights || []).map(function (h) {
       return (
         '<div class="ig-callout ' + esc(h.type || "info") + '">' +
-          '<span class="ig-callout-label">' + esc(h.label) + '</span>' +
+          '<span class="ig-callout-label">' + (h.type === "warning" || h.type === "danger" ? "⚠ " : "") + esc(h.label) + '</span>' +
           '<div>' + esc(h.text) + '</div>' +
         '</div>'
       );
@@ -253,26 +253,26 @@
           '<div class="ig-section-title"><span>② 처음 시작하기 (해금 조건 & 초기 세팅)</span></div>' +
           '<div class="ig-two-col">' +
             '<div class="ig-panel">' +
-              '<h4>🔓 해금 조건</h4>' +
+              '<h4>해금 조건</h4>' +
               '<ul class="ig-list">' + unlockHtml + '</ul>' +
             '</div>' +
             '<div class="ig-panel">' +
-              '<h4>🚀 첫 시작 순서</h4>' +
+              '<h4>첫 시작 순서</h4>' +
               '<ol class="ig-steps">' + firstStepsHtml + '</ol>' +
             '</div>' +
           '</div>' +
-          '<div class="ig-note-bar"><strong>💡 입문 추천 루트:</strong> ' + esc(item.gettingStarted.recommendedStart) + '</div>' +
+          '<div class="ig-note-bar"><strong>입문 추천 루트:</strong> ' + esc(item.gettingStarted.recommendedStart) + '</div>' +
         '</section>' +
 
         '<section class="ig-section">' +
           '<div class="ig-section-title"><span>③ 진행 방법 & 단계별 체크리스트</span></div>' +
           '<div class="ig-two-col">' +
             '<div class="ig-panel">' +
-              '<h4>🧭 일일 / 주간 진행 루틴</h4>' +
+              '<h4>일일 / 주간 진행 루틴</h4>' +
               '<ul class="ig-list">' + routineHtml + '</ul>' +
             '</div>' +
             '<div class="ig-panel">' +
-              '<h4>✅ 성장 마일스톤 (내 진행 체크)</h4>' +
+              '<h4>성장 마일스톤 (내 진행 체크)</h4>' +
               '<ul class="ig-checklist">' + milestonesHtml + '</ul>' +
             '</div>' +
           '</div>' +
@@ -281,9 +281,9 @@
         '<section class="ig-section">' +
           '<div class="ig-section-title"><span>④ 업그레이드 (강화 · 진화 · 옵션) 방법</span></div>' +
           '<div class="ig-panel">' +
-            '<h4>🛠️ 진행 위치: ' + esc(item.upgradeGuide.where) + '</h4>' +
+            '<h4>진행 위치: ' + esc(item.upgradeGuide.where) + '</h4>' +
             '<ol class="ig-steps">' + upgradeStepsHtml + '</ol>' +
-            '<div class="ig-note-bar"><strong>💰 비용 · 효율 포인트:</strong> ' + esc(item.upgradeGuide.costNote) + '</div>' +
+            '<div class="ig-note-bar"><strong>비용 · 효율 포인트:</strong> ' + esc(item.upgradeGuide.costNote) + '</div>' +
           '</div>' +
         '</section>' +
 
