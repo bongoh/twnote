@@ -41,8 +41,9 @@ with tempfile.TemporaryDirectory(prefix="tw-item-intel-") as temp:
     patch = tmp / "patch.html"
     patch.write_text("""
       <nav>아이템: 무관 자료 | 거래 가능</nav>
-      <table><tr><th>아이템명</th><th>거래</th><th>재획득</th><th>사용 레벨</th><th>교환 NPC</th></tr>
-      <tr><td>검수 표본 신규품</td><td>불가</td><td>불가</td><td>Lv.310</td><td>네냐플 표본 NPC</td></tr></table>
+      <table><tr><th>분류</th><th>아이템 명</th><th>거래</th><th>거래소</th><th>룬창고</th><th>재획득</th><th>사용 레벨</th><th>교환 NPC</th></tr>
+      <tr><td>교환</td><td>검수 표본 신규품</td><td>X</td><td>X</td><td>-</td><td>불가</td><td>Lv.310</td><td>네냐플 표본 NPC</td></tr>
+      <tr><td></td><td>별도거래 표본</td><td>O</td><td>-</td><td>×</td><td>-</td><td>-</td><td>-</td></tr></table>
       <ul><li>융합된 기운은 개인 거래 가능 | 룬 창고 보관 불가</li></ul>
       <p>융합된 기운과 수호자의 영혼석은 거래 불가.</p>
       <p>아이템: 부정 표본 | 거래 가능하지 않음</p>
@@ -58,6 +59,18 @@ with tempfile.TemporaryDirectory(prefix="tw-item-intel-") as temp:
     assert queue.read_bytes() == pending
     run("ingest_item_intel.py", *base, "--file", patch, "--source-type", "official",
         "--source-url", "https://tales.nexon.com/Community/Free/999999", expected=1)
+    reviewed = tmp / "reviewed.md"
+    reviewed.write_text(f"""<!-- item-intel:v1 -->
+| 아이템 | 원문 | 확인일 | 필드 | 근거 | 보류 사유 |
+| --- | --- | --- | --- | --- | --- |
+| 검수 조건 표본 | {patch_url} | 2026-12-30 | {{"reacquirable":"conditional","clubStorage":false,"discard":false,"alias":"조건 별칭"}} | 조건 검수표 | |
+| 검수 조건 표본 | {patch_url} | 2026-12-30 | {{"warning":"분실 시 원문에 명시된 조건을 확인하세요."}} | 복구 절차 | |
+| 검수 조건 표본 | {patch_url} | 2026-12-30 | {{"reacquirable":false}} | 테스트 서버 관측 | 정식 서버 대조 필요 |
+""", encoding="utf-8")
+    run("ingest_item_intel.py", *base, "--file", reviewed, "--source-type", "official")
+    reviewed_once = queue.read_bytes()
+    run("ingest_item_intel.py", *base, "--file", reviewed, "--source-type", "official")
+    assert queue.read_bytes() == reviewed_once
     same_claim = "아이템: 검수 커뮤니티품 | NPC 판매 가능; 분해 가능; 상점행"
     blog = fixture_dir / "blog.txt"
     blog.write_text(same_claim, encoding="utf-8")
@@ -71,6 +84,13 @@ with tempfile.TemporaryDirectory(prefix="tw-item-intel-") as temp:
     assert "item:검수커뮤니티품" not in published
     assert "item:무관자료" not in published and "item:부정표본" not in published
     assert published["item:분리표본"]["trade"] == {"playerTrade": True}
+    assert published["item:별도거래표본"]["trade"] == {"playerTrade": True, "accountStorage": False}
+    assert "npcLocation" not in published["item:별도거래표본"]
+    conditional = published["item:검수조건표본"]
+    assert conditional["reacquirable"] == "conditional" and conditional["warnings"]
+    assert conditional["trade"] == {"clubStorage": False, "discard": False}
+    held = [c for row in read(queue)["entries"] for c in row["claims"] if c.get("holdReason")]
+    assert len(held) == 1 and held[0]["reviewStatus"] == "pending"
     assert published["item:보관표본"]["trade"] == {"clubStorage": False, "discard": False, "personalStorage": True}
     fact = published["item:검수표본신규품"]
     assert fact["verification"]["status"] == "official"
@@ -114,6 +134,8 @@ with tempfile.TemporaryDirectory(prefix="tw-item-intel-") as temp:
       assert.equal(entry.facts.trade.clubStorage, true);
       assert.equal(entry.facts.trade.market, false);
       assert.equal(catalog.find('검수 커뮤니티품'), undefined);
+      assert.equal(catalog.find('조건 별칭'), catalog.find('검수 조건 표본'));
+      assert.equal(catalog.search('조건 별칭')[0].entry.facts.reacquirable, 'conditional');
       assert.equal(win.TWItemDetail.verification(entry), 'official');
       const gear = catalog.search('').find(({entry:e}) => e.original?.data.isEvent).entry;
       assert.equal(gear.facts.trade.market, false);

@@ -53,9 +53,25 @@
     allocations = planner.allocate(global.TWState.getState(), catalog, plan.group);
   }
 
-  function assess(entry, row, unit) {
+  function transferRecipients(entry) {
+    if (!plan.group) return [];
+    var allocation = allocations.get(entry.id);
+    return global.TWState.getProfiles().filter(function (member) {
+      if (member.id === profile.id || !member.itemPlan || member.itemPlan.group !== plan.group) return false;
+      var demand = planner.requirements(member, catalog).get(entry.id);
+      if (!demand || demand.unknown.length) return false;
+      var stock = planner.owned(member.itemPlan.inventory[entry.id]);
+      var shared = allocation && allocation.assigned.get(member.id) || 0;
+      return stock !== null && demand.need > stock + shared;
+    }).map(function (member) { return member.name; });
+  }
+
+  function assess(entry, row, unit, advise) {
     var allocation = !recipePreview && allocations.get(entry.id);
-    return planner.assessment(entry, profile, row, unit, allocation && allocation.assigned.get(profile.id));
+    return planner.assessment(entry, profile, row, unit, allocation && allocation.assigned.get(profile.id), {
+      marketQuote: advise ? quote(entry) : null,
+      recipients: advise ? transferRecipients : null
+    });
   }
 
   function quote(entry, row) {
@@ -142,6 +158,12 @@
           '<small>' + esc([s.location, s.detail, s.evidence, s.patchDate && "적용 " + s.patchDate, s.date && "문서 확인 " + s.date].filter(Boolean).join(" · ")) + "</small>" +
           (q ? '<small>' + esc(evaluateSource(s)) + '</small>' : "") +
           (q && q.startWarp ? '<small>' + esc(q.startWarp) + '</small>' : "") +
+          (s.dropGrade || s.dropAction ? '<small>' + esc([
+            { jackpot: "고가 보상", steady: "꾸준한 수급", essential: "육성 필수" }[s.dropGrade],
+            s.dropAction, s.dropNote
+          ].filter(Boolean).join(" · ")) + '</small>' : "") +
+          (s.dropMarketId && catalog.marketDrops(s.dropMarketId).length ?
+            reference("관련 시세", "market", s.dropMarketId) : "") +
           (q ? reference("선행 및 이동", "quest", q.id) : "") +
           (validAction ? reference(s.action.label || "관련 공략", s.action.type, s.action.target) : "") +
           (s.route ? reference("계산기", "route", s.route) : "") +
@@ -167,7 +189,7 @@
     var q = target.quest;
     var reqs = q ? (q.requires || []).map(function (id) { return catalog.quest(id); }).filter(Boolean) : [];
     var selected = Boolean(plan.goals[target.id]);
-    var done = q && profile.completedIds.indexOf(q.id) >= 0;
+    var done = q && (profile.completedIds.indexOf(q.id) >= 0 || profile.achievedIds.indexOf(q.id) >= 0);
     var metadata = q ? [q.minLevel ? "Lv." + q.minLevel + "+" : "", q.npc, q.startLocation,
       reqs.length ? "선행 " + reqs.map(function (r) { return r.name; }).join(" · ") : ""
     ].filter(Boolean).join(" · ") : (target.fromName ? "시작 장비 " + target.fromName : "");
@@ -245,12 +267,14 @@
     }).join("") + "</ul></details>" : "";
   }
 
+  var openTooltipId = "";
+
   function detail(entry) {
     if (!entry) return '<p class="items-empty">목록에서 아이템을 선택하세요.</p>';
     var view = global.TWItemDetail;
     var row = rows.get(entry.id);
     var unit = quote(entry, row);
-    var result = assess(entry, row, unit);
+    var result = assess(entry, row, unit, true);
     var r = result.record || {};
     var heading = '<header class="ic-head ic-detail-head">' + iconHtml(entry) + '<div class="ic-detail-title"><h2>' + esc(entry.name) +
       '</h2><div class="ic-actions">' + view.badge(entry.category, "plan") + view.verificationBadge(entry) +
@@ -265,7 +289,8 @@
     var shared = selectedStock();
     var usage = entry.uses.filter(function (u) { return u.target.kind !== "growth"; });
     var growth = entry.uses.filter(function (u) { return u.target.kind === "growth"; });
-    return heading + view.decision(entry, result, count) + view.statuses(entry) + view.conditions(entry) +
+    return heading + view.boxTiming(entry) + view.decision(entry, result, count, seed) +
+      view.statuses(entry, openTooltipId === entry.id) + view.conditions(entry) +
       '<section><h3>사용처</h3>' + (usage.length ? '<ul class="ic-lines">' + usage.map(useRow).join("") + "</ul>" : "") +
       (growth.length ? '<details><summary>에타 레벨별 사용처 ' + growth.length + '단계</summary><ul class="ic-lines">' + growth.map(useRow).join("") + "</ul></details>" : "") +
       (!entry.uses.length ? "<p>등록된 사용처가 없습니다.</p>" : "") + "</section>" + exchangesHtml(entry) + sourcesHtml(entry) +
@@ -294,7 +319,7 @@
     var record = plan.inventory[entry.id];
     var row = rows.get(entry.id);
     var facts = entry.facts || {};
-    var trade = facts.trade || {};
+    var trade = planner.effectiveTrade(entry);
     switch (ui.filter) {
       case "stock": return Boolean(record && (record.bag != null || record.storage != null));
       case "favorite": return Boolean(record && record.favorite);
@@ -311,7 +336,7 @@
 
   function rowHtml(entry) {
     var view = global.TWItemDetail;
-    var trade = (entry.facts || {}).trade || {};
+    var trade = planner.effectiveTrade(entry);
     var result = !isReference(entry) && assess(entry, rows.get(entry.id));
     var canTrade = trade.playerTrade === true || trade.market === true ? true :
       trade.playerTrade === "conditional" || trade.market === "conditional" ? "conditional" :
@@ -327,7 +352,7 @@
         '</small>' : "") + '</span></button></li>';
   }
 
-  function renderBrowse() {
+  function renderBrowse(keepSelection) {
     var stock = selectedStock();
     var inventory = global.TWItemInventory;
     var entries = catalog.search(ui.query, ui.category).map(function (r) { return r.entry; }).filter(function (entry) {
@@ -336,6 +361,7 @@
       return inventory.matches(entry, ui.chips, rows.get(entry.id), stock && stock[entry.id], assess);
     });
     var selected = entries.find(function (entry) { return entry.id === ui.selected; });
+    if (!selected && keepSelection === true) selected = catalog.get(ui.selected);
     if (!selected) ui.selected = "";
     if (ui.order === "recent") entries.sort(function (a, b) {
       return String((b.facts || {}).lastVerifiedAt || "").localeCompare((a.facts || {}).lastVerifiedAt || "");
@@ -355,10 +381,10 @@
     root.querySelector(".ic-results").innerHTML = '<p>' + entries.length + '건</p><ul class="ic-list">' +
       entries.slice(start, start + 35).map(rowHtml).join("") + "</ul>" + '<div class="ic-actions">' +
       (ui.page ? button("이전", "page", -1) : "") + (start + 35 < entries.length ? button("다음", "page", 1) : "") + "</div>";
-    root.querySelector(".ic-detail").innerHTML = entries.length ? detail(selected) : inventory.empty(button);
+    root.querySelector(".ic-detail").innerHTML = selected || entries.length ? detail(selected) : inventory.empty(button);
     var layout = root.querySelector(".ic-layout");
     layout.classList.toggle("ic-detail-open", Boolean(selected));
-    layout.classList.toggle("ic-no-results", !entries.length);
+    layout.classList.toggle("ic-no-results", !entries.length && !selected);
   }
 
   function goalSummary() {
@@ -647,10 +673,10 @@
   }
 
   function updateRegion(command, id) {
-    global.TWState.save();
+    if (command !== "tooltip") global.TWState.save();
     sync();
     if (ui.mode === "plans") render();
-    else renderBrowse();
+    else renderBrowse(command === "tooltip");
     var focused = Array.from(root.querySelectorAll("[data-ic], [data-ic-form] button[type=submit]")).find(function (el) {
       return command === "stock" || command === "allocation" ? el.closest('[data-ic-form="' + command + '"]') && el.type === "submit"
         : el.dataset.ic === command && el.dataset.id === id;
@@ -726,6 +752,32 @@
     if (action === "nav") {
       var delimiter = id.indexOf("|");
       navigate(id.slice(0, delimiter), id.slice(delimiter + 1));
+      return;
+    }
+    if (action === "tooltip") {
+      var record = id.split(":");
+      if (global.TWState.setItemTooltip(ui.selected, record[0], record[1] === "null" ? null : record[1] === "true")) {
+        openTooltipId = ui.selected;
+        updateRegion(action, id);
+      }
+      return;
+    }
+    if (action === "tooltip-copy") {
+      var field = b.parentNode.querySelector(".ic-tooltip-json");
+      var message = root.querySelector("#ic-message");
+      function fallback() {
+        field.hidden = false;
+        field.focus();
+        field.select();
+        var copied = false;
+        try { copied = document.execCommand && document.execCommand("copy"); } catch (error) { /* Keep the selected text available. */ }
+        message.textContent = copied ? "복사했습니다." : "선택된 JSON을 직접 복사하세요.";
+      }
+      if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText) {
+        global.navigator.clipboard.writeText(field.value).then(function () {
+          message.textContent = "복사했습니다.";
+        }, fallback);
+      } else fallback();
       return;
     }
     if (action === "goal") {
@@ -861,7 +913,7 @@
     if (intent === "item_lookup" && q !== catalog.key(entry.name) && !entry.aliases.some(function (alias) { return catalog.key(alias) === q; }) && !/뭐|정보|아이템|재료/.test(text)) return null;
     var row = rows.get(entry.id);
     var price = quote(entry, row);
-    var result = assess(entry, row, price);
+    var result = assess(entry, row, price, true);
     var target = entry.uses.find(function (use) { return use.target.kind === "recipe"; }) || entry.uses[0];
     var sources = entry.sources.slice(0, 3).map(function (source) { return source.name; });
     var uses = entry.uses.slice(0, 3).map(function (use) { return use.target.name; });
@@ -871,7 +923,12 @@
       item_source: sources.length ? sources.join(" · ") : "획득처 미확인",
       item_usage: uses.length ? uses.join(" · ") : "사용처 미확인",
       item_farming: sources.length ? sources.join(" · ") + " · 입장 조건은 획득처에서 확인" : "파밍 경로 미확인",
-      item_keep_or_sell: result.action + " · " + result.reason,
+      item_keep_or_sell: [
+        result.questSurplus ? "퀘스트 완료 잉여 · " + result.questSurplus :
+          result.status === "REVIEW_REQUIRED" && result.excess ? "" : result.action + " · " + result.reason,
+        result.excess && result.excess.label, result.excess && result.excess.reason,
+        result.excess && result.excess.recovery != null ? "예상 회수 " + seed(result.excess.recovery) : ""
+      ].filter(Boolean).join(" · "),
       item_purchase: "개당 " + seed(price && price.man) + " · 예상 구매비 " + seed(result.cost),
       item_craft_plan: target ? "연결 목표 " + target.target.name : "연결된 제작 목표 없음"
     };

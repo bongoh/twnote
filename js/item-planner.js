@@ -156,9 +156,14 @@
     return (record.bag || 0) + (record.storage || 0);
   }
 
+  function effectiveTrade(entry) {
+    var state = global.TWState;
+    return Object.assign({}, (entry.facts || {}).trade, state && state.getItemTooltip(entry.id));
+  }
+
   function shareable(entry) {
     return !entry.planningOnly && entry.unit !== "P" &&
-      !(entry.facts && entry.facts.trade && entry.facts.trade.accountStorage === false);
+      effectiveTrade(entry).accountStorage !== false;
   }
 
   function allocate(state, catalog, group) {
@@ -269,7 +274,38 @@
     return true;
   }
 
-  function assessment(entry, profile, row, quote, allocated) {
+  function surplusAction(entry, surplus, trade, quote, context) {
+    if (trade.playerTrade === true || trade.market === true) {
+      return {
+        label: "잉여 거래소 판매 검토",
+        reason: trade.market === true ? "" : trade.market === false ?
+          "거래소 등록 불가 · 개인 거래를 검토하세요." : "거래소 등록 가능 여부를 확인하세요. 개인 거래는 가능합니다.",
+        recovery: quote && Number.isFinite(quote.man) && quote.man > 0 ? surplus * quote.man : null
+      };
+    }
+    if (trade.playerTrade === false && trade.accountStorage === true) {
+      var recipients = context && context.recipients ? context.recipients(entry) : [];
+      return {
+        label: "잉여 부캐(룬 창고) 이관 권장",
+        reason: recipients.length ? "같은 룬 그룹 부족 캐릭터 " + recipients.join(" · ") : ""
+      };
+    }
+    if (trade.playerTrade === false && trade.accountStorage === false) {
+      var uses = (entry.exchanges || []).map(function (link) { return link.name || link.output; }).filter(Boolean)
+        .concat((entry.uses || []).filter(function (use) { return !use.target.quest; })
+          .map(function (use) { return use.target.name; }));
+      return {
+        label: "본캐 귀속 잉여 — 자체 소모·교환 검토",
+        reason: uses.length ? "교환·강화 사용처 " + uses.join(" · ") : "교환·강화 사용처를 먼저 확인하세요."
+      };
+    }
+    var unknown = [];
+    if (typeof trade.playerTrade !== "boolean") unknown.push("거래");
+    if (typeof trade.accountStorage !== "boolean") unknown.push("룬창고");
+    return { label: "잉여 " + surplus + "개 — 인게임 툴팁(" + unknown.join("/") + ") 확인 필요" };
+  }
+
+  function assessment(entry, profile, row, quote, allocated, context) {
     var record = profileItems(profile).inventory[entry.id];
     var have = owned(record);
     var need = row ? row.need : 0;
@@ -279,20 +315,26 @@
     var surplus = have === null || uncertain ? null : Math.max(0, have - need);
     var facts = entry.facts || {};
     var done = (profile.completedIds || []).concat(profile.achievedIds || []);
-    var mandatory = (entry.uses || []).find(function (use) {
+    var uses = entry.uses || [];
+    var questUses = uses.filter(function (use) { return use.target.quest; });
+    var questOnly = entry.category === "quest" || entry.category === "퀘스트 준비물" || facts.questOnly === true;
+    var otherUses = uses.length !== questUses.length || (entry.exchanges || []).length || facts.hasOtherUses === true;
+    var mandatory = questUses.find(function (use) {
       var q = use.target.quest;
-      return q && q.priority === "required" && done.indexOf(q.id) < 0;
+      return (questOnly || q.priority === "required") && done.indexOf(q.id) < 0;
     });
-    var trade = facts.trade || {};
+    var trade = effectiveTrade(entry);
     var status = "REVIEW_REQUIRED", action = "확인 필요", reason = "사용처, 재획득 또는 처리 조건 확인 필요";
     var disposal = [];
     if (record && record.locked) {
       status = "KEEP_REQUIRED"; action = "보호 잠금"; reason = "사용자가 보호 잠금을 설정했습니다.";
-    } else if (facts.reacquirable === false || facts.criticalQuestItem === true) {
-      status = "KEEP_RECOMMENDED"; action = "보관 권장";
-      reason = facts.reacquirable === false ? "재획득 불가로 확인됐습니다." : "중요 퀘스트 전용 재료입니다.";
+    } else if (facts.criticalQuestItem === true) {
+      status = "KEEP_REQUIRED"; action = "보관 필수"; reason = "중요 퀘스트 또는 해금에 필요한 아이템입니다.";
     } else if (mandatory) {
       status = "KEEP_REQUIRED"; action = "필수 퀘스트 재료 보관"; reason = mandatory.target.name + " 진행에 필요합니다.";
+    } else if (facts.reacquirable === false) {
+      status = "KEEP_RECOMMENDED"; action = "보관 권장";
+      reason = "재획득 불가로 확인됐습니다.";
     } else if (need || uncertain) {
       status = "KEEP_FOR_PLAN"; action = "목표 재료 보관"; reason = "현재 선택한 목표에 필요한 재료입니다.";
     }
@@ -307,7 +349,15 @@
         reason = "사용처와 재획득을 확인한 재료의 잉여분 " + surplus + "개입니다.";
       }
     }
+    var safe = !mandatory && facts.criticalQuestItem !== true && facts.reacquirable !== false &&
+      facts.disposalHint !== "KEEP" && !(record && record.locked) && !entry.planningOnly;
+    var questSurplus = safe && questOnly && questUses.length > 0 && !otherUses &&
+      questUses.every(function (use) { return done.indexOf(use.target.quest.id) >= 0; });
+    var excess = safe && surplus > 0 ? surplusAction(entry, surplus, trade, context ? context.marketQuote : quote, context) : null;
     return {
+      questSurplus: questSurplus ? (trade.accountStorage === true ? "부캐 전달 가능" : trade.accountStorage === false ?
+        "퀘스트 완료 후 정리 검토" : "퀘스트 완료 후 정리 검토 · 룬 창고 확인 필요") : "",
+      excess: excess,
       record: record, have: have, shared: shared, need: need, uncertain: uncertain, missing: missing, surplus: surplus,
       action: action, status: status, reason: reason, disposal: disposal,
       cost: missing === 0 ? 0 : missing !== null && quote ? missing * quote.man : null
@@ -339,6 +389,7 @@
 
   global.TWItemPlanner = {
     normalize: normalize, normalizeGroups: normalizeGroups, profileItems: profileItems, quantity: quantity,
+    effectiveTrade: effectiveTrade, owned: owned,
     activeGoals: activeGoals, requirements: requirements, assessment: assessment, recipeCost: recipeCost,
     shareable: shareable, allocate: allocate, innerSnapshot: innerSnapshot, previewBulk: previewBulk, applyBulk: applyBulk, recordChange: recordChange
   };

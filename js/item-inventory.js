@@ -9,7 +9,7 @@
 
   function matches(entry, selected, row, shared, assess) {
     var facts = entry.facts || {};
-    var trade = facts.trade || {};
+    var trade = global.TWItemPlanner.effectiveTrade(entry);
     var result;
     return selected.every(function (filter) {
       if (filter === "trade") return trade.playerTrade === true || trade.market === true;

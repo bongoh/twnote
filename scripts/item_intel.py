@@ -13,6 +13,8 @@ OFFICIAL_HOSTS = {"tales.nexon.com", "static.tales.nexon.com"}
 TRADE = {"playerTrade", "market", "accountStorage", "personalStorage", "clubStorage",
          "npcSell", "dismantle", "discard"}
 FIELDS = TRADE | {"reacquirable", "timeLimited", "minLevel", "prereq", "npcLocation", "disposalHint"}
+ANNOTATIONS = {"alias": "aliases", "warning": "warnings"}
+FIELDS |= set(ANNOTATIONS)
 
 
 def item_key(name):

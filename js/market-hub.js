@@ -492,6 +492,20 @@
       "</div>";
   }
 
+  function dropReferences(id) {
+    var catalog = global.TWItemCatalog;
+    var drops = catalog && catalog.marketDrops(id);
+    if (!drops || !drops.length) return "";
+    return '<details class="mk-sub-note"><summary>보스 공략 수급처</summary><ul>' + drops.map(function (drop) {
+      var source = drop.source;
+      return '<li><button type="button" class="link-btn" data-item-nav="boss" data-item-target="' +
+        esc(source.action.target) + '">' + esc(source.name) + '</button> ' +
+        (drop.itemId ? '<button type="button" class="link-btn" data-item-entry="' + esc(drop.itemId) +
+          '">' + esc(drop.dropName) + '</button>' : esc(drop.dropName)) +
+        (source.dropAction ? ' · ' + esc(source.dropAction) : "") + '</li>';
+    }).join("") + '</ul></details>';
+  }
+
   function renderPricesTabHtml() {
     var d = getData();
     var st = getState();
@@ -522,7 +536,7 @@
           var wonNote = fmtWonNote(eff);
           return (
             '<tr class="' + (isOv ? "is-overridden" : "") + hlCls + '">' +
-              '<td><strong>' + esc(it.name) + '</strong><div class="mk-sub-note">' + esc(it.note || "") + "</div></td>" +
+              '<td><strong>' + esc(it.name) + '</strong><div class="mk-sub-note">' + esc(it.note || "") + "</div>" + dropReferences(it.id) + "</td>" +
               '<td><span class="mk-cat-pill">' + esc(getCategoryLabel(it.category)) + "</span></td>" +
               '<td><span class="mk-trend-badge is-' + esc(it.trend || "flat") + '">' + trLabel + "</span></td>" +
               '<td class="mk-num">' + fmtEok(it.minEok) + " ~ " + fmtEok(it.maxEok) + '<div class="mk-sub-note">기준 ' + fmtEok(it.avgEok) + " / " + esc(it.unit || "개") + "</div></td>" +

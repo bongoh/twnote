@@ -210,3 +210,20 @@
 - PASS · 로컬 Chrome `file://`·HTTP 독립 화면에서 외형 검색·페이지 이동·로컬 썸네일·기존 상세와 착용 콜백 검증.
 - MANUAL REQUIRED · 배포 URL 로그인 후 전체 시뮬레이터 렌더링.
 - ENVIRONMENT BLOCKED · pnpm 명령은 매니페스트 없음으로 실행 불가. [실행 가이드](ITEM-DATA-PIPELINE.md) · [상세 QA](ITEM-ENCYCLOPEDIA-QA.md)
+
+### 공식 아이템 검수 배치 01
+
+- PASS · 요청에 열거된 68종 중 67종에 공식 근거 반영. 추가 공식 행 36종과 지급 경로별 변형 8종을 포함해 111개 ID 승인. 동일 배치 재수집·재승인 시 대기열과 오버라이드 해시가 일치했다. [검수 배치](../data/intel-sources/official_batch_01.md)
+- PASS · 실전 카탈로그 862→922, 공식 26→129, 개인 거래 110→209, 거래소 105→154, 룬 창고 3→97, 클럽 창고 0→2, 버리기 0→2, 재획득 0→1, 기록된 경고 108→114. 속성 건수는 확인된 허용과 제한을 합산한다.
+- REPORT REVIEW · 루미나의 회랑 초대장은 원문에 기재된 초대장 목록과 달라 보류했다. 신조의 렐릭에 태양의 렐릭 거래·창고 규정을 적용하는 주장과 테스트 서버의 융합된 수호자의 영혼석 속성도 보류했다. 총 9개 주장 보류, 값 충돌 0개다. 신조의 렐릭 재획득 조건은 2021년 임시점검 전 분해에 대한 1회 구제 조치다. [v9.19 패치](https://tales.nexon.com/News/Update/849) · [태양의 렐릭](https://tales.nexon.com/News/Event/633) · [재지급 공지](https://tales.nexon.com/News/Notice/134955) · [테스트 서버 공지](https://tales.nexon.com/News/Notice/149086)
+- ENVIRONMENT BLOCKED · 로컬 `--url`은 Notice/150634·150521·150436·135011과 Update/800·839·849·861·866 모두 DNS 이름 확인 오류로 종료됐다. 공식 웹 본문으로 별도 확인했으며 v9.04는 페이지 매개변수가 있는 원문을 사용했다. [v9.04 패치](https://tales.nexon.com/News/Update/800?pageSize=20)
+- PASS · 카탈로그 빌드 2회 JSON·JS SHA-256 일치, 데이터 폴백 동기화, 카탈로그·근거 파이프라인 검증, 아이템 검증 5종, 통합 검색 5분류 100%, 계산기 23건, Phase 1~4 총 21건, 감사 14 PASS·0 FAIL·2 INFO, 변경 JS 문법과 `git diff --check`.
+- MANUAL REQUIRED · 로그인 이후 브라우저 전체 동선. ENVIRONMENT BLOCKED · pnpm의 세 명령은 정적 저장소의 패키지 매니페스트 부재로 실행되지 않았다.
+
+### 아이템 판정 및 공식 근거 Batch 02
+
+- PASS · 실전 카탈로그 922→988, 공식 분류 129→187, 승인 ID 111→172. 개인 거래 209→235, 거래소 154→154, 룬 창고 97→123. 기존 ID와 확인 속성 및 Batch 01 근거 유지.
+- PASS · 잉여 판매·룬 창고 이관·자체 소모, 퀘스트 완료 연동, 상자 행동 4종, 보스 공략과 시세 연결, 툴팁 실측·오버라이드 JSON·백업. Chrome `file://` 및 HTTP 독립 화면에서 확인.
+- PASS · 생성 2회 SHA-256 일치와 데이터 동기화. 아이템 회귀 5종, 통합 검색 5분류 100%, 계산기 23건, Phase 1~4 총 21건, 감사 14 PASS·0 FAIL·2 INFO, JS 구문과 diff 검사.
+- REPORT REVIEW · 퀘스트 소지품으로 확인되지 않은 실패한 레몬잼 제거제와 4색 봉인석은 검수표에 기록했다.
+- MANUAL REQUIRED · 배포 로그인 이후 백과사전↔시세 전체 동선. ENVIRONMENT BLOCKED · pnpm 매니페스트 부재. [Batch 02 QA](ITEM-BATCH-02-QA.md)

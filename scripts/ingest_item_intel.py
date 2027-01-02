@@ -11,10 +11,12 @@ from urllib.error import URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from item_intel import DATA, checked_date, item_key, official_url, publisher, read_json, source_url, write_json
+from item_intel import DATA, FIELDS, checked_date, item_key, official_url, publisher, read_json, source_url, write_json
 
 LIMIT = 8 * 1024 * 1024
 SUFFIXES = {".html", ".htm", ".txt", ".md", ".json"}
+REVIEWED_MARKER = "<!-- item-intel:v1 -->"
+REVIEWED_HEADER = "| 아이템 | 원문 | 확인일 | 필드 | 근거 | 보류 사유 |"
 RULES = {
     "playerTrade": (r"개인\s*거래\s*(?:가능|허용)|(?<![가-힣])거래\s*가능|(?<![가-힣])교가", r"개인\s*거래\s*불가|거래\s*(?:불가|[X×])|(?<![가-힣])교불"),
     "market": (r"거래소\s*(?:등록\s*)?가능|(?<![가-힣])거래\s*가능|(?<![가-힣])교가", r"거래소\s*(?:등록\s*)?(?:불가|[X×])|거래\s*(?:불가|[X×])|(?<![가-힣])교불"),
@@ -30,6 +32,14 @@ RULES = {
 AMBIGUOUS = re.compile(r"여부|아닌|아니[다에]|못\s*함|가능하지|불가능하지|예정|추정|소문|조건부|\?|한정\s*거래|이전에는")
 LABEL = re.compile(r"^(?:아이템명|아이템|품목)\s*[:：]\s*(.+?)\s*(?:[|｜:：]|\s[-–—]\s)(.+)$")
 PARTICLES = r"(?:은|는|이|가|을|를|도|만|의|에(?:서)?|으로|로)(?![가-힣])"
+ITEM_HEADERS = {"아이템명", "아이템", "품목"}
+TABLE_FIELDS = {
+    "거래": "거래", "개인거래": "개인 거래", "거래소": "거래소 등록", "거래소등록": "거래소 등록",
+    "룬창고": "룬 창고", "룬창고보관": "룬 창고", "개인창고": "개인 창고", "클럽창고": "클럽 창고",
+    "NPC판매": "NPC 판매", "상점판매": "상점 판매", "재획득": "재획득", "분해": "분해", "버리기": "버리기",
+    "사용레벨": "사용 레벨", "선행조건": "선행 조건", "교환NPC": "교환 NPC",
+}
+TABLE_VALUES = {"o": "가능", "○": "가능", "x": "불가", "×": "불가"}
 
 
 class Article(HTMLParser):
@@ -41,6 +51,7 @@ class Article(HTMLParser):
         super().__init__()
         self.parts, self.buffer, self.hidden = [], [], []
         self.in_row = False
+        self.row_cells = 0
 
     def flush(self):
         if not self.in_row:
@@ -57,9 +68,10 @@ class Article(HTMLParser):
         if tag == "tr":
             self.flush()
             self.in_row = True
+            self.row_cells = 0
         elif self.in_row and tag in {"td", "th"}:
-            if self.buffer:
-                self.buffer.append(" | ")
+            self.buffer.append(" | ")
+            self.row_cells += 1
         elif tag in self.blocks:
             self.flush()
 
@@ -69,9 +81,13 @@ class Article(HTMLParser):
                 self.hidden.pop()
             return
         if tag == "tr":
+            if self.row_cells:
+                self.buffer.append(" |")
             self.in_row = False
         if tag in self.blocks:
             self.flush()
+        if tag == "table":
+            self.parts.append(None)
 
     def handle_data(self, data):
         if not self.hidden:
@@ -134,7 +150,38 @@ def known_names(path):
         names[item_key(row["name"])] = ("gear:" + row["id"], row["name"])
     for row in read_json(path.parent / "abilities.json", []):
         names[item_key(row["name"])] = ("ability:" + row["id"], row["name"])
+    for alias, unit in catalog.get("recipeUnits", {}).items():
+        if unit["units"] == 1:
+            names[item_key(alias)] = names.get(item_key(unit["name"]), ("item:" + item_key(unit["name"]), unit["name"]))
+    for layer in ("approved", "manual"):
+        for item_id, row in catalog.get("generatedIntel", {}).get(layer, {}).items():
+            identity = (item_id, row["name"])
+            names.setdefault(item_key(row["name"]), identity)
+            for alias in row.get("aliases", []):
+                names.setdefault(item_key(alias), identity)
     return names
+
+
+def reviewed_claims(raw, names):
+    for line_number, line in enumerate(raw.splitlines(), 1):
+        if not line.startswith("|") or line == REVIEWED_HEADER or re.fullmatch(r"[|:\- ]+", line):
+            continue
+        columns = [column.strip() for column in line.strip("|").split("|")]
+        if len(columns) != 6 or not line.endswith("|"):
+            raise ValueError(f"검수표 {line_number}행: 6개 열이 필요합니다.")
+        name, reference, day, fields_json, evidence, hold = columns
+        url = source_url(reference)
+        fields = json.loads(fields_json)
+        if (not name or not evidence or not checked_date(day) or not official_url(url)
+                or not isinstance(fields, dict) or not fields or fields.keys() - FIELDS):
+            raise ValueError(f"검수표 {line_number}행: 아이템, 공식 URL, 확인일, 필드, 근거를 확인하세요.")
+        identity = names.get(item_key(name), ("item:" + item_key(name), name))
+        for field, value in fields.items():
+            claim = {"field": field, "value": value, "evidence": evidence, "sourceType": "official",
+                     "sourceUrl": url, "checkedAt": day, "confidence": "high", "reviewStatus": "pending"}
+            if hold:
+                claim["holdReason"] = hold
+            yield identity, claim
 
 
 def claims(text):
@@ -169,10 +216,11 @@ def extract(records_in, names, url, kind, day):
         PARTICLES
     ), re.I) if names else None
     header = None
-    table_fields = {"거래", "개인 거래", "거래소 등록", "룬 창고", "개인 창고", "클럽 창고",
-                    "NPC 판매", "상점 판매", "재획득", "분해", "버리기", "사용 레벨", "선행 조건", "교환 NPC"}
-    boolean_headers = table_fields - {"사용 레벨", "선행 조건", "교환 NPC"}
+    item_column = 0
     for line, explicit in records_in:
+        if line is None:
+            header = None
+            continue
         if not isinstance(line, str) or not isinstance(explicit, (str, type(None))):
             continue
         evidence_line = " ".join(line.split())
@@ -185,19 +233,29 @@ def extract(records_in, names, url, kind, day):
             if not sentence or len(sentence) > 500 or AMBIGUOUS.search(sentence):
                 continue
             label = LABEL.match(sentence)
-            columns = [col.strip() for col in sentence.strip("| ").split("|")]
-            if len(columns) > 1 and columns[0] in {"아이템명", "아이템", "품목"}:
+            columns = [col.strip() for col in sentence.removeprefix("|").removesuffix("|").split("|")]
+            labels = [re.sub(r"\s+", "", column) for column in columns]
+            item_columns = [index for index, field in enumerate(labels) if field in ITEM_HEADERS]
+            table_row = False
+            if len(item_columns) == 1 and any(field in TABLE_FIELDS for field in labels):
                 header = columns
+                item_column = item_columns[0]
                 continue
-            if all(re.fullmatch(r"[:-]+", column) for column in columns):
+            if all(not column or re.fullmatch(r"[:-]+", column) for column in columns):
                 continue
             subject = explicit or (label[1] if label else columns[0] if len(columns) > 1 else None)
             body = label[2] if label else " | ".join(columns[1:]) if len(columns) > 1 and not explicit else sentence
             if header and len(header) == len(columns) and not label and not explicit:
-                body = " | ".join(field + (" " if field in boolean_headers else ": ") + cell
-                                  if field in table_fields else cell
-                                  for field, cell in zip(header[1:], columns[1:]))
+                subject = columns[item_column]
+                fields = [TABLE_FIELDS.get(re.sub(r"\s+", "", field)) for field in header]
+                cells = [
+                    field + (": " if field in {"사용 레벨", "선행 조건", "교환 NPC"} else " ")
+                    + TABLE_VALUES.get(cell.lower(), cell)
+                    for field, cell in zip(fields, columns) if field and cell not in {"", "-", "–", "—"}
+                ]
+                body = " | ".join(cells)
                 evidence = " | ".join(header) + " / " + sentence
+                table_row = True
             else:
                 evidence = sentence
                 if len(columns) == 1:
@@ -224,7 +282,13 @@ def extract(records_in, names, url, kind, day):
                 body = sentence[anchor.end():]
             else:
                 continue
-            for field, value in claims(body):
+            extracted = claims(body)
+            if table_row:
+                # A general trade cell gives no independent exchange listing claim.
+                market_cells = " | ".join(cell for cell in cells if cell.startswith("거래소 등록 "))
+                extracted = [(field, value) for field, value in extracted if field != "market"]
+                extracted.extend((field, value) for field, value in claims(market_cells) if field == "market")
+            for field, value in extracted:
                 claim = {"field": field, "value": value, "evidence": evidence, "sourceType": kind,
                          "sourceUrl": url, "checkedAt": day, "confidence": "high" if subject else "medium",
                          "reviewStatus": "pending"}
@@ -265,19 +329,28 @@ def main():
                     raise ValueError(f"지원하지 않는 파일 형식: {path}")
                 sidecar = read_json(path.with_name(path.name + ".source.json"), {})
                 # A batch URL explicitly represents several files from one article.
-                url = source_url(sidecar.get("sourceUrl") or args.source_url)
                 with path.open("rb") as stream:
-                    jobs.append((decode(stream.read(LIMIT + 1)), path.suffix.lower(), url))
+                    raw = decode(stream.read(LIMIT + 1))
+                url = None if path.suffix.lower() == ".md" and raw.startswith(REVIEWED_MARKER) else source_url(
+                    sidecar.get("sourceUrl") or args.source_url)
+                jobs.append((raw, path.suffix.lower(), url))
         names = known_names(args.queue)
         queue = read_json(args.queue, {"schemaVersion": 1, "entries": []})
         entries = {(row["itemId"], row["sourceUrl"]): row for row in queue["entries"]}
         count = 0
         for raw, suffix, url in jobs:
-            if args.source_type == "official" and not official_url(url):
+            if url is None and args.source_type != "official":
+                raise ValueError("공식 검수표에는 --source-type official이 필요합니다.")
+            if url is not None and args.source_type == "official" and not official_url(url):
                 raise ValueError(f"넥슨 공식 문서 URL이 아닙니다: {url}")
-            for (item_id, name), claim in extract(records(raw, suffix), names, url, args.source_type, day):
-                row = entries.setdefault((item_id, url), {"itemId": item_id, "name": name, "sourceUrl": url, "claims": []})
-                if any(all(old[k] == claim[k] for k in ("field", "value", "evidence", "sourceType")) for old in row["claims"]):
+            extracted = (reviewed_claims(raw, names) if url is None else
+                         extract(records(raw, suffix), names, url, args.source_type, day))
+            for (item_id, name), claim in extracted:
+                reference = claim["sourceUrl"]
+                row = entries.setdefault((item_id, reference),
+                                         {"itemId": item_id, "name": name, "sourceUrl": reference, "claims": []})
+                if any(all(old.get(key) == claim.get(key) for key in
+                           ("field", "value", "evidence", "sourceType", "holdReason")) for old in row["claims"]):
                     continue
                 row["claims"].append(claim)
                 count += 1

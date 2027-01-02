@@ -3,6 +3,7 @@
 
   var items, targets, quests, monsters, byName, searchRows, recipeUnits;
   var cosmeticTotal = 0;
+  var marketDrops;
   var initials = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 
   function key(value) {
@@ -69,6 +70,7 @@
     monsters = new Map();
     byName = new Map();
     searchRows = [];
+    marketDrops = new Map();
     var facts = data.itemCatalog || {};
     recipeUnits = facts.recipeUnits || {};
     (facts.facts || []).forEach(function (f) {
@@ -78,7 +80,7 @@
       entry.sources = (f.sources || []).slice();
       entry.sources.forEach(function (source) {
         if (!source.input || source.input === f.name) return;
-        item(source.input, "교환 재화").exchanges.push({ output: entry.id, source: source });
+        item(source.input, "교환 재화").exchanges.push({ output: entry.id, name: entry.name, source: source });
       });
     });
 
@@ -167,12 +169,18 @@
 
     ((data.guideData || {}).bosses || []).forEach(function (boss) {
       (boss.valuableDrops || []).forEach(function (drop) {
-        if (!drop.name || /\s[\/·]\s/.test(drop.name)) return;
-        var entry = item(drop.name, "보스 보상");
-        entry.sources.push({
+        if (!drop.name) return;
+        var source = {
           kind: "공략에 등록된 보상", name: boss.name, evidence: "저장소 보스 공략",
-          detail: boss.warpPath, questId: boss.questId, action: { type: "boss", target: boss.id }
-        });
+          detail: boss.warpPath, questId: boss.questId, action: { type: "boss", target: boss.id },
+          dropGrade: drop.grade, dropAction: drop.action, dropNote: drop.note, dropMarketId: drop.marketId
+        };
+        var entry = /\s[\/·]\s/.test(drop.name) ? null : item(drop.name, "보스 보상");
+        if (entry) entry.sources.push(source);
+        if (drop.marketId && (market.items || []).some(function (row) { return row.id === drop.marketId; })) {
+          if (!marketDrops.has(drop.marketId)) marketDrops.set(drop.marketId, []);
+          marketDrops.get(drop.marketId).push({ source: source, itemId: entry && entry.id, dropName: drop.name });
+        }
       });
     });
 
@@ -245,7 +253,28 @@
         var patch = layer[id];
         var entry = items.get(id);
         if (!entry && id === "item:" + key(patch.name)) entry = item(patch.name, patch.category || "기타 아이템");
-        if (entry) entry.facts = mergeFacts(entry.facts || {}, patch);
+        if (entry) {
+          entry.facts = mergeFacts(entry.facts || {}, patch);
+          if (patch.category && !entry.original) entry.category = patch.category;
+          if (patch.planningOnly === true) entry.planningOnly = true;
+          (patch.questLinks || []).forEach(function (link) {
+            var quest = quests.get(link.id);
+            var targetId = "quest:" + link.id;
+            if (!quest) return;
+            var target = targets.get(targetId);
+            if (!target) {
+              target = { id: targetId, name: quest.name, kind: "quest", quest: quest, materials: [] };
+              targets.set(targetId, target);
+            }
+            if (!target.materials.some(function (material) { return material.itemId === entry.id; })) {
+              relation(entry, target, link.quantity == null ? null : link.quantity);
+            }
+          });
+          (patch.aliases || []).forEach(function (alias) {
+            if (!byName.has(key(alias))) byName.set(key(alias), entry);
+            if (byName.get(key(alias)) === entry && entry.aliases.indexOf(alias) < 0) entry.aliases.push(alias);
+          });
+        }
       });
     });
     var iconsById = facts.generatedIds || bundledIcons.generatedIds || {};
@@ -312,6 +341,7 @@
 
   global.TWItemCatalog = {
     init: init, search: search, key: key,
+    marketDrops: function (id) { return marketDrops && marketDrops.get(id) || []; },
     cosmeticTotal: function () { return cosmeticTotal; },
     get: function (id) { return items && items.get(id); },
     find: function (name) { return byName && byName.get(key(name)); },

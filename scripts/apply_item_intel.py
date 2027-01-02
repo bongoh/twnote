@@ -5,14 +5,16 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from item_intel import DATA, FIELDS, TRADE, checked_date, official_url, publisher, read_json, source_url, write_json
+from item_intel import ANNOTATIONS, DATA, FIELDS, TRADE, checked_date, official_url, publisher, read_json, source_url, write_json
 
 
 def validate(claim, row):
     field, value = claim["field"], claim["value"]
     if field not in FIELDS or claim["sourceType"] not in {"official", "community"}:
         raise ValueError("지원하지 않는 필드 또는 출처 유형입니다.")
-    if field in TRADE | {"reacquirable", "timeLimited"}:
+    if field == "reacquirable":
+        valid = type(value) is bool or value == "conditional"
+    elif field in TRADE | {"timeLimited"}:
         valid = type(value) is bool
     elif field == "minLevel":
         valid = type(value) is int and 0 < value <= 999
@@ -48,12 +50,16 @@ def approve(queue, allow_official, allow_consensus, baseline):
     for row in queue["entries"]:
         for claim in row["claims"]:
             validate(claim, row)
-            groups[row["itemId"]][claim["field"]].append((row["name"], claim))
+            if claim.get("holdReason"):
+                claim["reviewStatus"] = "pending"
+                continue
+            key = (claim["field"], value_key(claim) if claim["field"] in ANNOTATIONS else "")
+            groups[row["itemId"]][key].append((row["name"], claim))
 
     overrides = {}
     for item_id, fields in groups.items():
         accepted = []
-        for field, observations in fields.items():
+        for (field, _), observations in fields.items():
             claims = [claim for _, claim in observations]
             name = observations[0][0]
             official = [c for c in claims if c["sourceType"] == "official"]
@@ -80,6 +86,8 @@ def approve(queue, allow_official, allow_consensus, baseline):
                 value = selected[0]["value"]
                 if field in TRADE:
                     entry.setdefault("trade", {})[field] = value
+                elif field in ANNOTATIONS:
+                    entry.setdefault(ANNOTATIONS[field], []).append(value)
                 else:
                     entry[field] = value
                 if (field, value) == ("reacquirable", False):

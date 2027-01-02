@@ -1937,6 +1937,7 @@
         schemaVersion: SCHEMA_VERSION,
         updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
         itemShared: global.TWItemPlanner ? global.TWItemPlanner.normalizeGroups(raw.itemShared) : raw.itemShared,
+        itemTooltips: normalizeItemTooltips(raw.itemTooltips),
         activeProfileId: activeExists ? raw.activeProfileId : profiles[0].id,
         theme: raw.theme === "dark" ? "dark" : "light",
         profiles: profiles
@@ -2819,6 +2820,40 @@
     return st.theme;
   }
 
+  var tooltipFields = ["playerTrade", "market", "accountStorage", "dismantle", "discard"];
+
+  function normalizeItemTooltips(raw) {
+    var records = Object.create(null);
+    Object.keys(raw || {}).forEach(function (id) {
+      if (!/^(?:item|gear|ability|option):.{1,295}$/.test(id)) return;
+      var source = raw[id] || {};
+      var record = {};
+      tooltipFields.forEach(function (field) {
+        if (typeof source[field] === "boolean") record[field] = source[field];
+      });
+      if (Object.keys(record).length) records[id] = record;
+    });
+    return records;
+  }
+
+  function getItemTooltip(id) {
+    return Object.assign({}, (getState().itemTooltips || {})[id]);
+  }
+
+  function setItemTooltip(id, field, value) {
+    if (!/^(?:item|gear|ability|option):.{1,295}$/.test(id) ||
+        tooltipFields.indexOf(field) < 0 || (value !== null && typeof value !== "boolean")) return false;
+    var st = getState();
+    if (!st.itemTooltips) st.itemTooltips = Object.create(null);
+    var record = getItemTooltip(id);
+    if (value === null) delete record[field];
+    else record[field] = value;
+    if (Object.keys(record).length) st.itemTooltips[id] = record;
+    else delete st.itemTooltips[id];
+    save();
+    return true;
+  }
+
   function exportBackup() {
     checkAutoReset(null);
     var st = getState();
@@ -2829,6 +2864,7 @@
       activeProfileId: st.activeProfileId,
       theme: st.theme,
       itemShared: st.itemShared,
+      itemTooltips: normalizeItemTooltips(st.itemTooltips),
       market: global.TWMarket && global.TWMarket.exportBackup ? global.TWMarket.exportBackup() : undefined,
       profiles: JSON.parse(JSON.stringify(st.profiles))
     };
@@ -2850,6 +2886,7 @@
       schemaVersion: SCHEMA_VERSION,
       updatedAt: typeof jsonObj.exportedAt === "string" && jsonObj.exportedAt ? jsonObj.exportedAt : new Date().toISOString(),
       itemShared: global.TWItemPlanner ? global.TWItemPlanner.normalizeGroups(jsonObj.itemShared) : jsonObj.itemShared,
+      itemTooltips: normalizeItemTooltips(jsonObj.itemTooltips),
       activeProfileId: activeExists ? jsonObj.activeProfileId : profiles[0].id,
       theme: jsonObj.theme === "dark" ? "dark" : "light",
       profiles: profiles
@@ -3115,6 +3152,8 @@
     setActiveProfile: setActiveProfile,
     getTheme: getTheme,
     setTheme: setTheme,
+    getItemTooltip: getItemTooltip,
+    setItemTooltip: setItemTooltip,
     exportBackup: exportBackup,
     importBackup: importBackup,
     saveLocalBackup: saveLocalBackup,
