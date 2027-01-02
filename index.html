@@ -3,14 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>TW</title>
+  <title>테일즈위버 통합 DB</title>
   <meta name="description" content="테일즈위버 퀘스트·숙제 선행 관계도, 일일/주간 KST 자동 리셋, 부캐 프로필 관리, 아이템·부가옵션 DB를 지원하는 아기자기한 정적 웹 애플리케이션" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23FAF7F0' stroke='%236AA9EC' stroke-width='2'/%3E%3Cpath d='M9 11h14v12H9z' rx='2' fill='%23DCEEFF' stroke='%234E92E8' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%23F6C85F'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Quicksand:wght@600;700&display=swap" />
   <link rel="stylesheet" href="./css/style.css?v=20270101g" />
   <link rel="stylesheet" href="./css/avatar-atlas-sim.css?v=20270101f" />
   <link rel="stylesheet" href="./css/guide-inner.css?v=20270101f" />
@@ -24,6 +19,7 @@
   <link rel="stylesheet" href="./css/my-build-modes.css?v=20270101-phase3b" />
   <link rel="stylesheet" href="./css/build-share-log.css?v=20270101-phase4" />
   <link rel="stylesheet" href="./css/my-build-modals.css?v=20270101i" />
+  <link rel="stylesheet" href="./css/theme-refine.css?v=20270102" />
 </head>
 <body class="is-auth-locked">
   <script src="./js/devtools-guard.js?v=20270101a"></script>
@@ -64,9 +60,8 @@
         <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="홈으로 이동">
           <span class="brand">
             <span class="brand-logo" id="brandLogoSlot" aria-hidden="true"></span>
-            <h1>TW</h1>
+            <span class="brand-title">테일즈위버 통합 DB</span>
             <span class="version-pill">2026.12</span>
-            <span class="source-pill" id="dataSourceBadge">로딩 중</span>
           </span>
         </button>
       </div>
@@ -74,6 +69,7 @@
       <nav class="desktop-nav" id="desktopNav" aria-label="주 메뉴"></nav>
 
       <div class="topbar-right">
+        <nav class="header-shortcuts" id="headerShortcuts" aria-label="캐릭터 및 계산기"></nav>
         <button type="button" class="global-search-trigger" id="openGlobalSearchBtn" aria-label="통합 검색 열기 (Ctrl+K)" title="통합 검색 · 용어 · 수급처 (Ctrl+K)">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7"></circle>
@@ -93,9 +89,9 @@
         </div>
 
         <div class="menu-wrap desktop-only-control">
-          <button type="button" class="btn btn-pill" id="dataMenuBtn" aria-expanded="false" aria-controls="dataMenuPopover">백업 · 리셋</button>
+          <button type="button" class="btn btn-pill" id="dataMenuBtn" aria-label="설정 · 백업 · 리셋" title="설정 · 백업 · 리셋" aria-expanded="false" aria-controls="dataMenuPopover"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#1B273D"/><circle cx="16" cy="12" r="2" fill="#1B273D"/><circle cx="10" cy="18" r="2" fill="#1B273D"/></svg></button>
           <div class="popover-menu" id="dataMenuPopover" role="menu">
-            <div class="menu-section-label">퀘스트 DB</div>
+            <div class="menu-section-label">퀘스트 DB <span class="source-pill" id="dataSourceBadge">로딩 중</span></div>
             <label class="menu-item" role="menuitem" for="jsonImportInput">
               <span>quests.json 불러오기</span>
               <input type="file" id="jsonImportInput" accept=".json" class="visually-hidden" />
@@ -480,7 +476,7 @@
   <script src="./js/build-share.js?v=20270101-phase4"></script>
   <script src="./js/boss-combat-log.js?v=20270101-phase4"></script>
   <script src="./js/routine-tracker.js?v=20270101r"></script>
-  <script src="./js/nav.js?v=20270101-phase3a"></script>
+  <script src="./js/nav.js?v=20270102"></script>
   <script src="./js/profile-manager.js?v=20270101a"></script>
   <script src="./js/market-hub.js?v=20270102-batch02"></script>
   <script src="./js/eta-hub.js?v=20270101a"></script>
@@ -492,6 +488,6 @@
   <script src="./js/guide-inner.js?v=20270101f"></script>
   <script src="./js/routine-checklist.js?v=20270101-phase3a"></script>
   <script src="./js/multi-char-dashboard.js?v=20270101-phase3a"></script>
-  <script src="./js/app.js?v=20270101-phase4"></script>
+  <script src="./js/app.js?v=20270102"></script>
 </body>
 </html>

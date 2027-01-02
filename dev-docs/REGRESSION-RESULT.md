@@ -227,3 +227,14 @@
 - PASS · 생성 2회 SHA-256 일치와 데이터 동기화. 아이템 회귀 5종, 통합 검색 5분류 100%, 계산기 23건, Phase 1~4 총 21건, 감사 14 PASS·0 FAIL·2 INFO, JS 구문과 diff 검사.
 - REPORT REVIEW · 퀘스트 소지품으로 확인되지 않은 실패한 레몬잼 제거제와 4색 봉인석은 검수표에 기록했다.
 - MANUAL REQUIRED · 배포 로그인 이후 백과사전↔시세 전체 동선. ENVIRONMENT BLOCKED · pnpm 매니페스트 부재. [Batch 02 QA](ITEM-BATCH-02-QA.md)
+
+## 홈·헤더 리디자인
+
+| 상태 | 결과 |
+| --- | --- |
+| PASS | 로컬 Chrome 1440px·768px·390px × 라이트/다크 × `file://`/HTTP 12개 조합. 가로 넘침 0건, SVG 폴백, 메뉴·홈 CTA·검색 및 숙제·수익·크라운·버닝·목표 재료 연동 확인. |
+| PASS | Phase 1~4 21건, 아이템 검증 5종, 계산기 23건, 전체 감사 14 PASS·0 FAIL·2 INFO. 데이터 동기화 후 생성 데이터 차이 0건, 변경 JS와 diff 검사 통과. |
+| MANUAL REQUIRED | GitHub Pages 및 Cloudflare Pages 실제 배포 주소 확인. |
+| ENVIRONMENT BLOCKED | 패키지 매니페스트 부재로 pnpm API 계약·전체 검증·빌드 실행 불가. |
+
+[상세 검증과 일러스트 목록](HOME-THEME-REFINE-QA.md)

@@ -109,6 +109,7 @@
   var _dataSourceLabel = "로컬 내장";
   var _homeCenterTab = "checklist";
   var _homeRoutineTime = "30분";
+  var _homeSearchOrigin = false;
   var _resetTimer = null;
   var _initialized = false;
   var _itemCatalogInputs = null;
@@ -376,7 +377,7 @@
   function renderHomePicks(engine, profile, summary) {
     var picks = engine.getHomeRoutine(_homeRoutineTime, profile, summary);
     return '<section class="home-panel home-priority" aria-labelledby="homePriorityTitle">' +
-      '<h3 id="homePriorityTitle">오늘 우선 진행할 콘텐츠 3개</h3><div class="home-nav-actions" role="group" aria-label="숙제 소요 시간">' +
+      '<h3 class="home-bento-title" id="homePriorityTitle">오늘 우선 진행할 콘텐츠 3개</h3><div class="home-bento-body"><div class="home-nav-actions" role="group" aria-label="숙제 소요 시간">' +
       ["30분", "1시간", "전체 숙제"].map(function (filter) {
         return '<button type="button" class="btn btn-sm" data-home-routine-time="' + esc(filter) +
           '" aria-pressed="' + esc(filter === _homeRoutineTime) + '">' + esc(filter === "30분" ? "오늘 30분" : filter) + "</button>";
@@ -384,7 +385,7 @@
         var label = esc(pick.name) + ' <span class="muted-note">· ' + esc(pick.badge) + "</span>";
         return "<li>" + (pick.questId ? '<button type="button" class="link-btn" data-home-jump-quest="' + esc(pick.questId) + '">' + label + "</button>" : label) + "</li>";
       }).join("") + "</ol>" : '<p class="muted-note">이 시간대에 추천할 미완료 콘텐츠가 없습니다.</p>') +
-      '</div></section>';
+      '</div></div></section>';
   }
 
   function renderHomeAccess(profile) {
@@ -395,10 +396,14 @@
     var favorites = Object.keys(inventory).filter(function (id) { return inventory[id] && inventory[id].favorite; })
       .map(function (id) { return catalog && catalog.get(id); }).filter(Boolean).slice(0, 5);
     function group(label, items, empty) {
-      return '<section><h3>' + esc(label) + '</h3><div class="home-nav-actions">' +
-        (items.join("") || '<span class="muted-note">' + esc(empty) + '</span>') + '</div></section>';
+      return '<details class="home-access-group"><summary>' + esc(label) + ' <span>' + items.length +
+        '</span></summary><div class="home-nav-actions">' +
+        (items.join("") || '<span class="muted-note">' + esc(empty) + '</span>') + '</div></details>';
     }
-    return '<div class="home-panel home-access">' +
+    return '<section class="home-panel home-bento-card home-access" aria-labelledby="homeInventoryTitle">' +
+      '<h3 class="home-bento-title" id="homeInventoryTitle">핵심 아이템 · 창고</h3><div class="home-bento-body">' +
+      '<button type="button" class="link-btn" data-home-route="build-inventory">보유 아이템 · 창고 →</button>' +
+      '<button type="button" class="link-btn" data-home-route="build-item-plans">부족 재료 확인 →</button>' +
       group("최근 검색", history.search.map(function (query) {
         return '<button type="button" class="btn btn-sm" data-home-recent-search="' + esc(query) + '">' + esc(query) + "</button>";
       }), "검색 기록 없음") +
@@ -408,7 +413,29 @@
       group("최근 사용 도구", history.tool.map(function (id) {
         var label = global.TWNav.getRouteLabel(id);
         return label ? '<button type="button" class="btn btn-sm" data-home-route="' + esc(id) + '">' + esc(label) + "</button>" : "";
-      }), "사용 기록 없음") + '</div>';
+      }).filter(Boolean), "사용 기록 없음") + '</div></section>';
+  }
+
+  function openHomeSearch(query) {
+    if (!global.TWGlobalSearch || global.TWGlobalSearch.isOpen()) return;
+    _homeSearchOrigin = true;
+    global.TWGlobalSearch.open(query || undefined, "all");
+  }
+
+  function renderHomeQuickCards() {
+    var cards = [
+      { route: "db-encyclopedia", title: "아이템 · 재료 백과사전", caption: "실전 988종 · 버려도 되나요 판정" },
+      { route: "build-loadout", title: "내 캐릭터 · 외형 도감", caption: "스펙 시뮬 · 세팅 공유 · 외형 4,130", extra: ["db-avatar", "외형 도감"] },
+      { route: "calc-damage", title: "대미지 · 성장 계산기", caption: "명중·크리·내실·제작·파밍" }
+    ];
+    return '<div class="home-visual-grid" aria-label="빠른 이동">' + cards.map(function (card, i) {
+      return '<div class="home-visual-card home-visual-' + (i + 1) + '">' +
+        '<button type="button" class="home-visual-link" data-home-route="' + esc(card.route) + '">' +
+        '<strong>' + esc(card.title) + '</strong><span>' + esc(card.caption) + '</span>' +
+        '<i aria-hidden="true">↗</i></button>' +
+        (card.extra ? '<button type="button" class="home-visual-extra" data-home-route="' + esc(card.extra[0]) + '">' +
+          esc(card.extra[1]) + ' <span aria-hidden="true">→</span></button>' : '') + '</div>';
+    }).join("") + '</div>';
   }
 
   function renderHome() {
@@ -493,16 +520,24 @@
         ? global.TWInfoEventsUpdates.getMergedData()
         : (_eventsUpdates || { events: [], updates: [] });
       var todayIso = global.TWState && global.TWState.getKstDailyKey ? global.TWState.getKstDailyKey() : "2026-12-22";
-      var activeEvs = (eu.events || []).filter(function (ev) {
-        return !ev.isLongTerm && ev.endDate >= todayIso;
-      }).sort(function (a, b) { return a.endDate.localeCompare(b.endDate); }).slice(0, 3);
+      var events = (eu.events || []).filter(function (ev) {
+        return !ev.isLongTerm;
+      });
+      var activeEvents = events.filter(function (ev) { return ev.endDate >= todayIso; })
+        .sort(function (a, b) { return a.endDate.localeCompare(b.endDate); });
+      var endedEvents = events.filter(function (ev) { return ev.endDate < todayIso; })
+        .sort(function (a, b) { return b.endDate.localeCompare(a.endDate); });
+      var featuredEvents = activeEvents.concat(endedEvents).slice(0, 3);
       var latestUpd = (eu.updates || [])[0];
-      var evHtml = activeEvs.length
-        ? activeEvs.map(function (ev) {
-            var st = global.TWInfoEventsUpdates ? global.TWInfoEventsUpdates.getEventStatus(ev, todayIso) : { label: "진행 중" };
-            return '<button type="button" class="home-ev-row" data-home-route="info-events"><span>' + esc(ev.title) + '</span><em class="upd-kind-tag is-live">' + esc(st.label + " · " + ev.endDate + " 마감") + "</em></button>";
+      var evHtml = featuredEvents.length
+        ? featuredEvents.map(function (ev) {
+            var st = global.TWInfoEventsUpdates ? global.TWInfoEventsUpdates.getEventStatus(ev, todayIso) : { state: "ongoing", label: "진행 중" };
+            var label = { ongoing: "진행", upcoming: "예정", ended: "종료" }[st.state];
+            return '<button type="button" class="home-ev-row" data-home-route="info-events" title="' +
+              esc(st.label + " · " + ev.endDate + " 마감") + '"><span>' + esc(ev.title) + '</span>' +
+              '<em class="home-status is-' + esc(st.state) + '">' + esc(label) + '</em></button>';
           }).join("")
-        : '<div class="muted-note">진행 중인 단기 이벤트가 없습니다.</div>';
+        : '<div class="muted-note">등록된 단기 이벤트가 없습니다.</div>';
       var updHtml = latestUpd
         ? '<button type="button" class="home-ev-row is-upd" data-home-route="info-updates"><span><b class="upd-new-badge" style="margin-right:6px;">UPDATE</b>' + esc(latestUpd.title) + '</span><em class="muted-note">' + esc(latestUpd.date) + "</em></button>"
         : "";
@@ -529,9 +564,13 @@
       )
       : "";
 
+    var materials = global.TWItemEncyclopedia ? global.TWItemEncyclopedia.home() : "";
     host.innerHTML =
       '<div id="homeUnifiedWorkspace" class="home-unified">' +
-        '<header class="home-charbar" aria-label="내 캐릭터 · 현재 스펙">' +
+        '<header class="home-panorama" aria-labelledby="homePanoramaTitle">' +
+          '<div class="home-panorama-inner">' +
+            '<h1 id="homePanoramaTitle">테일즈위버 통합 DB</h1>' +
+            '<div class="home-charbar" aria-label="내 캐릭터 · 현재 스펙">' +
           '<div class="home-charbar-main">' +
             '<div class="home-charbar-top">' +
               (roleLabel ? '<span class="pm-role-badge is-' + esc(roleId) + '">' + esc(roleLabel) + "</span>" : "") +
@@ -540,26 +579,68 @@
               (tierLabel ? '<span class="pm-mini-chip is-tier">' + esc(tierLabel) + "</span>" : "") +
             "</div>" +
             '<div class="home-charbar-spec">' +
-              '<span class="home-spec-pill">Lv.<b>' + activeSpec.level + "</b></span>" +
-              '<span class="home-spec-pill">에타 <b>Lv.' + activeSpec.etaLevel + "</b></span>" +
-              '<span class="home-spec-pill">룬 <b>Lv.' + activeSpec.runeLevel + "</b></span>" +
+              '<span class="home-spec-pill">Lv.<b>' + esc(activeSpec.level) + "</b></span>" +
+              '<span class="home-spec-pill">에타 <b>Lv.' + esc(activeSpec.etaLevel) + "</b></span>" +
+              '<span class="home-spec-pill">룬 <b>Lv.' + esc(activeSpec.runeLevel) + "</b></span>" +
               '<span class="home-spec-pill">명중 <b>' + Number(activeSpec.acc || 0).toLocaleString("ko-KR") + "</b></span>" +
               '<span class="home-spec-pill">크리 <b>' + Number(activeSpec.crit || 0).toLocaleString("ko-KR") + "</b></span>" +
               (activeSpec.specSource === "빠른 입력" ? '<span class="rt-source-tag">빠른 입력</span>' : "") +
               (active.memo ? '<span class="home-charbar-memo">' + esc(active.memo) + "</span>" : "") +
             "</div>" +
           "</div>" +
-          '<div class="home-charbar-right">' +
-            '<span class="home-reset-pill" title="한국 표준시(KST) 기준 다음 초기화: ' + esc(resetSummary.label) + '">일일 ' + esc(resetSummary.dailyRemaining) + " · 주간 " + esc(resetSummary.weeklyRemaining) + "</span>" +
-            '<button type="button" class="btn btn-sm btn-soft" data-home-quick-spec="1">스펙 빠른 수정</button>' +
-            '<button type="button" class="btn btn-sm btn-primary" data-home-route="build-loadout">장비 세팅</button>' +
-            '<button type="button" class="btn btn-sm" data-home-route="build-multi-char">다캐릭터 통합 관리</button>' +
-          "</div>" +
-        "</header>" +
-
-        (advisor ? '<div class="home-nav-grid">' + renderHomeGoal(goal) + renderHomePicks(advisor, active, rtSummary) + '</div>' : "") +
-        onboardingHtml +
-        (global.TWBossTimer ? global.TWBossTimer.renderHomeMiniBannerHtml() : "") +
+            '</div>' +
+            '<div class="home-hero-actions">' +
+              '<button type="button" class="btn btn-primary" data-home-route="build-loadout">내 캐릭터</button>' +
+              '<button type="button" class="btn" data-home-routine-time="30분" data-home-hero-routine>오늘 30분 숙제</button>' +
+              '<button type="button" class="btn" data-home-route="db-encyclopedia">아이템 백과사전</button>' +
+            '</div>' +
+          '</div>' +
+        '</header>' +
+        '<div class="home-frame">' +
+          renderHomeQuickCards() +
+          '<div class="home-search-bar" id="homeSearchBar" tabindex="-1">' +
+            '<label for="homeSpotlightInput">' +
+              '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>' +
+              '테일즈 검색 <span aria-hidden="true">→</span>' +
+            '</label>' +
+            '<input type="search" id="homeSpotlightInput" placeholder="아이템, 용어, 수급처 검색" autocomplete="off" aria-haspopup="dialog" aria-controls="globalSearchModal" aria-keyshortcuts="/" />' +
+            '<kbd aria-hidden="true">/</kbd>' +
+            '<button type="button" class="btn" data-home-route="build-loadout">내 캐릭터 입장 →</button>' +
+          '</div>' +
+          '<section class="home-news" aria-labelledby="homeNewsTitle">' +
+            '<h2 id="homeNewsTitle"><span aria-hidden="true">◆</span> 주요 소식 · 바로가기</h2>' +
+            '<div class="home-bento">' +
+              (advisor ? renderHomePicks(advisor, active, rtSummary) : "") +
+              '<section class="home-panel home-bento-card" aria-labelledby="homeEventsTitle">' +
+                '<h3 class="home-bento-title" id="homeEventsTitle">행사 · 패치 일정</h3>' +
+                '<div class="home-bento-body">' + euHtml +
+                  '<button type="button" class="link-btn" data-home-route="info-events">달력 전체 →</button>' +
+                '</div>' +
+              '</section>' +
+              '<section class="home-panel home-bento-card home-growth-brief" aria-labelledby="homeGrowthTitle">' +
+                '<h3 class="home-bento-title" id="homeGrowthTitle">내 성장 목표 · 버닝 대비</h3>' +
+                '<div class="home-bento-body">' +
+                  (goal ? '<details class="home-growth-details"><summary>다음 목표 · ' + esc(goal.name) + '</summary>' + renderHomeGoal(goal) + '</details>' : "") +
+                  (deadline ? '<button type="button" class="link-btn" data-home-burning title="' + esc(deadline.date || "") + '">버닝 장비 · ' + esc(deadline.label) + '</button>' : "") +
+                  (materials ? '<details class="home-growth-details"><summary>부족 재료 요약</summary>' + materials + '</details>' : "") +
+                  '<button type="button" class="link-btn" data-home-route="build-item-plans">재료 수집 →</button>' +
+                  '<button type="button" class="link-btn" data-home-route="info-events">이벤트 마감 →</button>' +
+                '</div>' +
+              '</section>' +
+              renderHomeAccess(active) +
+            '</div>' +
+          '</section>' +
+          '<section class="home-execution" aria-labelledby="homeExecutionTitle">' +
+            '<div class="home-execution-head">' +
+              '<h2 id="homeExecutionTitle">숙제 · 수익 현황</h2>' +
+              '<span class="home-reset-pill" title="한국 표준시(KST) 기준 다음 초기화: ' + esc(resetSummary.label) + '">일일 ' + esc(resetSummary.dailyRemaining) + " · 주간 " + esc(resetSummary.weeklyRemaining) + "</span>" +
+            '</div>' +
+            onboardingHtml +
+            '<div class="home-profile-tools">' +
+              '<button type="button" class="btn btn-sm btn-soft" data-home-quick-spec="1">스펙 빠른 수정</button>' +
+              '<button type="button" class="btn btn-sm" data-home-route="build-loadout">장비 세팅</button>' +
+              '<button type="button" class="btn btn-sm" data-home-route="build-multi-char">다캐릭터 통합 관리</button>' +
+            '</div>' +
 
         '<div class="home-kpi-grid home-kpi-grid-4">' +
           '<button type="button" class="home-kpi-card is-clickable" data-home-tab-jump="checklist:daily">' +
@@ -597,18 +678,8 @@
           "</section>" +
 
           '<aside class="home-side-rail" aria-label="주간 마감 및 브리핑">' +
-            '<section class="home-panel home-side-card home-growth-brief"><h3>성장 목표 · 마감</h3>' +
-              (goal ? '<p>' + esc(goal.name) + ' · ' + esc(goal.source) + '</p>' : "") +
-              (deadline ? '<button type="button" class="btn btn-sm" data-home-burning>버닝 장비 · ' + esc(deadline.label) +
-                (deadline.date ? " · " + esc(deadline.date) : "") + '</button>' : "") +
-              '<button type="button" class="btn btn-sm" data-home-route="build-item-plans">재료 수집</button>' +
-              '<button type="button" class="btn btn-sm" data-home-route="info-events">이벤트 마감</button></section>' +
             crownWidgetHtml +
-            (global.TWItemEncyclopedia ? global.TWItemEncyclopedia.home() : "") +
-            '<section class="home-panel home-side-card">' +
-              '<div class="detail-box-title"><h3>진행 중 이벤트 · 업데이트</h3><button type="button" class="link-btn" data-home-route="info-events">달력 전체 →</button></div>' +
-              euHtml +
-            "</section>" +
+            (global.TWBossTimer ? global.TWBossTimer.renderHomeMiniBannerHtml() : "") +
             '<section class="home-panel home-side-card">' +
               '<div class="detail-box-title"><h3>핵심 도구</h3><span class="meta-hint">자주 쓰는 6종</span></div>' +
               '<div class="home-quick-grid">' +
@@ -622,8 +693,7 @@
             "</section>" +
           "</aside>" +
         "</div>" +
-        renderHomeAccess(active) +
-      "</div>";
+        "</section></div></div>";
   }
 
   function renderPlaceholder(route) {
@@ -1411,7 +1481,13 @@
     if (global.TWHomeChecklist && global.TWHomeChecklist.bindContainer) {
       global.TWHomeChecklist.bindContainer($("homeContent"), renderHome);
     }
+    function launchHomeSearch(e) {
+      if (e.target.id === "homeSpotlightInput") openHomeSearch(e.target.value);
+    }
+    $("homeContent").addEventListener("focus", launchHomeSearch, true);
+    $("homeContent").addEventListener("input", launchHomeSearch);
     $("homeContent").addEventListener("click", function (e) {
+      launchHomeSearch(e);
       var centerTabBtn = e.target.closest("[data-home-center-tab]");
       if (centerTabBtn) {
         _homeCenterTab = centerTabBtn.dataset.homeCenterTab || "checklist";
@@ -1497,7 +1573,12 @@
         _homeRoutineTime = timeBtn.getAttribute("data-home-routine-time");
         renderHome();
         var activeTime = $("homeContent").querySelector(".home-priority [aria-pressed=true]");
-        if (activeTime) activeTime.focus({ preventScroll: true });
+        if (activeTime) {
+          activeTime.focus({ preventScroll: true });
+          if (timeBtn.hasAttribute("data-home-hero-routine")) {
+            activeTime.closest(".home-priority").scrollIntoView({ block: "nearest" });
+          }
+        }
         return;
       }
       if (e.target.closest("[data-home-unpin]")) {
@@ -1759,7 +1840,15 @@
 
     // Global keyboard shortcuts & resize
     global.addEventListener("keydown", function (e) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      if (e.key === "/" && _activeView === "home" && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey &&
+          !document.body.classList.contains("is-auth-locked") &&
+          !(e.target.closest && e.target.closest("input, textarea, select, [contenteditable], [aria-modal=true], .adv-chat-drawer")) &&
+          global.TWGlobalSearch && !global.TWGlobalSearch.isOpen() &&
+          !(global.TWAdvisorChat && global.TWAdvisorChat.isOpen()) &&
+          !$("profileModal").classList.contains("open") && !(global.TWNav && global.TWNav.hasOpenOverlay())) {
+        e.preventDefault();
+        openHomeSearch();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (global.TWGlobalSearch && typeof global.TWGlobalSearch.open === "function") {
           global.TWGlobalSearch.open();
@@ -2232,7 +2321,11 @@
         guideData: phase2Data.guideData,
         newbieGuide: phase2Data.newbieGuide,
         onClose: function () {
-          if (_activeView === "home") renderHome();
+          if (_activeView === "home") {
+            renderHome();
+            if (_homeSearchOrigin && $("homeSearchBar")) $("homeSearchBar").focus({ preventScroll: true });
+          }
+          _homeSearchOrigin = false;
         },
         onNavigateRoute: function (routeId) {
           if (global.TWNav) global.TWNav.triggerRouteById(routeId);

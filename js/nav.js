@@ -354,20 +354,27 @@
 
   function renderDesktopNav() {
     var nav = $("desktopNav");
-    if (!nav) return;
-    nav.innerHTML = MENU_CONFIG.map(function (g) {
+    var shortcuts = $("headerShortcuts");
+    if (!nav || !shortcuts) return;
+    var menuButtons = [];
+    var shortcutButtons = [];
+    MENU_CONFIG.forEach(function (g) {
+      var isShortcut = g.key === "build" || g.key === "tools";
       var isActive = g.key === _activeGroupKey;
       var isHover = g.key === _hoveredGroupKey && _megaOpen;
-      return (
+      var label = g.key === "tools" ? "계산기" : g.label;
+      (isShortcut ? shortcutButtons : menuButtons).push(
         '<button type="button" class="nav-top-btn' + (isActive ? " active" : "") + (isHover ? " is-hovered" : "") + '"' +
           ' data-nav-group="' + esc(g.key) + '"' +
           ' aria-expanded="' + (g.direct ? "false" : String(Boolean(_megaOpen && _hoveredGroupKey === g.key))) + '">' +
           '<span class="nav-icon">' + (ICONS[g.icon] || "") + "</span>" +
-          "<span>" + esc(g.label) + "</span>" +
+          "<span>" + esc(label) + "</span>" +
           (g.direct ? "" : '<span class="nav-caret" aria-hidden="true">' + ICONS.chevron + "</span>") +
         "</button>"
       );
-    }).join("");
+    });
+    nav.innerHTML = menuButtons.join("");
+    shortcuts.innerHTML = shortcutButtons.join("");
   }
 
   function renderMegaMenu() {
@@ -482,9 +489,9 @@
   }
 
   function syncDesktopStates() {
-    var nav = $("desktopNav");
-    if (nav) {
-      nav.querySelectorAll("[data-nav-group]").forEach(function (btn) {
+    var shell = document.querySelector(".header-shell");
+    if (shell) {
+      shell.querySelectorAll(".nav-top-btn[data-nav-group]").forEach(function (btn) {
         var key = btn.dataset.navGroup;
         var g = findGroup(key);
         btn.classList.toggle("active", key === _activeGroupKey);
@@ -609,7 +616,6 @@
     document.querySelectorAll(".catalog-navigation").forEach(bindCatalogNavigation);
 
     var shell = document.querySelector(".header-shell");
-    var desktopNav = $("desktopNav");
     var megaPanel = $("megaMenuPanel");
 
     if (shell) {
@@ -622,11 +628,9 @@
           _closeTimer = null;
         }
       });
-    }
 
-    if (desktopNav) {
-      desktopNav.addEventListener("mouseover", function (e) {
-        var btn = e.target.closest("[data-nav-group]");
+      shell.addEventListener("mouseover", function (e) {
+        var btn = e.target.closest(".nav-top-btn[data-nav-group]");
         if (!btn) return;
         var key = btn.dataset.navGroup;
         var g = findGroup(key);
@@ -637,8 +641,8 @@
         openMegaMenu(key);
       });
 
-      desktopNav.addEventListener("click", function (e) {
-        var btn = e.target.closest("[data-nav-group]");
+      shell.addEventListener("click", function (e) {
+        var btn = e.target.closest(".nav-top-btn[data-nav-group]");
         if (!btn) return;
         var key = btn.dataset.navGroup;
         var g = findGroup(key);

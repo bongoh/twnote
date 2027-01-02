@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 450" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#79b3db"/>
+      <stop offset=".64" stop-color="#dbefff"/>
+      <stop offset="1" stop-color="#f7f4ed"/>
+    </linearGradient>
+    <radialGradient id="cloud">
+      <stop stop-color="#fffdf5"/>
+      <stop offset=".73" stop-color="#fffdf5" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#fffdf5" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M0-8Q1-1 8 0Q1 1 0 8Q-1 1-8 0Q-1-1 0-8Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1440v450H0z"/>
+  <g fill="url(#cloud)">
+    <ellipse cx="100" cy="220" rx="300" ry="92"/>
+    <ellipse cx="250" cy="269" rx="250" ry="90"/>
+    <ellipse cx="1360" cy="170" rx="246" ry="90"/>
+    <ellipse cx="1230" cy="248" rx="280" ry="86"/>
+    <ellipse cx="720" cy="418" rx="880" ry="112"/>
+  </g>
+  <g fill="#fff9de">
+    <use href="#star" x="145" y="90"/><use href="#star" x="310" y="64"/>
+    <use href="#star" x="515" y="114"/><use href="#star" x="925" y="76"/>
+    <use href="#star" x="1154" y="107"/><use href="#star" x="1306" y="65"/>
+  </g>
+</svg>
